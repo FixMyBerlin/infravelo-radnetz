@@ -278,27 +278,26 @@ def determine_verkehrsri(row, data_source: str) -> str:
     return f"[TODO] Fehlerhafter Wert: data_source={data_source}"
 
 
-def determine_fuehrung(row, data_source: str) -> str:
+def determine_fuehrung(row) -> str:
     """
-    Bestimmt die Art der Radverkehrsführung basierend auf category und traffic_sign.
-    
+    Bestimmt die Art der Radverkehrsführung aus der Kategorie des TILDA-Routings (`routing_category`) und
+    dem Verkehrszeichen. `routing_category` trägt jede Kante: bei Radwegen die `category` von bikelanes, bei
+    Straßen (roads) `mixedTrafficMotor`, bei Wegen (roadsPathClasses) `mixedTrafficFoot`.
+
     Args:
-        row: Datenzeile mit OSM-Attributen
-        data_source: Art der Daten ("bikelanes", "streets", "paths")
-    
+        row: Datenzeile mit `routing_category` und den Attributen des Quellobjekts
+
     Returns:
         Radverkehrsführungstyp oder "[TODO] Führung fehlt"
     """
-    if data_source == "streets":
-        return "Mischverkehr mit motorisiertem Verkehr"
-    elif data_source == "paths":
-        return "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)"
-    
-    # Für bikelanes: basierend auf category
-    category = str(row.get("category", "")).strip()
+    category = str(row.get("routing_category", "")).strip()
     traffic_sign = str(row.get("traffic_sign", "")).strip()
-    
-    if category == "cyclewayOnHighway_exclusive" or category == "cyclewayOnHighwayBetweenLanes":
+
+    if category == "mixedTrafficMotor":
+        return "Mischverkehr mit motorisiertem Verkehr"
+    elif category == "mixedTrafficFoot":
+        return "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)"
+    elif category == "cyclewayOnHighway_exclusive" or category == "cyclewayOnHighwayBetweenLanes":
         return "Radfahrstreifen"
     elif category == "sharedBusLaneBikeWithBus":
         return "Radfahrstreifen mit Linienverkehr frei (Z237 mit Z1026-32)"
@@ -788,7 +787,7 @@ def translate_tilda_attributes(gdf: gpd.GeoDataFrame, data_source: str) -> gpd.G
     translated = {attr: [] for attr in ["verkehrsri", "fuehr", "pflicht", "breite", "ofm", "farbe", "protek", "trennstreifen", "nutz_beschr"]}
     kommentare = []
     for idx, row in enumerate(records, 1):
-        fuehr = determine_fuehrung(row, data_source)
+        fuehr = determine_fuehrung(row)
         # Breite: width_effective falls vorhanden, sonst width
         width_value = row.get("width_effective") if pd.notna(row.get("width_effective")) else row.get("width")
         values = {
