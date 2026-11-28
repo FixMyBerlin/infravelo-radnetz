@@ -33,6 +33,13 @@ OUTPUT:
   - Layer "hinrichtung": Kanten mit ri=0 
   - Layer "gegenrichtung": Kanten mit ri=1
 - output/aggregated_rvn_final_signifikante_aenderungen.log (eine Zeile je Kante mit signifikanten Änderungen)
+
+SCHEMA (--schema, Standard auto):
+- infravelo: Attribute und Regeln oben (Berlin). auto wählt es, wenn die Eingabe `fuehr` hat.
+- tilda: Attribute mit Namen und Werten wie in TILDA (`category` aus dem Routing, `width`, `surface`, …, ohne Präfix), für Netze
+  außerhalb Berlins. Das Map-Matching schreibt sie mit `schema = "tilda"` in [netze.*] der Rust-Konfiguration
+  (map-matching/config/default.toml, [schemas.tilda]). Regeln: TILDA_* unten; ohne Infravelo-Nachbearbeitung
+  und ohne Log der signifikanten Änderungen.
 """
 import argparse, sys
 from pathlib import Path
@@ -110,6 +117,32 @@ LENGTH_COLUMN = "_laenge_segment"
 CROSSING_COLUMN = "_ist_kreuzungsweg"
 HELPER_COLUMNS = [LENGTH_COLUMN, CROSSING_COLUMN]
 
+# ---- Schema tilda: Attribute wie in TILDA (routing, bikelanes, roads, roadsPathClasses) --
+SCHEMAS = ("infravelo", "tilda")
+# `category` ist die Kategorie des TILDA-Routings (`routing_category`), das Gegenstück zu `fuehr`: jede Kante hat
+# eine (Radwege ihre `category` aus bikelanes, Straßen `mixedTrafficMotor`, Wege `mixedTrafficFoot`). Regel wie
+# bei `fuehr` (aggregate_fuehr_by_longest_section): längster Abschnitt, `crossing` zählt nur, wenn es nichts
+# anderes gibt; dazu zählen Stücke ohne Weg mit, wie „Keine Radinfrastruktur vorhanden“ (aggregate_category).
+# Längster Abschnitt über alle Segmente, jedes Attribut für sich (wie im Schema infravelo)
+TILDA_LONGEST_SECTION_ATTRIBUTES = [
+    "road", "oneway", "traffic_sign", "surface", "surface_color", "separation_left", "separation_right",
+]
+# Alle Attribute mit Regel, in der Reihenfolge der Ausgabe, ohne Präfix wie in TILDA. Das Matching liefert sie
+# als TILDA_SOURCE_COLUMNS. Die übrigen `tilda_*` (z. B. `tilda_id`, `tilda_width_source`) werden mit `;`
+# gesammelt und behalten den Präfix.
+TILDA_ATTRIBUTES = ["category"] + TILDA_LONGEST_SECTION_ATTRIBUTES + ["width", "smoothness", "maxspeed"]
+TILDA_SOURCE_COLUMNS = {a: "routing_category" if a == "category" else f"tilda_{a}" for a in TILDA_ATTRIBUTES}
+# Ohne Kreuzungen, außer die Kante besteht nur aus Kreuzungen: `width` kleinster Wert, `smoothness` längster
+# Abschnitt (longest_smoothness), `maxspeed` höchster Wert (highest_maxspeed)
+TILDA_WITHOUT_CROSSINGS_ATTRIBUTES = ["width", "smoothness", "maxspeed"]
+TILDA_SHARE_ATTRIBUTES = TILDA_ATTRIBUTES
+# Kreuzungen in TILDA wie „Kreuzungsweg“ in Berlin: `category` crossing
+TILDA_CROSSING_CATEGORY = "crossing"
+TILDA_COLUMN_ORDER = [
+    "afid", "element_nr", "beginnt_bei_vp", "endet_bei_vp", "Länge", "ri", "Bezirksnummer", "strassenname",
+]
+TILDA_COLUMN_ORDER += [c for attr in TILDA_ATTRIBUTES for c in (attr, attr + SHARE_SUFFIX)]
+
 # Logger für signifikante Änderungen: schreibt in eine eigene Datei neben der Ausgabe, nicht ins Terminal
 CHANGES_LOGGER = logging.getLogger("signifikante_aenderungen")
 CHANGES_LOG_SUFFIX = "_signifikante_aenderungen.log"
@@ -170,15 +203,20 @@ def calculate_segment_length(geometry):
     return geometry.length
 
 
-def add_helper_columns(gdf):
+def add_helper_columns(gdf, schema="infravelo"):
     """
     Berechnet Länge und Kreuzungsweg-Kennung je Segment einmal für das ganze Netz (Spalten LENGTH_COLUMN und
     CROSSING_COLUMN), statt sie je Kante und Attribut neu zu berechnen. Die Spalten werden nach der Aggregation
-    wieder entfernt (HELPER_COLUMNS).
+    wieder entfernt (HELPER_COLUMNS). Im Schema tilda ist ein Kreuzungsweg `category` crossing.
     """
     gdf = gdf.copy()
     gdf[LENGTH_COLUMN] = gdf.geometry.length
-    if 'fuehr' in gdf.columns:
+    if schema == "tilda":
+        if "category" in gdf.columns:
+            gdf[CROSSING_COLUMN] = (gdf["category"] == TILDA_CROSSING_CATEGORY).fillna(False).astype(bool)
+        else:
+            gdf[CROSSING_COLUMN] = False
+    elif 'fuehr' in gdf.columns:
         gdf[CROSSING_COLUMN] = gdf['fuehr'].map(is_kreuzungsweg).astype(bool)
     return gdf
 
@@ -194,6 +232,8 @@ def crossing_mask(segments_group):
     """Boolesche Series: Segment ist ein Kreuzungsweg (aus CROSSING_COLUMN, falls vorhanden)."""
     if CROSSING_COLUMN in segments_group.columns:
         return segments_group[CROSSING_COLUMN].astype(bool)
+    if 'fuehr' not in segments_group.columns:
+        return pd.Series(False, index=segments_group.index)
     return segments_group['fuehr'].apply(is_kreuzungsweg).astype(bool)
 
 
@@ -527,17 +567,17 @@ def aggregate_tilda_attributes(segments_group, attribute):
     return ';'.join(sorted(unique_values)) if unique_values else None
 
 
-def longest_smoothness(segments_group):
+def longest_smoothness(segments_group, column='tilda_smoothness'):
     """
     Fahrqualität (`tilda_smoothness`) mit dem größten Längenanteil an der Kante, wie die Bewertung des
     Radvorrangnetzes (infravelo-radnetz-bewertung, Annahme A17). Bei gleicher Länge zählt die schlechtere nach
     SMOOTHNESS_ORDER. Unbekannte Werte werden ignoriert.
     """
-    if 'tilda_smoothness' not in segments_group.columns:
+    if column not in segments_group.columns:
         return None
     rank = {value: index for index, value in enumerate(SMOOTHNESS_ORDER)}
     lengths = {}
-    for value, length in zip(segments_group['tilda_smoothness'], segment_lengths(segments_group)):
+    for value, length in zip(segments_group[column], segment_lengths(segments_group)):
         if value in rank:
             lengths[value] = lengths.get(value, 0) + length
     if not lengths:
@@ -545,23 +585,23 @@ def longest_smoothness(segments_group):
     return max(lengths, key=lambda value: (lengths[value], rank[value]))
 
 
-def highest_maxspeed(segments_group):
+def highest_maxspeed(segments_group, column='tilda_maxspeed'):
     """Höchste numerische `tilda_maxspeed` der Segmente einer Kante (km/h), sonst None.
     Werte über 200 sind Tippfehler in OSM (z. B. eine Telefonnummer im Tag) und zählen nicht."""
-    if 'tilda_maxspeed' not in segments_group.columns:
+    if column not in segments_group.columns:
         return None
-    speeds = pd.to_numeric(segments_group['tilda_maxspeed'], errors='coerce').dropna()
+    speeds = pd.to_numeric(segments_group[column], errors='coerce').dropna()
     speeds = speeds[speeds <= 200]
     return int(speeds.max()) if len(speeds) > 0 else None
 
 def _share_label(attr, value):
     if pd.isna(value):
         return "ohne Wert"
-    if attr == "breite":
+    if attr in ("breite", "width"):
         number = pd.to_numeric(value, errors="coerce")
         if pd.notna(number):
             return f"{float(number):.2f} m".replace(".", ",")
-    if attr == "tilda_maxspeed":
+    if attr in ("tilda_maxspeed", "maxspeed"):
         return f"{value} km/h"
     if attr == "fuehr" and is_kreuzungsweg(value):
         return CROSSING_LABEL
@@ -573,19 +613,23 @@ def _share_percent(share):
     return "<1 %" if percent == 0 else f"{percent} %"
 
 
-def add_shares(aggregated, edge_group):
+def add_shares(aggregated, edge_group, share_attributes=SHARE_ATTRIBUTES,
+               without_crossings_attributes=WITHOUT_CROSSINGS_ATTRIBUTES, context_column="fuehr",
+               context_crossing_label=CROSSING_LABEL, no_context_attributes=("fuehr",)):
     """
     Ergänzt je Attribut aus SHARE_ATTRIBUTES `<attr>_anteile`: je Ausprägung der Anteil an der Länge der Segmente,
     in Klammern die Führungsformen bzw. „nicht gewertet, da Kreuzungsbereich“ bei Kreuzungswegen, wo sie nicht zählen
     (WITHOUT_CROSSINGS_ATTRIBUTES).
     Der Wert der Kante steht vorne, danach die übrigen Ausprägungen nach Anteil, z. B. für `breite`:
     „8 % 0,90 m (Radweg); 86 % 1,50 m (Radweg); 6 % 2,00 m (nicht gewertet, da Kreuzungsbereich)“.
+    Die Parameter gelten für das Schema tilda (`category` statt `fuehr`, Kreuzungen mit ihrem
+    TILDA-Wert bei context_crossing_label=None); die Standardwerte sind das Schema infravelo.
     """
     lengths = dict(zip(edge_group.index, segment_lengths(edge_group)))
     total = sum(lengths.values())
-    has_fuehr = "fuehr" in edge_group.columns
+    has_fuehr = context_column in edge_group.columns
     segment_is_crossing = crossing_mask(edge_group) if has_fuehr else pd.Series(False, index=edge_group.index)
-    for attr in SHARE_ATTRIBUTES:
+    for attr in share_attributes:
         if attr not in edge_group.columns:
             continue
         if total <= 0:
@@ -594,20 +638,20 @@ def add_shares(aggregated, edge_group):
         chosen = aggregated.get(attr)
         # Wie aggregate_breite_excluding_kreuzungsweg: Breiten von Kreuzungswegen zählen nicht, außer es gibt nur
         # Kreuzungswege (dann bleibt die Breite leer, bei einem einzelnen konvertierten Segment bleibt sie stehen)
-        crossing = (segment_is_crossing.copy() if attr in WITHOUT_CROSSINGS_ATTRIBUTES
+        crossing = (segment_is_crossing.copy() if attr in without_crossings_attributes
                     else pd.Series(False, index=edge_group.index))
         if crossing.all():
             crossing[:] = False
         entries = {}
         for idx, value, fuehr, fuehr_is_crossing in zip(
             edge_group.index, edge_group[attr],
-            edge_group["fuehr"] if has_fuehr else [None] * len(edge_group), segment_is_crossing,
+            edge_group[context_column] if has_fuehr else [None] * len(edge_group), segment_is_crossing,
         ):
             excluded = bool(pd.notna(value) and crossing[idx])
             entry = entries.setdefault((_share_label(attr, value), excluded), {"length": 0.0, "fuehr": []})
             entry["length"] += lengths[idx]
-            fuehr_label = CROSSING_LABEL if fuehr_is_crossing else fuehr
-            if attr != "fuehr" and pd.notna(fuehr) and fuehr_label not in entry["fuehr"]:
+            fuehr_label = context_crossing_label if fuehr_is_crossing and context_crossing_label else fuehr
+            if attr not in no_context_attributes and pd.notna(fuehr) and fuehr_label not in entry["fuehr"]:
                 entry["fuehr"] = sorted(entry["fuehr"] + [fuehr_label])
         parts = []
         chosen_label = _share_label(attr, chosen) if pd.notna(chosen) else None
@@ -743,7 +787,81 @@ def aggregate_edge_group(edge_group):
     return aggregated
 
 
-def aggregate_network(gdf):
+def aggregate_category(segments_group):
+    """
+    `category` im Schema tilda, wie `fuehr` (aggregate_fuehr_by_longest_section): der Wert mit der größten Länge,
+    `crossing` nur, wenn es nichts anderes gibt. Stücke ohne Weg zählen als eigener Wert, wie „Keine
+    Radinfrastruktur vorhanden“ in Berlin; überwiegen sie, bleibt `category` leer. Bei gleicher Länge gewinnt der
+    Wert, der zuerst vorkommt.
+    """
+    if "category" not in segments_group.columns:
+        return None
+    crossing = crossing_mask(segments_group)
+    pool = segments_group[~crossing] if (~crossing).any() else segments_group
+    lengths = {}
+    for value, length in zip(pool["category"], segment_lengths(pool)):
+        key = value if pd.notna(value) else None
+        lengths[key] = lengths.get(key, 0.0) + length
+    return max(lengths, key=lengths.get) if lengths else None
+
+
+def smallest_width(segments_group, column):
+    """Kleinster numerischer Wert der Spalte (m), sonst None."""
+    if column not in segments_group.columns:
+        return None
+    widths = pd.to_numeric(segments_group[column], errors='coerce').dropna()
+    return float(widths.min()) if len(widths) > 0 else None
+
+
+def aggregate_edge_group_tilda(edge_group):
+    """
+    Aggregiert alle Segmente einer Kante (gleiche element_nr und ri) im Schema tilda (Regeln: TILDA_* oben).
+    Gibt die Kante als dict zurück (Spalte → Wert). Fehlen die Hilfsspalten (Aufruf ohne process), werden sie
+    hier berechnet.
+    """
+    if CROSSING_COLUMN not in edge_group.columns:
+        edge_group = add_helper_columns(edge_group, "tilda")
+    aggregated = first_row(edge_group)
+    aggregated['category'] = aggregate_category(edge_group)
+    if len(edge_group) > 1:
+        all_lines = []
+        for geom in edge_group.geometry:
+            all_lines.extend(lines_from_geom(geom))
+        aggregated['geometry'] = linemerge(all_lines)
+        for attr in TILDA_LONGEST_SECTION_ATTRIBUTES:
+            aggregated[attr] = aggregate_by_longest_section(edge_group, attr)
+        for attr in [col for col in edge_group.columns if col.startswith('tilda_')]:
+            aggregated[attr] = aggregate_tilda_attributes(edge_group, attr)
+
+    # Ein Wert je Kante und Richtung (auch bei Einzelsegmenten), ohne Kreuzungen, außer es gibt nur Kreuzungen
+    non_crossings = edge_group[~crossing_mask(edge_group)]
+    without_crossings = non_crossings if len(non_crossings) > 0 else edge_group
+    aggregated['width'] = smallest_width(without_crossings, 'width')
+    aggregated['smoothness'] = longest_smoothness(without_crossings, 'smoothness')
+    aggregated['maxspeed'] = highest_maxspeed(without_crossings, 'maxspeed')
+
+    aggregated = add_shares(
+        aggregated, edge_group, share_attributes=TILDA_SHARE_ATTRIBUTES,
+        without_crossings_attributes=TILDA_WITHOUT_CROSSINGS_ATTRIBUTES, context_column="category",
+        context_crossing_label=None, no_context_attributes=("category",),
+    )
+    aggregated['Länge'] = int(round(calculate_segment_length(aggregated['geometry'])))
+    tilda_id_value = str(aggregated.get('tilda_id') or '')
+    if tilda_id_value and tilda_id_value.lower() not in ['none', 'nan']:
+        aggregated['tilda_link'] = generate_aggregation_tilda_link(tilda_id_value, aggregated['geometry'])
+    aggregated['tilda_link_mapillary'] = generate_tilda_mapillary_link(aggregated, aggregated['geometry'])
+    return aggregated
+
+
+def detect_schema(gdf):
+    """
+    Schema der Eingabe für --schema auto: tilda, wenn das Matching kein `fuehr`, aber `routing_category`
+    geschrieben hat (schema = "tilda" in der Rust-Konfiguration), sonst infravelo.
+    """
+    return "tilda" if "fuehr" not in gdf.columns and "routing_category" in gdf.columns else "infravelo"
+
+
+def aggregate_network(gdf, aggregate_edge=aggregate_edge_group):
     """
     Aggregiert das gesamte Netzwerk nach element_nr und Richtung (ri).
     Jede Kombination aus element_nr und ri wird zu einer finalen Kante zusammengeführt.
@@ -771,7 +889,7 @@ def aggregate_network(gdf):
 
     for idx, (group_key, edge_group) in enumerate(grouped, 1):
         # Aggregiere die Segmente der aktuellen Kante mit gleicher Richtung
-        aggregated_edge = aggregate_edge_group(edge_group)
+        aggregated_edge = aggregate_edge(edge_group)
         aggregated_edges.append(aggregated_edge)
 
         # Erweiterte Logging-Info bei Richtungsgruppierung
@@ -912,7 +1030,7 @@ def add_afid_column(gdf):
     return gdf
 
 
-def reorder_aggregated_columns(gdf):
+def reorder_aggregated_columns(gdf, column_order=AGGREGATED_COLUMN_ORDER):
     """
     Ordnet die Spalten gemäß der definierten Reihenfolge für aggregierte Daten.
     
@@ -927,7 +1045,7 @@ def reorder_aggregated_columns(gdf):
     
     # Bestimme verfügbare Spalten in der gewünschten Reihenfolge (ohne geometry)
     available_columns = []
-    for col in AGGREGATED_COLUMN_ORDER:
+    for col in column_order:
         if col in gdf.columns and col != 'geometry':
             available_columns.append(col)
     
@@ -991,7 +1109,7 @@ def open_changes_log(output_file):
     return log_path, handler, counter
 
 
-def process(input_path, output_path, crs, clip_region=None, data_dir="./data", assign_districts=True):
+def process(input_path, output_path, crs, clip_region=None, data_dir="./data", assign_districts=True, schema="auto"):
     """
     Hauptfunktion: Lädt angereicherte Netzwerkdaten und führt finale Aggregation durch.
     
@@ -1002,6 +1120,7 @@ def process(input_path, output_path, crs, clip_region=None, data_dir="./data", a
         clip_region: Regionale Beschränkung ('neukoelln', 'norden', 'sueden')
         data_dir: Verzeichnis mit den Eingabedateien
         assign_districts: Ob Bezirksnummern zugewiesen werden sollen
+        schema: infravelo, tilda oder auto (aus der Eingabe, siehe detect_schema)
     """
     # Logging konfigurieren
     logging.basicConfig(
@@ -1019,13 +1138,25 @@ def process(input_path, output_path, crs, clip_region=None, data_dir="./data", a
     gdf = read(input_path).to_crs(crs)
     
     logging.info(f"Eingangsdaten: {len(gdf)} Segmente geladen")
-    
-    # ---------- Führungstypen vereinheitlichen vor Aggregation -------------
-    logging.info("Vereinheitliche Radfahrstreifen-Typen vor Aggregation...")
-    gdf = normalize_radfahrstreifen_types(gdf)
-    
-    logging.info("Vereinheitliche Mischverkehr-Typen vor Aggregation...")
-    gdf = normalize_mischverkehr_types(gdf)
+
+    if schema == "auto":
+        schema = detect_schema(gdf)
+    logging.info(f"Schema: {schema}")
+    tilda = schema == "tilda"
+
+    if tilda:
+        # Attribute mit Regel ohne Präfix, wie in TILDA (routing_category -> category, tilda_width -> width)
+        clash = [a for a, src in TILDA_SOURCE_COLUMNS.items() if a in gdf.columns and src in gdf.columns]
+        if clash:
+            raise SystemExit(f"Abbruch: Eingabe hat {clash} schon ohne Präfix neben {TILDA_SOURCE_COLUMNS}")
+        gdf = gdf.rename(columns={src: a for a, src in TILDA_SOURCE_COLUMNS.items()})
+    else:
+        # ---------- Führungstypen vereinheitlichen vor Aggregation -------------
+        logging.info("Vereinheitliche Radfahrstreifen-Typen vor Aggregation...")
+        gdf = normalize_radfahrstreifen_types(gdf)
+
+        logging.info("Vereinheitliche Mischverkehr-Typen vor Aggregation...")
+        gdf = normalize_mischverkehr_types(gdf)
     
     # Optional: Auf Gebiet zuschneiden
     if clip_region:
@@ -1046,19 +1177,21 @@ def process(input_path, output_path, crs, clip_region=None, data_dir="./data", a
     else:
         logging.info(f"Richtungsattribut 'ri' gefunden. Verfügbare Richtungen: {sorted(gdf['ri'].dropna().unique())}")
 
-    output_file = regional_output_file(output_path.split(":")[0], clip_region)
-    changes_log_path, changes_handler, changes_counter = open_changes_log(output_file)
-
     # ---------- Aggregation durchführen ------------------------------------
     logging.info("Starte finale Aggregation...")
-    gdf = add_helper_columns(gdf)
-    try:
-        result_gdf = aggregate_network(gdf)
-    finally:
-        CHANGES_LOGGER.removeHandler(changes_handler)
-        changes_handler.close()
+    gdf = add_helper_columns(gdf, schema)
+    if tilda:
+        result_gdf = aggregate_network(gdf, aggregate_edge_group_tilda)
+    else:
+        output_file = regional_output_file(output_path.split(":")[0], clip_region)
+        changes_log_path, changes_handler, changes_counter = open_changes_log(output_file)
+        try:
+            result_gdf = aggregate_network(gdf)
+        finally:
+            CHANGES_LOGGER.removeHandler(changes_handler)
+            changes_handler.close()
+        logging.info(f"Signifikante Änderungen in {changes_counter.count} Kanten → {changes_log_path}")
     result_gdf = result_gdf.drop(columns=[c for c in HELPER_COLUMNS if c in result_gdf.columns])
-    logging.info(f"Signifikante Änderungen in {changes_counter.count} Kanten → {changes_log_path}")
 
     # ---------- Bezirkszuweisung durchführen -------------------------------
     if assign_districts:
@@ -1075,11 +1208,13 @@ def process(input_path, output_path, crs, clip_region=None, data_dir="./data", a
     
     # ---------- Spalten ordnen ----------------------------------------------
     logging.info("Ordne Spalten für finale Ausgabe...")
-    result_gdf = reorder_aggregated_columns(result_gdf)
+    result_gdf = reorder_aggregated_columns(result_gdf, TILDA_COLUMN_ORDER if tilda else AGGREGATED_COLUMN_ORDER)
 
     # ---------- NULL-Werte für "Keine Radinfrastruktur vorhanden" setzen ---
-    logging.info("Setze alle relevanten Attribute auf NULL bei 'Keine Radinfrastruktur vorhanden'...")
-    if 'fuehr' in result_gdf.columns:
+    if tilda:
+        pass  # Ohne zugeordneten TILDA-Weg sind die Attribute schon leer
+    elif 'fuehr' in result_gdf.columns:
+        logging.info("Setze alle relevanten Attribute auf NULL bei 'Keine Radinfrastruktur vorhanden'...")
         keine_radinfra_mask = result_gdf['fuehr'] == 'Keine Radinfrastruktur vorhanden'
         keine_radinfra_count = keine_radinfra_mask.sum()
         
@@ -1099,7 +1234,7 @@ def process(input_path, output_path, crs, clip_region=None, data_dir="./data", a
         else:
             logging.info("  Keine Features mit 'Keine Radinfrastruktur vorhanden' gefunden")
     else:
-        logging.warning("  Attribut 'fuehr' nicht gefunden - überspringe NULL-Setzung")
+        logging.warning("Attribut 'fuehr' nicht gefunden - überspringe NULL-Setzung bei 'Keine Radinfrastruktur vorhanden'")
 
     # ---------- Ergebnis speichern ------------------------------------------
     p, *layer = output_path.split(":")
@@ -1163,6 +1298,9 @@ if __name__ == "__main__":
                     help="Pfad zum Datenverzeichnis (default: ./data)")
     ap.add_argument("--no-districts", action="store_true",
                     help="Überspringe Bezirkszuweisung (optional)")
+    ap.add_argument("--schema", choices=("auto",) + SCHEMAS, default="auto",
+                    help="Attribute von Datensatz C: infravelo (Berlin) oder tilda (Namen und Werte wie in TILDA). "
+                         "Standard auto: infravelo, wenn die Eingabe `fuehr` hat (Map-Matching mit schema in [netze.*])")
     args = ap.parse_args()
     
     # Automatische Anpassung des Input-Pfads für regionale Clipping
@@ -1171,4 +1309,4 @@ if __name__ == "__main__":
         logging.info(f"Automatische Eingabedatei-Anpassung für {args.clip}: {args.input}")
 
     # Hauptfunktion aufrufen
-    process(args.input, args.output, args.crs, args.clip, args.data_dir, not args.no_districts)
+    process(args.input, args.output, args.crs, args.clip, args.data_dir, not args.no_districts, args.schema)

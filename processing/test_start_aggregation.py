@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Self-test für start_aggregation.py, Schema tilda (synthetische Kanten, keine Dateien).
+
+    .venv/bin/python processing/test_start_aggregation.py
+"""
+
+import sys
+import unittest
+from pathlib import Path
+
+import geopandas as gpd
+from shapely.geometry import LineString
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import start_aggregation as agg  # noqa: E402
+
+
+def segments(rows):
+    """Teilsegmente einer Kante (element_nr 1, ri 0) hintereinander auf der x-Achse, je Zeile (Länge, Attribute)."""
+    x = 0.0
+    records, geoms = [], []
+    for length, attrs in rows:
+        records.append({"element_nr": "1", "ri": 0, **attrs})
+        geoms.append(LineString([(x, 0), (x + length, 0)]))
+        x += length
+    return gpd.GeoDataFrame(records, geometry=geoms, crs=25833)
+
+
+def aggregate(rows):
+    """Aggregiert die Segmente wie process() im Schema tilda."""
+    gdf = segments(rows).rename(columns={src: a for a, src in agg.TILDA_SOURCE_COLUMNS.items()})
+    gdf = agg.add_helper_columns(gdf, "tilda")
+    return agg.aggregate_edge_group_tilda(gdf)
+
+
+class TildaSchemaTest(unittest.TestCase):
+    def test_detect_schema(self):
+        self.assertEqual(agg.detect_schema(segments([(10, {"fuehr": "Radweg"})])), "infravelo")
+        self.assertEqual(agg.detect_schema(segments([(10, {"routing_category": "cycleway_adjoining"})])), "tilda")
+        # Ohne fuehr und ohne routing_category bleibt es beim bisherigen Verhalten
+        self.assertEqual(agg.detect_schema(segments([(10, {"tilda_id": "way/1"})])), "infravelo")
+
+    def test_rules_skip_crossings_and_write_shares(self):
+        edge = aggregate([
+            (60, {"routing_category": "cycleway_adjoining", "tilda_width": "2.0", "tilda_surface": "asphalt",
+                  "tilda_maxspeed": "50", "tilda_id": "way/1"}),
+            (30, {"routing_category": "cycleway_adjoining", "tilda_width": "1.5", "tilda_surface": "paving_stones",
+                  "tilda_maxspeed": "30", "tilda_id": "way/2"}),
+            # Kreuzung: zählt nicht für category, width und maxspeed, aber für surface
+            (100, {"routing_category": "crossing", "tilda_width": "0.8", "tilda_surface": "paving_stones",
+                   "tilda_maxspeed": "60", "tilda_id": "way/3"}),
+        ])
+        self.assertEqual(edge["category"], "cycleway_adjoining")
+        self.assertEqual(edge["width"], 1.5)
+        self.assertEqual(edge["maxspeed"], 50)
+        self.assertEqual(edge["surface"], "paving_stones")
+        self.assertEqual(edge["tilda_id"], "way/1;way/2;way/3")
+        self.assertEqual(edge["Länge"], 190)
+        self.assertEqual(edge["category_anteile"], "47 % cycleway_adjoining; 53 % crossing")
+        self.assertEqual(
+            edge["width_anteile"],
+            "16 % 1,50 m (cycleway_adjoining); 53 % 0,80 m (nicht gewertet, da Kreuzungsbereich); "
+            "32 % 2,00 m (cycleway_adjoining)",
+        )
+        self.assertEqual(
+            edge["surface_anteile"],
+            "68 % paving_stones (crossing / cycleway_adjoining); 32 % asphalt (cycleway_adjoining)",
+        )
+
+    def test_category_like_fuehr(self):
+        # Straße überwiegt: Mischverkehr, wie „Mischverkehr mit motorisiertem Verkehr“ in Berlin
+        edge = aggregate([
+            (80, {"routing_category": "mixedTrafficMotor", "tilda_road": "residential", "tilda_width": "6.0"}),
+            (20, {"routing_category": "cyclewayOnHighway_advisory", "tilda_road": "secondary", "tilda_width": "1.2"}),
+        ])
+        self.assertEqual(edge["category"], "mixedTrafficMotor")
+        self.assertEqual(edge["road"], "residential")
+        self.assertEqual(edge["category_anteile"], "80 % mixedTrafficMotor; 20 % cyclewayOnHighway_advisory")
+        self.assertEqual(edge["width_anteile"], "20 % 1,20 m (cyclewayOnHighway_advisory); 80 % 6,00 m (mixedTrafficMotor)")
+        # Kreuzung zählt nur, wenn es nichts anderes gibt
+        edge = aggregate([
+            (20, {"routing_category": "mixedTrafficFoot"}),
+            (80, {"routing_category": "crossing"}),
+        ])
+        self.assertEqual(edge["category"], "mixedTrafficFoot")
+        edge = aggregate([(10, {"routing_category": "crossing"}), (5, {"routing_category": "crossing"})])
+        self.assertEqual(edge["category"], "crossing")
+
+    def test_missing_ways_count_like_keine_radinfrastruktur(self):
+        edge = aggregate([
+            (90, {"routing_category": None}),
+            (10, {"routing_category": "mixedTrafficFoot", "tilda_road": "footway"}),
+        ])
+        self.assertIsNone(edge["category"])
+        self.assertEqual(edge["category_anteile"], "90 % ohne Wert; 10 % mixedTrafficFoot")
+        edge = aggregate([
+            (40, {"routing_category": None}),
+            (60, {"routing_category": "mixedTrafficFoot", "tilda_road": "footway"}),
+        ])
+        self.assertEqual(edge["category"], "mixedTrafficFoot")
+
+    def test_aggregation_without_helper_columns(self):
+        gdf = segments([(10, {"routing_category": "crossing"}), (5, {"routing_category": "cycleway_adjoining"})])
+        gdf = gdf.rename(columns={src: a for a, src in agg.TILDA_SOURCE_COLUMNS.items()})
+        self.assertEqual(agg.aggregate_edge_group_tilda(gdf)["category"], "cycleway_adjoining")
+
+    def test_segment_without_way_stays_empty(self):
+        edge = aggregate([(10, {"routing_category": None, "tilda_width": None, "tilda_id": None})])
+        self.assertIsNone(edge["category"])
+        self.assertIsNone(edge["width"])
+        self.assertEqual(edge["category_anteile"], "100 % ohne Wert")
+        self.assertNotIn("tilda_link", edge)
+
+
+if __name__ == "__main__":
+    unittest.main()
