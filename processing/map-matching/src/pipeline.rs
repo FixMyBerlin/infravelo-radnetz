@@ -431,9 +431,12 @@ pub fn read_intervals_pg(p: &Prepared, cfg: &Config) -> Result<Vec<Interval>> {
     Ok(out)
 }
 
+/// `fuehr` des Gewinners aus dem internen Feld (steht auch im Schema tilda, wo `fuehr` nicht übertragen wird).
 fn fuehr_of(p: &Prepared, cfg: &Config, s: &OutSegment) -> String {
     s.winner
-        .and_then(|w| p.ways[w as usize].attr(&p.schema, "fuehr").map(str::to_string))
+        .map(|w| p.ways[w as usize].fuehr.as_str())
+        .filter(|f| !f.is_empty())
+        .map(str::to_string)
         .unwrap_or_else(|| cfg.assemble.no_infra_fuehr.clone())
 }
 

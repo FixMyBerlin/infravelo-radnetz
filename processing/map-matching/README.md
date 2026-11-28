@@ -69,6 +69,8 @@ Stand 2026-11-10 (Radvorrangnetz, ganz Berlin): gleiche Kanten-, Knoten- und Tra
 
 `--netz rvn|ren` wählt das Zielnetz aus `[netze.*]` in `config/default.toml`. Die Werte dort ersetzen die gleichnamigen in `[paths]` (Netz, TILDA-Routing, Ausgabeordner), `--set` wirkt danach. Ohne `--netz` gilt `[paths]`, also das Radvorrangnetz. `ren` schreibt nach `output/map-matching-ren/` und braucht `../process_radnetz.sh --netz ren` und `../scripts/prepare_tilda_routing.py --netz ren`.
 
+Ein Netz kann mit `schema = "<name>"` in `[netze.<netz>]` ein Ausgabeschema aus `[schemas.*]` wählen; dessen Werte ersetzen die gleichnamigen in `[assemble]` (`transfer_attributes`, `merge_attributes`). Ohne Angabe gilt `infravelo`, also `[assemble]` mit `fuehr`, `ofm`, `breite`, … (Berlin). `schema = "tilda"` schreibt die Attribute mit Namen und Werten wie in TILDA (`routing_category` als Gegenstück zu `fuehr`, `tilda_width`, `tilda_surface`, …), für Netze außerhalb Berlins. Matching und Auswahlregeln bleiben gleich: `[rules]` prüft auf `fuehr`, deshalb übersetzt `../scripts/prepare_tilda_routing.py` für jedes Netz ins Infravelo-Schema; `fuehr` ist dann nur Eingang der Regeln und steht nicht in der Ausgabe. `../start_aggregation.py` erkennt das Schema an der Ausgabe.
+
 Log-Level über `RUST_LOG` (z. B. `RUST_LOG=debug`). Logs landen zusätzlich in `output/map-matching/logs/`.
 
 Voraussetzungen: Rust ≥ 1.85, GDAL (getestet mit 3.13) und libclang für die GDAL-Bindings.

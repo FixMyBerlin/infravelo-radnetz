@@ -46,6 +46,8 @@ sueden = "data/Berlin_Gebiet_Süden.gpkg"
 # Radvorrangnetz: wie [paths]
 [netze.rvn]
 
+# Optional je Netz: `schema = "<name>"` wählt das Ausgabeschema aus [schemas.*] (Standard: infravelo).
+
 # REN+: alle Netzquellen gemeinsam (ren-network/output/ren_netz.gpkg),
 # TILDA-Routing ohne Zuschnitt auf den RVN-Puffer
 [netze.ren]
@@ -55,6 +57,32 @@ tilda = [
   { data_source = "bikelanes", path = "output/TILDA-routing-ren/TILDA Routing Bikelanes Translated.fgb" },
   { data_source = "streets", path = "output/TILDA-routing-ren/TILDA Routing Streets Translated.fgb" },
   { data_source = "paths", path = "output/TILDA-routing-ren/TILDA Routing Paths Translated.fgb" },
+]
+
+# -----------------------------------------------------------------------------
+# Ausgabeschema, gewählt mit `schema = "<name>"` in [netze.*]. Die Werte ersetzen die gleichnamigen in
+# [assemble]. Das Matching und die Auswahlregeln ([rules], prüfen auf `fuehr`) bleiben gleich: die Übersetzung
+# ins Infravelo-Schema (scripts/prepare_tilda_routing.py) läuft immer, sie ist der Eingang der Regeln.
+# Das Schema bestimmt nur, welche Attribute in die Ausgabe gehen; ../start_aggregation.py erkennt es an der
+# Ausgabe (mit `fuehr` infravelo, sonst tilda) und wendet die passenden Regeln für Datensatz C an.
+
+# Infravelo (Berlin): `fuehr`, `ofm`, `breite`, … aus der Leistungsbeschreibung, wie [assemble]
+[schemas.infravelo]
+
+# TILDA: Namen und Werte wie in TILDA, für Netze außerhalb Berlins. `routing_category` (Kategorie des Routings,
+# jede Kante hat eine) ist das Gegenstück zu `fuehr`; die übrigen aus bikelanes, roads und roadsPathClasses mit
+# Präfix `tilda_`. Datensatz C ohne Präfix: `category`, `width`, …
+[schemas.tilda]
+merge_attributes = [
+  "routing_category", "tilda_road", "tilda_oneway", "tilda_traffic_sign", "tilda_width", "tilda_surface",
+  "tilda_surface_color", "tilda_separation_left", "tilda_separation_right",
+]
+transfer_attributes = [
+  "tilda_id", "tilda_name", "routing_category", "tilda_road", "tilda_oneway", "tilda_traffic_sign",
+  "tilda_width", "tilda_width_source", "tilda_surface", "tilda_surface_color", "tilda_separation_left", "tilda_separation_right",
+  "tilda_smoothness", "tilda_smoothness_source", "tilda_maxspeed", "tilda_maxspeed_source", "tilda_maxspeed_conditional",
+  "tilda_mapillary", "tilda_mapillary_traffic_sign", "tilda_mapillary_backward", "tilda_mapillary_forward",
+  "routing_access_bicycle",
 ]
 
 # -----------------------------------------------------------------------------
