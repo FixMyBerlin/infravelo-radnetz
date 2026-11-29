@@ -608,9 +608,14 @@ def _share_label(attr, value):
     return str(value)
 
 
+# Ausprägungen unter diesem Anteil an der Länge fallen aus <attr>_anteile weg (bei Kanten bis rund 1,5 km
+# unter 15 m), außer es ist der Wert der Kante. Die Liste summiert dann nicht immer auf 100 %.
+MIN_SHARE = 0.01
+
+
 def _share_percent(share):
-    percent = round(share * 100)
-    return "<1 %" if percent == 0 else f"{percent} %"
+    # Ab 1 %; nur der Wert der Kante kann darunter liegen (z. B. die kleinste Breite) und zählt dann als 1 %
+    return f"{max(1, round(share * 100))} %"
 
 
 def add_shares(aggregated, edge_group, share_attributes=SHARE_ATTRIBUTES,
@@ -620,7 +625,8 @@ def add_shares(aggregated, edge_group, share_attributes=SHARE_ATTRIBUTES,
     Ergänzt je Attribut aus SHARE_ATTRIBUTES `<attr>_anteile`: je Ausprägung der Anteil an der Länge der Segmente,
     in Klammern die Führungsformen bzw. „nicht gewertet, da Kreuzungsbereich“ bei Kreuzungswegen, wo sie nicht zählen
     (WITHOUT_CROSSINGS_ATTRIBUTES).
-    Der Wert der Kante steht vorne, danach die übrigen Ausprägungen nach Anteil, z. B. für `breite`:
+    Der Wert der Kante steht vorne, danach die übrigen Ausprägungen nach Anteil; Ausprägungen unter MIN_SHARE (1 %)
+    entfallen, außer dem Wert der Kante. Z. B. für `breite`:
     „8 % 0,90 m (Radweg); 86 % 1,50 m (Radweg); 6 % 2,00 m (nicht gewertet, da Kreuzungsbereich)“.
     Die Parameter gelten für das Schema tilda (`category` statt `fuehr`, Kreuzungen mit ihrem
     TILDA-Wert bei context_crossing_label=None); die Standardwerte sind das Schema infravelo.
@@ -658,6 +664,8 @@ def add_shares(aggregated, edge_group, share_attributes=SHARE_ATTRIBUTES,
         for (label, excluded), entry in sorted(
             entries.items(), key=lambda item: (item[0] != (chosen_label, False), -item[1]["length"])
         ):
+            if entry["length"] / total < MIN_SHARE and (label, excluded) != (chosen_label, False):
+                continue
             details = [" / ".join(entry["fuehr"])] if entry["fuehr"] and not excluded else []
             if excluded:
                 details.append(f"nicht gewertet, da {CROSSING_LABEL}")

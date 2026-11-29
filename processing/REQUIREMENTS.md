@@ -181,6 +181,7 @@ Für `fuehr`, `verkehrsri`, `pflicht`, `breite`, `ofm`, `farbe`, `protek`, `tren
 
 - Jeder Eintrag: Anteil an der Länge der Abschnitte, die Ausprägung, in Klammern die Führungsform(en) der Abschnitte mit dieser Ausprägung (nicht bei `fuehr`) und ein Zusatz. Getrennt mit `; `. Kreuzungswege (beide Arten) heißen hier „Kreuzungsbereich“.
 - Reihenfolge: Der erste Eintrag ist der Wert der Kante, danach die übrigen Ausprägungen, größter Anteil zuerst. Ist das Feld der Kante leer, gibt es keinen solchen Eintrag, und alle stehen nach Anteil.
+- Kleinstwerte: Ausprägungen unter 1 % der Länge entfallen, außer dem Wert der Kante (der dann mit 1 % steht, z. B. eine kleinste Breite auf wenigen Metern). Die Einträge ergeben deshalb nicht immer 100 %.
 - Zusatz `nicht gewertet, da Kreuzungsbereich` (ohne Führungsform): Werte von Kreuzungswegen bei `breite`, `tilda_maxspeed` und `tilda_smoothness`, außer die Kante besteht nur aus Kreuzungswegen.
 
 Beispiel `breite_anteile` (Warschauer Straße, Hinrichtung): `8 % 0,90 m (Radweg); 86 % 1,50 m (Radweg); 6 % 2,00 m (nicht gewertet, da Kreuzungsbereich)`. Alle drei Breiten liegen an Radweg-Abschnitten; die kleinste, 0,90 m, gilt für die Kante, obwohl sie nur 8 % der Länge ausmacht.
