@@ -11,6 +11,9 @@ import pandas as pd
 from ..datasets import KP_ID
 from ..framework import Ergebnis, pruefung, verstoesse, zusammenfuegen
 
+# Felder, die leer sein dürfen und nicht in die NULL-Prüfung eingehen
+NULL_AUSGENOMMEN = ("Kommentar", "LSA_Konflikt")
+
 # Pflichtfelder, wenn KP_Nichtbetrachten = 0
 PFLICHTFELDER_BEI_BETRACHTUNG = [KP_ID, "Bezirksnummer", "KP_HVS", "LSA_KP", "Mar_RVF_KP",
                                  "Furt_rot", "Fl_Linksab", "vorgez_Fl", "RFS_Mitte"]
@@ -33,12 +36,13 @@ def pflichtfelder(ctx, ds):
 
 @pruefung("NULL", "Kein Feld NULL", datensaetze="K",
           regel="Kein Attribut ist NULL oder leer. Ist nichts zu erfassen, steht dort „keins“. "
-                "Geprüft werden alle Spalten der Abgabedatei. Detail = Feld.")
+                "Geprüft werden alle Spalten der Abgabedatei außer "
+                f"{', '.join(NULL_AUSGENOMMEN)}. Detail = Feld.")
 def keine_null_werte(ctx, ds):
     gdf = ctx.datensatz(ds)
     teile = []
     for feld in gdf.columns:
-        if feld in ("_key", gdf.geometry.name):
+        if feld in ("_key", gdf.geometry.name, *NULL_AUSGENOMMEN):
             continue
         werte = gdf[feld]
         maske = werte.isna()

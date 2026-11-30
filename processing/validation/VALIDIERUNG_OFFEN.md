@@ -21,7 +21,7 @@ Merkzettel für neue Prüfungen. Sie ergänzen die bestehenden Prüfungen in `ru
 | Nur Werte aus der Leistungsbeschreibung | B, C, K | Jedes Attribut darf nur die dort definierten Werte haben. Die Wertelisten kommen aus der Leistungsbeschreibung und werden als Konfigurationsdatei abgelegt, nicht im Code. |
 | Fahrradstraße höchstens 8 m breit | B, C | `fuehr` = Fahrradstraße und `breite` > 8 → Fehler. |
 | Keine Kreuzungswege | C | Weder „Kreuzungsweg" noch „Kreuzungsweg (Konvertiert)" in `fuehr`. |
-| Knotenpunkte ohne NULL | K | Kein Attribut darf NULL sein. Ist nichts zu erfassen, steht dort „keins". |
+| Knotenpunkte ohne NULL | K | Kein Attribut darf NULL sein. Ist nichts zu erfassen, steht dort „keins". Ausgenommen: `Kommentar`, `LSA_Konflikt`. |
 
 ### Koordinaten
 
