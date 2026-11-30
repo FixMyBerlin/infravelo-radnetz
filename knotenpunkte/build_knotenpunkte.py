@@ -95,7 +95,7 @@ FINAL_COLUMNS = [
     NODE_ID,
     "okstra_id",
     "Bezirksnummer",
-    "ist_radvorrangnetz",
+    "radverkehrsnetz",
     "KP_HVS",
     "LSA_KP",
     "LSA_Konflikt",
@@ -148,7 +148,7 @@ def edges_by_node(network):
 
 
 def network_attributes(ends):
-    """ist_radvorrangnetz, KP_HVS, netz_quellen und anzahl_kanten je Knoten."""
+    """radverkehrsnetz, KP_HVS, netz_quellen und anzahl_kanten je Knoten."""
     grouped = ends.groupby("node_id")
 
     def best_rvn(values):
@@ -158,7 +158,7 @@ def network_attributes(ends):
         return ";".join(sorted({s for value in values.dropna() for s in value.split(";")}))
 
     return pd.DataFrame({
-        "ist_radvorrangnetz": grouped["radverkehrsnetz"].agg(best_rvn),
+        "radverkehrsnetz": grouped["radverkehrsnetz"].agg(best_rvn),
         "KP_HVS": grouped["hauptverkehrsstrasse"].agg(lambda v: bool((v == "ja").any())),
         "netz_quellen": grouped["netz_quellen"].agg(sources),
         "anzahl_kanten": grouped.size(),
@@ -290,7 +290,7 @@ def virtual_nodes(network):
     for _, row in virtual[off_network].iterrows():
         note(f"Virtueller Knoten ohne REN+-Kante im Umkreis von {VIRTUAL_EDGE_TOLERANCE_M:.0f} m",
              row[NODE_ID], geometry=row.geometry)
-    virtual["ist_radvorrangnetz"] = virtual["ist_radvorrangnetz"].fillna(ren.RVN_KEIN)
+    virtual["radverkehrsnetz"] = virtual["radverkehrsnetz"].fillna(ren.RVN_KEIN)
     virtual["KP_HVS"] = virtual["KP_HVS"].fillna(False).astype(bool)
     virtual["netz_quellen"] = virtual["netz_quellen"].fillna("")
     virtual["anzahl_kanten"] = virtual["anzahl_kanten"].fillna(0).astype(int)
@@ -497,7 +497,7 @@ def write_outputs(nodes):
 
 def log_summary(nodes):
     logging.info(f"Knoten gesamt: {len(nodes)}")
-    for column in ["bearbeitet_2025", "ist_radvorrangnetz", "KP_HVS", "LSA_KP", "LSA_Konflikt",
+    for column in ["bearbeitet_2025", "radverkehrsnetz", "KP_HVS", "LSA_KP", "LSA_Konflikt",
                    "ist_virtuell", "Bezirksnummer"]:
         logging.info(f"{column}: {nodes[column].value_counts(dropna=False).sort_index().to_dict()}")
     logging.info(f"Zu bewerten (bearbeitet_2025 = nein): {(nodes['bearbeitet_2025'] == 'nein').sum()}")
