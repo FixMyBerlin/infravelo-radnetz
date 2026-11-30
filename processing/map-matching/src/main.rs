@@ -70,7 +70,7 @@ enum Cmd {
         /// Referenzdatei (Standard: paths.reference bzw. paths.reference_secondary)
         #[arg(long)]
         reference: Option<PathBuf>,
-        /// Gegen die aggregierte Referenz (hinrichtung/gegenrichtung) vergleichen
+        /// Gegen die aggregierte Referenz (Datensatz C) vergleichen
         #[arg(long)]
         secondary: bool,
     },

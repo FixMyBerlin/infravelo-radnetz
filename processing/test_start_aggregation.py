@@ -1,20 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Self-test für start_aggregation.py, Schema tilda und Netzklasse (synthetische Kanten, keine Dateien).
+Self-test für start_aggregation.py, Schema tilda und Netzklasse (synthetische Kanten; nur der Ausgabetest schreibt
+in ein temporäres Verzeichnis).
 
     .venv/bin/python processing/test_start_aggregation.py
 """
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 import geopandas as gpd
+import pyogrio
 from shapely.geometry import LineString
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import start_aggregation as agg  # noqa: E402
+from helpers.datensatz_c import read_datensatz_c  # noqa: E402
 
 
 def segments(rows):
@@ -169,6 +173,36 @@ class RadverkehrsnetzTest(unittest.TestCase):
         edge = aggregate([(30, {"routing_category": "cycleway", "radverkehrsnetz": "Radvorrangnetz"}),
                           (70, {"routing_category": "cycleway", "radverkehrsnetz": "Radergänzungsnetz"})])
         self.assertEqual(edge["radverkehrsnetz"], "Radergänzungsnetz")
+
+
+class AusgabeTest(unittest.TestCase):
+    """Datensatz C hat wie B einen Layer mit beiden Richtungen; alte Dateien mit zwei Layern bleiben lesbar."""
+
+    def edges(self):
+        gdf = gpd.GeoDataFrame(
+            {"element_nr": ["1", "1", "2"], "ri": [0, 1, 0]},
+            geometry=[LineString([(0, 0), (10, 0)]), LineString([(10, 0), (0, 0)]), LineString([(0, 5), (8, 5)])],
+            crs=25833)
+        return agg.add_afid_column(gdf)
+
+    def test_one_layer_with_both_directions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = f"{tmp}/aggregated_rvn_final.gpkg"
+            # Eine alte Datei mit zwei Layern wird ganz ersetzt
+            self.edges().to_file(path, layer="hinrichtung", driver="GPKG")
+            agg.write_output(self.edges(), path)
+            self.assertEqual(list(pyogrio.list_layers(path)[:, 0]), ["aggregated_rvn_final"])
+            gdf = gpd.read_file(path)
+            self.assertEqual(sorted(gdf["ri"]), [0, 0, 1])
+            self.assertEqual(list(gdf["afid"]), [1, 2, 3])
+
+    def test_read_old_two_layer_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = f"{tmp}/alt.gpkg"
+            edges = self.edges()
+            edges[edges["ri"] == 0].to_file(path, layer="hinrichtung", driver="GPKG")
+            edges[edges["ri"] == 1].to_file(path, layer="gegenrichtung", driver="GPKG", mode="a")
+            self.assertEqual(sorted(read_datensatz_c(path)["ri"]), [0, 0, 1])
 
 
 if __name__ == "__main__":

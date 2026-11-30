@@ -8,7 +8,7 @@
 # Aufruf: MATCHING_PG=... PGPASSWORD=... graph-interface/bikegraph/routing/routing_qa.sh [psql-Optionen für abschnitte.sh]
 # Umgebung:
 #   MATCHING_PG    libpq-Verbindung (z. B. "host=127.0.0.1 port=5433 dbname=postgres user=postgres"), Passwort aus PGPASSWORD
-#   V7_C           Datensatz C von v7 (aggregated.gpkg mit den Ebenen hinrichtung und gegenrichtung), Standard
+#   V7_C           Datensatz C von v7 (aggregated.gpkg; v7 noch mit den Ebenen hinrichtung und gegenrichtung), Standard
 #                  processing/output/mm-datensatz-c-a/post/aggregated.gpkg; fehlt die Datei, bleibt eine schon geladene
 #                  Tabelle bikegraph.c_v7, sonst entfällt der Vergleich
 #   BASE_C         Baseline (Datensatz C, z. B. processing/output/post-baseline/aggregated.gpkg), wahlweise -> bikegraph.c_base
@@ -43,9 +43,13 @@ for paar in bikegraph.edges:graph.sh bikegraph.osm_ways:graph.sh bikegraph.input
     fi
 done
 [ "$fehlt" = 0 ] || exit 1
-lade_c() {  # Datensatz C (Ebenen hinrichtung, gegenrichtung) -> Tabelle
-    ogr2ogr -f PostgreSQL "PG:$MATCHING_PG" "$1" hinrichtung -nln "$2" -lco GEOMETRY_NAME=geom -nlt MULTILINESTRING -t_srs EPSG:25833 -overwrite
-    ogr2ogr -f PostgreSQL "PG:$MATCHING_PG" "$1" gegenrichtung -nln "$2" -nlt MULTILINESTRING -t_srs EPSG:25833 -append
+# Datensatz C (eine Ebene mit beiden Richtungen; ältere Dateien: hinrichtung, gegenrichtung) -> Tabelle, alle Ebenen
+lade_c() {
+    local mode=(-overwrite -lco GEOMETRY_NAME=geom)
+    while IFS= read -r layer; do
+        ogr2ogr -f PostgreSQL "PG:$MATCHING_PG" "$1" "$layer" -nln "$2" "${mode[@]}" -nlt MULTILINESTRING -t_srs EPSG:25833
+        mode=(-append)
+    done < <(ogrinfo -ro -q "$1" | sed -n 's/^[0-9]*: \(.*\) (.*)$/\1/p; s/^[0-9]*: \([^(]*\)$/\1/p')
 }
 if [ -f "$V7_C" ]; then lade_c "$V7_C" bikegraph.c_v7; echo "v7: $V7_C"; else echo "v7: $V7_C fehlt, Vergleich mit vorhandener bikegraph.c_v7 oder ohne"; fi
 if [ -n "${BASE_C:-}" ] && [ -f "$BASE_C" ]; then lade_c "$BASE_C" bikegraph.c_base; echo "Baseline: $BASE_C"; fi

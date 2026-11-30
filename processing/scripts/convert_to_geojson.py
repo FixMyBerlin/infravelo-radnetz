@@ -6,7 +6,7 @@ convert_to_geojson.py
 Konvertiert Geodateien (GeoPackage, FlatGeoBuf) in GeoJSON-Format.
 
 Dieses Skript kann verschiedene Eingabeformate verarbeiten:
-1. GeoPackage mit mehreren Layern: Lädt alle verfügbaren Layer und führt sie zusammen
+1. GeoPackage (Datensatz C, ein Layer; ältere Dateien mit hinrichtung/gegenrichtung werden zusammengeführt)
 2. FlatGeoBuf-Dateien: Lädt die Datei direkt und konvertiert sie
 3. Automatische Konvertierung der drei Standarddateien
 
@@ -65,6 +65,7 @@ import shutil
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from helpers.netz import DEFAULT_NETZ, MATCHING_DIR, add_netz_argument, datei_zusatz  # noqa: E402
 from helpers import radverkehrsnetz as rvn_klasse  # noqa: E402
+from helpers.datensatz_c import read_datensatz_c  # noqa: E402
 
 # Globale Konfiguration: Felder die entfernt werden sollen
 # Alle Spalten die mit diesen Präfixen beginnen werden aus dem Export ausgeschlossen
@@ -212,67 +213,15 @@ def load_flatgeobuf_data(input_path: str) -> gpd.GeoDataFrame:
 
 def load_geopackage_layers(input_path: str) -> gpd.GeoDataFrame:
     """
-    Lädt die beiden bekannten Layer aus einem GeoPackage und führt sie zusammen.
-    
-    Args:
-        input_path: Pfad zum GeoPackage
-        
-    Returns:
-        Kombiniertes GeoDataFrame
+    Lädt Datensatz C aus einem GeoPackage (ein Layer mit beiden Richtungen; ältere Dateien mit den Layern
+    hinrichtung/gegenrichtung werden zusammengeführt, helpers/datensatz_c.py), sortiert nach element_nr und ri.
     """
-    # Lade beide Layer aus dem GeoPackage
-    logging.info(f"Lade Layer 'hinrichtung' aus {input_path}")
-    hinrichtung_gdf = gpd.read_file(input_path, layer="hinrichtung")
-    
-    logging.info(f"Lade Layer 'gegenrichtung' aus {input_path}")
-    gegenrichtung_gdf = gpd.read_file(input_path, layer="gegenrichtung")
-    
-    # Überprüfe, ob beide Layer das gleiche Koordinatensystem haben
-    if hinrichtung_gdf.crs != gegenrichtung_gdf.crs:
-        logging.warning(
-            f"Koordinatensysteme der Layer sind unterschiedlich. "
-            f"Transformiere 'gegenrichtung' zu dem von 'hinrichtung'."
-        )
-        gegenrichtung_gdf = gegenrichtung_gdf.to_crs(hinrichtung_gdf.crs)
-    
-    # Überprüfe, ob beide Layer die gleichen Spalten haben
-    hinrichtung_cols = set(hinrichtung_gdf.columns)
-    gegenrichtung_cols = set(gegenrichtung_gdf.columns)
-    
-    if hinrichtung_cols != gegenrichtung_cols:
-        logging.warning(
-            f"Spalten der Layer sind nicht identisch. "
-            f"Hinrichtung: {hinrichtung_cols - gegenrichtung_cols}, "
-            f"Gegenrichtung: {gegenrichtung_cols - hinrichtung_cols}"
-        )
-        # Verwende die gemeinsamen Spalten
-        common_cols = hinrichtung_cols.intersection(gegenrichtung_cols)
-        hinrichtung_gdf = hinrichtung_gdf[list(common_cols)]
-        gegenrichtung_gdf = gegenrichtung_gdf[list(common_cols)]
-        logging.info(f"Verwende {len(common_cols)} gemeinsame Spalten")
-    
-    # Füge beide GeoDataFrames zusammen
-    logging.info("Führe beide Layer zusammen...")
-    combined_gdf = pd.concat([hinrichtung_gdf, gegenrichtung_gdf], 
-                            ignore_index=True)
-    
-    # Stelle sicher, dass es ein GeoDataFrame bleibt
-    combined_gdf = gpd.GeoDataFrame(combined_gdf, 
-                                   geometry='geometry', 
-                                   crs=hinrichtung_gdf.crs)
-    
-    # Sortiere nach element_nr und ri für bessere Übersicht
-    if 'element_nr' in combined_gdf.columns and 'ri' in combined_gdf.columns:
-        combined_gdf = combined_gdf.sort_values(['element_nr', 'ri'])
-        logging.info("Daten nach element_nr und ri sortiert")
-    
-    # Statistiken für GeoPackage ausgeben
-    logging.info(f"GeoPackage-Layer kombiniert:")
-    logging.info(f"  Hinrichtung (ri=0): {len(hinrichtung_gdf)} Features")
-    logging.info(f"  Gegenrichtung (ri=1): {len(gegenrichtung_gdf)} Features")
-    logging.info(f"  Gesamt: {len(combined_gdf)} Features")
-    
-    return combined_gdf
+    logging.info(f"Lade GeoPackage: {input_path}")
+    gdf = read_datensatz_c(input_path)
+    if 'element_nr' in gdf.columns and 'ri' in gdf.columns:
+        gdf = gdf.sort_values(['element_nr', 'ri'])
+    logging.info(f"GeoPackage geladen: {len(gdf)} Features")
+    return gdf
 
 
 def convert_to_geojson(input_path: str, output_path: str, netz: str = DEFAULT_NETZ):

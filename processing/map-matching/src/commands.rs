@@ -90,17 +90,14 @@ fn log_stats(s: &pipeline::RunStats) {
     }
 }
 
+/// Ebenen der Referenz: Datensatz C hat seit 2026-11 eine Ebene mit beiden Richtungen (leere Liste = erste Ebene),
+/// ältere aggregierte Referenzen die Ebenen hinrichtung/gegenrichtung.
 fn reference_layers(path: &Path, secondary: bool) -> Result<Vec<String>> {
-    if secondary {
-        let names = io::layer_names(path)?;
-        let wanted: Vec<String> = names.into_iter().filter(|n| n == "hinrichtung" || n == "gegenrichtung").collect();
-        if wanted.is_empty() {
-            bail!("{}: Ebenen hinrichtung/gegenrichtung fehlen", path.display());
-        }
-        Ok(wanted)
-    } else {
-        Ok(Vec::new())
+    if !secondary {
+        return Ok(Vec::new());
     }
+    let names = io::layer_names(path)?;
+    Ok(names.into_iter().filter(|n| n == "hinrichtung" || n == "gegenrichtung").collect())
 }
 
 /// Lädt die Referenz (primär oder sekundär) in linearer Referenz.

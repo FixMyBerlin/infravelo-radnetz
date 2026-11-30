@@ -53,7 +53,7 @@ OUT_DIR=output/mm-datensatz-c ./graph-interface/bikegraph/datensatz_c.sh   # Dat
      (Straße, Radstreifen, gefaltete Radwege) auf den gematchten RVN-Abschnitt projiziert → `bikegraph.intervals_dc`.
    - `assemble` (eigene Konfiguration: `default.toml` plus Vorrang konkreter Führungsformen vor „[TODO] Klärung
      notwendig“) → `network_enriched_hmm.fgb`; Konvertierung → `post/converted.fgb` (**Datensatz B**); Aggregation
-     (`aggregate_parallel.py`) → `post/aggregated.gpkg` (**Datensatz C**, Ebenen `hinrichtung`, `gegenrichtung`).
+     (`aggregate_parallel.py`) → `post/aggregated.gpkg` (**Datensatz C**, eine Ebene mit beiden Richtungen).
    - `compare_c.sh` + `sql/70_compare_c.sql`: Vergleich mit der Baseline je RVN-Kante und Richtung (nur die Richtungen,
      die das RVN vorsieht) → `vergleich_baseline.csv`, `bikegraph.c_faelle`.
    - `sql/106_datensatz_c_martin.sql`: Schema `datensatz_c` für Martin.

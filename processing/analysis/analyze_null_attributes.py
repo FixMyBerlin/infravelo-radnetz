@@ -11,6 +11,7 @@ import pandas as pd
 from pathlib import Path
 
 from pfade import Pfade, argumente
+from helpers.datensatz_c import read_datensatz_c
 
 # ANSI Farb-Codes
 ORANGE = '\033[38;5;214m'
@@ -33,21 +34,8 @@ def analyze_file(filepath, file_description):
     
     # Datei einlesen
     try:
-        if filepath.endswith('.gpkg'):
-            # GeoPackage kann mehrere Layer haben
-            # Versuche die bekannten Layer zu lesen
-            layers_to_try = ["hinrichtung", "gegenrichtung"]
-            
-            for layer in layers_to_try:
-                try:
-                    print(f"\n--- Layer: {layer} ---")
-                    gdf = gpd.read_file(filepath, layer=layer)
-                    analyze_gdf(gdf, ATTRIBUTES_TO_CHECK)
-                except Exception as layer_error:
-                    print(f"⚠️  Layer '{layer}' nicht gefunden oder Fehler: {layer_error}")
-        else:
-            gdf = gpd.read_file(filepath)
-            analyze_gdf(gdf, ATTRIBUTES_TO_CHECK)
+        gdf = read_datensatz_c(filepath) if filepath.endswith('.gpkg') else gpd.read_file(filepath)
+        analyze_gdf(gdf, ATTRIBUTES_TO_CHECK)
             
     except Exception as e:
         print(f"❌ Fehler beim Lesen der Datei: {e}\n")
@@ -109,7 +97,7 @@ def main():
     files_to_analyze = [
         (p.snapping_enriched, "Netz mit Attributen aus dem Matching (vor der Konvertierung)"),
         (p.datensatz_b, "Datensatz B, Radverkehrsanlagen (Input für Aggregation)"),
-        (p.datensatz_c, "Datensatz C, aggregiertes Netz (mehrere Layer)"),
+        (p.datensatz_c, "Datensatz C, aggregiertes Netz"),
     ]
     
     print("="*80)

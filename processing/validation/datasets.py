@@ -6,7 +6,7 @@ Die geprüften Datensätze, ihre Dateien und ihre stabilen Objektschlüssel.
 
 Kürzel (wie in VALIDIERUNG_OFFEN.md):
 - B  = snapping_converted_bikelanes (Radverkehrsanlagen je Kante, konvertiert)
-- C  = aggregated_rvn_final (aggregiert, Layer hinrichtung/gegenrichtung)
+- C  = aggregated_rvn_final (aggregiert, ein Layer; ältere Läufe mit Layern hinrichtung/gegenrichtung)
 - K  = Knotenpunkte, Abgabestand (knotenpunkte/output/knotenpunkte_abgabe.gpkg)
 - VK = Virtuelle Knotenpunkte, Ausgabe von Schritt 3 (netzanpassungen/output/virtuelle_knoten.gpkg)
 
@@ -34,6 +34,7 @@ REPO_DIR = PROCESSING_DIR.parent
 sys.path.insert(0, str(PROCESSING_DIR))
 sys.path.insert(0, str(REPO_DIR / "data"))
 from helpers.clipping import clip_to_region  # noqa: E402
+from helpers.datensatz_c import read_datensatz_c  # noqa: E402
 from helpers.globals import DEFAULT_CRS  # noqa: E402
 from helpers.netz import datei_zusatz  # noqa: E402
 from helpers import radverkehrsnetz as rvn_klasse  # noqa: E402
@@ -155,12 +156,7 @@ def _lade_b(ctx):
 
 def _lade_c(ctx):
     path = ctx.eingabe("C", ctx.output_dir / f"aggregated_rvn_final{datei_zusatz(QUELLNETZ, ctx.clip)}.gpkg")
-    teile = []
-    for layer in ["hinrichtung", "gegenrichtung"]:
-        g = gpd.read_file(path, layer=layer)
-        g["_layer"] = layer
-        teile.append(g)
-    gdf = _nur_rvn(ctx, gpd.GeoDataFrame(pd.concat(teile, ignore_index=True), crs=teile[0].crs))
+    gdf = _nur_rvn(ctx, read_datensatz_c(path))
     gdf["_key"] = stabile_schluessel(
         gdf, lambda g: g["element_nr"].astype(str) + " ri=" + g["ri"].astype(str))
     return gdf

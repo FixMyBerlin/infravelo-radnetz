@@ -6,7 +6,7 @@
 #   MATCHING_PG=… PGPASSWORD=… ./graph-interface/bikegraph/diff_geo.sh <a> <b> <name> [<ausgabe-ordner>]
 #
 #   <a>, <b>   Datensatz B oder C, jedes OGR-Format; .gz wird über /vsigzip gelesen. Alle Ebenen der Datei werden geladen
-#              (aggregated.gpkg: hinrichtung, gegenrichtung). Nötige Spalten: element_nr, ri, fuehr, pflicht, breite, ofm,
+#              (Datensatz C bis 2026-11: hinrichtung, gegenrichtung). Nötige Spalten: element_nr, ri, fuehr, pflicht, breite, ofm,
 #              farbe, protek, trennstreifen, nutz_beschr.
 #   <name>     a-z, 0-9, _; Tabellen diff.<name>_*, Dateien <name>.*
 #

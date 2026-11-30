@@ -29,9 +29,9 @@ INPUT:
 - data/Berlin Bezirke.gpkg (Berliner Bezirksgrenzen für Bezirkszuweisung)
 
 OUTPUT:
-- output/aggregated_rvn_final.gpkg (finale aggregierte Netzwerkdaten als GeoPackage)
-  - Layer "hinrichtung": Kanten mit ri=0 
-  - Layer "gegenrichtung": Kanten mit ri=1
+- output/aggregated_rvn_final.gpkg (finale aggregierte Netzwerkdaten als GeoPackage, ein Layer
+  `aggregated_rvn_final` mit beiden Richtungen, `ri` 0 = Hinrichtung, 1 = Gegenrichtung, wie Datensatz B;
+  bis 2026-11 zwei Layer `hinrichtung` und `gegenrichtung`)
 - output/logs/aggregated_rvn_final_signifikante_aenderungen.log (eine Zeile je Kante mit signifikanten Änderungen)
 
 SCHEMA (--schema, Standard auto):
@@ -1351,49 +1351,29 @@ def process(input_path, output_path, crs, clip_region=None, data_dir="./data", a
         logging.warning("Attribut 'fuehr' nicht gefunden - überspringe NULL-Setzung bei 'Keine Radinfrastruktur vorhanden'")
 
     # ---------- Ergebnis speichern ------------------------------------------
-    p, *layer = output_path.split(":")
-    layer = layer[0] if layer else "aggregated_edges"
-    
-    # Stelle sicher, dass das Ausgabeverzeichnis existiert
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    Path(p).unlink(missing_ok=True)
-    
-    # Füge Suffix für regionale Dateien hinzu
-    p = regional_output_file(p, clip_region)
+    write_output(result_gdf, output_path, clip_region)
 
-    # Nach Richtung filtern und in separate Layer schreiben, falls ri-Attribut vorhanden
+
+def write_output(result_gdf, output_path, clip_region=None):
+    """
+    Schreibt Datensatz C in eine Datei mit genau einem Layer, wie Datensatz B: beide Richtungen zusammen, `ri`
+    unterscheidet sie (bis 2026-11 zwei Layer `hinrichtung` und `gegenrichtung`). Der Layer heißt wie die Datei
+    ohne Endung, außer `output_path` nennt ihn (Pfad:Layer). Treiber nach Endung: .fgb FlatGeoBuf, sonst GeoPackage.
+    """
+    p, *layer = output_path.split(":")
+    p = regional_output_file(p, clip_region)
+    layer = layer[0] if layer else Path(p).stem
+    driver = "FlatGeoBuf" if p.endswith(".fgb") else "GPKG"
+
+    # Datei ganz ersetzen, sonst blieben in einem GeoPackage alte Layer stehen
+    os.makedirs(os.path.dirname(p) or ".", exist_ok=True)
+    Path(p).unlink(missing_ok=True)
+    result_gdf.to_file(p, layer=layer, driver=driver)
+    print(f"✔  {len(result_gdf)} finale Kanten → {p}:{layer}")
+
     if 'ri' in result_gdf.columns:
-        # Konvertiere zu GeoPackage für Multi-Layer-Support
-        p_gpkg = p.replace('.fgb', '.gpkg') if p.endswith('.fgb') else p
-        if not p_gpkg.endswith('.gpkg'):
-            p_gpkg = f"{p_gpkg}.gpkg"
-        
-        # Filtere nach Richtungen und ordne Spalten für jeden Layer separat
-        ri_0_gdf = result_gdf[result_gdf['ri'] == 0].copy()
-        ri_1_gdf = result_gdf[result_gdf['ri'] == 1].copy()
-        
-        # Schreibe Hinrichtung (ri=0) mit separater FID-Nummerierung
-        if len(ri_0_gdf) > 0:
-            ri_0_gdf['afid'] = range(1, len(ri_0_gdf) + 1)  # Separate AFID-Nummerierung für Layer
-            ri_0_gdf.to_file(p_gpkg, layer="hinrichtung", driver="GPKG")
-            logging.info(f"✔  {len(ri_0_gdf)} Kanten Hinrichtung (ri=0) → {p_gpkg}:hinrichtung")
-        
-        # Schreibe Gegenrichtung (ri=1) mit separater FID-Nummerierung
-        if len(ri_1_gdf) > 0:
-            ri_1_gdf['afid'] = range(1, len(ri_1_gdf) + 1)  # Separate AFID-Nummerierung für Layer
-            ri_1_gdf.to_file(p_gpkg, layer="gegenrichtung", driver="GPKG", mode='a')
-            logging.info(f"✔  {len(ri_1_gdf)} Kanten Gegenrichtung (ri=1) → {p_gpkg}:gegenrichtung")
-        
-        print(f"✔  {len(result_gdf)} finale Kanten → {p_gpkg} (2 Layer: hinrichtung, gegenrichtung)")
-        
-        # Statistiken ausgeben
         ri_counts = result_gdf['ri'].value_counts()
         logging.info(f"Richtungsverteilung: ri=0 (Hinrichtung): {ri_counts.get(0, 0)}, ri=1 (Gegenrichtung): {ri_counts.get(1, 0)}")
-        
-    else:
-        # Fallback: Speichere wie bisher als FlatGeoBuf
-        result_gdf.to_file(p, layer=layer, driver="FlatGeoBuf")
-        print(f"✔  {len(result_gdf)} finale Kanten → {p}:{layer}")
 
 
 # ------------------------------------------------------------- CLI Wrapper --
@@ -1403,7 +1383,8 @@ if __name__ == "__main__":
     ap.add_argument("--input", default="./output/snapping_converted_bikelanes.fgb", 
                     help="Konvertierte Radverkehrsanlagen (Pfad[:Layer]) - Default: ./output/snapping_converted_bikelanes.fgb")
     ap.add_argument("--output", default="./output/aggregated_rvn_final.gpkg", 
-                    help="Finale aggregierte Daten (Pfad[:Layer]) - Default: ./output/aggregated_rvn_final.fgb. Bei ri-Attribut wird GPKG mit 3 Layern erstellt: hinrichtung (ri=0), gegenrichtung (ri=1)")
+                    help="Finale aggregierte Daten (Pfad[:Layer]), ein Layer mit beiden Richtungen (ri) - Default: "
+                         "./output/aggregated_rvn_final.gpkg, Layer wie die Datei. Endung .fgb schreibt FlatGeoBuf")
     ap.add_argument("--crs", type=int, default=DEFAULT_CRS,
                     help=f"Ziel-EPSG (default {DEFAULT_CRS})")
     ap.add_argument("--clip", type=str, choices=['neukoelln', 'norden', 'sueden'],
