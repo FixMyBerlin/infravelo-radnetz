@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-merge_networks.py  (Schritt 1 der Pipeline, bisher unify_networks.py)
+merge_networks.py  (Schritt 1 der Pipeline)
 --------------------------------------------------------------------
 Führt Radergänzungsnetz, Hauptstraßennetz und Radschnellverbindungen zu einem
 einheitlichen Rohnetz für REN+ zusammen (Zustand vor dem Matching).

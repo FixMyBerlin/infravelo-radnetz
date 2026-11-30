@@ -16,7 +16,7 @@
 #
 # Voraussetzung: ein Lauf von ../run_pipeline.sh (ren-network/output/ren_netz*.gpkg,
 # netzanpassungen/output/virtuelle_knoten.gpkg). Das Kopieren nach tilda-static-data
-# (./copy_to_tilda_static.sh --netz ren) bleibt ein eigener Schritt von Hand.
+# (./copy_to_tilda_static.sh, Datensatz B und C) bleibt ein eigener Schritt von Hand.
 #
 # Verwendung (von überall):
 #   processing/run_all.sh                  # mit Download, außer er lief heute schon (TILDA rechnet nachts neu)
@@ -128,4 +128,4 @@ else
 fi
 
 echo ""
-echo "Fertig in $(status_fmt "$(status_elapsed)"). Kopie nach tilda-static-data von Hand: ./copy_to_tilda_static.sh --netz ren"
+echo "Fertig in $(status_fmt "$(status_elapsed)"). Kopie nach tilda-static-data von Hand: ./copy_to_tilda_static.sh"

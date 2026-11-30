@@ -29,6 +29,8 @@ uv run python 06_export_knotenpunkte.py               # -> _output/knotenpunkte_
 python knotenpunkte/merge_bewertungen.py ratings-<bereich>-<datum>.geojson
 ```
 
+Schritt 1 und 4 zusammen mit tilda-static-data (Datenstand in den `meta.ts`, Prüfung der Symlinks): `processing/copy_to_tilda_static.sh --nur-knoten --ratings ratings-<bereich>-<datum>.geojson`, ohne `--nur-knoten` auch Datensatz B und C.
+
 ## Eingangsdaten
 
 | Datei | Inhalt |
