@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Self-test für start_aggregation.py, Schema tilda (synthetische Kanten, keine Dateien).
+Self-test für start_aggregation.py, Schema tilda und Netzklasse (synthetische Kanten, keine Dateien).
 
     .venv/bin/python processing/test_start_aggregation.py
 """
@@ -112,6 +112,28 @@ class TildaSchemaTest(unittest.TestCase):
         self.assertIsNone(edge["width"])
         self.assertEqual(edge["category_anteile"], "100 % ohne Wert")
         self.assertNotIn("tilda_link", edge)
+
+
+
+class RadverkehrsnetzTest(unittest.TestCase):
+    """Netzklasse: Klasse mit dem größten Längenanteil und radverkehrsnetz_anteile, in beiden Schemas."""
+    ROWS = [(30, {"fuehr": "Radweg", "radverkehrsnetz": "Radvorrangnetz"}),
+            (70, {"fuehr": "Radweg", "radverkehrsnetz": "Radergänzungsnetz"})]
+
+    def test_infravelo(self):
+        edge = agg.aggregate_edge_group(segments(self.ROWS))
+        self.assertEqual(edge["radverkehrsnetz"], "Radergänzungsnetz")
+        self.assertEqual(edge["radverkehrsnetz_anteile"], "70 % Radergänzungsnetz; 30 % Radvorrangnetz")
+
+    def test_einzelsegment(self):
+        edge = agg.aggregate_edge_group(segments(self.ROWS[:1]))
+        self.assertEqual(edge["radverkehrsnetz"], "Radvorrangnetz")
+        self.assertEqual(edge["radverkehrsnetz_anteile"], "100 % Radvorrangnetz")
+
+    def test_tilda(self):
+        edge = aggregate([(30, {"routing_category": "cycleway", "radverkehrsnetz": "Radvorrangnetz"}),
+                          (70, {"routing_category": "cycleway", "radverkehrsnetz": "Radergänzungsnetz"})])
+        self.assertEqual(edge["radverkehrsnetz"], "Radergänzungsnetz")
 
 
 if __name__ == "__main__":

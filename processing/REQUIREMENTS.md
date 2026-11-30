@@ -12,6 +12,7 @@ Siehe https://docs.google.com/spreadsheets/d/1GjvJZkBGIGyeYdw9z1yKYb7YLZZsugQgkQ
 - `ri` (Richtung)
 - `bez_nr` (Bezirksnummer)
 - `str_name`
+- `radverkehrsnetz` (Radvorrangnetz, Radergänzungsnetz, Kein Radverkehrsnetz vorhanden; in C mit `radverkehrsnetz_anteile`, siehe README.md, Netzklasse)
 
 ## Attribute, die von TILDA Daten übertragen werden
 

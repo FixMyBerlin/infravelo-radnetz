@@ -33,6 +33,8 @@ pub struct Edge {
     pub strassenname: Option<String>,
     pub verkehrsrichtung: Option<String>,
     pub edge_source: Option<String>,
+    /// Netzzugehörigkeit (Radvorrangnetz/Radergänzungsnetz/…), aus dem Netz durchgereicht.
+    pub radverkehrsnetz: Option<String>,
     /// Normalisierter Straßenname für den Namens-Term der Emission.
     pub name_norm: String,
     pub line: Polyline,
@@ -58,7 +60,7 @@ pub struct Network {
     pub topology: TopologyReport,
 }
 
-const NETWORK_FIELDS: [&str; 6] = ["element_nr", "beginnt_bei_vp", "endet_bei_vp", "strassenname", "verkehrsrichtung", "edge_source"];
+const NETWORK_FIELDS: [&str; 7] = ["element_nr", "beginnt_bei_vp", "endet_bei_vp", "strassenname", "verkehrsrichtung", "edge_source", "radverkehrsnetz"];
 
 impl Network {
     /// Lädt das RVN und baut Graph, räumlichen Index und Topologie-Report.
@@ -95,6 +97,7 @@ impl Network {
                     strassenname: f.fields[3].clone(),
                     verkehrsrichtung: f.fields[4].clone(),
                     edge_source: f.fields[5].clone(),
+                    radverkehrsnetz: f.fields[6].clone(),
                     name_norm: crate::trace::normalize_name(f.fields[3].as_deref().unwrap_or("")),
                     line,
                     from: 0,
@@ -126,9 +129,9 @@ impl Network {
         let sql = format!(
             "SELECT id::text AS ref_id, source::text AS source, target::text AS target, element_nr, beginnt_bei_vp, endet_bei_vp, \
              strassenname, verkehrsrichtung, edge_source, match_key, cost::text AS cost_txt, reverse_cost::text AS reverse_cost_txt, \
-             geom FROM {table} ORDER BY id"
+             radverkehrsnetz, geom FROM {table} ORDER BY id"
         );
-        let fields = ["source", "target", "element_nr", "beginnt_bei_vp", "endet_bei_vp", "strassenname", "verkehrsrichtung", "edge_source", "match_key", "ref_id", "cost_txt", "reverse_cost_txt"];
+        let fields = ["source", "target", "element_nr", "beginnt_bei_vp", "endet_bei_vp", "strassenname", "verkehrsrichtung", "edge_source", "match_key", "ref_id", "cost_txt", "reverse_cost_txt", "radverkehrsnetz"];
         let raw = io::read_lines_sql(&cfg.postgres.conninfo()?, &sql, &fields)?;
         let mut edges = Vec::with_capacity(raw.len());
         let mut ends: Vec<(u64, u64)> = Vec::with_capacity(raw.len());
@@ -159,6 +162,7 @@ impl Network {
                 strassenname: f.fields[5].clone(),
                 verkehrsrichtung: f.fields[6].clone(),
                 edge_source: f.fields[7].clone(),
+                radverkehrsnetz: f.fields[12].clone(),
                 name_norm: f.fields[8].clone().unwrap_or_default(),
                 line,
                 from: 0,
@@ -332,6 +336,7 @@ pub(crate) mod test_util {
                 strassenname: Some("Teststraße".into()),
                 verkehrsrichtung: None,
                 edge_source: None,
+                radverkehrsnetz: None,
                 name_norm: "teststraße".into(),
                 line: Polyline::new(l.iter().map(|&(x, y)| Coord { x, y }).collect()),
                 from: 0,

@@ -30,6 +30,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'processing'))
+from helpers.radverkehrsnetz import RVN_ERGAENZUNG, RVN_KEIN, RVN_VORRANG  # noqa: E402
 # Ergebnis 2025 (Datensatz C) aus tilda-static-data, als Schwesterordner ausgecheckt
 DEFAULT_INPUT = (ROOT.parent / 'tilda-static-data' / 'geojson' / 'region-infravelo'
                  / 'infravelo-datensatz-c-fortlaufend' / 'aggregated_rvn_final.geojson.gz')
@@ -39,9 +41,9 @@ OUTPUT_PATH = Path(__file__).resolve().parent / 'infravelo-netz.csv'
 # Netzklasse je Kante: Spalte radverkehrsnetz, falls das Ergebnis sie hat.
 # Die Lieferung 2025 hat sie nicht; sie enthält nur das Radvorrangnetz.
 NETZ_CODES = {
-    'Radvorrangnetz': 'V',
-    'Radergänzungsnetz': 'E',
-    'Kein Radverkehrsnetz vorhanden': 'S',
+    RVN_VORRANG: 'V',
+    RVN_ERGAENZUNG: 'E',
+    RVN_KEIN: 'S',
 }
 # Gehört eine ID zu Kanten verschiedener Klassen, gilt die erste dieser Liste
 NETZ_RANK = ['V', 'E', 'S']

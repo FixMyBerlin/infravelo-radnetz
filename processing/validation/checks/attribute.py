@@ -4,12 +4,18 @@ Attributprüfungen für B (Radverkehrsanlagen) und C (aggregiertes Netz).
 
 Übernommen aus validate_datensatz_b.py und validate_datensatz_c.py:
 fehlende Attribute, NULL-Werte, TODO-Werte, NULL bei „Keine Radinfrastruktur
-vorhanden“, UNKNOWN in element_nr.
+vorhanden“, UNKNOWN in element_nr, Netzklasse radverkehrsnetz.
 """
+
+import sys
+from pathlib import Path
 
 import pandas as pd
 
 from ..framework import Ergebnis, pruefung, verstoesse, zusammenfuegen
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from helpers import radverkehrsnetz as rvn_klasse  # noqa: E402
 
 # Pflichtattribute je Datensatz (auf Vorhandensein, NULL und TODO geprüft)
 PFLICHTATTRIBUTE = {
@@ -87,6 +93,19 @@ def element_nr_unknown(ctx, ds):
     gdf = ctx.datensatz(ds)
     maske = gdf["element_nr"].astype(str).str.contains("UNKNOWN", case=False, na=False)
     return Ergebnis(geprueft=len(gdf), verstoesse=verstoesse(gdf, maske, "element_nr"))
+
+
+@pruefung("RADVERKEHRSNETZ", "Netzklasse vorhanden und gültig", datensaetze=["B", "C"],
+          regel=f"Jede Kante trägt {rvn_klasse.ATTRIBUT} mit einem der Werte {', '.join(rvn_klasse.WERTE)}, "
+                "auch ohne Radinfrastruktur (darüber wird das Radvorrangnetz gefiltert). Detail = Wert.")
+def radverkehrsnetz(ctx, ds):
+    gdf = ctx.datensatz(ds)
+    if rvn_klasse.ATTRIBUT not in gdf:
+        df = pd.DataFrame({"objekt": [f"Spalte {rvn_klasse.ATTRIBUT}"], "detail": "fehlt"})
+        return Ergebnis(geprueft=1, verstoesse=df)
+    werte = gdf[rvn_klasse.ATTRIBUT]
+    return Ergebnis(geprueft=len(gdf),
+                    verstoesse=verstoesse(gdf, rvn_klasse.ungueltig(werte), werte.fillna("NULL")))
 
 
 # Bei Mischverkehr gibt es keine eigene Radverkehrsanlage: keine Benutzungspflicht,

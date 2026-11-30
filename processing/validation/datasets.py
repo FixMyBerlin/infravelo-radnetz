@@ -36,6 +36,7 @@ sys.path.insert(0, str(REPO_DIR / "data"))
 from helpers.clipping import clip_to_region  # noqa: E402
 from helpers.globals import DEFAULT_CRS  # noqa: E402
 from helpers.netz import datei_zusatz  # noqa: E402
+from helpers import radverkehrsnetz as rvn_klasse  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
 
 DATENSAETZE = {
@@ -119,30 +120,47 @@ class Kontext:
         return self._cache[ds]
 
 
+# B und C kommen immer aus dem REN+. --netz rvn prüft das Radvorrangnetz 2026: die Kanten mit
+# radverkehrsnetz = Radvorrangnetz, wie tilda-static-data (filterRvn.ts) und wie bei K und VK.
+# Die Ausgaben der RVN-Pipeline von 2025 (ohne _ren) werden nicht mehr geprüft.
+QUELLNETZ = "ren"
+
+
+def _nur_rvn(ctx, gdf):
+    """Bei --netz rvn nur die Zeilen des Radvorrangnetzes (Attribut radverkehrsnetz)."""
+    if ctx.netz != "rvn":
+        return gdf
+    if rvn_klasse.ATTRIBUT not in gdf:
+        raise ValueError(f"--netz rvn filtert über {rvn_klasse.ATTRIBUT}, die Spalte fehlt in B/C "
+                         "(Prozessierung neu laufen lassen)")
+    return gdf[gdf[rvn_klasse.ATTRIBUT] == rvn_klasse.RVN_VORRANG].reset_index(drop=True)
+
+
 def _lade_b(ctx):
-    zusatz = datei_zusatz(ctx.netz, ctx.clip)
+    zusatz = datei_zusatz(QUELLNETZ, ctx.clip)
     path = ctx.output_dir / f"snapping_converted_bikelanes{zusatz}.fgb"
     if ctx.clip and not path.exists():
         # wie bisher: fehlt die zugeschnittene Datei, wird die vollständige dynamisch zugeschnitten
-        path = ctx.output_dir / f"snapping_converted_bikelanes{datei_zusatz(ctx.netz)}.fgb"
+        path = ctx.output_dir / f"snapping_converted_bikelanes{datei_zusatz(QUELLNETZ)}.fgb"
         gdf = gpd.read_file(ctx.eingabe("B", path))
         gdf = clip_to_region(gdf, data_dir=str(PROCESSING_DIR / "data"), crs=f"EPSG:{DEFAULT_CRS}", region=ctx.clip)
         ctx.eingaben["B"]["zugeschnitten_auf"] = ctx.clip
     else:
         gdf = gpd.read_file(ctx.eingabe("B", path))
+    gdf = _nur_rvn(ctx, gdf)
     gdf["_key"] = stabile_schluessel(
         gdf, lambda g: g["element_nr"].astype(str) + " ri=" + g["ri"].astype(str) + " " + g["tilda_id"].astype(str))
     return gdf
 
 
 def _lade_c(ctx):
-    path = ctx.eingabe("C", ctx.output_dir / f"aggregated_rvn_final{datei_zusatz(ctx.netz, ctx.clip)}.gpkg")
+    path = ctx.eingabe("C", ctx.output_dir / f"aggregated_rvn_final{datei_zusatz(QUELLNETZ, ctx.clip)}.gpkg")
     teile = []
     for layer in ["hinrichtung", "gegenrichtung"]:
         g = gpd.read_file(path, layer=layer)
         g["_layer"] = layer
         teile.append(g)
-    gdf = gpd.GeoDataFrame(pd.concat(teile, ignore_index=True), crs=teile[0].crs)
+    gdf = _nur_rvn(ctx, gpd.GeoDataFrame(pd.concat(teile, ignore_index=True), crs=teile[0].crs))
     gdf["_key"] = stabile_schluessel(
         gdf, lambda g: g["element_nr"].astype(str) + " ri=" + g["ri"].astype(str))
     return gdf
@@ -152,10 +170,6 @@ def _lade_c(ctx):
 KNOTENPUNKTE_PATH = REPO_DIR / "knotenpunkte" / "output" / "knotenpunkte_abgabe.gpkg"
 
 
-RVN_ATTRIBUT = "radverkehrsnetz"
-RVN_VORRANG = "Radvorrangnetz"
-
-
 def _lese_k(ctx):
     return gpd.read_file(ctx.eingabe("K", KNOTENPUNKTE_PATH))
 
@@ -163,7 +177,7 @@ def _lese_k(ctx):
 def _lade_k(ctx):
     gdf = _lese_k(ctx)
     if ctx.netz == "rvn":  # REN+: alle Werte gültig; RVN: nur Radvorrangnetz
-        gdf = gdf[gdf[RVN_ATTRIBUT] == RVN_VORRANG].reset_index(drop=True)
+        gdf = gdf[gdf[rvn_klasse.ATTRIBUT] == rvn_klasse.RVN_VORRANG].reset_index(drop=True)
     gdf["_key"] = stabile_schluessel(gdf, lambda g: g[KP_ID].fillna("ohne ID").astype(str))
     return gdf
 
@@ -175,7 +189,7 @@ def _lade_vk(ctx):
         # Gelöschte Knoten stehen nicht in K; die von 2025 (id_rvn_2025) sind per Definition Radvorrangnetz,
         # andere gelöschte lassen sich nicht zuordnen und fallen heraus.
         k = _lese_k(ctx)
-        rvn_ids = set(k.loc[k[RVN_ATTRIBUT] == RVN_VORRANG, KP_ID])
+        rvn_ids = set(k.loc[k[rvn_klasse.ATTRIBUT] == rvn_klasse.RVN_VORRANG, KP_ID])
         gdf = gdf[gdf[vk.ID_COLUMN].isin(rvn_ids) | gdf["id_rvn_2025"].notna()].reset_index(drop=True)
     gdf["_key"] = stabile_schluessel(gdf, lambda g: g[vk.ID_COLUMN].fillna("ohne Nummer").astype(str))
     return gdf

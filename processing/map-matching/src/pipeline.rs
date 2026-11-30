@@ -502,6 +502,7 @@ pub fn write_output(p: &Prepared, cfg: &Config, segs: &[OutSegment], path: &std:
         ("ri", FieldKind::Int),
         ("Bezirksnummer", FieldKind::Str),
         ("strassenname", FieldKind::Str),
+        ("radverkehrsnetz", FieldKind::Str),
     ];
     fields.extend(transfer.iter().map(|a| (a.as_str(), FieldKind::Str)));
     fields.extend([
@@ -531,6 +532,7 @@ pub fn write_output(p: &Prepared, cfg: &Config, segs: &[OutSegment], path: &std:
             Value::Int(s.dir.ri as i64),
             p.districts.lookup(mid).into(),
             e.strassenname.as_deref().into(),
+            e.radverkehrsnetz.as_deref().into(),
         ];
         let maxspeed = way.and_then(|w| directional_maxspeed(w, &e.line, s));
         for a in transfer {

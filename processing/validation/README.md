@@ -50,10 +50,12 @@ validation/runs/20261118-143012_ren/
 
 | Kürzel | Datensatz | Datei | Schlüssel eines Objekts |
 |---|---|---|---|
-| B | Radverkehrsanlagen | `output/snapping_converted_bikelanes{_ren}{_clip}.fgb` | `element_nr ri=… tilda_id` |
-| C | Aggregiertes Netz | `output/aggregated_rvn_final{_ren}{_clip}.gpkg` (beide Layer) | `element_nr ri=…` |
+| B | Radverkehrsanlagen | `output/snapping_converted_bikelanes_ren{_clip}.fgb` | `element_nr ri=… tilda_id` |
+| C | Aggregiertes Netz | `output/aggregated_rvn_final_ren{_clip}.gpkg` (beide Layer) | `element_nr ri=…` |
 | K | Knotenpunkte, Abgabestand | `knotenpunkte/output/knotenpunkte_abgabe.gpkg` (Projekt-Root, unabhängig von `--output-dir`) | `Knotenpunkt‐ID` |
 | VK | Virtuelle Knotenpunkte | `netzanpassungen/output/virtuelle_knoten.gpkg` (Projekt-Root, Schritt 3; dazu das Archiv der 53 von 2025 in `netzanpassungen/one_time_import/2025/`) | Nummer |
+
+`--netz` wählt keine anderen Dateien, sondern filtert: B und C kommen immer aus dem REN+, mit `--netz rvn` bleiben die Zeilen mit `radverkehrsnetz = Radvorrangnetz` (wie `filterRvn.ts` in tilda-static-data), K ebenso, VK über die Knotenpunkt-ID in K. Die Ausgaben der RVN-Pipeline von 2025 werden nicht mehr geprüft. Die Prüfung `RADVERKEHRSNETZ` stellt sicher, dass jede Zeile von B und C eine gültige Netzklasse trägt.
 
 Der Diff braucht Schlüssel, die über Läufe gleich bleiben. Zeilennummern wie `afid`, `sfid` oder der Index ändern sich bei jeder Prozessierung und taugen deshalb nicht. Kommt ein Schlüssel mehrfach vor, wird er nach Lage mit `#2`, `#3` … ergänzt. In B ist das üblich: Ein TILDA-Weg kann auf derselben Kante in mehreren getrennten Stücken liegen, z. B. wenn ein Teil an einer Kreuzung zu „Kreuzungsweg (Konvertiert)“ wird.
 

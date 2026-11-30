@@ -51,6 +51,10 @@ import geopandas as gpd
 import pandas as pd
 import pyogrio
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from helpers.radverkehrsnetz import ATTRIBUT as RVN_ATTRIBUT, RVN_VORRANG  # noqa: E402
+
 PROCESSING = Path(__file__).resolve().parents[1]
 REN = PROCESSING.parent / "ren-network/output/ren_netz.gpkg"
 OUT_DIR = "output/ren-verteilung"
@@ -58,7 +62,7 @@ TILDA_DIR = f"{OUT_DIR}/TILDA-routing"
 TILDA_SOURCES = ["bikelanes", "streets", "paths"]
 NETZE = {
     "kartierung": ("Kartierungs-Netz (REN+ ohne die 2025 gelieferten Kanten)", lambda g: g["bearbeitet_2025"] != "ja"),
-    "ohne-vorrangnetz": ("REN+ ohne Kanten des Radvorrangnetzes", lambda g: g["radverkehrsnetz"] != "Radvorrangnetz"),
+    "ohne-vorrangnetz": ("REN+ ohne Kanten des Radvorrangnetzes", lambda g: g[RVN_ATTRIBUT] != RVN_VORRANG),
 }
 ENTFAELLT = "Gegenrichtung entfällt (Einbahnstraße)"
 OHNE_ZUORDNUNG = "(keine TILDA-Zuordnung)"

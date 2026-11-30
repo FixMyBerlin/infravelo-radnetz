@@ -20,8 +20,9 @@ Standardmäßig werden die drei Datensätze des gewählten Netzes (--netz rvn|re
 - Datensatz C: output/aggregated_rvn_final.gpkg (REN+: …_ren.gpkg)
 Die Ausgaben heißen wie die Eingaben, beim REN+ mit dem Zusatz _ren.
 
-Beim REN+ bekommen Datensatz B und C die Netzklasse radverkehrsnetz je element_nr aus
-output/ren/ren_netz_with_element_nr.fgb. tilda-pseudo-tags/build_csv.py braucht sie.
+Datensatz B und C tragen die Netzklasse radverkehrsnetz schon aus der Prozessierung (je Netzkante bis ins
+Matching durchgereicht, helpers/radverkehrsnetz.py). Beim REN+ bricht der Export ab, wenn sie fehlt oder ungültig
+ist: tilda-static-data filtert darüber das Radvorrangnetz, tilda-pseudo-tags/build_csv.py braucht sie.
 
 KONFIGURATION:
 Das Skript kann über die globale Variable EXCLUDE_FIELD_PREFIXES konfiguriert werden,
@@ -62,15 +63,13 @@ import gzip
 import shutil
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from helpers.netz import DEFAULT_NETZ, MATCHING_DIR, PFADE, add_netz_argument, datei_zusatz  # noqa: E402
+from helpers.netz import DEFAULT_NETZ, MATCHING_DIR, add_netz_argument, datei_zusatz  # noqa: E402
+from helpers import radverkehrsnetz as rvn_klasse  # noqa: E402
 
 # Globale Konfiguration: Felder die entfernt werden sollen
 # Alle Spalten die mit diesen Präfixen beginnen werden aus dem Export ausgeschlossen
 EXCLUDE_FIELD_PREFIXES = ['priority', 'angle']
 
-# Reihenfolge der Netzklassen, falls eine element_nr im REN+ mehrfach vorkommt
-# (wie NETZ_RANK in tilda-pseudo-tags/build_csv.py)
-RADVERKEHRSNETZ_RANG = ['Radvorrangnetz', 'Radergänzungsnetz', 'Kein Radverkehrsnetz vorhanden']
 
 
 def default_files(netz: str) -> list:
@@ -276,34 +275,6 @@ def load_geopackage_layers(input_path: str) -> gpd.GeoDataFrame:
     return combined_gdf
 
 
-def add_radverkehrsnetz(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-    """
-    Ergänzt beim REN+ die Netzklasse (radverkehrsnetz) je element_nr aus dem vorbereiteten
-    Netz von process_radnetz.sh --netz ren. Das Matching-Netz führt die Spalte nicht mit.
-    
-    Args:
-        gdf: Daten mit element_nr
-        
-    Returns:
-        GeoDataFrame mit Spalte radverkehrsnetz
-    """
-    path = PFADE['ren']['mit_element_nr']
-    if not os.path.exists(path):
-        raise FileNotFoundError(f"{path} fehlt, zuerst ./process_radnetz.sh --netz ren ausführen")
-    netz = gpd.read_file(path, columns=['element_nr', 'radverkehrsnetz'], ignore_geometry=True)
-    netz['rang'] = netz['radverkehrsnetz'].map({name: i for i, name in enumerate(RADVERKEHRSNETZ_RANG)})
-    klasse = netz.sort_values('rang').drop_duplicates('element_nr').set_index('element_nr')['radverkehrsnetz']
-    
-    gdf = gdf.copy()
-    gdf['radverkehrsnetz'] = gdf['element_nr'].map(klasse)
-    missing = gdf['radverkehrsnetz'].isna()
-    if missing.any():
-        logging.warning(f"{missing.sum()} Features ohne radverkehrsnetz (element_nr nicht in {path}), "
-                        f"z. B. {sorted(gdf.loc[missing, 'element_nr'].dropna().unique())[:5]}")
-    logging.info(f"radverkehrsnetz ergänzt: {gdf['radverkehrsnetz'].value_counts().to_dict()}")
-    return gdf
-
-
 def convert_to_geojson(input_path: str, output_path: str, netz: str = DEFAULT_NETZ):
     """
     Konvertiert eine Geodatei (GeoPackage oder FlatGeoBuf) in GeoJSON-Format.
@@ -311,7 +282,7 @@ def convert_to_geojson(input_path: str, output_path: str, netz: str = DEFAULT_NE
     Args:
         input_path: Pfad zur Eingabedatei
         output_path: Pfad für die Ausgabe-GeoJSON-Datei
-        netz: Zielnetz (rvn oder ren); beim REN+ wird radverkehrsnetz ergänzt
+        netz: Zielnetz (rvn oder ren); beim REN+ wird radverkehrsnetz geprüft
     """
     try:
         # Erkenne den Dateityp
@@ -329,8 +300,9 @@ def convert_to_geojson(input_path: str, output_path: str, netz: str = DEFAULT_NE
         # Filtere unerwünschte Spalten
         combined_gdf = filter_columns(combined_gdf)
         
-        if netz == 'ren' and 'element_nr' in combined_gdf.columns and 'radverkehrsnetz' not in combined_gdf.columns:
-            combined_gdf = add_radverkehrsnetz(combined_gdf)
+        # Netzkanten (B, C) des REN+ brauchen die Netzklasse; A (TILDA-Wege) hat keine element_nr
+        if netz == 'ren' and 'element_nr' in combined_gdf.columns:
+            rvn_klasse.pruefe(combined_gdf, input_path)
         
         # Erstelle das Ausgabeverzeichnis falls es nicht existiert
         os.makedirs(os.path.dirname(output_path), exist_ok=True)

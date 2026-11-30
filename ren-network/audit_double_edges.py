@@ -25,12 +25,16 @@ OUTPUT:
 """
 
 import logging
+import sys
 from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
 import shapely
+
+sys.path.append(str(Path(__file__).resolve().parent.parent / "processing"))
+from helpers.radverkehrsnetz import RVN_KEIN  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 NETWORK_PATH = ROOT / "ren-network" / "output" / "ren_netz_roh.gpkg"
@@ -42,7 +46,6 @@ OVERLAP_MIN_SHARE = 0.5
 PARALLEL_DISTANCE_M = 20
 PARALLEL_MIN_SHARE = 0.8
 
-RVN_KEIN = "Kein Radverkehrsnetz vorhanden"
 EDGE_COLUMNS = ["lfd_nr", "element_nr", "strassenname", "radverkehrsnetz", "netz_quellen", "in_detailnetz", "laenge_m"]
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")

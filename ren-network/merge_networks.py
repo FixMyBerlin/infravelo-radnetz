@@ -97,6 +97,7 @@ import auto_nodes  # noqa: E402
 from assign_element_nr_to_rvn import assign_element_numbers  # noqa: E402
 from assign_node_ids import assign_node_ids_to_points  # noqa: E402
 from helpers.district_assignment import assign_district_to_edges  # noqa: E402
+from helpers.radverkehrsnetz import RVN_ERGAENZUNG, RVN_KEIN, RVN_VORRANG, best_rvn as _best_rvn  # noqa: E402,F401
 from download_inputs import download as download_inputs  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
 
@@ -135,11 +136,7 @@ SOURCE_PRIORITY = ["radverkehrsnetz", "radschnellverbindungen", "hauptstrassenne
 # Geometrie. Bis zu dieser Differenz gelten Geometrien als gleich lang.
 GEOMETRY_LENGTH_TOLERANCE_M = 10
 
-# Rang der Radverkehrsnetz-Ausprägungen (höher gewinnt bei Konflikten)
-RVN_VORRANG = "Radvorrangnetz"
-RVN_ERGAENZUNG = "Radergänzungsnetz"
-RVN_KEIN = "Kein Radverkehrsnetz vorhanden"
-RVN_RANK = {RVN_VORRANG: 2, RVN_ERGAENZUNG: 1}
+# Werte und Rang der Netzklasse radverkehrsnetz: processing/helpers/radverkehrsnetz.py
 
 # Straßenstufen I bis III sind Hauptverkehrsstraßen
 HAUPTVERKEHRSSTRASSEN_KLASSEN = {"I", "II", "III"}
@@ -219,9 +216,9 @@ def load_sources():
     schnell = _read_source("radschnellverbindungen")
     frames.append(gpd.GeoDataFrame({
         "element_nr": _blank_to_none(schnell["element_nr"]),
-        # 'Sonstiges' gehört nicht zum Radverkehrsnetz
-        "radverkehrsnetz": schnell["RVN"].map(
-            {"Vorrangnetz": RVN_VORRANG, "Ergänzungsnetz": RVN_ERGAENZUNG}),
+        # Die Netzklasse kommt nur aus dem Datensatz Radverkehrsnetz. Eine Radschnellverbindung allein ist
+        # kein Radverkehrsnetz, ihre Spalte RVN wird nicht ausgewertet.
+        "radverkehrsnetz": None,
         "strassenname": None,
         "strassenklasse": None,
         "netz": "radschnellverbindungen",
@@ -339,11 +336,6 @@ def _merge_parts(geoms):
         return _as_multiline(geoms[0])
     merged = shapely.line_merge(shapely.unary_union(geoms))
     return _as_multiline(merged)
-
-
-def _best_rvn(values):
-    ranked = [v for v in values if v in RVN_RANK]
-    return max(ranked, key=RVN_RANK.get) if ranked else None
 
 
 def _first_valid(values):

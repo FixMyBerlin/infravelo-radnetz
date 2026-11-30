@@ -13,6 +13,9 @@ INPUT:
 - output/rvn/Berlin Detailnetz_mit_virtuellen-knotenpunkten.fgb (gesplittet an virtuellen Knotenpunkten)
 - --netz ren: Spalte verkehrsrichtung des Eingangsnetzes (ren_netz.gpkg und ren_netz_korrigiert.gpkg, aus der
   App Netzanpassungen): überschreibt die verkehrsrichtung des Detailnetzes
+- Spalte radverkehrsnetz des Zielnetzes (Netzklasse, helpers/radverkehrsnetz.py): geht je Kante auf die
+  Detailnetz-Kanten über, vom selben Netzstück wie die element_nr, sonst vom Netzstück mit der größten
+  Überdeckung. Das RVN 2025 hat die Spalte nicht, dort ist jede Kante Radvorrangnetz.
 - --netz rvn: ../netzanpassungen/one_time_import/2025/rvn_korrekturen.csv (Korrekturliste von 2025, im
   Archiv; gilt bis zur Lieferung des RVN)
 
@@ -27,6 +30,7 @@ import logging
 import sys
 import os
 from pathlib import Path
+import shapely
 from shapely.geometry import MultiLineString
 
 # Pfad zur processing-Verzeichnis hinzufügen
@@ -38,6 +42,7 @@ try:
 except ImportError:
     DEFAULT_CRS = 25833
 from helpers.netz import DEFAULT_NETZ, PFADE, add_netz_argument
+from helpers import radverkehrsnetz as rvn_klasse
 
 # Korrekturliste von 2025 (Archiv), nur für das RVN bis zu dessen Lieferung
 RVN_CORRECTIONS_PATH = str(Path(__file__).resolve().parents[2] / "netzanpassungen" / "one_time_import" / "2025"
@@ -107,6 +112,12 @@ def prepare_datasets(vorrangnetz, detailnetz):
     # Vorrangnetz: Relevante Spalten auswählen und eindeutige ID erstellen
     vorrangnetz_cols = ['element_nr', 'beginnt_bei_vp', 'endet_bei_vp', 'geometry']
     vorrangnetz_prepared = vorrangnetz[vorrangnetz_cols].copy()
+    # Netzklasse je Kante; das RVN 2025 hat die Spalte nicht, es besteht nur aus Radvorrangnetz
+    if rvn_klasse.ATTRIBUT in vorrangnetz.columns:
+        vorrangnetz_prepared[rvn_klasse.ATTRIBUT] = vorrangnetz[rvn_klasse.ATTRIBUT]
+    else:
+        logger.info(f"Zielnetz ohne Spalte {rvn_klasse.ATTRIBUT}: alle Kanten {rvn_klasse.RVN_VORRANG}")
+        vorrangnetz_prepared[rvn_klasse.ATTRIBUT] = rvn_klasse.RVN_VORRANG
     
     # Erstelle eindeutige ID basierend auf Index (da element_nr nicht eindeutig ist)
     vorrangnetz_prepared['unique_id'] = vorrangnetz_prepared.index.astype(str) + '_' + vorrangnetz_prepared['element_nr'].astype(str)
@@ -202,6 +213,7 @@ def transfer_element_nr_from_vorrangnetz(detailnetz_in_buffer, vorrangnetz):
     logger.info("Übertrage element_nr vom Vorrangnetz auf Detailnetz...")
     
     result = detailnetz_in_buffer.copy()
+    result[rvn_klasse.ATTRIBUT] = None
     
     # Erstelle Spatial Index für Vorrangnetz
     vorrangnetz_sindex = vorrangnetz.sindex
@@ -239,10 +251,44 @@ def transfer_element_nr_from_vorrangnetz(detailnetz_in_buffer, vorrangnetz):
             result.at[idx, 'element_nr'] = best_match['element_nr']
             result.at[idx, 'beginnt_bei_vp'] = best_match['beginnt_bei_vp']
             result.at[idx, 'endet_bei_vp'] = best_match['endet_bei_vp']
+            result.at[idx, rvn_klasse.ATTRIBUT] = best_match[rvn_klasse.ATTRIBUT]
             transferred_count += 1
     
     logger.info(f"element_nr übertragen: {transferred_count} von {len(result)} Detailnetz-Kanten")
     
+    return result
+
+
+def assign_radverkehrsnetz_by_overlap(detailnetz, vorrangnetz, buffer_meters=5):
+    """
+    Netzklasse für Detailnetz-Kanten, auf die keine element_nr übertragen wurde (kein Netzstück unter
+    5 m Hausdorff-Abstand): Klasse des Netzstücks, in dessen Puffer der längste Teil der Kante liegt.
+    Jede Kante liegt im Puffer des Netzes (find_detailnetz_in_buffer), hat also einen Treffer.
+
+    Args:
+        detailnetz (GeoDataFrame): Detailnetz-Kanten mit Spalte radverkehrsnetz (teils leer)
+        vorrangnetz (GeoDataFrame): Zielnetz mit radverkehrsnetz
+        buffer_meters (int): Buffer-Radius in Metern
+
+    Returns:
+        GeoDataFrame: Detailnetz mit radverkehrsnetz für alle Kanten
+    """
+    attr = rvn_klasse.ATTRIBUT
+    result = detailnetz.copy()
+    missing = result[attr].isna()
+    if not missing.any():
+        return result
+    lines = result.loc[missing, ['geometry']]
+    buffers = vorrangnetz[[attr, 'geometry']].copy()
+    buffers['geometry'] = buffers.geometry.buffer(buffer_meters)
+    hits = gpd.sjoin(lines, buffers, predicate='intersects', how='inner')
+    hits['ueberdeckung'] = shapely.length(shapely.intersection(
+        lines.geometry.loc[hits.index].values, buffers.geometry.loc[hits['index_right']].values))
+    best = hits.sort_values('ueberdeckung', ascending=False)
+    best = best[~best.index.duplicated(keep='first')][attr]
+    result.loc[best.index, attr] = best
+    logger.info(f"{attr} über die größte Überdeckung: {len(best)} von {missing.sum()} Detailnetz-Kanten ohne "
+                f"übertragene element_nr ({best.value_counts().to_dict()})")
     return result
 
 
@@ -364,19 +410,19 @@ def combine_datasets(detailnetz_in_buffer, vorrangnetz_gaps):
         vorrangnetz_enhanced['edge_source'] = 'rvn'
         
         # Spalten in gleicher Reihenfolge wie Detailnetz
-        target_columns = ['unique_id', 'element_nr', 'strassenname', 'strassenklasse', 'verkehrsrichtung', 'beginnt_bei_vp', 'endet_bei_vp', 'edge_source', 'geometry']
+        target_columns = ['unique_id', 'element_nr', 'strassenname', 'strassenklasse', 'verkehrsrichtung', 'beginnt_bei_vp', 'endet_bei_vp', 'edge_source', rvn_klasse.ATTRIBUT, 'geometry']
         vorrangnetz_enhanced = vorrangnetz_enhanced[target_columns]
     else:
-        vorrangnetz_enhanced = gpd.GeoDataFrame(columns=['unique_id', 'element_nr', 'strassenname', 'strassenklasse', 'verkehrsrichtung', 'beginnt_bei_vp', 'endet_bei_vp', 'edge_source', 'geometry'])
+        vorrangnetz_enhanced = gpd.GeoDataFrame(columns=['unique_id', 'element_nr', 'strassenname', 'strassenklasse', 'verkehrsrichtung', 'beginnt_bei_vp', 'endet_bei_vp', 'edge_source', rvn_klasse.ATTRIBUT, 'geometry'])
     
     # Detailnetz-Kanten: Spalten in richtiger Reihenfolge und Quelle hinzufügen
     if len(detailnetz_in_buffer) > 0:
         detailnetz_selected = detailnetz_in_buffer.copy()
         detailnetz_selected['edge_source'] = 'detailnetz'
-        target_columns = ['unique_id', 'element_nr', 'strassenname', 'strassenklasse', 'verkehrsrichtung', 'beginnt_bei_vp', 'endet_bei_vp', 'edge_source', 'geometry']
+        target_columns = ['unique_id', 'element_nr', 'strassenname', 'strassenklasse', 'verkehrsrichtung', 'beginnt_bei_vp', 'endet_bei_vp', 'edge_source', rvn_klasse.ATTRIBUT, 'geometry']
         detailnetz_selected = detailnetz_selected[target_columns]
     else:
-        detailnetz_selected = gpd.GeoDataFrame(columns=['unique_id', 'element_nr', 'strassenname', 'strassenklasse', 'verkehrsrichtung', 'beginnt_bei_vp', 'endet_bei_vp', 'edge_source', 'geometry'])
+        detailnetz_selected = gpd.GeoDataFrame(columns=['unique_id', 'element_nr', 'strassenname', 'strassenklasse', 'verkehrsrichtung', 'beginnt_bei_vp', 'endet_bei_vp', 'edge_source', rvn_klasse.ATTRIBUT, 'geometry'])
     
     # Kombinieren
     combined = pd.concat([detailnetz_selected, vorrangnetz_enhanced], ignore_index=True)
@@ -599,6 +645,9 @@ def main(netz=DEFAULT_NETZ):
         # 5. element_nr vom Vorrangnetz auf Detailnetz übertragen (inkl. virtueller Knotenpunkte)
         detailnetz_with_element_nr = transfer_element_nr_from_vorrangnetz(detailnetz_corrected, vorrangnetz_prep)
         
+        # 5b. Netzklasse für Kanten ohne übertragene element_nr
+        detailnetz_with_element_nr = assign_radverkehrsnetz_by_overlap(detailnetz_with_element_nr, vorrangnetz_prep)
+
         # 6. Lücken im Vorrangnetz identifizieren
         vorrangnetz_gaps = identify_gaps_in_coverage(vorrangnetz_prep, detailnetz_with_element_nr, buffer_meters=5)
         
@@ -617,7 +666,11 @@ def main(netz=DEFAULT_NETZ):
         else:
             final_gdf = apply_verkehrsrichtung_korrekturen(final_gdf, vorrangnetz)
 
-        # 11. Ergebnis speichern
+        # 11. Netzklasse vollständig? Sie geht von hier bis in Datensatz A, B und C.
+        rvn_klasse.pruefe(final_gdf, PFADE[netz]["kombiniert"])
+        logger.info(f"{rvn_klasse.ATTRIBUT}: {final_gdf[rvn_klasse.ATTRIBUT].value_counts().to_dict()}")
+
+        # 12. Ergebnis speichern
         output_path = PFADE[netz]["kombiniert"]
         save_result(final_gdf, output_path)
         
