@@ -79,14 +79,13 @@ Das Radvorrangnetz 2025 wird nicht mehr aktualisiert. `3_publish_ergebnisse_tild
 
 Die Pfade je Netz stehen in `helpers/netz.py` und in `map-matching/config/default.toml` (`[netze.*]`). Beim REN+ übernimmt `scripts/prepare_ren_netz.py` Geometrie und `element_nr` aus der Quelle (keine Neuvergabe, keine Anreicherung mit dem Detailnetz) und dreht die Kanten mit `verkehrsrichtung = G`. Das Ergebnis muss den Netzvertrag `helpers/netz_vertrag.py` erfüllen (Spalten, eindeutige `element_nr`, gültige Werte, EPSG:25833). Nur `--netz rvn` läuft über den alten Dreischritt aus Teilen, Nummernvergabe und Detailnetz.
 
-**RVN-Teilnetz.** Das Radvorrangnetz wird nicht mehr separat prozessiert, sondern aus dem Ergebnis des REN+ gefiltert: einmal auf dem ganzen REN+ matchen und aggregieren, dann am Ende von Schritt 4 von `execute_processing.sh --netz ren` alle Kanten mit `radverkehrsnetz = Radvorrangnetz` ausgeben (`scripts/export_rvn_teilnetz.py`). So hat jede Kante im RVN dieselben Werte wie im REN+. Die Dateien tragen die bisherigen RVN-Namen (ohne `_ren`), Spalten und Werte wie in der REN+-Datei (`afid`, `sfid`, `lfd_nr` bleiben). Ein Knotenpunkt gehört zum RVN, wenn eine anliegende Kante Radvorrangnetz ist (`radverkehrsnetz` am Knoten). `convert_to_geojson.py --netz ren` konvertiert die RVN-Dateien mit, sofern sie nicht älter sind als ihr REN+-Gegenstück. Der Zweig `--netz rvn` bleibt im Code, wird aber nicht mehr genutzt; er schreibt dieselben Dateinamen.
+**RVN-Teilnetz.** Das Radvorrangnetz wird nicht mehr separat prozessiert, sondern aus dem Ergebnis des REN+ gefiltert: einmal auf dem ganzen REN+ matchen und aggregieren, dann am Ende von Schritt 4 von `execute_processing.sh --netz ren` alle Kanten mit `radverkehrsnetz = Radvorrangnetz` ausgeben (`scripts/export_rvn_teilnetz.py`). So hat jede Kante im RVN dieselben Werte wie im REN+. Die Dateien tragen die bisherigen RVN-Namen (ohne `_ren`), Spalten und Werte wie in der REN+-Datei (`afid`, `sfid`, `lfd_nr` bleiben). Für die Knotenpunkte gibt es hier keine RVN-Datei, die RVN-Sicht entsteht in tilda-static-data. `convert_to_geojson.py --netz ren` konvertiert die RVN-Dateien mit, sofern sie nicht älter sind als ihr REN+-Gegenstück. Der Zweig `--netz rvn` bleibt im Code, wird aber nicht mehr genutzt; er schreibt dieselben Dateinamen.
 
 | Datensatz | REN+ | RVN-Teilnetz |
 |---|---|---|
 | A | `output/map-matching-ren/matched_tilda_ways[_clip].fgb` | `output/map-matching/matched_tilda_ways[_clip].fgb`: TILDA-Wege, auf die B des RVN verweist (`gematcht_m`/`gewonnen_m` gelten fürs ganze REN+) |
 | B | `output/snapping_converted_bikelanes_ren[_clip].fgb` | `output/snapping_converted_bikelanes[_clip].fgb` |
 | C | `output/aggregated_rvn_final_ren[_clip].gpkg` | `output/aggregated_rvn_final[_clip].gpkg` |
-| Knotenpunkte | `knotenpunkte/output/knotenpunkte_abgabe.gpkg` | `knotenpunkte/output/knotenpunkte_abgabe_rvn.{gpkg,geojson}` (`export_rvn_teilnetz.py --knoten` in `3_publish_ergebnisse_tilda.sh`, nicht nach tilda-static-data kopiert) |
 
 ### Netzattribute
 

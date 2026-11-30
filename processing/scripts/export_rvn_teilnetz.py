@@ -10,8 +10,6 @@ REN+-Datei; afid, sfid und lfd_nr werden nicht neu nummeriert.
 
 REGEL
 - Kanten (Datensatz B und C): radverkehrsnetz == 'Radvorrangnetz' (helpers/radverkehrsnetz.py).
-- Knoten: dieselbe Regel. Das Knotenattribut radverkehrsnetz ist die höchste Klasse der anliegenden Kanten, ein Knoten
-  gehört also genau dann zum RVN, wenn eine anliegende Kante Radvorrangnetz ist.
 - Datensatz A (TILDA-Wege): die Wege, auf die B-RVN über tilda_id und tilda_ids verweist. A selbst hat keine
   element_nr und kein radverkehrsnetz. Achtung: gematcht_m und gewonnen_m beziehen sich auf das ganze REN+
   (Matching je TILDA-Weg über alle Netzquellen), nicht auf das Radvorrangnetz allein.
@@ -21,13 +19,11 @@ EINGABE -> AUSGABE (relativ zu processing/; mit --clip <region> kommt _<region> 
   B  output/snapping_converted_bikelanes_ren[_clip].fgb            -> output/snapping_converted_bikelanes[_clip].fgb
   C  output/aggregated_rvn_final_ren[_clip].gpkg                   -> output/aggregated_rvn_final[_clip].gpkg
      (Layer: bei einem Layer heißt er wie der Ausgabe-Dateistamm, bei mehreren bleiben die Namen)
-  Knoten  ../knotenpunkte/output/knotenpunkte_abgabe.gpkg          -> ../knotenpunkte/output/knotenpunkte_abgabe_rvn.gpkg
-          (Layer knotenpunkte, dazu .geojson in WGS84)
 
 Aufruf (aus processing/):
-    python scripts/export_rvn_teilnetz.py [--clip neukoelln|norden|sueden]   # A, B, C
-    python scripts/export_rvn_teilnetz.py --knoten                           # nur die Knoten
-(execute_processing.sh --netz ren ruft den ersten Aufruf am Ende von Schritt 4 auf, 3_publish_ergebnisse_tilda.sh den zweiten.)
+    python scripts/export_rvn_teilnetz.py [--clip neukoelln|norden|sueden]
+(execute_processing.sh --netz ren ruft es am Ende von Schritt 4 auf.)
+Für die Knotenpunkte gibt es hier keine RVN-Fassung, die übernimmt tilda-static-data.
 """
 
 import argparse
@@ -43,10 +39,6 @@ sys.path.insert(0, str(PROCESSING_DIR))
 from helpers.netz import MATCHING_DIR, datei_zusatz  # noqa: E402
 from helpers.radverkehrsnetz import ATTRIBUT, RVN_VORRANG  # noqa: E402
 
-KNOTEN_LAYER = "knotenpunkte"
-KNOTEN_REN = PROCESSING_DIR.parent / "knotenpunkte" / "output" / "knotenpunkte_abgabe.gpkg"
-KNOTEN_RVN = PROCESSING_DIR.parent / "knotenpunkte" / "output" / "knotenpunkte_abgabe_rvn.gpkg"
-COORDINATE_PRECISION = 7
 
 
 def dateien(netz, clip=None):
@@ -143,17 +135,6 @@ def exportiere_gpkg(ren_pfad, rvn_pfad, name):
     return sum(len(g) for g, _ in layer.values()), sum(len(e) for _, e in layer.values())
 
 
-def exportiere_knoten(ren_pfad=KNOTEN_REN, rvn_pfad=KNOTEN_RVN):
-    """Filtert die Knoten auf das RVN und schreibt GeoPackage (Layer knotenpunkte) und GeoJSON (WGS84)."""
-    knoten = pyogrio.read_dataframe(ren_pfad, layer=KNOTEN_LAYER)
-    rvn = nur_vorrang(knoten, "Knotenpunkte")
-    _schreibe_atomar(rvn_pfad, lambda tmp: pyogrio.write_dataframe(rvn, tmp, layer=KNOTEN_LAYER, driver="GPKG"))
-    geojson = Path(rvn_pfad).with_suffix(".geojson")
-    _schreibe_atomar(geojson, lambda tmp: pyogrio.write_dataframe(
-        rvn.to_crs("EPSG:4326"), tmp, layer=geojson.stem, driver="GeoJSON", COORDINATE_PRECISION=COORDINATE_PRECISION))
-    return len(knoten), len(rvn), geojson
-
-
 def _pruefe_ausgabe(ren_pfad, rvn_pfad, name):
     """Ausgabe enthält nur Radvorrangnetz, Spalten wie die Eingabe in gleicher Reihenfolge."""
     for layer in pyogrio.list_layers(rvn_pfad)[:, 0]:
@@ -176,18 +157,7 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s", datefmt="%H:%M:%S")
     parser = argparse.ArgumentParser(description="Schreibt das RVN als Teilnetz des REN+-Ergebnisses unter den bisherigen RVN-Namen.")
     parser.add_argument("--clip", choices=["neukoelln", "norden", "sueden"], help="Regionaler Zuschnitt (Dateiname-Zusatz)")
-    parser.add_argument("--knoten", action="store_true", help="Nur die Knotenpunkte filtern (statt A, B, C)")
     args = parser.parse_args()
-
-    if args.knoten:
-        if not KNOTEN_REN.exists():
-            raise SystemExit(f"Nicht gefunden: {KNOTEN_REN}. Zuerst knotenpunkte/merge_bewertungen.py <ratings>.geojson ausführen.")
-        try:
-            gesamt, anzahl, geojson = exportiere_knoten()
-        except ValueError as e:
-            raise SystemExit(str(e))
-        logging.info(f"Knoten: {gesamt} -> {anzahl}: {KNOTEN_RVN} und {geojson}")
-        return
 
     os.chdir(PROCESSING_DIR)
     ren = dateien("ren", args.clip)

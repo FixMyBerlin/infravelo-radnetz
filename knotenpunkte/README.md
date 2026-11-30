@@ -62,7 +62,6 @@ In `knotenpunkte/output/`:
 | `knotenpunkte_vorschlaege.json` | ML-Vorschläge je Knoten und Attribut aus `infravelo-ml-knotenpunkte`, hier abgelegt für den Upload in die App |
 | `pruefliste.csv` | Auffälligkeiten mit `lon`/`lat`: Lage-Rückfälle, 2025-Knoten ohne Treffer, abweichende Werte 2025, Knoten, die das Netz nicht erreicht, Kanten ohne Knoten |
 | `knotenpunkte_abgabe.gpkg` / `.geojson` | Abgabestand nach `merge_bewertungen.py` |
-| `knotenpunkte_abgabe_rvn.gpkg` / `.geojson` | Nur die Knoten mit `radverkehrsnetz = Radvorrangnetz` (Teilnetz von `knotenpunkte_abgabe`, `processing/scripts/export_rvn_teilnetz.py --knoten`, läuft in `3_publish_ergebnisse_tilda.sh`); wird nicht nach tilda-static-data kopiert |
 
 ## Attribute
 

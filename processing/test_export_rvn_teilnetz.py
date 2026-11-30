@@ -86,11 +86,6 @@ class TestFilter(unittest.TestCase):
             rvn = Path(tmp) / "aggregated_rvn_final.gpkg"
             ex.exportiere_gpkg(ren, rvn, "C")
             self.assertEqual([str(n) for n in pyogrio.list_layers(rvn)[:, 0]], ["aggregated_rvn_final"])
-            knoten = gpd.GeoDataFrame({"radverkehrsnetz": ["Radvorrangnetz"]}, geometry=[Point(390000, 5820000)],
-                                      crs="EPSG:25833")
-            pyogrio.write_dataframe(knoten, Path(tmp) / "k.gpkg", layer=ex.KNOTEN_LAYER, driver="GPKG")
-            _, _, geojson = ex.exportiere_knoten(Path(tmp) / "k.gpkg", Path(tmp) / "k_rvn.gpkg")
-            self.assertEqual(pyogrio.read_info(geojson)["layer_name"], "k_rvn")
 
     def test_knoten(self):
         knoten = gpd.GeoDataFrame({"lfd_nr": [1, 2, 3], "radverkehrsnetz": ["Radvorrangnetz", "Ergänzungsnetz", None]},
@@ -137,20 +132,6 @@ class TestRoundtrip(unittest.TestCase):
             self.assertEqual(list(pyogrio.read_info(rvn)["fields"]), list(pyogrio.read_info(ren)["fields"]))
             self.assertEqual(pyogrio.read_info(rvn)["layer_name"], rvn.stem)  # wie beim alten Zweig --netz rvn
             self.assertEqual(ex.tilda_ids(b_rvn), {"way/1", "way/7"})
-
-    def test_knoten(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            ren = Path(tmp) / "knotenpunkte_abgabe.gpkg"
-            rvn = Path(tmp) / "knotenpunkte_abgabe_rvn.gpkg"
-            knoten = gpd.GeoDataFrame({"lfd_nr": [1, 2], "radverkehrsnetz": ["Radvorrangnetz", "Ergänzungsnetz"]},
-                                      geometry=[Point(390000, 5820000), Point(390010, 5820000)], crs="EPSG:25833")
-            pyogrio.write_dataframe(knoten, ren, layer="knotenpunkte", driver="GPKG")
-            gesamt, anzahl, geojson = ex.exportiere_knoten(ren, rvn)
-            self.assertEqual((gesamt, anzahl), (2, 1))
-            self.assertTrue(geojson.exists())
-            self.assertEqual(pyogrio.read_dataframe(geojson).crs.to_epsg(), 4326)
-            self.assertEqual(list(pyogrio.read_dataframe(rvn, layer="knotenpunkte").columns),
-                             list(pyogrio.read_dataframe(ren, layer="knotenpunkte").columns))
 
 
 class TestConvertRvnTeilnetz(unittest.TestCase):
