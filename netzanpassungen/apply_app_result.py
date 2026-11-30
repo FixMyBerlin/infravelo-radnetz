@@ -1431,6 +1431,28 @@ def ren_end_cuts(network, excluded_labels):
     return cuts
 
 
+def detail_host_label(network, point, element_nr, skip):
+    """Indexmarke der Zeile von `network`, auf der ein Knoten mit Träger `detailnetz` liegt, oder None.
+
+    Die Detailnetzkante, auf der die App den Knoten gesetzt hat, ist oft nur zum Teil im REN+ (der Rest ein aufgenommenes
+    Stück, mit anderer element_nr), deshalb zählt die Lage, nicht die Nummer: Kandidat ist jede Zeile außer `skip` (gezeichnete
+    Kanten), auf deren Linie der Knoten höchstens NODE_ON_EDGE_TOLERANCE_M neben der Linie und weiter als SPLIT_END_TOLERANCE_M
+    von ihren Enden liegt. Mehrere Kandidaten: zuerst die mit der element_nr des Trägers (auch als ursprung_element_nr), dann die nächste."""
+    candidates = []
+    for position in network.sindex.query(point.buffer(NODE_ON_EDGE_TOLERANCE_M), predicate="intersects"):
+        label = network.index[position]
+        if label in skip:
+            continue
+        lines = [part for part in getattr(network.geometry.iloc[position], "geoms", []) if isinstance(part, LineString)]
+        if len(lines) != 1:
+            continue
+        line = lines[0]
+        if SPLIT_END_TOLERANCE_M < line.project(point) < line.length - SPLIT_END_TOLERANCE_M:
+            row = network.iloc[position]
+            candidates.append((element_nr not in (row["element_nr"], row.get("ursprung_element_nr")), line.distance(point), label))
+    return min(candidates)[2] if candidates else None
+
+
 def split_at_virtual_nodes(network, original_geometry, labels_of_ref, drawn_labels, entries, base_element_nrs,
                            accepted_ids=None, numbers=None):
     """Teilt REN+-Kanten und gezeichnete Kanten an den virtuellen Knoten des Exports (wie splitEdges in der App,
@@ -1444,6 +1466,8 @@ def split_at_virtual_nodes(network, original_geometry, labels_of_ref, drawn_labe
     Dazu teilt ein REN+-Ende, das im Inneren einer anderen REN+-Kante liegt (T-Kreuzung der Quelle, ren_end_cuts), diese Kante
     an seinem vorhandenen Knoten, ohne neuen Knoten; Schnitte näher als 2 m an einem Kantenende oder an einem anderen Schnitt entfallen.
     Nicht geteilt wird eine Trägerkante ohne Knotennamen oder mit mehreren Linien (steht in den Konflikten).
+    Ein Knoten mit Träger `detailnetz` (die App hat ihn auf die Detailnetzebene gesetzt) teilt die Zeile des Netzes, auf der er
+    im Inneren liegt (detail_host_label): eine REN+-Kante oder ein in Schritt 3 aufgenommenes Detailnetzstück. Liegt dort keine, teilt er nichts.
     `labels_of_ref`: Indexmarke und Linie je Schlüssel `ref` des Eingangsnetzes.
     Gibt (Netz, Originallage, Konflikte, Zähler, Teile) zurück; `Teile`: Indexmarke der geteilten Kante ->
     [(Indexmarke der Teilkante, von_m, bis_m)] mit den Stationen auf der (korrigierten) Linie, für apply_part_routes."""
@@ -1458,7 +1482,12 @@ def split_at_virtual_nodes(network, original_geometry, labels_of_ref, drawn_labe
     for entry in nodes:
         data = entry["data"]
         host = data.get("traeger") or {}
-        if host.get("art") == "ren" and host.get("ref") in labels_of_ref and labels_of_ref[host["ref"]][0] in network.index:
+        if host.get("art") == "detailnetz":
+            label = detail_host_label(network, Point(*_to_utm.transform(*data["lngLat"])),
+                                      str(host.get("ref", "")).split("#")[0], set(drawn_labels.values()))
+            if label is None:
+                continue  # keine Zeile des Netzes an dieser Stelle: nichts zu teilen
+        elif host.get("art") == "ren" and host.get("ref") in labels_of_ref and labels_of_ref[host["ref"]][0] in network.index:
             label = labels_of_ref[host["ref"]][0]
         elif host.get("art") == "neu" and host.get("ref") in drawn_labels:
             label = drawn_labels[host["ref"]]

@@ -570,6 +570,18 @@ class ImportTest(unittest.TestCase):
         self.assertAlmostEqual(customer.loc["10000001_0060.01", "laenge_m"] + customer.loc["0060_10000002.01", "laenge_m"], 100.0, delta=0.1)
         self.assertEqual(customer.loc["0060_10000002.01", "ursprung_element_nr"], "10000001_10000002.01")
 
+    def test_node_with_detailnetz_host_splits_the_ren_edge_of_the_same_number(self):
+        """Die App hat den Knoten auf die Detailnetzebene gesetzt, die Kante liegt aber im REN+: sie wird geteilt."""
+        entries = []
+        entries.append(stored("nx", {"kind": "virtual_node", "name": "VX", "name_vorschlag": "0060", "nummer": "0060", "lngLat": lnglat(50, 0),
+                                     "traeger": {"art": "detailnetz", "ref": "10000001_10000002.01", "station_m": 50.0}}))
+        self.export.write_text(json.dumps({"gebiet": "test", "exported_at": "x", "entries": entries}), encoding="utf-8")
+        self.run_import()
+        customer = self.read("ren_netz.gpkg")
+        self.assertNotIn("10000001_10000002.01", customer.index)
+        self.assertEqual(sorted(customer.index[customer["ursprung_element_nr"] == "10000001_10000002.01"]),
+                         ["0060_10000002.01", "10000001_0060.01"])
+
     def test_without_export_gives_the_auto_network(self):
         """Ohne App-Einträge: beide Netze sind das Netz aus Schritt 2, ohne Markierungen."""
         stats, conflicts = imp.run(None, ren_path=self.dir / "ren_netz_auto.gpkg", output_dir=self.dir / "out",
@@ -910,12 +922,13 @@ def part_network():
 
 
 def part_detailnetz():
-    """Die Detailnetzkante ist 390 m lang, REN+ trägt nur die ersten 265 m unter derselben element_nr."""
+    """Die Detailnetzkante ist 390 m lang, REN+ trägt nur die ersten 265 m unter derselben element_nr. Die zweite Detailnetzkante
+    liegt gar nicht im REN+."""
     return gpd.GeoDataFrame(
-        {"element_nr": ["47550027_47550059.01"], "beginnt_bei_vp": ["47550027"], "endet_bei_vp": ["47550059"],
-         "strassenname": ["Testweg"], "verkehrsebene": [0], "okstra_id": ["x"], "verkehrsrichtung": ["R"],
-         "strassenklasse1": ["V"], "strassenklasse2": ["STRA"]},
-        geometry=[MultiLineString([line((0, 1000), (390, 1000))])], crs=imp.CRS)
+        {"element_nr": ["47550027_47550059.01", "47550030_47550031.01"], "beginnt_bei_vp": ["47550027", "47550030"],
+         "endet_bei_vp": ["47550059", "47550031"], "strassenname": ["Testweg", "Nebenweg"], "verkehrsebene": [0, 0],
+         "okstra_id": ["x", "y"], "verkehrsrichtung": ["R", "R"], "strassenklasse1": ["V", "V"], "strassenklasse2": ["STRA", "STRA"]},
+        geometry=[MultiLineString([line((0, 1000), (390, 1000))]), MultiLineString([line((0, 1200), (200, 1200))])], crs=imp.CRS)
 
 
 def part_sections():
@@ -939,7 +952,7 @@ def part_entries():
     return [
         node("nA", "0054", 40, 0, {"art": "ren", "ref": "10000001_10000002.01", "station_m": 40.0}),
         node("nB", "0055", 50, 40, {"art": "ren", "ref": "10000003_10000004.01", "station_m": 50.0}),
-        node("nC", "0060", 100, 1000, {"art": "detailnetz", "ref": "47550027_47550059.01", "station_m": 100.0}),
+        node("nC", "0060", 100, 1200, {"art": "detailnetz", "ref": "47550030_47550031.01", "station_m": 100.0}),
         stored("k5", {"kind": "new_edge", "von": "k:10000001", "bis": "k:10000002", "coordinates": coords((0, 200), (100, 200)),
                       "quelle": "gezeichnet"}, created="2026-11-12T09:30:00Z"),
         node("nD", "0057", 50, 200, {"art": "neu", "ref": "k5", "station_m": 50.0}),
@@ -950,7 +963,7 @@ def part_entries():
         part("zC", "c", "Route C", detail + "@265-390"),
         part("zD", "d", "Route D", detail + "@264-391"),
         # Stück zwischen Kantenanfang und virtuellem Knoten 0060
-        part("zE", "e", "Route E", detail + "@0-100"),
+        part("zE", "e", "Route E", "detailnetz:47550030_47550031.01@0-100"),
         # Umlegung: Route B liegt automatisch auf 10000003_10000004.01, ein Teil davon nennt die Kante, Route Z wird auf eine
         # andere Kante gelegt und verliert sie dort
         part("zB", "b", "Route B", "ren:10000003_10000004.01@0-50"),
@@ -1019,10 +1032,33 @@ class PartAssignmentTest(unittest.TestCase):
             self.assertAlmostEqual(geometry.coords[0][0] - X0, 265.0, delta=0.1)
             self.assertAlmostEqual(geometry.coords[-1][0] - X0, 390.0, delta=0.1)
             # the piece before the virtual node of the app 0060 at 100 m: named by the number of the node
-            first = by_nr.loc["47550027_0060.01"]
+            first = by_nr.loc["47550030_0060.01"]
             self.assertEqual(first["routen_fernradweg"], "Route E")
             self.assertAlmostEqual(first["laenge_m"], 100.0, delta=0.1)
             self.assertEqual(list(network["element_nr"]).count("P389311-5821624_47550059.01"), 1)
+
+    def test_node_with_detailnetz_host_splits_the_ren_row_it_lies_on(self):
+        """Träger `detailnetz`: geteilt wird die REN+-Zeile, auf der der Knoten liegt, auch wenn sie eine andere element_nr hat
+        als die Detailnetzkante; liegt dort keine REN+-Zeile, teilt der Knoten nichts."""
+        def node(entry_id, number, x, y, ref):
+            return stored(entry_id, {"kind": "virtual_node", "name": number, "name_vorschlag": number, "nummer": number,
+                                     "lngLat": lnglat(x, y), "traeger": {"art": "detailnetz", "ref": ref, "station_m": float(x)}})
+        entries = [
+            node("nE", "0070", 100, 1000, "47550027_47550059.01"),   # gleiche Nummer, REN+ trägt die ersten 265 m
+            node("nF", "0071", 50, 80, "99999999_99999998.01"),      # andere Nummer, Lage auf 10000005_10000006.01
+            node("nG", "0072", 300, 1000, "47550027_47550059.01"),   # hinter dem REN+-Ende: nichts zu teilen
+            node("nH", "0073", 100, 1200, "47550030_47550031.01"),   # nicht im REN+
+        ]
+        _, conflicts, networks = self.run_import(entries)
+        for name, network in networks.items():
+            by_nr = network.set_index("element_nr")
+            for gone in ("47550027_47550059.01", "10000005_10000006.01"):
+                self.assertNotIn(gone, by_nr.index, name)
+            self.assertEqual(sorted(by_nr.index[by_nr["ursprung_element_nr"] == "47550027_47550059.01"]),
+                             ["0070_P389311-5821624.01", "47550027_0070.01"], name)
+            self.assertEqual(sorted(by_nr.index[by_nr["ursprung_element_nr"] == "10000005_10000006.01"]),
+                             ["0071_10000006.01", "10000005_0071.01"], name)
+            self.assertFalse(by_nr.index.str.contains("0072|0073").any(), name)
 
     def test_part_of_ren_edge_gets_the_route_only_where_it_lies(self):
         _, conflicts, networks = self.run_import()
