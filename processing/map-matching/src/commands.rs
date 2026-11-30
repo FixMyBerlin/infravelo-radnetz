@@ -82,8 +82,8 @@ fn log_stats(s: &pipeline::RunStats) {
         s.traces, s.traces_with_candidates, s.traces_matched, s.observations, s.observations_without_candidates, s.observations_null_state, s.hmm_breaks
     );
     info!(
-        "Intervalle: {} | Teilsegmente: {} (ohne Radinfra: {}) | Konflikte: {} | Einbahn-Kanten: {}",
-        s.intervals, s.segments, s.segments_without_infra, s.conflicts, s.oneway_edges
+        "Intervalle: {} | Teilsegmente: {} (ohne Radinfra: {}) | Konflikte: {}",
+        s.intervals, s.segments, s.segments_without_infra, s.conflicts
     );
     for (f, km) in &s.length_by_fuehr_km {
         info!("  {f}: {km:.1} km");

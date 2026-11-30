@@ -138,7 +138,6 @@ pub struct AssembleConfig {
     pub gap_fill_m: f64,
     pub end_fill_m: f64,
     pub no_infra_fuehr: String,
-    pub mixed_traffic_fuehr: String,
     pub merge_attributes: Vec<String>,
     pub transfer_attributes: Vec<String>,
 }

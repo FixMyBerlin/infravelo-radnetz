@@ -29,8 +29,6 @@ pub struct Conflict {
 pub struct AssembleOutput {
     pub segments: Vec<OutSegment>,
     pub conflicts: Vec<Conflict>,
-    /// Kanten, für die wegen der Einbahn-Regel nur eine Richtung ausgegeben wird.
-    pub oneway_edges: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -65,47 +63,33 @@ impl Assembler<'_> {
         for iv in intervals {
             by_edge[iv.dir.edge as usize].push(*iv);
         }
-        let parts: Vec<(Vec<OutSegment>, Vec<Conflict>, bool)> = by_edge
+        let parts: Vec<(Vec<OutSegment>, Vec<Conflict>)> = by_edge
             .par_iter()
             .enumerate()
             .map(|(e, ivs)| self.edge(e as u32, ivs))
             .collect();
         let mut out = AssembleOutput::default();
-        for (segs, conflicts, oneway) in parts {
+        for (segs, conflicts) in parts {
             out.segments.extend(segs);
             out.conflicts.extend(conflicts);
-            out.oneway_edges += oneway as usize;
         }
         out
     }
 
-    fn edge(&self, edge: u32, ivs: &[Interval]) -> (Vec<OutSegment>, Vec<Conflict>, bool) {
+    /// Beide Richtungen einer Kante werden immer ausgegeben (Anforderung des Kunden: zu jeder
+    /// `element_nr` gibt es `ri=0` und `ri=1`). Eine Richtung ohne Match, etwa die Gegenrichtung
+    /// einer Einbahnstraße, besteht aus einem Stück ohne Gewinner und bekommt später
+    /// „Keine Radinfrastruktur vorhanden“.
+    fn edge(&self, edge: u32, ivs: &[Interval]) -> (Vec<OutSegment>, Vec<Conflict>) {
         let mut conflicts = Vec::new();
-        let mut dirs: Vec<Vec<OutSegment>> = (0..2u8)
+        let dirs: Vec<Vec<OutSegment>> = (0..2u8)
             .map(|ri| {
                 let d = DirEdge::new(edge, ri);
                 let own: Vec<&Interval> = ivs.iter().filter(|i| i.dir == d).collect();
                 self.direction(d, &own, &mut conflicts)
             })
             .collect();
-        // Einbahn-Regel: nur Einrichtungs-Mischverkehr in einer Richtung und nichts in der
-        // Gegenrichtung -> Gegenrichtung entfällt (Einbahnstraße ohne Radverkehr in Gegenrichtung).
-        let has = |segs: &[OutSegment]| segs.iter().any(|s| s.winner.is_some());
-        let oneway_mixed = |segs: &[OutSegment]| {
-            segs.iter().filter_map(|s| s.winner).all(|w| {
-                let w = &self.ways[w as usize];
-                w.oneway && !w.dual_carriageway && w.fuehr == self.cfg.mixed_traffic_fuehr
-            })
-        };
-        let mut dropped = false;
-        for (keep, drop) in [(0usize, 1usize), (1, 0)] {
-            if has(&dirs[keep]) && !has(&dirs[drop]) && oneway_mixed(&dirs[keep]) {
-                dirs[drop].clear();
-                dropped = true;
-                break;
-            }
-        }
-        (dirs.concat(), conflicts, dropped)
+        (dirs.concat(), conflicts)
     }
 
     /// Baut die Teilsegmente einer gerichteten Kante.

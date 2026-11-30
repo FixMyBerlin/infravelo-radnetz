@@ -8,7 +8,7 @@ Erkennt signifikante Änderungen und führt regelbasierte Aggregation durch.
 
 WICHTIG: Berücksichtigt die Linienrichtung (Attribut 'ri'). Kanten werden nur aggregiert,
 wenn sie dieselbe element_nr UND dieselbe Richtung haben. Pro Straße entstehen normalerweise
-zwei aggregierte Kanten (eine pro Fahrtrichtung), außer bei Einbahnstraßen.
+zwei aggregierte Kanten (eine pro Fahrtrichtung), auch bei Einbahnstraßen.
 
 Signifikante Änderungen:
 - Jede Änderung der Benutzungspflicht und Nutzungsbeschränkung aufgrund baulicher Mängel
@@ -981,7 +981,7 @@ def aggregate_network(gdf, aggregate_edge=aggregate_edge_group):
     Aggregiert das gesamte Netzwerk nach element_nr und Richtung (ri).
     Jede Kombination aus element_nr und ri wird zu einer finalen Kante zusammengeführt.
     Berücksichtigt die Linienrichtung, sodass pro Straße zwei aggregierte Kanten entstehen
-    (eine pro Fahrtrichtung), außer bei Einbahnstraßen.
+    (eine pro Fahrtrichtung), auch bei Einbahnstraßen.
     """
     aggregated_edges = []
     

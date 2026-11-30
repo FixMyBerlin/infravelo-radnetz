@@ -184,7 +184,6 @@ gap_fill_m = 6.0
 # Unbelegte Stücke an Kantenenden bis zu dieser Länge werden vom Nachbarn übernommen.
 end_fill_m = 8.0
 no_infra_fuehr = "Keine Radinfrastruktur vorhanden"
-mixed_traffic_fuehr = "Mischverkehr mit motorisiertem Verkehr"
 # Attribute, deren Gleichheit über das Verschmelzen benachbarter Teilsegmente entscheidet.
 merge_attributes = ["fuehr", "ofm", "protek", "pflicht", "breite", "farbe", "verkehrsri", "trennstreifen", "nutz_beschr", "Kommentar"]
 # Attribute, die vom gewinnenden TILDA-Weg in die Ausgabe übernommen werden.

@@ -54,7 +54,7 @@ Mit `--pg` (oder `--set postgres.enabled=true`) liest das Matching Referenz- und
 
 Mit `--pg` schreibt `run` zusätzlich die Intervalle nach dem Matching (Stufe 6) nach `postgres.intervals` (Standard `matching.intervals`): je Intervall `ref_id` (id in `reference_edges`), `ri`, `from_m`/`to_m` in Digitalisierungsrichtung der Referenzkante, `input_id` (id in `input_edges`), `input_ref`, `trace_group`, `trace_id`, `score`, `n_obs`, `mirrored` und das Stück der Referenzkante als Geometrie.
 
-`assemble --pg` führt nur die fachliche Stufe 7 (Regel-Engine, Lücken, kurze Stücke, Einbahn-Regel) auf dieser Tabelle aus und schreibt das Ergebnis wie `run`. So lassen sich die Intervalle in PostGIS ändern oder aus anderen Schritten erzeugen (z. B. verkettete Matchings, siehe `graph-interface/osmnexus/`), ohne neu zu matchen.
+`assemble --pg` führt nur die fachliche Stufe 7 (Regel-Engine, Lücken, kurze Stücke) auf dieser Tabelle aus und schreibt das Ergebnis wie `run`. So lassen sich die Intervalle in PostGIS ändern oder aus anderen Schritten erzeugen (z. B. verkettete Matchings, siehe `graph-interface/osmnexus/`), ohne neu zu matchen.
 
 ```sh
 cargo run --release -- --pg run                                              # schreibt matching.intervals
@@ -98,7 +98,7 @@ Die TILDA-Wege sind die „Traces“, die gerichteten RVN-Kanten `(element_nr, r
    - innerhalb eines Rangs die HMM-Güte
 
    Danach werden Lücken geschlossen, Kleinstschnipsel entfernt und gleiche Nachbarn verschmolzen.
-   Die Einbahn-Regel greift, und freie Abschnitte bekommen „Keine Radinfrastruktur vorhanden“.
+   Beide Richtungen jeder Kante werden immer ausgegeben; Abschnitte ohne Match, auch die Gegenrichtung einer Einbahnstraße, bekommen „Keine Radinfrastruktur vorhanden“.
 5. **Evaluation** (`src/eval`): längengewichteter Vergleich mit der Referenz über lineare
    Referenzierung. Der Bericht enthält Attributquoten, Konfusionsmatrix, Bezirke und den Anteil
    der Abweichungen an Stellen mit manuellen Eingriffen des Altverfahrens.

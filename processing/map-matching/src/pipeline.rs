@@ -149,7 +149,6 @@ pub struct RunStats {
     pub intervals: usize,
     pub segments: usize,
     pub segments_without_infra: usize,
-    pub oneway_edges: usize,
     pub conflicts: usize,
     pub dijkstra_runs: u64,
     pub topology_errors: usize,
@@ -214,7 +213,7 @@ pub fn match_traces(p: &Prepared, cfg: &Config, show_progress: bool) -> (Vec<Tra
 }
 
 /// Stufe 7 (fachlich): Intervalle je gerichteter Referenzkante zu Teilsegmenten zusammenführen
-/// (Regel-Engine, Lücken, kurze Stücke, Einbahn-Regel). Füllt die zugehörigen Kennzahlen.
+/// (Regel-Engine, Lücken, kurze Stücke). Füllt die zugehörigen Kennzahlen.
 pub fn assemble_intervals(p: &Prepared, cfg: &Config, intervals: &[Interval], stats: &mut RunStats) -> AssembleOutput {
     let t = Instant::now();
     let rules = RuleEngine::new(&cfg.rules);
@@ -224,7 +223,6 @@ pub fn assemble_intervals(p: &Prepared, cfg: &Config, intervals: &[Interval], st
     stats.intervals = intervals.len();
     stats.segments = assembled.segments.len();
     stats.segments_without_infra = assembled.segments.iter().filter(|s| s.winner.is_none()).count();
-    stats.oneway_edges = assembled.oneway_edges;
     stats.conflicts = assembled.conflicts.len();
     for s in &assembled.segments {
         let f = fuehr_of(p, cfg, s);
