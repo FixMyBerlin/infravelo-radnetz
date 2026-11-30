@@ -4,7 +4,7 @@ Attributprüfungen für B (Radverkehrsanlagen) und C (aggregiertes Netz).
 
 Übernommen aus validate_datensatz_b.py und validate_datensatz_c.py:
 fehlende Attribute, NULL-Werte, TODO-Werte, NULL bei „Keine Radinfrastruktur
-vorhanden“, UNKNOWN in element_nr, Netzklasse radverkehrsnetz, Datenstandardnummern.
+vorhanden“, UNKNOWN in element_nr, Netzattribute (radverkehrsnetz, hauptverkehrsstrasse), Datenstandardnummern.
 """
 
 import sys
@@ -16,7 +16,7 @@ from ..framework import Ergebnis, pruefung, verstoesse, zusammenfuegen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from helpers import datenstandard  # noqa: E402
-from helpers import radverkehrsnetz as rvn_klasse  # noqa: E402
+from helpers import netzattribut, radverkehrsnetz as rvn_klasse  # noqa: E402
 
 # Pflichtattribute je Datensatz (auf Vorhandensein, NULL und TODO geprüft)
 PFLICHTATTRIBUTE = {
@@ -96,17 +96,25 @@ def element_nr_unknown(ctx, ds):
     return Ergebnis(geprueft=len(gdf), verstoesse=verstoesse(gdf, maske, "element_nr"))
 
 
-@pruefung("RADVERKEHRSNETZ", "Netzklasse vorhanden und gültig", datensaetze=["B", "C"],
-          regel=f"Jede Kante trägt {rvn_klasse.ATTRIBUT} mit einem der Werte {', '.join(rvn_klasse.WERTE)}, "
-                "auch ohne Radinfrastruktur (darüber wird das Radvorrangnetz gefiltert). Detail = Wert.")
-def radverkehrsnetz(ctx, ds):
-    gdf = ctx.datensatz(ds)
-    if rvn_klasse.ATTRIBUT not in gdf:
-        df = pd.DataFrame({"objekt": [f"Spalte {rvn_klasse.ATTRIBUT}"], "detail": "fehlt"})
-        return Ergebnis(geprueft=1, verstoesse=df)
-    werte = gdf[rvn_klasse.ATTRIBUT]
-    return Ergebnis(geprueft=len(gdf),
-                    verstoesse=verstoesse(gdf, rvn_klasse.ungueltig(werte), werte.fillna("NULL")))
+# Je Netzattribut (helpers/netzattribut.py) eine Prüfung B-/C-<ATTRIBUT>, z. B. B-RADVERKEHRSNETZ
+NETZATTRIBUT_HINWEIS = {rvn_klasse.ATTRIBUT: " (darüber wird das Radvorrangnetz gefiltert)"}
+
+
+def _netzattribut_pruefung(attribut):
+    @pruefung(attribut.name.upper(), f"{attribut.name} vorhanden und gültig", datensaetze=["B", "C"],
+              regel=f"Jede Kante trägt {attribut.name} mit einem der Werte {', '.join(attribut.werte)}, "
+                    f"auch ohne Radinfrastruktur{NETZATTRIBUT_HINWEIS.get(attribut.name, '')}. Detail = Wert.")
+    def netzattribut_vorhanden(ctx, ds):
+        gdf = ctx.datensatz(ds)
+        if attribut.name not in gdf:
+            df = pd.DataFrame({"objekt": [f"Spalte {attribut.name}"], "detail": "fehlt"})
+            return Ergebnis(geprueft=1, verstoesse=df)
+        werte = gdf[attribut.name]
+        return Ergebnis(geprueft=len(gdf), verstoesse=verstoesse(gdf, attribut.ungueltig(werte), werte.fillna("NULL")))
+
+
+for _attribut in netzattribut.alle():
+    _netzattribut_pruefung(_attribut)
 
 
 @pruefung("DATENSTANDARD", "Datenstandardnummern passen zur Zuordnung", datensaetze=["B", "C"],

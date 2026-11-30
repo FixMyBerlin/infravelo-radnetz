@@ -20,9 +20,10 @@ Standardmäßig werden die drei Datensätze des gewählten Netzes (--netz rvn|re
 - Datensatz C: output/aggregated_rvn_final.gpkg (REN+: …_ren.gpkg)
 Die Ausgaben heißen wie die Eingaben, beim REN+ mit dem Zusatz _ren.
 
-Datensatz B und C tragen die Netzklasse radverkehrsnetz schon aus der Prozessierung (je Netzkante bis ins
-Matching durchgereicht, helpers/radverkehrsnetz.py). Beim REN+ bricht der Export ab, wenn sie fehlt oder ungültig
-ist: tilda-static-data filtert darüber das Radvorrangnetz, tilda-pseudo-tags/build_csv.py braucht sie.
+Datensatz B und C tragen die Netzattribute radverkehrsnetz und hauptverkehrsstrasse schon aus der Prozessierung
+(je Netzkante bis ins Matching durchgereicht, helpers/netzattribut.py). Beim REN+ bricht der Export ab, wenn eins
+fehlt oder ungültig ist: tilda-static-data filtert über radverkehrsnetz das Radvorrangnetz,
+tilda-pseudo-tags/build_csv.py braucht es.
 
 KONFIGURATION:
 Das Skript kann über die globale Variable EXCLUDE_FIELD_PREFIXES konfiguriert werden,
@@ -64,7 +65,7 @@ import shutil
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 from helpers.netz import DEFAULT_NETZ, MATCHING_DIR, add_netz_argument, datei_zusatz  # noqa: E402
-from helpers import radverkehrsnetz as rvn_klasse  # noqa: E402
+from helpers import netzattribut  # noqa: E402
 from helpers.datensatz_c import read_datensatz_c  # noqa: E402
 
 # Globale Konfiguration: Felder die entfernt werden sollen
@@ -231,7 +232,7 @@ def convert_to_geojson(input_path: str, output_path: str, netz: str = DEFAULT_NE
     Args:
         input_path: Pfad zur Eingabedatei
         output_path: Pfad für die Ausgabe-GeoJSON-Datei
-        netz: Zielnetz (rvn oder ren); beim REN+ wird radverkehrsnetz geprüft
+        netz: Zielnetz (rvn oder ren); beim REN+ werden die Netzattribute geprüft
     """
     try:
         # Erkenne den Dateityp
@@ -249,9 +250,10 @@ def convert_to_geojson(input_path: str, output_path: str, netz: str = DEFAULT_NE
         # Filtere unerwünschte Spalten
         combined_gdf = filter_columns(combined_gdf)
         
-        # Netzkanten (B, C) des REN+ brauchen die Netzklasse; A (TILDA-Wege) hat keine element_nr
+        # Netzkanten (B, C) des REN+ brauchen alle Netzattribute; A (TILDA-Wege) hat keine element_nr
         if netz == 'ren' and 'element_nr' in combined_gdf.columns:
-            rvn_klasse.pruefe(combined_gdf, input_path)
+            for attribut in netzattribut.alle():
+                attribut.pruefe(combined_gdf, input_path)
         
         # Erstelle das Ausgabeverzeichnis falls es nicht existiert
         os.makedirs(os.path.dirname(output_path), exist_ok=True)

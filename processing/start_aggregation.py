@@ -55,7 +55,7 @@ from shapely.geometry import LineString, MultiLineString
 from helpers.progressbar import print_progressbar
 from helpers.district_assignment import assign_district_to_edges
 from helpers.globals import DEFAULT_CRS
-from helpers import radverkehrsnetz as rvn_klasse
+from helpers import netzattribut
 from helpers import datenstandard
 from helpers.tilda_link_generator import generate_aggregation_tilda_link, generate_tilda_mapillary_link
 
@@ -97,9 +97,12 @@ WITHOUT_CROSSINGS_ATTRIBUTES = ["breite", "tilda_maxspeed", "zustand_nach_osm"]
 # Name für Kreuzungswege (aus OSM und an Knotenpunkten konvertiert) in <attr>_anteile
 CROSSING_LABEL = "Kreuzungsbereich"
 
-# Netzklasse (helpers/radverkehrsnetz.py), je Segment aus dem Netz durchgereicht. Eine element_nr kann Netzkanten
-# verschiedener Klassen umfassen: Die Kante bekommt die Klasse mit dem größten Längenanteil, dazu
-# radverkehrsnetz_anteile (aggregate_radverkehrsnetz, beide Schemas). Die Regel ist vorläufig.
+# Netzattribute (helpers/netzattribut.py: radverkehrsnetz, hauptverkehrsstrasse), je Segment aus dem Netz
+# durchgereicht. Eine element_nr kann Netzkanten mit verschiedenen Werten umfassen: Die Kante bekommt je Attribut den
+# Wert mit dem größten Längenanteil, dazu <attr>_anteile (aggregate_netzattribute, beide Schemas). Die Regel ist
+# vorläufig.
+# Spaltenpaare der Netzattribute in der Reihenfolge der Leistungsbeschreibung, für beide Spaltenreihenfolgen
+NETZATTRIBUT_COLUMNS = [c for attr in netzattribut.namen() for c in (attr, attr + SHARE_SUFFIX)]
 
 # Hierarchie für Nutzungsbeschränkungen (schlechteste zuerst)
 NUTZ_BESCHR_HIERARCHY = [
@@ -152,8 +155,7 @@ TILDA_SHARE_ATTRIBUTES = TILDA_ATTRIBUTES
 TILDA_CROSSING_CATEGORY = "crossing"
 TILDA_COLUMN_ORDER = [
     "afid", "element_nr", "beginnt_bei_vp", "endet_bei_vp", "Länge", "ri", "Bezirksnummer", "strassenname",
-    "radverkehrsnetz", "radverkehrsnetz_anteile",
-]
+] + NETZATTRIBUT_COLUMNS
 TILDA_COLUMN_ORDER += [c for attr in TILDA_ATTRIBUTES for c in (attr, attr + SHARE_SUFFIX)]
 
 # Logger für signifikante Änderungen: schreibt in eine eigene Datei im Ordner logs/ der Ausgabe, nicht ins Terminal
@@ -177,8 +179,7 @@ AGGREGATED_COLUMN_ORDER = [
     "verkehrsri",             # 7. verkehrsri
     "Bezirksnummer",          # 8. Bezirksnummer
     "strassenname",           # 9. Straßenname
-    "radverkehrsnetz",        # 9a. Netzklasse
-    "radverkehrsnetz_anteile",
+    *NETZATTRIBUT_COLUMNS,    # 9a. Netzattribute mit _anteile (radverkehrsnetz, hauptverkehrsstrasse)
     "fuehr",                  # 10. fuehr
     "pflicht",                # 11. pflicht
     "breite",                 # 12. breite
@@ -756,17 +757,23 @@ def add_shares(aggregated, edge_group, share_attributes=SHARE_ATTRIBUTES,
     return aggregated
 
 
-def aggregate_radverkehrsnetz(aggregated, edge_group):
+def aggregate_netzattribute(aggregated, edge_group):
     """
-    Netzklasse der Kante: die Klasse mit dem größten Längenanteil, dazu radverkehrsnetz_anteile
-    (z. B. „70 % Radergänzungsnetz; 30 % Radvorrangnetz“). Ohne die Spalte (älteres Matching) bleibt alles, wie es ist.
+    Netzattribute der Kante (helpers/netzattribut.py): je Attribut der Wert mit dem größten Längenanteil, dazu
+    <attr>_anteile (z. B. „70 % Radergänzungsnetz; 30 % Radvorrangnetz“). Fehlt die Spalte (älteres Matching),
+    bleibt das Attribut weg; ist sie überall leer (hauptverkehrsstrasse beim RVN 2025), bleiben beide Spalten leer.
     """
-    attr = rvn_klasse.ATTRIBUT
-    if attr not in edge_group.columns:
-        return aggregated
-    aggregated[attr] = aggregate_by_longest_section(edge_group, attr)
-    return add_shares(aggregated, edge_group, share_attributes=[attr], without_crossings_attributes=(),
-                      no_context_attributes=(attr,))
+    for attr in netzattribut.namen():
+        if attr not in edge_group.columns:
+            continue
+        if not any(pd.notna(v) and v != "" for v in edge_group[attr]):
+            aggregated[attr] = None
+            aggregated[attr + SHARE_SUFFIX] = None
+            continue
+        aggregated[attr] = aggregate_by_longest_section(edge_group, attr)
+        aggregated = add_shares(aggregated, edge_group, share_attributes=[attr], without_crossings_attributes=(),
+                                no_context_attributes=(attr,))
+    return aggregated
 
 
 def first_row(edge_group):
@@ -868,7 +875,7 @@ def aggregate_edge_group(edge_group):
         aggregated['zustand_nach_osm'] = longest_smoothness(without_crossings)
     
     aggregated = add_shares(aggregated, edge_group)
-    aggregated = aggregate_radverkehrsnetz(aggregated, edge_group)
+    aggregated = aggregate_netzattribute(aggregated, edge_group)
 
     # Berechne die Länge für ALLE Kanten (Einzelsegmente und aggregierte Kanten)
     aggregated['Länge'] = rounded_length(aggregated['geometry'])
@@ -952,7 +959,7 @@ def aggregate_edge_group_tilda(edge_group):
         without_crossings_attributes=TILDA_WITHOUT_CROSSINGS_ATTRIBUTES, context_column="category",
         context_crossing_label=None, no_context_attributes=("category",),
     )
-    aggregated = aggregate_radverkehrsnetz(aggregated, edge_group)
+    aggregated = aggregate_netzattribute(aggregated, edge_group)
     aggregated['Länge'] = rounded_length(aggregated['geometry'])
     tilda_id_value = str(aggregated.get('tilda_id') or '')
     if tilda_id_value and tilda_id_value.lower() not in ['none', 'nan']:

@@ -12,7 +12,8 @@ Siehe https://docs.google.com/spreadsheets/d/1GjvJZkBGIGyeYdw9z1yKYb7YLZZsugQgkQ
 - `ri` (Richtung)
 - `bez_nr` (Bezirksnummer)
 - `str_name`
-- `radverkehrsnetz` (Radvorrangnetz, Radergänzungsnetz, Kein Radverkehrsnetz vorhanden; in C mit `radverkehrsnetz_anteile`, siehe README.md, Netzklasse)
+- `radverkehrsnetz` (Radvorrangnetz, Radergänzungsnetz, Kein Radverkehrsnetz vorhanden; in C mit `radverkehrsnetz_anteile`, siehe README.md, Netzattribute)
+- `hauptverkehrsstrasse` (ja, nein; Straßenklasse I bis III aus `data/netzquellen/hauptstrassennetz.gpkg`, bestimmt in `ren-network/merge_networks.py`; beim RVN 2025 leer; in C mit `hauptverkehrsstrasse_anteile`, siehe README.md, Netzattribute)
 
 ## Attribute, die von TILDA Daten übertragen werden
 
@@ -229,6 +230,7 @@ Datensatz C fasst alle Segmente einer Kante und Richtung (`element_nr`, `ri`) au
 | `trennstreifen` | schlechteste Ausprägung: „nein“ vor „ja“ vor „entfällt“ |
 | `nutz_beschr` | schlechteste Ausprägung: „Physische Sperre (…)“ vor „Radverkehr nicht erlaubt (…)“ vor „Schadensschild/StVO Zusatzeichen (…)“ vor „keine“ |
 | `verkehrsri` | Wert des ersten Segments |
+| `radverkehrsnetz`, `hauptverkehrsstrasse` | Netzattribute (seit 2026-11): Wert mit dem größten Längenanteil, dazu `<attr>_anteile`; ohne Kreuzungsweg-Ausschluss und ohne Führungsformen in Klammern. Ist `hauptverkehrsstrasse` überall leer (RVN 2025), bleiben beide Spalten leer. |
 | `fuehr_nr`, `ofm_nr` | nicht aggregiert: aus dem aggregierten `fuehr`, `verkehrsri` und `ofm` abgeleitet (Zuordnung bei `fuehr` und `ofm`), nach der Leerung bei „Keine Radinfrastruktur vorhanden“; ohne `_anteile` |
 | `Länge` | Länge der zusammengefassten Geometrie in Metern, auf 10 cm gerundet (eine Nachkommastelle, laut Leistungsbeschreibung). In Datensatz B ebenso je Segment. |
 | übrige `tilda_*` | alle verschiedenen Werte, sortiert, mit `;` verbunden |

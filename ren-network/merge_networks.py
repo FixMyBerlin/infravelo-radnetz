@@ -98,6 +98,7 @@ from assign_element_nr_to_rvn import assign_element_numbers  # noqa: E402
 from assign_node_ids import assign_node_ids_to_points  # noqa: E402
 from helpers.district_assignment import assign_district_to_edges  # noqa: E402
 from helpers.radverkehrsnetz import RVN_ERGAENZUNG, RVN_KEIN, RVN_VORRANG, best_rvn as _best_rvn  # noqa: E402,F401
+from helpers import hauptverkehrsstrasse as hvs  # noqa: E402
 from download_inputs import download as download_inputs  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
 
@@ -138,8 +139,8 @@ GEOMETRY_LENGTH_TOLERANCE_M = 10
 
 # Werte und Rang der Netzklasse radverkehrsnetz: processing/helpers/radverkehrsnetz.py
 
-# Straßenstufen I bis III sind Hauptverkehrsstraßen
-HAUPTVERKEHRSSTRASSEN_KLASSEN = {"I", "II", "III"}
+# Straßenstufen I bis III sind Hauptverkehrsstraßen (Regel und Werte: processing/helpers/hauptverkehrsstrasse.py)
+HAUPTVERKEHRSSTRASSEN_KLASSEN = hvs.KLASSEN
 
 # strassenklasse2 im Detailnetz: Autobahn inkl. Zubringer und Anschlussstellen
 AUTOBAHN_KLASSEN = {"AUBA", "AUTO"}
@@ -584,9 +585,7 @@ def finalize(network):
     network["radverkehrsnetz"] = network["radverkehrsnetz"].fillna(RVN_KEIN)
     network["laenge_m"] = network.geometry.length.round(1)
     # Nur Kanten aus dem Hauptstraßennetz können Hauptverkehrsstraßen sein
-    in_hauptstrassennetz = network["netz_quellen"].str.contains("hauptstrassennetz")
-    ist_hvs = network["strassenklasse"].isin(HAUPTVERKEHRSSTRASSEN_KLASSEN)
-    network["hauptverkehrsstrasse"] = (in_hauptstrassennetz & ist_hvs).map({True: "ja", False: "nein"})
+    network[hvs.ATTRIBUT] = hvs.bestimme(network["netz_quellen"], network["strassenklasse"])
     # Radfernwege ordnet Schritt 2 zu (netzanpassungen/match_cycle_routes.py)
     network["routen_fernradweg"] = None
 

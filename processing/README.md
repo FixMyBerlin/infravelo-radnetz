@@ -74,20 +74,25 @@ Das Radvorrangnetz 2025 wird nicht mehr aktualisiert. `3_publish_ergebnisse_tild
 | Netz für das Matching | `output/rvn/vorrangnetz_details_combined_rvn.fgb` | `output/ren/ren_netz_details_combined.fgb` |
 | Matching | `output/map-matching/` | `output/map-matching-ren/` |
 | Folgeschritte | `output/snapping_*.fgb`, `output/aggregated_rvn_final.gpkg` | dieselben Namen mit `_ren`, z. B. `output/aggregated_rvn_final_ren.gpkg` |
-| GeoJSON (`convert_to_geojson.py`) | `output/{matched_tilda_ways,snapping_converted_bikelanes,aggregated_rvn_final}.geojson.gz` | dieselben Namen mit `_ren`; B und C mit Spalte `radverkehrsnetz` (siehe [Netzklasse](#netzklasse-radverkehrsnetz)) |
+| GeoJSON (`convert_to_geojson.py`) | `output/{matched_tilda_ways,snapping_converted_bikelanes,aggregated_rvn_final}.geojson.gz` | dieselben Namen mit `_ren`; B und C mit den Spalten `radverkehrsnetz` und `hauptverkehrsstrasse` (siehe [Netzattribute](#netzattribute-radverkehrsnetz-und-hauptverkehrsstrasse)) |
 | TILDA (`3_publish_ergebnisse_tilda.sh`) | `infravelo-datensatz-{a,b,c}-fortlaufend` (Ergebnis 2025, nicht mehr kopiert) | B und C: `infravelo-ren-datensatz-{b,c}-fortlaufend`, gefiltert `infravelo-rvn-2026-datensatz-{b,c}-fortlaufend` |
 
 Die Pfade je Netz stehen in `helpers/netz.py` und in `map-matching/config/default.toml` (`[netze.*]`). Beim REN+ wird dessen `element_nr` übernommen. Nur Teilkanten an virtuellen Knotenpunkten bekommen eine neu berechnete Nummer, wie beim Radvorrangnetz.
 
-### Netzklasse `radverkehrsnetz`
+### Netzattribute `radverkehrsnetz` und `hauptverkehrsstrasse`
 
-Attribut nach Leistungsbeschreibung mit den Werten Radvorrangnetz, Radergänzungsnetz und Kein Radverkehrsnetz vorhanden (Werte in `helpers/radverkehrsnetz.py`, auch für Knotenpunkte, Validierung und Pseudo-Tags).
+Zwei Attribute nach Leistungsbeschreibung kommen aus dem Zielnetz und werden je Netzkante bis in B und C durchgereicht. Den Weg gibt es nur einmal (`helpers/netzattribut.py`, `alle()`); jedes Attribut definiert seine Werte in einem eigenen Modul:
+
+- `radverkehrsnetz` (Netzklasse): Radvorrangnetz, Radergänzungsnetz und Kein Radverkehrsnetz vorhanden (`helpers/radverkehrsnetz.py`, auch für Knotenpunkte, Validierung und Pseudo-Tags). Das RVN 2025 hat die Spalte nicht, dort gilt Radvorrangnetz.
+- `hauptverkehrsstrasse` (Nr. 11 „Hauptverkehrsstraße“): ja/nein (`helpers/hauptverkehrsstrasse.py`). Bestimmt in `ren-network/merge_networks.py` aus `data/netzquellen/hauptstrassennetz.gpkg`: „ja“, wenn die Kante (auch) aus dem Hauptstraßennetz stammt und dort Straßenklasse I bis III hat. Beim RVN 2025 bleibt sie leer (in C auch `hauptverkehrsstrasse_anteile`).
+
+Für die Netzklasse im Einzelnen:
 
 - **Bestimmt** wird sie in `ren-network/merge_networks.py`, nur aus dem Datensatz Radverkehrsnetz. Radschnellverbindungen und Hauptstraßennetz tragen keine Klasse; eine Kante nur aus ihnen ist „Kein Radverkehrsnetz vorhanden“.
 - **Durchgereicht** je Kante: `scripts/enrich_rvn_with_detailnetz.py` überträgt sie mit der `element_nr` vom selben Netzstück auf die Detailnetz-Kanten (ohne übertragene Nummer: Netzstück mit der größten Überdeckung im 5-m-Puffer) und bricht ab, wenn eine Kante keine gültige Klasse hat. Das Rust-Matching schreibt sie nach `network_enriched_hmm.fgb`, Datensatz B übernimmt sie.
-- **Datensatz C**: Eine `element_nr` kann Netzkanten verschiedener Klassen umfassen. Die Kante bekommt die Klasse mit dem größten Längenanteil, dazu `radverkehrsnetz_anteile` (`aggregate_radverkehrsnetz` in `start_aggregation.py`, Regel vorläufig).
-- Datensatz A (TILDA-Wege) hat keine `element_nr` und keine Netzklasse.
-- `convert_to_geojson.py` bricht ab, wenn B oder C des REN+ ohne gültige Klasse sind. Die Validierung prüft das mit `RADVERKEHRSNETZ` und filtert mit `--netz rvn` darüber auf das Radvorrangnetz, wie `filterRvn.ts` in tilda-static-data.
+- **Datensatz C**: Eine `element_nr` kann Netzkanten verschiedener Klassen umfassen. Die Kante bekommt die Klasse mit dem größten Längenanteil, dazu `radverkehrsnetz_anteile` (`aggregate_netzattribute` in `start_aggregation.py`, Regel vorläufig; `hauptverkehrsstrasse` ebenso mit `hauptverkehrsstrasse_anteile`).
+- Datensatz A (TILDA-Wege) hat keine `element_nr` und keine Netzattribute.
+- `convert_to_geojson.py` bricht ab, wenn B oder C des REN+ ohne gültige Klasse sind (ebenso ohne gültiges `hauptverkehrsstrasse`). Die Validierung prüft das mit `RADVERKEHRSNETZ` (bzw. `HAUPTVERKEHRSSTRASSE`) und filtert mit `--netz rvn` darüber auf das Radvorrangnetz, wie `filterRvn.ts` in tilda-static-data.
 
 Bis 2026-11-30 kam die Klasse erst beim GeoJSON-Export über `element_nr` an B und C. Weil `element_nr` nicht eindeutig ist und Detailnetz-Kanten eigene Nummern behalten, fehlte sie an 324 Features von C und 582 von B (fielen aus dem RVN-Filter), und 141 Nummern mit gemischten Klassen bekamen den höchsten Rang.
 

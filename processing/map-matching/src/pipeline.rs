@@ -21,7 +21,7 @@ use crate::geom::{Polyline, angle_diff, reverse_heading};
 use crate::hmm::{self, TraceMatch};
 use crate::io::{self, FieldKind, GeomType, Value};
 use crate::model::{AttrSchema, Interval, OutSegment, TildaWay, Trace};
-use crate::network::Network;
+use crate::network::{Network, NETZATTRIBUTE};
 use crate::trace;
 
 /// Optionen eines Laufs (Gebietsfilter, Debug).
@@ -502,8 +502,8 @@ pub fn write_output(p: &Prepared, cfg: &Config, segs: &[OutSegment], path: &std:
         ("ri", FieldKind::Int),
         ("Bezirksnummer", FieldKind::Str),
         ("strassenname", FieldKind::Str),
-        ("radverkehrsnetz", FieldKind::Str),
     ];
+    fields.extend(NETZATTRIBUTE.iter().map(|a| (*a, FieldKind::Str)));
     fields.extend(transfer.iter().map(|a| (a.as_str(), FieldKind::Str)));
     fields.extend([
         ("tilda_ids", FieldKind::Str),
@@ -533,8 +533,8 @@ pub fn write_output(p: &Prepared, cfg: &Config, segs: &[OutSegment], path: &std:
             Value::Int(s.dir.ri as i64),
             p.districts.lookup(mid).into(),
             e.strassenname.as_deref().into(),
-            e.radverkehrsnetz.as_deref().into(),
         ];
+        v.extend(e.netzattribute.iter().map(|a| Value::from(a.as_deref())));
         let maxspeed = way.and_then(|w| directional_maxspeed(w, &e.line, s));
         for a in transfer {
             let val = match way {

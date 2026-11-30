@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Self-test für start_aggregation.py, Schema tilda und Netzklasse (synthetische Kanten; nur der Ausgabetest schreibt
+Self-test für start_aggregation.py, Schema tilda und Netzattribute (synthetische Kanten; nur der Ausgabetest schreibt
 in ein temporäres Verzeichnis).
 
     .venv/bin/python processing/test_start_aggregation.py
@@ -154,25 +154,54 @@ class ZustandNachOsmTest(unittest.TestCase):
         self.assertEqual(conversion.OUTPUT_RENAMES, {"tilda_smoothness": "zustand_nach_osm"})
 
 
-class RadverkehrsnetzTest(unittest.TestCase):
-    """Netzklasse: Klasse mit dem größten Längenanteil und radverkehrsnetz_anteile, in beiden Schemas."""
-    ROWS = [(30, {"fuehr": "Radweg", "radverkehrsnetz": "Radvorrangnetz"}),
-            (70, {"fuehr": "Radweg", "radverkehrsnetz": "Radergänzungsnetz"})]
+class NetzattributTests:
+    """Netzattribut (helpers/netzattribut.py): Wert mit dem größten Längenanteil und <attr>_anteile, in beiden
+    Schemas. Unterklassen setzen ATTR und die Werte KURZ (30 m) und LANG (70 m)."""
+    ATTR = KURZ = LANG = None
+
+    def rows(self, kontext):
+        return [(30, {**kontext, self.ATTR: self.KURZ}), (70, {**kontext, self.ATTR: self.LANG})]
 
     def test_infravelo(self):
-        edge = agg.aggregate_edge_group(segments(self.ROWS))
-        self.assertEqual(edge["radverkehrsnetz"], "Radergänzungsnetz")
-        self.assertEqual(edge["radverkehrsnetz_anteile"], "70 % Radergänzungsnetz; 30 % Radvorrangnetz")
+        edge = agg.aggregate_edge_group(segments(self.rows({"fuehr": "Radweg"})))
+        self.assertEqual(edge[self.ATTR], self.LANG)
+        self.assertEqual(edge[self.ATTR + "_anteile"], f"70 % {self.LANG}; 30 % {self.KURZ}")
 
     def test_einzelsegment(self):
-        edge = agg.aggregate_edge_group(segments(self.ROWS[:1]))
-        self.assertEqual(edge["radverkehrsnetz"], "Radvorrangnetz")
-        self.assertEqual(edge["radverkehrsnetz_anteile"], "100 % Radvorrangnetz")
+        edge = agg.aggregate_edge_group(segments(self.rows({"fuehr": "Radweg"})[:1]))
+        self.assertEqual(edge[self.ATTR], self.KURZ)
+        self.assertEqual(edge[self.ATTR + "_anteile"], f"100 % {self.KURZ}")
 
     def test_tilda(self):
-        edge = aggregate([(30, {"routing_category": "cycleway", "radverkehrsnetz": "Radvorrangnetz"}),
-                          (70, {"routing_category": "cycleway", "radverkehrsnetz": "Radergänzungsnetz"})])
-        self.assertEqual(edge["radverkehrsnetz"], "Radergänzungsnetz")
+        edge = aggregate(self.rows({"routing_category": "cycleway"}))
+        self.assertEqual(edge[self.ATTR], self.LANG)
+        self.assertEqual(edge[self.ATTR + "_anteile"], f"70 % {self.LANG}; 30 % {self.KURZ}")
+
+    def test_leer(self):
+        # Netz ohne Wert (hauptverkehrsstrasse beim RVN 2025): beide Spalten leer, kein Abbruch
+        for wert in (None, ""):
+            rows = [(30, {"fuehr": "Radweg", self.ATTR: wert}), (70, {"fuehr": "Radweg", self.ATTR: wert})]
+            for edge in (agg.aggregate_edge_group(segments(rows)),
+                         aggregate([(length, {"routing_category": "cycleway", self.ATTR: wert})
+                                    for length, _ in rows])):
+                self.assertIsNone(edge[self.ATTR])
+                self.assertIsNone(edge[self.ATTR + "_anteile"])
+
+    def test_spaltenreihenfolge(self):
+        for order in (agg.AGGREGATED_COLUMN_ORDER, agg.TILDA_COLUMN_ORDER):
+            self.assertEqual(order.index(self.ATTR + "_anteile"), order.index(self.ATTR) + 1)
+
+
+class RadverkehrsnetzTest(NetzattributTests, unittest.TestCase):
+    ATTR, KURZ, LANG = "radverkehrsnetz", "Radvorrangnetz", "Radergänzungsnetz"
+
+
+class HauptverkehrsstrasseTest(NetzattributTests, unittest.TestCase):
+    ATTR, KURZ, LANG = "hauptverkehrsstrasse", "ja", "nein"
+
+    def test_reihenfolge_nach_radverkehrsnetz(self):
+        for order in (agg.AGGREGATED_COLUMN_ORDER, agg.TILDA_COLUMN_ORDER):
+            self.assertEqual(order.index("hauptverkehrsstrasse"), order.index("radverkehrsnetz_anteile") + 1)
 
 
 class DatenstandardTest(unittest.TestCase):

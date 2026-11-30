@@ -33,8 +33,8 @@ pub struct Edge {
     pub strassenname: Option<String>,
     pub verkehrsrichtung: Option<String>,
     pub edge_source: Option<String>,
-    /// Netzzugehörigkeit (Radvorrangnetz/Radergänzungsnetz/…), aus dem Netz durchgereicht.
-    pub radverkehrsnetz: Option<String>,
+    /// Netzattribute (Reihenfolge wie `NETZATTRIBUTE`), unverändert aus dem Netz durchgereicht.
+    pub netzattribute: [Option<String>; NETZATTRIBUTE.len()],
     /// Normalisierter Straßenname für den Namens-Term der Emission.
     pub name_norm: String,
     pub line: Polyline,
@@ -46,6 +46,16 @@ impl Edge {
     pub fn length(&self) -> f64 {
         self.line.length()
     }
+}
+
+/// Netzattribute: Werte je Netzkante, die unverändert in jedes Teilsegment der Ausgabe (Datensatz B) kommen.
+/// Ein neues Attribut braucht hier nur einen Eintrag (Python-Seite: helpers/netzattribut.py). Fehlt die Spalte
+/// in der Eingabe (ältere Netze), bleibt der Wert leer.
+pub const NETZATTRIBUTE: [&str; 2] = ["radverkehrsnetz", "hauptverkehrsstrasse"];
+
+/// Liest die Netzattribute aus `f.fields[first..]`.
+fn netzattribute(fields: &[Option<String>], first: usize) -> [Option<String>; NETZATTRIBUTE.len()] {
+    std::array::from_fn(|i| fields[first + i].clone())
 }
 
 #[derive(Debug)]
@@ -60,7 +70,7 @@ pub struct Network {
     pub topology: TopologyReport,
 }
 
-const NETWORK_FIELDS: [&str; 7] = ["element_nr", "beginnt_bei_vp", "endet_bei_vp", "strassenname", "verkehrsrichtung", "edge_source", "radverkehrsnetz"];
+const NETWORK_FIELDS: [&str; 6] = ["element_nr", "beginnt_bei_vp", "endet_bei_vp", "strassenname", "verkehrsrichtung", "edge_source"];
 
 impl Network {
     /// Lädt das RVN und baut Graph, räumlichen Index und Topologie-Report.
@@ -70,7 +80,8 @@ impl Network {
         if cfg.postgres.enabled {
             return Network::load_pg(cfg, keep);
         }
-        let raw = io::read_lines(path, None, &NETWORK_FIELDS)?;
+        let fields: Vec<&str> = NETWORK_FIELDS.iter().chain(NETZATTRIBUTE.iter()).copied().collect();
+        let raw = io::read_lines(path, None, &fields)?;
         let mut edges = Vec::with_capacity(raw.len());
         let mut multipart = 0usize;
         for f in raw {
@@ -97,7 +108,7 @@ impl Network {
                     strassenname: f.fields[3].clone(),
                     verkehrsrichtung: f.fields[4].clone(),
                     edge_source: f.fields[5].clone(),
-                    radverkehrsnetz: f.fields[6].clone(),
+                    netzattribute: netzattribute(&f.fields, NETWORK_FIELDS.len()),
                     name_norm: crate::trace::normalize_name(f.fields[3].as_deref().unwrap_or("")),
                     line,
                     from: 0,
@@ -129,9 +140,11 @@ impl Network {
         let sql = format!(
             "SELECT id::text AS ref_id, source::text AS source, target::text AS target, element_nr, beginnt_bei_vp, endet_bei_vp, \
              strassenname, verkehrsrichtung, edge_source, match_key, cost::text AS cost_txt, reverse_cost::text AS reverse_cost_txt, \
-             radverkehrsnetz, geom FROM {table} ORDER BY id"
+             {attrs}, geom FROM {table} ORDER BY id",
+            attrs = NETZATTRIBUTE.join(", ")
         );
-        let fields = ["source", "target", "element_nr", "beginnt_bei_vp", "endet_bei_vp", "strassenname", "verkehrsrichtung", "edge_source", "match_key", "ref_id", "cost_txt", "reverse_cost_txt", "radverkehrsnetz"];
+        let fields = ["source", "target", "element_nr", "beginnt_bei_vp", "endet_bei_vp", "strassenname", "verkehrsrichtung", "edge_source", "match_key", "ref_id", "cost_txt", "reverse_cost_txt"];
+        let fields: Vec<&str> = fields.iter().chain(NETZATTRIBUTE.iter()).copied().collect();
         let raw = io::read_lines_sql(&cfg.postgres.conninfo()?, &sql, &fields)?;
         let mut edges = Vec::with_capacity(raw.len());
         let mut ends: Vec<(u64, u64)> = Vec::with_capacity(raw.len());
@@ -162,7 +175,7 @@ impl Network {
                 strassenname: f.fields[5].clone(),
                 verkehrsrichtung: f.fields[6].clone(),
                 edge_source: f.fields[7].clone(),
-                radverkehrsnetz: f.fields[12].clone(),
+                netzattribute: netzattribute(&f.fields, 12),
                 name_norm: f.fields[8].clone().unwrap_or_default(),
                 line,
                 from: 0,
@@ -336,7 +349,7 @@ pub(crate) mod test_util {
                 strassenname: Some("Teststraße".into()),
                 verkehrsrichtung: None,
                 edge_source: None,
-                radverkehrsnetz: None,
+                netzattribute: Default::default(),
                 name_norm: "teststraße".into(),
                 line: Polyline::new(l.iter().map(|&(x, y)| Coord { x, y }).collect()),
                 from: 0,
