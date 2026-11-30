@@ -108,9 +108,12 @@ verwendet, nur in der Evaluation zur Einordnung. Die Liste `opposite_edge_overwr
 `netzanpassungen/one_time_import/2025/` und wird bis zur Lieferung des RVN von dort gelesen, ebenfalls nur in der Evaluation.
 Fürs REN+ sind ihre Fälle als Korrekturen in der App Netzanpassungen erfasst (`verkehrsrichtung`).
 
-Das REN+-Netz (`output/ren/ren_netz_details_combined.fgb`) baut `../process_radnetz.sh --netz ren` aus
-`ren_netz_korrigiert.gpkg`, wenn die Datei existiert (`--quelle original` erzwingt das Original).
-Das Ergebnis liegt dann auf den korrigierten Linien; `ren-network/map_back_to_original.py` legt es aufs Original.
+Das REN+-Netz (`output/ren/ren_netz_details_combined.fgb`) übernimmt `../process_radnetz.sh --netz ren` mit
+`scripts/prepare_ren_netz.py` direkt aus `ren_netz_korrigiert.gpkg`, wenn die Datei existiert (`--quelle original`
+erzwingt das Original): Geometrie und `element_nr` bleiben wie in der Quelle, G-Kanten sind gedreht
+(`ri = 0` ist die Fahrtrichtung), eine Detailnetz-Anreicherung gibt es nicht. Das Netz hat genau die Spalten des
+Vertrags `helpers/netz_vertrag.py`. Das Ergebnis liegt auf den korrigierten
+Linien; `ren-network/map_back_to_original.py` legt es aufs Original.
 
 ## Ausgaben (`output/map-matching/`)
 

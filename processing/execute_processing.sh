@@ -7,10 +7,11 @@
 # Verarbeitungsschritte:
 # 1.+2. HMM-Map-Matching (Rust, map-matching/)
 # 3. Schutzstreifen-Konvertierung
-# 4. Finale Aggregation
+# 4. Finale Aggregation; bei --netz ren zusätzlich das RVN-Teilnetz (nur Kanten mit radverkehrsnetz =
+#    Radvorrangnetz) unter den bisherigen RVN-Namen (scripts/export_rvn_teilnetz.py)
 #
 # Dateiverwaltung:
-# - Finale Dateien (snapping_converted_bikelanes*, aggregated_rvn_final*) werden in output-last-run/ gesichert
+# - Finale Dateien (snapping_converted_bikelanes*, aggregated_rvn_final*, bei ren auch die RVN-Namen ohne _ren) werden in output-last-run/ gesichert
 # - Temporäre Dateien werden vor dem entsprechenden Verarbeitungsschritt gelöscht
 # - Zwischendateien bleiben zwischen Schritten erhalten (für --start-step Funktionalität)
 #
@@ -19,13 +20,15 @@
 # Argumente:
 #   --netz rvn|ren      Zielnetz: ren = REN+ (Standard, alle Netzquellen gemeinsam),
 #                       rvn = Radvorrangnetz 2025. Bei ren tragen alle Ausgaben den Zusatz _ren, das Matching
-#                       schreibt nach output/map-matching-ren/. Vorher ./process_radnetz.sh --netz ren
+#                       schreibt nach output/map-matching-ren/. Schritt 4 schreibt dann auch das RVN-Teilnetz unter den
+#                       bisherigen RVN-Namen (ohne _ren). rvn = alter, nicht mehr genutzter Zweig (separate Prozessierung).
+#                       Vorher ./process_radnetz.sh --netz ren
 #                       und scripts/prepare_tilda_routing.py --netz ren.
 #   --clip <region>     Regionaler Zuschnitt: neukoelln, norden oder sueden
 #   --start-step <1-4>  Startet die Verarbeitung ab dem angegebenen Schritt
 #                       1-2: HMM-Map-Matching
 #                       3: Schutzstreifen-Konvertierung
-#                       4: Finale Aggregation
+#                       4: Finale Aggregation (bei ren plus RVN-Teilnetz)
 #   --clean-cache       Vollständige Bereinigung aller Cache-Dateien vor der Verarbeitung
 # 
 # Voraussetzung: Python venv ist bereits erstellt und requirements.txt wurde installiert
@@ -84,13 +87,14 @@ Verwendung: $0 [OPTIONEN]
 Führt den infraVelo Radnetz Verarbeitungsprozess aus.
 
 OPTIONEN:
-  --netz rvn|ren       Zielnetz: ren = REN+ (Standard, alle Netzquellen gemeinsam), rvn = Radvorrangnetz 2025
+  --netz rvn|ren       Zielnetz: ren = REN+ (Standard, alle Netzquellen gemeinsam), rvn = alter, nicht mehr genutzter Zweig (Radvorrangnetz 2025
+                       separat prozessiert); bei ren entsteht das RVN als Teilnetz in Schritt 4
   --clip <region>      Regionale Verarbeitung: neukoelln, norden oder sueden
   --start-step <1-4>   Startet ab angegebenem Schritt:
                        1 = OSM-Wege Matching
                        2 = Snapping und Attribut-Übernahme
                        3 = Schutzstreifen-Konvertierung
-                       4 = Finale Aggregation
+                       4 = Finale Aggregation (bei ren plus RVN-Teilnetz)
   --clean-cache        Vollständige Cache-Bereinigung vor Verarbeitung
   --help, -h           Zeigt diese Hilfe an
 
@@ -279,10 +283,28 @@ for f in "snapping_converted_bikelanes${SUFFIX}.fgb" \
                  "aggregated_rvn_final${SUFFIX}.fgb" \
                  "aggregated_rvn_final${SUFFIX}.geojson"; do
     if [ -f "${BASE_OUT_DIR}/$f" ]; then
-        echo "  - Sichere $f"
-        mv "${BASE_OUT_DIR}/$f" output-last-run/ || true
+        # Eingabe eines späteren Schritts (B-Datei für Schritt 4) bleibt liegen: kopieren statt verschieben
+        if [[ $START_STEP -ge 4 && "$f" == "snapping_converted_bikelanes${SUFFIX}.fgb" ]]; then
+            echo "  - Sichere $f (Kopie, Eingabe von Schritt 4)"
+            cp "${BASE_OUT_DIR}/$f" output-last-run/ || true
+        else
+            echo "  - Sichere $f"
+            mv "${BASE_OUT_DIR}/$f" output-last-run/ || true
+        fi
     fi
 done
+
+# Bei ren zusätzlich das RVN-Teilnetz unter den bisherigen RVN-Namen (ohne _ren)
+if [[ "$NETZ" == "ren" ]]; then
+    for f in "snapping_converted_bikelanes${CLIP_SUFFIX}.fgb" \
+                     "aggregated_rvn_final${CLIP_SUFFIX}.gpkg" \
+                     "aggregated_rvn_final${CLIP_SUFFIX}.geojson"; do
+        if [ -f "${BASE_OUT_DIR}/$f" ]; then
+            echo "  - Sichere $f"
+            mv "${BASE_OUT_DIR}/$f" output-last-run/ || true
+        fi
+    done
+fi
 
 echo "✅ Finale Dateien erfolgreich gesichert."
 echo ""
@@ -375,6 +397,16 @@ if [[ $START_STEP -le 4 ]]; then
         echo "❌ Fehler in Schritt 4: start_aggregation.py"
         exit 1
     fi
+
+    # REN+: das RVN ist ein Teilnetz davon, unter den bisherigen RVN-Namen (ohne _ren)
+    if [[ "$NETZ" == "ren" ]]; then
+        echo "  🧩 RVN-Teilnetz (radverkehrsnetz = Radvorrangnetz) unter den bisherigen RVN-Namen ..."
+        "$VENV/bin/python" scripts/export_rvn_teilnetz.py ${CLIP_REGION:+--clip "$CLIP_REGION"}
+        if [ $? -ne 0 ]; then
+            echo "❌ Fehler in Schritt 4: export_rvn_teilnetz.py"
+            exit 1
+        fi
+    fi
     
     # Lösche Backups nach erfolgreichem Abschluss
     cleanup_backups
@@ -404,3 +436,8 @@ echo ""
 echo "🔍 Für QA-Zwecke:"
 echo "   - Öffne das QGIS Projekt: QGIS QA Processing.qgz"
 echo "   - Führe die Validierung durch: ./run_validation.sh --netz ${NETZ}${CLIP_REGION:+ --clip $CLIP_REGION} (Vergleich: ./run_validation.sh diff)"
+if [[ "$NETZ" == "ren" ]]; then
+    echo "   - RVN-Teilnetz: output/aggregated_rvn_final${CLIP_SUFFIX}.gpkg"
+    echo "   - RVN-Teilnetz: output/snapping_converted_bikelanes${CLIP_SUFFIX}.fgb"
+    echo "   - RVN-Teilnetz: output/map-matching/matched_tilda_ways${CLIP_SUFFIX}.fgb"
+fi

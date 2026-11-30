@@ -22,7 +22,7 @@ Im Altverfahren hat die manuelle Liste `data/opposite_edge_overwrite_element_nr.
 
 ### 2.1 `verkehrsrichtung` im Detailnetz erklärt die Liste weitgehend
 
-Das Detailnetz führt `verkehrsrichtung` (`B` = beide Richtungen, `R` = nur in Digitalisierungsrichtung, `G` = nur gegen Digitalisierungsrichtung). `scripts/enrich_rvn_with_detailnetz.py` dreht die Geometrie aller G-Kanten um (geprüft: 38 von 38 gedreht, alle 183 R-Kanten unverändert). **Im RVN (`output/rvn/vorrangnetz_details_combined_rvn.fgb`) ist die Fahrtrichtung damit bei R und G immer `ri=0`.** Das Netz lädt das Feld bereits (`Edge::verkehrsrichtung` in `src/network/mod.rs`).
+Das Detailnetz führt `verkehrsrichtung` (`B` = beide Richtungen, `R` = nur in Digitalisierungsrichtung, `G` = nur gegen Digitalisierungsrichtung). Beim REN+ dreht `scripts/prepare_ren_netz.py` die Geometrie aller G-Kanten um (aus der REN+-Quelle, ohne Detailnetz). Beim RVN macht das `scripts/enrich_rvn_with_detailnetz.py` (geprüft: 38 von 38 gedreht, alle 183 R-Kanten unverändert). **Im Matching-Netz (`output/ren/ren_netz_details_combined.fgb`, beim RVN `output/rvn/vorrangnetz_details_combined_rvn.fgb`) ist die Fahrtrichtung damit bei R und G immer `ri=0`.** Das Netz lädt das Feld bereits (`Edge::verkehrsrichtung` in `src/network/mod.rs`).
 
 > `PROBLEME_REGELN.md` (Abschnitt 1.1) wertete „bei G-Kanten behält die Referenz immer `ri=0`“ als Zeichen, dass das Attribut unzuverlässig sei. Wegen des Drehens ist es umgekehrt: Das Verhalten ist konsistent.
 

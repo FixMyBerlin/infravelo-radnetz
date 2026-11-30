@@ -39,7 +39,7 @@ KP_ID = "Knotenpunkt‐ID"  # mit U+2010 wie im Abgabestand
 STRASSE_PUFFER_M = 10.0
 
 SPALTEN = ["sfid", "element_nr", "ri", "Bezirksnummer", "strassenname", "fuehr", "Länge",
-           "tilda_id", "tilda_name", "tilda_category", "edge_source"]
+           "tilda_id", "tilda_name", "tilda_category"]
 
 
 def gequerte_strassen(kw: gpd.GeoDataFrame, strassen: gpd.GeoDataFrame) -> pd.Series:

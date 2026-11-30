@@ -11,6 +11,8 @@
 #      infravelo-ren-knotenpunkte-ergebnisse/ und infravelo-ren-knotenpunkte-bewerten/ sind Symlinks auf
 #      knotenpunkte/output/knotenpunkte_{abgabe,bewerten}.geojson und zeigen damit sofort den neuen Stand.
 #      Beide bilden das gesamte REN+ ab, nicht nur das Radvorrangnetz.
+#      Zusätzlich entsteht knotenpunkte/output/knotenpunkte_abgabe_rvn.{gpkg,geojson} (nur radverkehrsnetz =
+#      Radvorrangnetz, scripts/export_rvn_teilnetz.py --knoten); es wird nicht nach tilda-static-data kopiert.
 #   2. output/snapping_converted_bikelanes_ren.geojson.gz -> infravelo-ren-datensatz-b-fortlaufend/
 #      output/aggregated_rvn_final_ren.geojson.gz         -> infravelo-ren-datensatz-c-fortlaufend/
 #   3. infravelo-rvn-2026-datensatz-{b,c}-fortlaufend/ verlinken auf dieselbe Datei (Symlink),
@@ -75,7 +77,7 @@ while [[ $# -gt 0 ]]; do
             fi
             shift 2
             ;;
-        -h|--help) sed -n '2,38p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,40p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo -e "${RED}Unbekanntes Argument: $1${NC} (erlaubt: --ratings <datei>, --ohne-knoten, --nur-knoten, --use-tilda-date, --ohne-csv)" >&2; exit 1 ;;
     esac
 done
@@ -207,6 +209,8 @@ if [[ "$DO_KNOTEN" == true ]]; then
     "$PYTHON" ../knotenpunkte/build_knotenpunkte.py
     echo -e "${BLUE}Übernehme die Bewertungen aus $(basename "$RATINGS") (merge_bewertungen.py) ...${NC}"
     "$PYTHON" ../knotenpunkte/merge_bewertungen.py "$RATINGS"
+    "$PYTHON" scripts/export_rvn_teilnetz.py --knoten
+    echo -e "${GREEN}✓${NC} knotenpunkte/output/knotenpunkte_abgabe_rvn.{gpkg,geojson} (nur Radvorrangnetz, nicht kopiert)"
     for dir in "${!KNOTEN_DATEI[@]}"; do
         echo -e "${GREEN}✓${NC} $dir/${KNOTEN_DATEI[$dir]} -> knotenpunkte/output/${KNOTEN_DATEI[$dir]} (Symlink)"
         set_updated_note "$TILDA_STATIC_BASE/$dir/meta.ts" "$TODAY"

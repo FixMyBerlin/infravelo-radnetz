@@ -19,6 +19,10 @@ Standardmäßig werden die drei Datensätze des gewählten Netzes (--netz rvn|re
 - Datensatz B: output/snapping_converted_bikelanes.fgb (REN+: …_ren.fgb)
 - Datensatz C: output/aggregated_rvn_final.gpkg (REN+: …_ren.gpkg)
 Die Ausgaben heißen wie die Eingaben, beim REN+ mit dem Zusatz _ren.
+Bei --netz ren (ohne --input) kommen die RVN-Teilnetz-Dateien dazu (scripts/export_rvn_teilnetz.py, Namen wie bei
+--netz rvn, ohne _ren): matched_tilda_ways, snapping_converted_bikelanes und aggregated_rvn_final als .geojson.gz.
+Sie werden nur konvertiert, wenn sie existieren und nicht älter sind als ihr REN+-Gegenstück; sonst gibt es eine
+Warnung und sie werden übersprungen. Die Netzattribut-Prüfung gilt für sie wie für das REN+.
 
 Datensatz B und C tragen die Netzattribute radverkehrsnetz und hauptverkehrsstrasse schon aus der Prozessierung
 (je Netzkante bis ins Matching durchgereicht, helpers/netzattribut.py). Beim REN+ bricht der Export ab, wenn eins
@@ -109,6 +113,30 @@ def find_default_files(netz: str) -> list:
             logging.warning(f"Standard-Datei nicht gefunden: {file_path}")
     
     return found_files
+
+
+def rvn_teilnetz_files() -> list:
+    """
+    RVN-Teilnetz-Dateien (scripts/export_rvn_teilnetz.py) zum Konvertieren neben dem REN+.
+
+    Eine Datei kommt nur dazu, wenn sie und ihr REN+-Gegenstück (default_files("ren")) existieren und sie nicht
+    älter ist als das Gegenstück; sonst Warnung und überspringen.
+
+    Returns:
+        Liste von (Eingabedatei relativ zu processing/, Ausgabename ohne Endung)
+    """
+    gefunden = []
+    for (ren_pfad, _), (rvn_pfad, rvn_name) in zip(default_files('ren'), default_files('rvn')):
+        if not os.path.exists(rvn_pfad):
+            logging.warning(f"RVN-Teilnetz-Datei fehlt: {rvn_pfad}, zuerst scripts/export_rvn_teilnetz.py")
+        elif not os.path.exists(ren_pfad):
+            logging.warning(f"REN+-Gegenstück fehlt: {ren_pfad}, RVN-Teilnetz-Datei übersprungen: {rvn_pfad}")
+        elif os.path.getmtime(rvn_pfad) < os.path.getmtime(ren_pfad):
+            logging.warning(f"RVN-Teilnetz-Datei veraltet (älter als {ren_pfad}): {rvn_pfad}, zuerst scripts/export_rvn_teilnetz.py")
+        else:
+            gefunden.append((rvn_pfad, rvn_name))
+            logging.info(f"Gefundene RVN-Teilnetz-Datei: {rvn_pfad}")
+    return gefunden
 
 
 def convert_multiple_files(input_files: list, output_dir: str, netz: str = DEFAULT_NETZ):
@@ -367,9 +395,19 @@ def main():
         
         # Konvertiere alle gefundenen Dateien
         success_count = convert_multiple_files(found_files, args.output_dir, args.netz)
-        
+        erwartet = len(found_files)
+
+        # Beim REN+ zusätzlich das RVN-Teilnetz; Netzattribut-Prüfung wie beim REN+ (netz="ren")
+        if args.netz == 'ren':
+            teilnetz = rvn_teilnetz_files()
+            success_count += convert_multiple_files(teilnetz, args.output_dir, 'ren')
+            erwartet += len(teilnetz)
+
         if success_count == 0:
             logging.error("Keine Dateien erfolgreich konvertiert!")
+            sys.exit(1)
+        if success_count < erwartet:
+            logging.error(f"Nur {success_count} von {erwartet} Dateien erfolgreich konvertiert!")
             sys.exit(1)
 
 

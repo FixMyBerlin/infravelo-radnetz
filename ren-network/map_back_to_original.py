@@ -14,14 +14,12 @@ korrigiert wurden (gleiche Geometrie in beiden Netzen), bleiben unverändert.
 
 Kanten, die an virtuellen Knoten geteilt wurden, tragen im Matching die Nummer der Teilkante
 (`element_nr` mit V-Knoten). Ihre Ursprungskante steht in `ursprung_element_nr` von ren_netz.gpkg /
-ren_netz_korrigiert.gpkg (Schritt 1 und 3; fehlt sie dort, in `elem_nr` von
-processing/output/ren/ren_netz_with_element_nr.fgb); sie landet als `ursprung_element_nr` in
-der Ausgabe. Sind die Teilkanten selbst in den Ergebnisnetzen (der Normalfall), beziehen sich die Anteile
-auf die Teilkante, sonst auf die Ursprungskante.
+ren_netz_korrigiert.gpkg (Schritt 1 und 3); sie landet als `ursprung_element_nr` in der Ausgabe.
+Die Teilkanten stehen selbst in den Ergebnisnetzen, die Anteile beziehen sich auf die Teilkante.
 
 Felder der Eingabe (Ausgabe von processing/map-matching, src/pipeline.rs, `write_output`):
 sfid, element_nr, beginnt_bei_vp, endet_bei_vp, Länge, ri, Bezirksnummer, strassenname,
-die übernommenen Attribute (fuehr, pflicht, ...), tilda_ids, data_source, edge_source,
+die übernommenen Attribute (fuehr, pflicht, ...), tilda_ids, data_source,
 hmm_konfidenz, hmm_regel, hmm_kandidaten. `ri` = 0: Digitalisierungsrichtung der Linie im Matching.
 Die Teilsegmente tragen keine Intervalle, nur die Geometrie; die Intervalle entstehen hier aus
 der Projektion. Die Ausgabe hat dieselben Felder und zusätzlich:
@@ -38,7 +36,6 @@ INPUT:
 - processing/output/map-matching-ren/network_enriched_hmm.fgb (REN+; --eingabe)
 - ren-network/output/ren_netz.gpkg (Original)
 - ren-network/output/ren_netz_korrigiert.gpkg
-- processing/output/ren/ren_netz_with_element_nr.fgb (Ursprungskanten geteilter Kanten)
 
 OUTPUT:
 - processing/output/map-matching-ren/network_enriched_hmm_original.fgb
@@ -65,7 +62,6 @@ OUTPUT_LAYER = "ren_netz"
 ORIGINAL_PATH = ROOT / "ren-network" / "output" / "ren_netz.gpkg"
 CORRECTED_PATH = ROOT / "ren-network" / "output" / "ren_netz_korrigiert.gpkg"
 INPUT_PATH = ROOT / "processing" / "output" / "map-matching-ren" / "network_enriched_hmm.fgb"
-SPLIT_PATH = ROOT / "processing" / "output" / "ren" / "ren_netz_with_element_nr.fgb"
 
 # Gleiche Geometrie in beiden Netzen: Abweichung bis hierhin gilt als unverändert (Meter)
 UNCHANGED_TOLERANCE_M = 0.001
@@ -195,23 +191,15 @@ def network_parents(network):
     return dict(zip(known["element_nr"], known["ursprung_element_nr"]))
 
 
-def load_split_parents(path, *networks):
-    """Piece -> parent edge. Primary source: ursprung_element_nr of the result networks. Fallback: elem_nr in the
-    intermediate file of assign_element_nr_to_rvn.py (for a matching run on a network split elsewhere)."""
+def load_split_parents(*networks):
+    """Piece -> parent edge from ursprung_element_nr of the result networks (the only source)."""
     parents = {}
-    if Path(path).exists():
-        split = gpd.read_file(path, columns=["element_nr", "elem_nr"])
-        split = split[split["elem_nr"].notna() & (split["element_nr"] != split["elem_nr"])]
-        parents.update(zip(split["element_nr"], split["elem_nr"]))
-    else:
-        logging.warning(f"{path} fehlt: nur ursprung_element_nr der Ergebnisnetze liefert Ursprungskanten")
     for network in networks:
         parents.update(network_parents(network))
     return parents
 
 
-def run(input_path=INPUT_PATH, output_path=None, original_path=ORIGINAL_PATH, corrected_path=CORRECTED_PATH,
-        split_path=SPLIT_PATH):
+def run(input_path=INPUT_PATH, output_path=None, original_path=ORIGINAL_PATH, corrected_path=CORRECTED_PATH):
     input_path = Path(input_path)
     output_path = Path(output_path) if output_path else input_path.with_name(input_path.stem + "_original.fgb")
     original_frame = gpd.read_file(original_path, layer=OUTPUT_LAYER).to_crs(CRS)
@@ -223,7 +211,7 @@ def run(input_path=INPUT_PATH, output_path=None, original_path=ORIGINAL_PATH, co
         result = result.to_crs(CRS)
     logging.info(f"Matching-Ergebnis: {len(result)} Teilsegmente, korrigiertes Netz: {len(corrected)} Kanten")
 
-    output, missing = map_back(result, original, corrected, load_split_parents(split_path, original_frame, corrected_frame))
+    output, missing = map_back(result, original, corrected, load_split_parents(original_frame, corrected_frame))
     output.to_file(output_path, driver="FlatGeobuf")
     missing_path = output_path.with_name(output_path.stem + "_ohne_original.csv")
     missing.to_csv(missing_path, index=False)
@@ -240,10 +228,8 @@ def main():
     parser.add_argument("--ausgabe", type=Path, help="Standard: <Eingabe>_original.fgb")
     parser.add_argument("--original", type=Path, default=ORIGINAL_PATH)
     parser.add_argument("--korrigiert", type=Path, default=CORRECTED_PATH)
-    parser.add_argument("--zwischenstand", type=Path, default=SPLIT_PATH,
-                        help="ren_netz_with_element_nr.fgb, für die Ursprungskanten geteilter Kanten")
     args = parser.parse_args()
-    run(args.eingabe, args.ausgabe, args.original, args.korrigiert, args.zwischenstand)
+    run(args.eingabe, args.ausgabe, args.original, args.korrigiert)
 
 
 if __name__ == "__main__":

@@ -2,20 +2,25 @@
 set -euo pipefail
 
 # =============================================================================
-# Netz-Verarbeitung: Zielnetz (Radvorrangnetz oder REN+) vorbereiten
+# Netz-Verarbeitung: Zielnetz (REN+ oder Radvorrangnetz) vorbereiten
 # =============================================================================
-# Dieses Skript führt die drei Vorverarbeitungsschritte des Zielnetzes aus:
-# 1. Virtuelle Knotenpunkte verarbeiten
-# 2. Element-Nummern zuweisen
-# 3. Zielnetz mit Detailnetz anreichern
+# ren (Standard): ein Schritt, scripts/prepare_ren_netz.py. Übernimmt das REN+ mit Geometrie und
+#   element_nr aus der Quelle, dreht die G-Kanten, prüft gegen die aktiven virtuellen Knoten (geteilt
+#   wird dort nicht, nur in netzanpassungen/apply_app_result.py) und gegen den Netzvertrag
+#   (helpers/netz_vertrag.py).
+# rvn: die drei Schritte des Radvorrangnetzes:
+#   1. Virtuelle Knotenpunkte verarbeiten
+#   2. Element-Nummern zuweisen
+#   3. Zielnetz mit Detailnetz anreichern
 #
-# Verwendung: ./process_radnetz.sh [--netz rvn|ren] [--quelle auto|korrigiert|original]
+# Verwendung: ./process_radnetz.sh [--netz rvn|ren] [--quelle auto|korrigiert|original] [--knoten-warnung]
 #   --netz ren  REN+ (Standard), alle Netzquellen gemeinsam (ren-network/output/ren_netz.gpkg),
 #               Ausgabe in output/ren/
 #   --netz rvn  Radvorrangnetz des Projekts 2025, Ausgabe in output/rvn/
 #   --quelle    Nur für ren: Eingangsnetz. auto (Standard) nimmt ren_netz_korrigiert.gpkg
 #               (App Netzanpassungen, netzanpassungen/apply_app_result.py), wenn die Datei existiert,
 #               sonst das Original. korrigiert bricht ohne die Datei ab, original ignoriert sie.
+#   --knoten-warnung  Nur für ren, nur zum Testen: Knoten mitten auf einer Kante nur melden statt abzubrechen
 # =============================================================================
 
 # Alle Pfade sind relativ zu processing/
@@ -25,6 +30,7 @@ export PYTHONWARNINGS=ignore  # Python-Warnungen nicht anzeigen
 
 NETZ="ren"
 QUELLE="auto"
+KNOTEN_WARNUNG=0
 while [[ $# -gt 0 ]]; do
     case $1 in
         --netz)
@@ -35,8 +41,12 @@ while [[ $# -gt 0 ]]; do
             QUELLE="$2"
             shift 2
             ;;
+        --knoten-warnung)
+            KNOTEN_WARNUNG=1
+            shift
+            ;;
         *)
-            echo "❌ Unbekanntes Argument: $1 (erlaubt: --netz rvn|ren, --quelle auto|korrigiert|original)"
+            echo "❌ Unbekanntes Argument: $1 (erlaubt: --netz rvn|ren, --quelle auto|korrigiert|original, --knoten-warnung)"
             exit 1
             ;;
     esac
@@ -50,6 +60,11 @@ if [[ ! "$QUELLE" =~ ^(auto|korrigiert|original)$ ]]; then
     exit 1
 fi
 
+if [[ "$KNOTEN_WARNUNG" == 1 && "$NETZ" != "ren" ]]; then
+    echo "❌ --knoten-warnung gibt es nur mit --netz ren"
+    exit 1
+fi
+
 echo "🛤️  Netz-Verarbeitung gestartet (Netz: $NETZ)..."
 echo ""
 
@@ -58,23 +73,35 @@ GREEN='\033[0;32m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-# 1. Virtuelle Knotenpunkte verarbeiten
-echo -e "${BLUE}[1/3]${NC} Virtuelle Knotenpunkte verarbeiten..."
-"$PYTHON" scripts/split_rvn_at_virtual_nodes.py --netz "$NETZ" --quelle "$QUELLE"
-echo -e "${GREEN}✓${NC} Virtuelle Knotenpunkte verarbeitet"
-echo ""
+if [[ "$NETZ" == "ren" ]]; then
+    # REN+ direkt aus der Quelle übernehmen und prüfen
+    KNOTEN_ARGS=()
+    if [[ "$KNOTEN_WARNUNG" == 1 ]]; then
+        KNOTEN_ARGS=(--virtuelle-knoten warnung)
+    fi
+    echo -e "${BLUE}[1/1]${NC} REN+ übernehmen und prüfen..."
+    "$PYTHON" scripts/prepare_ren_netz.py --quelle "$QUELLE" ${KNOTEN_ARGS[@]+"${KNOTEN_ARGS[@]}"}
+    echo -e "${GREEN}✓${NC} REN+ übernommen und geprüft"
+    echo ""
+else
+    # 1. Virtuelle Knotenpunkte verarbeiten
+    echo -e "${BLUE}[1/3]${NC} Virtuelle Knotenpunkte verarbeiten..."
+    "$PYTHON" scripts/split_rvn_at_virtual_nodes.py --netz "$NETZ" --quelle "$QUELLE"
+    echo -e "${GREEN}✓${NC} Virtuelle Knotenpunkte verarbeitet"
+    echo ""
 
-# 2. Element-Nummern zuweisen
-echo -e "${BLUE}[2/3]${NC} Element-Nummern zuweisen..."
-"$PYTHON" scripts/assign_element_nr_to_rvn.py --netz "$NETZ"
-echo -e "${GREEN}✓${NC} Element-Nummern zugewiesen"
-echo ""
+    # 2. Element-Nummern zuweisen
+    echo -e "${BLUE}[2/3]${NC} Element-Nummern zuweisen..."
+    "$PYTHON" scripts/assign_element_nr_to_rvn.py --netz "$NETZ"
+    echo -e "${GREEN}✓${NC} Element-Nummern zugewiesen"
+    echo ""
 
-# 3. Zielnetz mit Detailnetz anreichern
-echo -e "${BLUE}[3/3]${NC} Zielnetz mit Detailnetz anreichern..."
-"$PYTHON" scripts/enrich_rvn_with_detailnetz.py --netz "$NETZ"
-echo -e "${GREEN}✓${NC} Zielnetz mit Detailnetz angereichert"
-echo ""
+    # 3. Zielnetz mit Detailnetz anreichern
+    echo -e "${BLUE}[3/3]${NC} Zielnetz mit Detailnetz anreichern..."
+    "$PYTHON" scripts/enrich_rvn_with_detailnetz.py --netz "$NETZ"
+    echo -e "${GREEN}✓${NC} Zielnetz mit Detailnetz angereichert"
+    echo ""
+fi
 
 echo "🎉 Netz-Verarbeitung abgeschlossen!"
 echo ""

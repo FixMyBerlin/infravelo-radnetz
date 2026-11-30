@@ -38,16 +38,18 @@ class MapBackTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
-        network([("A", [line((0, 0), (100, 0))]), ("B", [line((0, 50), (100, 50))]),
-                 ("C", [line((0, 100), (100, 100))]),
-                 ("E", [line((0, 300), (10, 300))])]).to_file(self.dir / "original.gpkg", layer="ren_netz", driver="GPKG")
+        original = network([("A", [line((0, 0), (100, 0))]), ("B", [line((0, 50), (100, 50))]),
+                            ("C.1", [line((0, 100), (40, 100))]), ("C.2", [line((40, 100), (100, 100))]),
+                            ("E", [line((0, 300), (10, 300))])])
+        original["ursprung_element_nr"] = [None, None, "C", "C", None]
+        original.to_file(self.dir / "original.gpkg", layer="ren_netz", driver="GPKG")
         # A: Stützpunkt in der Mitte 60 m nach Norden gezogen, die Linie ist dadurch länger
         self.bent = line((0, 0), (50, 60), (100, 0))
-        network([("A", [self.bent]), ("B", [line((0, 50), (100, 50))]), ("C", [line((0, 100), (100, 100))]),
-                 ("D", [line((0, 200), (30, 200))]), ("E", [line((0, 300), (0, 300))])]).to_file(self.dir / "korrigiert.gpkg", layer="ren_netz", driver="GPKG")
-        gpd.GeoDataFrame({"element_nr": ["C.1", "C.2"], "elem_nr": ["C", "C"]},
-                         geometry=[line((0, 100), (40, 100)), line((40, 100), (100, 100))], crs=zao.CRS).to_file(
-            self.dir / "split.fgb", driver="FlatGeobuf")
+        corrected = network([("A", [self.bent]), ("B", [line((0, 50), (100, 50))]),
+                             ("C.1", [line((0, 100), (40, 100))]), ("C.2", [line((40, 100), (100, 100))]),
+                             ("D", [line((0, 200), (30, 200))]), ("E", [line((0, 300), (0, 300))])])
+        corrected["ursprung_element_nr"] = [None, None, "C", "C", None, None]
+        corrected.to_file(self.dir / "korrigiert.gpkg", layer="ren_netz", driver="GPKG")
 
         segments = [
             ("A", 0, line((0, 0), (50, 60))),                                         # erste Hälfte von A
@@ -70,7 +72,7 @@ class MapBackTest(unittest.TestCase):
 
     def run_back(self):
         return zao.run(self.dir / "matching.fgb", self.dir / "out.fgb", self.dir / "original.gpkg",
-                       self.dir / "korrigiert.gpkg", self.dir / "split.fgb")
+                       self.dir / "korrigiert.gpkg")
 
     def test_map_back(self):
         output, missing = self.run_back()
@@ -103,11 +105,11 @@ class MapBackTest(unittest.TestCase):
         self.assertEqual(list(unchanged.geometry.coords), [(X0 + 20, Y0 + 50), (X0 + 70, Y0 + 50)])
         self.assertAlmostEqual(unchanged["von_anteil"], 0.2, places=3)
 
-        # Geteilte Kante: Ursprung C, Anteil bezogen auf C
+        # Geteilte Kante: Ursprung C, Anteil bezogen auf die Teilkante
         piece = by_sfid.loc[4]
         self.assertEqual(piece["ursprung_element_nr"], "C")
         self.assertEqual(piece["element_nr"], "C.2")
-        self.assertAlmostEqual(piece["von_anteil"], 0.4, places=3)
+        self.assertAlmostEqual(piece["von_anteil"], 0.0, places=3)
         self.assertAlmostEqual(piece["bis_anteil"], 1.0, places=3)
 
         # Gezeichnete Kante D: nicht im Original
@@ -131,7 +133,7 @@ class MapBackTest(unittest.TestCase):
         gpd.GeoDataFrame({"sfid": [1], "element_nr": ["C.2"], "ri": [0], "Länge": [60]},
                          geometry=[line((40, 100), (100, 100))], crs=zao.CRS).to_file(self.dir / "m2.fgb", driver="FlatGeobuf")
         output, missing = zao.run(self.dir / "m2.fgb", self.dir / "out2.fgb", self.dir / "original2.gpkg",
-                                  self.dir / "korrigiert2.gpkg", self.dir / "does-not-exist.fgb")
+                                  self.dir / "korrigiert2.gpkg")
         self.assertEqual(len(missing), 0)
         self.assertEqual(output.iloc[0]["ursprung_element_nr"], "C")
         self.assertAlmostEqual(output.iloc[0]["von_anteil"], 0.0, places=3)

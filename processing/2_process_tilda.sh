@@ -6,8 +6,9 @@
 #   2. scripts/prepare_tilda_routing.py --netz ren Routing-Netz mit den TILDA-Attributen verbinden und übersetzen
 #                                                  (Ausgabe nur in output/logs/prepare_tilda_routing_*.log)
 #   3. ./process_radnetz.sh --netz ren             Zielnetz vorbereiten
-#   4. ./execute_processing.sh --netz ren          HMM-Map-Matching, Schutzstreifen, Aggregation
-#   5. scripts/convert_to_geojson.py --netz ren    GeoJSON der Datensätze A, B, C
+#   4. ./execute_processing.sh --netz ren          HMM-Map-Matching, Schutzstreifen, Aggregation; schreibt am Ende auch
+#                                                  die RVN-Teilnetz-Dateien (nur Radvorrangnetz, bisherige RVN-Namen)
+#   5. scripts/convert_to_geojson.py --netz ren    GeoJSON der Datensätze A, B, C, auch die .geojson.gz des RVN-Teilnetzes
 #   6. ./run_validation.sh --netz ren              Validierung
 # Bricht beim ersten Fehler ab. Schlägt nur die Validierung fehl, liegen alle Ausgaben trotzdem vor.
 # Im Terminal zeigt die unterste Zeile den laufenden Schritt mit Spinner, Zeit und geschätzter Restzeit

@@ -19,7 +19,7 @@ Passwort über `PGPASSWORD` oder `~/.pgpass`. Voraussetzung: `processing/process
 | `cost`, `reverse_cost` | Länge; für den Radverkehr in beiden Richtungen, also `reverse_cost = cost` |
 | `match_key` | normalisierter Straßenname (optional, für den Namensterm) |
 | `geom` | LineString |
-| `element_nr`, `part`, `beginnt_bei_vp`, `endet_bei_vp`, `strassenname`, `verkehrsrichtung`, `edge_source` | Attribute des Referenznetzes; `part` ist der Teil eines MultiLineStrings |
+| `element_nr`, `part`, `beginnt_bei_vp`, `endet_bei_vp`, `strassenname`, `verkehrsrichtung` | Attribute des Referenznetzes; `part` ist der Teil eines MultiLineStrings |
 
 Die Knoten entstehen wie im Rust-Matching: Kantenenden, die transitiv höchstens 1 cm auseinander liegen, sind ein Knoten (`ST_ClusterDBSCAN`). Jeder Teil eines MultiLineStrings ist eine eigene Kante. Es wird nichts repariert.
 

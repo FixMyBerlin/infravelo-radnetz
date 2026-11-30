@@ -21,13 +21,23 @@ Das [`prepare_tilda_routing.py`](./prepare_tilda_routing.py) verknüpft `routing
 ### Bezirke zu Punkten zuweisen
 Das [`assign_node_ids.py`](./assign_node_ids.py) fügt zwei Attribute zu den *Verbindungspunkten* aus dem Detailnetz hinzu: `Knotenpunkt-ID` und `Bezirksnummer`.
 
-## 🛤️ RVN-Verarbeitung
+## 🛤️ Netz-Verarbeitung (REN+ und RVN)
 
 ```bash
 ./process_radnetz.sh
 ```
 
-Dieses Skript führt die drei Vorverarbeitungsschritte des Zielnetzes (RVN oder REN+) aus:
+`./process_radnetz.sh` bereitet das Zielnetz für das Map-Matching vor.
+
+### REN+ (`--netz ren`, Standard)
+Ein Schritt: [`prepare_ren_netz.py`](./prepare_ren_netz.py) übernimmt das REN+ direkt aus der Quelle. Geometrie (inkl. der Lagekorrekturen aus der App Netzanpassungen) und `element_nr` bleiben, wie sie sind; es gibt keine Neuvergabe und keine Detailnetz-Anreicherung. Kanten mit `verkehrsrichtung = G` werden gedreht (der Wert bleibt, `ri = 0` ist die Fahrtrichtung), im korrigierten Netz entfallen Kanten mit `ausgeschlossen = ja`, leere Werte der Netzattribute füllt `fuelle_leer`.
+
+An virtuellen Knotenpunkten wird hier **nicht geteilt**: Das macht allein `netzanpassungen/apply_app_result.py`. Das Skript prüft nur, dass kein aktiver Knoten mitten auf einer Kante liegt, die dort nicht endet, und bricht sonst mit der Knotenliste ab (`--knoten-warnung` an `process_radnetz.sh` meldet nur, zum Testen). Danach prüft es das Ergebnis gegen den Netzvertrag [`helpers/netz_vertrag.py`](../helpers/netz_vertrag.py) (Spalten, eindeutige `element_nr`, `verkehrsrichtung`, Netzattribute, Geometrie, EPSG:25833; Tests: `test_prepare_ren_netz.py`).
+
+- **Input**: `../ren-network/output/ren_netz_korrigiert.gpkg` (Layer `ren_netz`; `--quelle original`: `ren_netz.gpkg`), virtuelle Knotenpunkte über `read_active()` aus [`data/virtuelle_knotenpunkte.py`](../../data/virtuelle_knotenpunkte.py)
+- **Output**: `output/ren/ren_netz_details_combined.fgb`
+
+### RVN (`--netz rvn`): drei Schritte
 
 ### 1. Virtuelle Knotenpunkte verarbeiten
 Die virtuellen Knotenpunkte kommen aus der App Netzanpassungen: `netzanpassungen/apply_app_result.py` schreibt `netzanpassungen/output/virtuelle_knoten.gpkg` (Pfad und Abbruch bei fehlender Datei zentral in [`helpers/virtuelle_knoten.py`](../helpers/virtuelle_knoten.py)); auch `convert_knotenpunkte.py` und die Validierung (`validation/checks/virtuelle_knotenpunkte.py`) lesen sie von dort.
@@ -37,7 +47,7 @@ Das [`split_rvn_at_virtual_nodes.py`](./split_rvn_at_virtual_nodes.py) teilt das
 - **Input**: `data/Berlin Radvorrangsnetz.fgb`, virtuelle Knotenpunkte über `read_active()` aus [`data/virtuelle_knotenpunkte.py`](../../data/virtuelle_knotenpunkte.py) (nur `status = aktiv`, Regeln: [VIRTUELLE-KNOTENPUNKTE.md](../../data/VIRTUELLE-KNOTENPUNKTE.md))
 - **Output**: `output/rvn/Berlin Radvorrangsnetz_mit_virtuellen-knotenpunkten.fgb`
 
-Die drei Skripte dieses Abschnitts nehmen `--netz rvn|ren` (Standard `rvn`). Mit `ren` verarbeiten sie das REN+ und schreiben nach `output/ren/`. Eingangsnetz ist `ren_netz_korrigiert.gpkg` (Korrekturen aus der App Netzanpassungen, `netzanpassungen/apply_app_result.py`), solange die Datei existiert, sonst `ren_netz.gpkg`; `--quelle auto|korrigiert|original` (nur im ersten Schritt, auch an `process_radnetz.sh` übergeben) wählt es. Das Log nennt die gewählte Datei. Die Pfade stehen in [`helpers/netz.py`](../helpers/netz.py); die Pfade stehen in [`helpers/netz.py`](../helpers/netz.py).
+Diese drei Skripte gehören zum alten Weg und laufen nur noch für `--netz rvn` (Ausgabe in `output/rvn/`); das REN+ geht allein über `prepare_ren_netz.py`. Die Pfade stehen in [`helpers/netz.py`](../helpers/netz.py).
 
 ### 2. Element-Nummern zuweisen
 Das [`assign_element_nr_to_rvn.py`](./assign_element_nr_to_rvn.py) fügt jedem Segment im Radvorrangsnetz eine `element_nr` hinzu, die auf den Verbindungspunkten basiert. Das Script berücksichtigt sowohl normale als auch virtuelle Knotenpunkte für die Zuweisung.
@@ -74,7 +84,7 @@ Für die vollständige Verarbeitung sollten die Scripts in dieser Reihenfolge au
 ../.venv/bin/python scripts/prepare_tilda_routing.py --netz ren
 python scripts/assign_node_ids.py
 
-# 2. RVN-Verarbeitung
+# 2. Netz vorbereiten (REN+: ein Schritt, RVN: --netz rvn mit dem Dreischritt)
 ./process_radnetz.sh
 
 # 3. Hauptverarbeitung

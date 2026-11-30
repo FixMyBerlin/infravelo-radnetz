@@ -508,7 +508,6 @@ pub fn write_output(p: &Prepared, cfg: &Config, segs: &[OutSegment], path: &std:
     fields.extend([
         ("tilda_ids", FieldKind::Str),
         ("data_source", FieldKind::Str),
-        ("edge_source", FieldKind::Str),
         ("hmm_konfidenz", FieldKind::Real),
         ("hmm_regel", FieldKind::Str),
         ("hmm_kandidaten", FieldKind::Int),
@@ -549,7 +548,6 @@ pub fn write_output(p: &Prepared, cfg: &Config, segs: &[OutSegment], path: &std:
         let ids: Vec<&str> = s.ways.iter().map(|w| p.ways[*w as usize].attr(&p.schema, "tilda_id").unwrap_or(&p.ways[*w as usize].tilda_id)).collect();
         v.push(Value::Str((!ids.is_empty()).then(|| ids.join(";"))));
         v.push(Value::Str(way.map(|w| w.data_source.to_string())));
-        v.push(e.edge_source.as_deref().into());
         v.push(Value::Real(s.score));
         v.push(s.rule.as_str().into());
         v.push(Value::Int(s.n_candidates as i64));

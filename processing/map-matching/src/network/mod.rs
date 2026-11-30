@@ -32,7 +32,6 @@ pub struct Edge {
     pub endet_bei_vp: Option<String>,
     pub strassenname: Option<String>,
     pub verkehrsrichtung: Option<String>,
-    pub edge_source: Option<String>,
     /// Netzattribute (Reihenfolge wie `NETZATTRIBUTE`), unverändert aus dem Netz durchgereicht.
     pub netzattribute: [Option<String>; NETZATTRIBUTE.len()],
     /// Normalisierter Straßenname für den Namens-Term der Emission.
@@ -70,7 +69,15 @@ pub struct Network {
     pub topology: TopologyReport,
 }
 
-const NETWORK_FIELDS: [&str; 6] = ["element_nr", "beginnt_bei_vp", "endet_bei_vp", "strassenname", "verkehrsrichtung", "edge_source"];
+/// Spaltenreihenfolge von `load_pg` (Feldliste und SELECT): source, target, element_nr, beginnt_bei_vp,
+/// endet_bei_vp, strassenname, verkehrsrichtung, dann diese, danach die Netzattribute.
+const PG_MATCH_KEY: usize = 7;
+const PG_REF_ID: usize = 8;
+const PG_COST: usize = 9;
+const PG_REVERSE_COST: usize = 10;
+const PG_NETZATTRIBUTE: usize = 11;
+
+const NETWORK_FIELDS: [&str; 5] = ["element_nr", "beginnt_bei_vp", "endet_bei_vp", "strassenname", "verkehrsrichtung"];
 
 impl Network {
     /// Lädt das RVN und baut Graph, räumlichen Index und Topologie-Report.
@@ -107,7 +114,6 @@ impl Network {
                     endet_bei_vp: f.fields[2].clone(),
                     strassenname: f.fields[3].clone(),
                     verkehrsrichtung: f.fields[4].clone(),
-                    edge_source: f.fields[5].clone(),
                     netzattribute: netzattribute(&f.fields, NETWORK_FIELDS.len()),
                     name_norm: crate::trace::normalize_name(f.fields[3].as_deref().unwrap_or("")),
                     line,
@@ -139,11 +145,11 @@ impl Network {
         let table = &cfg.postgres.reference_edges;
         let sql = format!(
             "SELECT id::text AS ref_id, source::text AS source, target::text AS target, element_nr, beginnt_bei_vp, endet_bei_vp, \
-             strassenname, verkehrsrichtung, edge_source, match_key, cost::text AS cost_txt, reverse_cost::text AS reverse_cost_txt, \
+             strassenname, verkehrsrichtung, match_key, cost::text AS cost_txt, reverse_cost::text AS reverse_cost_txt, \
              {attrs}, geom FROM {table} ORDER BY id",
             attrs = NETZATTRIBUTE.join(", ")
         );
-        let fields = ["source", "target", "element_nr", "beginnt_bei_vp", "endet_bei_vp", "strassenname", "verkehrsrichtung", "edge_source", "match_key", "ref_id", "cost_txt", "reverse_cost_txt"];
+        let fields = ["source", "target", "element_nr", "beginnt_bei_vp", "endet_bei_vp", "strassenname", "verkehrsrichtung", "match_key", "ref_id", "cost_txt", "reverse_cost_txt"];
         let fields: Vec<&str> = fields.iter().chain(NETZATTRIBUTE.iter()).copied().collect();
         let raw = io::read_lines_sql(&cfg.postgres.conninfo()?, &sql, &fields)?;
         let mut edges = Vec::with_capacity(raw.len());
@@ -162,10 +168,10 @@ impl Network {
                 continue;
             }
             edges.push(Edge {
-                db_id: f.fields[9].as_deref().and_then(|v| v.parse().ok()),
+                db_id: f.fields[PG_REF_ID].as_deref().and_then(|v| v.parse().ok()),
                 allowed: if cfg.network.respect_direction {
                     let open = |i: usize| f.fields[i].as_deref().and_then(|v| v.parse::<f64>().ok()).is_none_or(|c| c >= 0.0);
-                    [open(10), open(11)]
+                    [open(PG_COST), open(PG_REVERSE_COST)]
                 } else {
                     [true, true]
                 },
@@ -174,9 +180,8 @@ impl Network {
                 endet_bei_vp: f.fields[4].clone(),
                 strassenname: f.fields[5].clone(),
                 verkehrsrichtung: f.fields[6].clone(),
-                edge_source: f.fields[7].clone(),
-                netzattribute: netzattribute(&f.fields, 12),
-                name_norm: f.fields[8].clone().unwrap_or_default(),
+                netzattribute: netzattribute(&f.fields, PG_NETZATTRIBUTE),
+                name_norm: f.fields[PG_MATCH_KEY].clone().unwrap_or_default(),
                 line,
                 from: 0,
                 to: 0,
@@ -348,7 +353,6 @@ pub(crate) mod test_util {
                 endet_bei_vp: None,
                 strassenname: Some("Teststraße".into()),
                 verkehrsrichtung: None,
-                edge_source: None,
                 netzattribute: Default::default(),
                 name_norm: "teststraße".into(),
                 line: Polyline::new(l.iter().map(|&(x, y)| Coord { x, y }).collect()),

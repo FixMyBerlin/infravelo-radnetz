@@ -9,8 +9,9 @@ Auswahl des Zielnetzes der Prozessierung (Parameter --netz).
   solange die Datei existiert (--quelle, siehe waehle_quelle).
 - rvn: Radvorrangnetz des Projekts 2025 (data/Berlin Radvorrangsnetz.fgb)
 
-Beide Netze werden an denselben virtuellen Knotenpunkten geteilt
-(netzanpassungen/output/virtuelle_knoten.gpkg, read_active() aus data/virtuelle_knotenpunkte.py). Alle Pfade sind relativ zu processing/.
+Virtuelle Knotenpunkte (netzanpassungen/output/virtuelle_knoten.gpkg, read_active() aus data/virtuelle_knotenpunkte.py)
+teilen das REN+ nur in netzanpassungen/apply_app_result.py; scripts/prepare_ren_netz.py prüft das nur. Das RVN wird
+in split_rvn_at_virtual_nodes.py geteilt. Alle Pfade sind relativ zu processing/.
 """
 
 import logging

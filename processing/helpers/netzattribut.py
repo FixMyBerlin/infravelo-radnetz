@@ -4,8 +4,9 @@ bis in Datensatz B und C durchgereicht werden (Leistungsbeschreibung: Radverkehr
 Hauptverkehrsstraße).
 
 Für alle gilt derselbe Weg, deshalb gibt es ihn nur einmal:
-- scripts/enrich_rvn_with_detailnetz.py: vom Zielnetz auf die Detailnetz-Kanten (vom Netzstück der element_nr,
-  sonst vom Netzstück mit der größten Überdeckung)
+- scripts/prepare_ren_netz.py (REN+): übernimmt die Werte direkt aus dem Zielnetz und füllt leere mit fuelle_leer;
+  der Weg über scripts/enrich_rvn_with_detailnetz.py (vom Zielnetz auf die Detailnetz-Kanten, vom Netzstück der
+  element_nr, sonst vom Netzstück mit der größten Überdeckung) gilt nur noch für --netz rvn
 - Rust-Matching (map-matching/src/network/mod.rs NETZATTRIBUTE): je Teilsegment in Datensatz B
 - start_aggregation.py (aggregate_netzattribute): Wert mit dem größten Längenanteil und <attr>_anteile in C
 - Prüfung beim GeoJSON-Export und in der Validierung (B-/C-<ATTRIBUT>)
