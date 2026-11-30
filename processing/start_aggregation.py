@@ -14,8 +14,8 @@ Signifikante Änderungen:
 - Jede Änderung der Benutzungspflicht und Nutzungsbeschränkung aufgrund baulicher Mängel
 - Änderung der Ausprägung von Attributen auf mindestens 50m Länge: 
   Art der RVA, Breite (>30cm), Oberflächenmaterial, Protektion, Sicherheitstrennstreifen
-  Diese Erkennung schreibt nur Log-Meldungen, in eine eigene Datei neben der Ausgabe
-  (<Ausgabe>_signifikante_aenderungen.log). Die 50-m-Regel gilt für die Erfassung;
+  Diese Erkennung schreibt nur Log-Meldungen, in eine eigene Datei im Ordner logs/ der Ausgabe
+  (logs/<Ausgabe>_signifikante_aenderungen.log). Die 50-m-Regel gilt für die Erfassung;
   die Aggregation nimmt alle Segmente der Kante, ohne Mindestlänge (siehe REQUIREMENTS.md).
 
 Aggregationsregeln:
@@ -32,7 +32,7 @@ OUTPUT:
 - output/aggregated_rvn_final.gpkg (finale aggregierte Netzwerkdaten als GeoPackage)
   - Layer "hinrichtung": Kanten mit ri=0 
   - Layer "gegenrichtung": Kanten mit ri=1
-- output/aggregated_rvn_final_signifikante_aenderungen.log (eine Zeile je Kante mit signifikanten Änderungen)
+- output/logs/aggregated_rvn_final_signifikante_aenderungen.log (eine Zeile je Kante mit signifikanten Änderungen)
 
 SCHEMA (--schema, Standard auto):
 - infravelo: Attribute und Regeln oben (Berlin). auto wählt es, wenn die Eingabe `fuehr` hat.
@@ -143,7 +143,7 @@ TILDA_COLUMN_ORDER = [
 ]
 TILDA_COLUMN_ORDER += [c for attr in TILDA_ATTRIBUTES for c in (attr, attr + SHARE_SUFFIX)]
 
-# Logger für signifikante Änderungen: schreibt in eine eigene Datei neben der Ausgabe, nicht ins Terminal
+# Logger für signifikante Änderungen: schreibt in eine eigene Datei im Ordner logs/ der Ausgabe, nicht ins Terminal
 CHANGES_LOGGER = logging.getLogger("signifikante_aenderungen")
 CHANGES_LOG_SUFFIX = "_signifikante_aenderungen.log"
 
@@ -1101,11 +1101,13 @@ class _CountingFilter(logging.Filter):
 
 def open_changes_log(output_file):
     """
-    Leitet CHANGES_LOGGER in eine Datei neben der Ausgabe um (<Ausgabe ohne Endung>_signifikante_aenderungen.log,
-    wird überschrieben). Gibt Pfad, Handler und Zähler zurück.
+    Leitet CHANGES_LOGGER in eine Datei im Ordner logs/ des Ausgabeverzeichnisses um
+    (logs/<Ausgabe ohne Endung>_signifikante_aenderungen.log, wird überschrieben).
+    Gibt Pfad, Handler und Zähler zurück.
     """
-    base, ext = os.path.splitext(output_file)
-    log_path = f"{base}{CHANGES_LOG_SUFFIX}"
+    out_dir = os.path.dirname(output_file) or "."
+    base = os.path.splitext(os.path.basename(output_file))[0]
+    log_path = os.path.join(out_dir, "logs", f"{base}{CHANGES_LOG_SUFFIX}")
     os.makedirs(os.path.dirname(log_path) or ".", exist_ok=True)
     handler = logging.FileHandler(log_path, mode="w", encoding="utf-8")
     handler.setFormatter(logging.Formatter("%(message)s"))
