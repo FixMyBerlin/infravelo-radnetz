@@ -155,12 +155,16 @@ Konvertiert Schutzstreifen unter bestimmten Bedingungen:
 
 Dabei bekommt `tilda_smoothness` den Namen aus der Leistungsbeschreibung: `zustand_nach_osm` (`OUTPUT_RENAMES`, Werte unverändert; `tilda_smoothness_source` behält seinen Namen).
 
+Außerdem setzt der Schritt `fuehr_nr` und `ofm_nr` (Datenstandardnummern, Text; Attribute 13 und 18 der Leistungsbeschreibung) aus den finalen `fuehr`, `verkehrsri` und `ofm` (`helpers/datenstandard.py`, Zuordnung in [REQUIREMENTS.md](REQUIREMENTS.md)).
+
 **Ausgabe**: `output/snapping_converted_bikelanes.fgb`
 
 #### Schritt 4: Aggregation (`start_aggregation.py`)
 Aggregiert Segmente nach `element_nr` + `ri` (Fahrtrichtung). Regelbasiert: längster Abschnitt für Führungsform/Bezirk/Material, schlechteste Ausprägung für Breite/Trennstreifen.
 
 Die Aggregation nimmt alle Segmente der Kante, ohne Mindestlänge. Die geltenden Regeln und ihre gewollten Besonderheiten stehen in [REQUIREMENTS.md](REQUIREMENTS.md#aggregation-in-datensatz-c-geltende-regeln). Je Attribut zeigt `<attr>_anteile`, woraus der Wert entsteht, z. B. `8 % 0,90 m (Radweg); 86 % 1,50 m (Radweg); 6 % 2,00 m (nicht gewertet, da Kreuzungsbereich)` (der erste Eintrag ist der Wert der Kante). Ausprägungen unter 1 % der Länge fallen weg, außer dem Wert der Kante; die Liste ergibt dann nicht immer 100 %.
+
+Die Datenstandardnummern `fuehr_nr` und `ofm_nr` übernimmt C nicht aus B, sondern leitet sie am Ende neu aus dem aggregierten `fuehr`, `verkehrsri` und `ofm` ab (nach der Leerung bei „Keine Radinfrastruktur vorhanden“); das Schema tilda hat sie nicht.
 
 Für Netze mit `schema = "tilda"` in der Rust-Konfiguration (`map-matching/config/default.toml`) hat Datensatz C die Attribute mit Namen und Werten wie in TILDA. `category` ist die Kategorie des TILDA-Routings, das Gegenstück zu `fuehr` (Radwege ihre Kategorie aus bikelanes, Straßen `mixedTrafficMotor`, Wege `mixedTrafficFoot`), und wird wie `fuehr` aggregiert: längster Abschnitt, `crossing` nur, wenn es nichts anderes gibt, Stücke ohne Weg zählen mit wie „Keine Radinfrastruktur vorhanden“. Dazu `road`, `oneway`, `traffic_sign`, `surface`, `surface_color`, `separation_left`, `separation_right` (längster Abschnitt), `width` (kleinster Wert), `smoothness` und `maxspeed` (wie `zustand_nach_osm` und `tilda_maxspeed`), je mit `<attr>_anteile`; Kreuzungen zählen bei `width`, `smoothness` und `maxspeed` nicht. In Klammern steht `category`. Die Infravelo-Nachbearbeitung entfällt. `start_aggregation.py` erkennt das Schema an der Eingabe (`--schema auto`: ohne `fuehr`, aber mit `routing_category` tilda, sonst infravelo).
 
@@ -177,3 +181,4 @@ Prüft Datensatz B und C, die Knotenpunkte (Abgabestand) und das Verzeichnis der
 - `district_assignment.py`: Bezirkszuweisung
 - `clipping.py`: Regionale Zuschnitte
 - `convert_*.py`: Schutzstreifen-Konvertierungslogik
+- `datenstandard.py`: Datenstandardnummern `fuehr_nr` und `ofm_nr` (Zuordnung, Ableitung, Abgleich für die Validierung)

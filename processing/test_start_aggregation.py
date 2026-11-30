@@ -175,6 +175,78 @@ class RadverkehrsnetzTest(unittest.TestCase):
         self.assertEqual(edge["radverkehrsnetz"], "Radergänzungsnetz")
 
 
+class DatenstandardTest(unittest.TestCase):
+    """fuehr_nr und ofm_nr in C: aus dem aggregierten fuehr/verkehrsri/ofm abgeleitet (derive_datenstandard_numbers
+    in process(), nach der Aggregation), nicht aus dem ersten Segment (B)."""
+
+    def numbers(self, rows):
+        """Aggregiert die Segmente (Schema infravelo) und leitet die Nummern ab wie process(): (fuehr_nr, ofm_nr)."""
+        edge = agg.aggregate_edge_group(segments(rows))
+        gdf = agg.derive_datenstandard_numbers(gpd.GeoDataFrame([edge], geometry="geometry", crs=25833))
+        return gdf.loc[0, "fuehr_nr"], gdf.loc[0, "ofm_nr"]
+
+    def test_nummer_passt_zum_laengsten_abschnitt(self):
+        # B-Werte der ersten Zeile (Schutzstreifen, 103) dürfen nicht durchschlagen: längster Abschnitt Radfahrstreifen
+        rows = [(20, {"fuehr": "Schutzstreifen", "ofm": "Asphalt", "fuehr_nr": "103", "ofm_nr": "110"}),
+                (80, {"fuehr": "Radfahrstreifen", "ofm": "Ungebunden", "fuehr_nr": "200", "ofm_nr": "300"})]
+        self.assertEqual(agg.aggregate_edge_group(segments(rows))["fuehr"], "Radfahrstreifen")
+        self.assertEqual(self.numbers(rows), ("200", "300"))
+
+    def test_radweg_nach_verkehrsrichtung(self):
+        self.assertEqual(self.numbers([(10, {"fuehr": "Radweg", "verkehrsri": "Einrichtungsverkehr"})])[0], "301")
+        self.assertEqual(self.numbers([(10, {"fuehr": "Radweg", "verkehrsri": "Zweirichtungsverkehr"})])[0], "302")
+        self.assertIsNone(self.numbers([(10, {"fuehr": "Radweg", "verkehrsri": None})])[0])
+
+    def test_gemeinsamer_geh_und_radweg_immer_401(self):
+        for ri in ("Zweirichtungsverkehr", "Einrichtungsverkehr", None):
+            self.assertEqual(
+                self.numbers([(10, {"fuehr": "Gemeinsamer Geh- und Radweg mit Z240", "verkehrsri": ri})])[0], "401")
+
+    def test_kreuzungsweg_und_keine_radinfrastruktur_ohne_nummer(self):
+        self.assertEqual(self.numbers([(10, {"fuehr": "Kreuzungsweg", "ofm": "Asphalt"})]), (None, "110"))
+        self.assertEqual(self.numbers([(10, {"fuehr": "Kreuzungsweg (Konvertiert)"})])[0], None)
+        # In process() setzt die NULL-Setzung ofm vorher auf NULL; die Ableitung folgt danach
+        self.assertEqual(self.numbers([(10, {"fuehr": "Keine Radinfrastruktur vorhanden", "ofm": None})]),
+                         (None, None))
+
+    def test_typografischer_bindestrich_und_varianten(self):
+        busstreifen = "Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022\u201010)"
+        self.assertIsNone(self.numbers([(10, {"fuehr": busstreifen})])[0])
+        gehweg = 'Gehweg mit Zusatzzeichen "Radverkehr frei" (Z239 mit Z1022\u201010)'
+        self.assertEqual(self.numbers([(10, {"fuehr": gehweg})])[0], "402")
+        self.assertEqual(self.numbers([(10, {"fuehr": "Radfahrstreifen (OSM:Kurzer Schutzstreifen)"})])[0], "200")
+        self.assertEqual(self.numbers([(10, {"fuehr": "Mischverkehr mit motorisiertem Verkehr"})])[0], "100")
+
+    def test_ofm_zwei_nummern(self):
+        self.assertEqual(self.numbers([(10, {"fuehr": "Radweg", "ofm": "Gepflastert (Berliner Platte, Mosaik, Kleinstein...)"})])[1],
+                         "131 & 140")
+        self.assertEqual(self.numbers([(10, {"fuehr": "Radweg", "ofm": "Gepflastert (Berliner Platte, Mosaik, Kleinstein\u2026)"})])[1],
+                         "131 & 140")
+        self.assertIsNone(self.numbers([(10, {"fuehr": "Radweg", "ofm": "Sonstige"})])[1])
+        self.assertIsNone(self.numbers([(10, {"fuehr": "Radweg", "ofm": "NICHT-GEFUNDEN"})])[1])
+
+    def test_abweichend(self):
+        from helpers import datenstandard
+        gdf = segments([(10, {"fuehr": "Schutzstreifen", "ofm": "Asphalt"}), (10, {"fuehr": "Schutzstreifen", "ofm": "Asphalt"})])
+        datenstandard.ergaenze(gdf)
+        self.assertFalse(datenstandard.abweichend(gdf).any())
+        gdf.loc[1, "fuehr_nr"] = "200"
+        self.assertEqual(list(datenstandard.abweichend(gdf)), [False, True])
+
+    def test_spaltenreihenfolge(self):
+        order = agg.AGGREGATED_COLUMN_ORDER
+        self.assertEqual(order.index("fuehr_nr"), order.index("fuehr_anteile") + 1)
+        self.assertEqual(order.index("ofm_nr"), order.index("ofm_anteile") + 1)
+        self.assertNotIn("fuehr_nr_anteile", order)
+
+    def test_tilda_schema_ohne_spalten(self):
+        edge = aggregate([(10, {"routing_category": "cycleway", "tilda_surface": "asphalt"})])
+        self.assertNotIn("fuehr_nr", edge)
+        self.assertNotIn("ofm_nr", edge)
+        self.assertNotIn("fuehr_nr", agg.TILDA_COLUMN_ORDER)
+        self.assertNotIn("ofm_nr", agg.TILDA_COLUMN_ORDER)
+
+
 class AusgabeTest(unittest.TestCase):
     """Datensatz C hat wie B einen Layer mit beiden Richtungen; alte Dateien mit zwei Layern bleiben lesbar."""
 

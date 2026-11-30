@@ -18,6 +18,8 @@ INPUT:
 OUTPUT:
 - output/snapping_converted_bikelanes.fgb (nach allen Konvertierungen)
 (Bei Neukölln-Clipping: snapping_converted_bikelanes_neukoelln.fgb)
+Zusätzlich die Spalten `fuehr_nr` und `ofm_nr` (Datenstandardnummern nach Leistungsbeschreibung, Text, aus den
+finalen Werten von fuehr/verkehrsri/ofm abgeleitet; helpers/datenstandard.py).
 """
 import argparse
 import sys
@@ -25,6 +27,7 @@ from pathlib import Path
 import os
 import logging
 import geopandas as gpd
+from helpers import datenstandard
 from helpers.globals import DEFAULT_CRS
 from helpers.netz import BUSHALTESTELLEN, DEFAULT_NETZ, add_netz_argument
 from helpers.clipping import clip_to_region
@@ -188,6 +191,9 @@ def process_bikelane_conversion(input_path, output_path, clip_region=None, data_
     # Lösche existierende Ausgabedatei
     Path(output_path).unlink(missing_ok=True)
     
+    # Datenstandardnummern aus den finalen Werten (Attribute 13 und 18 der Leistungsbeschreibung)
+    datenstandard.ergaenze(gdf)
+
     # Namen der Leistungsbeschreibung (OUTPUT_RENAMES)
     gdf = gdf.rename(columns=OUTPUT_RENAMES)
 

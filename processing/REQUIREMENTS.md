@@ -72,6 +72,23 @@ Siehe https://docs.google.com/spreadsheets/d/1GjvJZkBGIGyeYdw9z1yKYb7YLZZsugQgkQ
 - `[TODO]Klärung notwendig`
   - => bikelanes: `category=needsClarification`
 
+**Datenstandardnr. (`fuehr_nr`, Attribut 13 der Leistungsbeschreibung, Text)**, abgeleitet aus dem finalen `fuehr` (bei Radweg aus `verkehrsri`) in `helpers/datenstandard.py`:
+
+| `fuehr` | `fuehr_nr` |
+| --- | --- |
+| Radfahrstreifen, Radfahrstreifen mit Linienverkehr frei (Z237 mit Z1026-32), Geschützter Radfahrstreifen (in B auch die Varianten „Radfahrstreifen (OSM:Kurzer Schutzstreifen)“ und „(OSM:Schutzstreifen an Haltestelle)“) | 200 |
+| Schutzstreifen | 103 |
+| Fahrradstraße /-zone (Z 244) | 101 |
+| Radweg, `verkehrsri` Einrichtungsverkehr | 301 |
+| Radweg, `verkehrsri` Zweirichtungsverkehr | 302 |
+| Gemeinsamer Geh- und Radweg mit Z240 (egal welche `verkehrsri`) | 401 |
+| Gehweg mit Zusatzzeichen "Radverkehr frei" (Z239 mit Z1022-10) | 402 |
+| Mischverkehr mit motorisiertem Verkehr | 100 |
+| Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze) | 500 |
+| alles andere (Bussonderfahrstreifen, Fußgängerzone, Kreuzungsweg, Kreuzungsweg (Konvertiert), `[TODO]`, Keine Radinfrastruktur vorhanden, Radweg ohne `verkehrsri`) | NULL |
+
+Typografische Bindestriche (U+2010 bis U+2013, z. B. „Z1022‐10“) und „…“ gelten beim Nachschlagen wie „-“ und „...“.
+
 ### `pflicht` (Benutzungspflicht der RVA)
 
 **Werte + Definition:**
@@ -104,6 +121,17 @@ Vorgehen im Detail TBD. Wir starten mal mit dieser einfachen Lösung. Es könnte
 NOTE: Andere Begriffe loggen lassen.
 In processing/topics/helper/sanitize_tags.lua haben wir noch andere Begriffe, die ggf. vorkommen können.
 Wir müssen das entweder nochmal abgleichen, oder loggen wenn neue Begriffe vorkommen.
+
+**Datenstandardnr. (`ofm_nr`, Attribut 18 der Leistungsbeschreibung, Text)**, abgeleitet aus dem finalen `ofm` in `helpers/datenstandard.py`:
+
+| `ofm` | `ofm_nr` |
+| --- | --- |
+| Asphalt | 110 |
+| Beton (Platte etc.) | 120 |
+| Gepflastert (Berliner Platte, Mosaik, Kleinstein...) | 131 & 140 |
+| Kopfsteinpflaster / Großstein | 132 |
+| Ungebunden | 300 |
+| Sonstige, NICHT-GEFUNDEN, [TODO] Fehlt, NULL | NULL |
 
 ### `farbe` (Durchgehende farbliche Beschichtung)
 
@@ -201,6 +229,7 @@ Datensatz C fasst alle Segmente einer Kante und Richtung (`element_nr`, `ri`) au
 | `trennstreifen` | schlechteste Ausprägung: „nein“ vor „ja“ vor „entfällt“ |
 | `nutz_beschr` | schlechteste Ausprägung: „Physische Sperre (…)“ vor „Radverkehr nicht erlaubt (…)“ vor „Schadensschild/StVO Zusatzeichen (…)“ vor „keine“ |
 | `verkehrsri` | Wert des ersten Segments |
+| `fuehr_nr`, `ofm_nr` | nicht aggregiert: aus dem aggregierten `fuehr`, `verkehrsri` und `ofm` abgeleitet (Zuordnung bei `fuehr` und `ofm`), nach der Leerung bei „Keine Radinfrastruktur vorhanden“; ohne `_anteile` |
 | `Länge` | Länge der zusammengefassten Geometrie in Metern, auf 10 cm gerundet (eine Nachkommastelle, laut Leistungsbeschreibung). In Datensatz B ebenso je Segment. |
 | übrige `tilda_*` | alle verschiedenen Werte, sortiert, mit `;` verbunden |
 | `tilda_maxspeed` | höchstes Tempo (Werte über 200 zählen nicht), ohne „Kreuzungsweg“ und „Kreuzungsweg (Konvertiert)“, außer es gibt nur diese |

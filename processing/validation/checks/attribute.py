@@ -4,7 +4,7 @@ Attributprüfungen für B (Radverkehrsanlagen) und C (aggregiertes Netz).
 
 Übernommen aus validate_datensatz_b.py und validate_datensatz_c.py:
 fehlende Attribute, NULL-Werte, TODO-Werte, NULL bei „Keine Radinfrastruktur
-vorhanden“, UNKNOWN in element_nr, Netzklasse radverkehrsnetz.
+vorhanden“, UNKNOWN in element_nr, Netzklasse radverkehrsnetz, Datenstandardnummern.
 """
 
 import sys
@@ -15,6 +15,7 @@ import pandas as pd
 from ..framework import Ergebnis, pruefung, verstoesse, zusammenfuegen
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from helpers import datenstandard  # noqa: E402
 from helpers import radverkehrsnetz as rvn_klasse  # noqa: E402
 
 # Pflichtattribute je Datensatz (auf Vorhandensein, NULL und TODO geprüft)
@@ -106,6 +107,26 @@ def radverkehrsnetz(ctx, ds):
     werte = gdf[rvn_klasse.ATTRIBUT]
     return Ergebnis(geprueft=len(gdf),
                     verstoesse=verstoesse(gdf, rvn_klasse.ungueltig(werte), werte.fillna("NULL")))
+
+
+@pruefung("DATENSTANDARD", "Datenstandardnummern passen zur Zuordnung", datensaetze=["B", "C"],
+          regel=f"{datenstandard.FUEHR_NR_SPALTE} und {datenstandard.OFM_NR_SPALTE} (Text) sind vorhanden und entsprechen "
+                "der Zuordnung in helpers/datenstandard.py aus fuehr (bei Radweg verkehrsri) und ofm; NULL, wenn die "
+                "Zuordnung keine Nummer ergibt. Detail = Attribut: erwartet, gefunden.")
+def datenstandard_nummern(ctx, ds):
+    gdf = ctx.datensatz(ds)
+    fehlend = [c for c in (datenstandard.FUEHR_NR_SPALTE, datenstandard.OFM_NR_SPALTE) if c not in gdf]
+    if fehlend:
+        df = pd.DataFrame({"objekt": [f"Spalte {c}" for c in fehlend], "detail": "fehlt"})
+        return Ergebnis(geprueft=len(gdf), verstoesse=df)
+    fuehr_erwartet, ofm_erwartet = datenstandard.erwartet(gdf)
+    teile = []
+    for spalte, soll in ((datenstandard.FUEHR_NR_SPALTE, fuehr_erwartet), (datenstandard.OFM_NR_SPALTE, ofm_erwartet)):
+        ist = gdf[spalte].astype(object)
+        maske = ist.fillna("").ne(soll.astype(object).fillna(""))
+        detail = spalte + ": erwartet " + soll.fillna("NULL").astype(str) + ", gefunden " + ist.fillna("NULL").astype(str)
+        teile.append(verstoesse(gdf, maske, detail))
+    return Ergebnis(geprueft=len(gdf), verstoesse=zusammenfuegen(teile))
 
 
 # Bei Mischverkehr gibt es keine eigene Radverkehrsanlage: keine Benutzungspflicht,

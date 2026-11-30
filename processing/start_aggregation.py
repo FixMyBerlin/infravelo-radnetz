@@ -32,6 +32,9 @@ OUTPUT:
 - output/aggregated_rvn_final.gpkg (finale aggregierte Netzwerkdaten als GeoPackage, ein Layer
   `aggregated_rvn_final` mit beiden Richtungen, `ri` 0 = Hinrichtung, 1 = Gegenrichtung, wie Datensatz B;
   bis 2026-11 zwei Layer `hinrichtung` und `gegenrichtung`)
+- Datenstandardnummern `fuehr_nr` und `ofm_nr` (Text, Leistungsbeschreibung Attribut 13 und 18): in C nicht aus B
+  übernommen, sondern am Ende (derive_datenstandard_numbers, helpers/datenstandard.py) aus dem aggregierten `fuehr`,
+  `verkehrsri` und `ofm` neu abgeleitet, nach der NULL-Setzung bei „Keine Radinfrastruktur vorhanden“. Nur Schema infravelo.
 - output/logs/aggregated_rvn_final_signifikante_aenderungen.log (eine Zeile je Kante mit signifikanten Änderungen)
 
 SCHEMA (--schema, Standard auto):
@@ -53,6 +56,7 @@ from helpers.progressbar import print_progressbar
 from helpers.district_assignment import assign_district_to_edges
 from helpers.globals import DEFAULT_CRS
 from helpers import radverkehrsnetz as rvn_klasse
+from helpers import datenstandard
 from helpers.tilda_link_generator import generate_aggregation_tilda_link, generate_tilda_mapillary_link
 
 
@@ -192,6 +196,9 @@ AGGREGATED_COLUMN_ORDER = [
     c for col in AGGREGATED_COLUMN_ORDER
     for c in ([col, col + SHARE_SUFFIX] if col in SHARE_ATTRIBUTES else [col])
 ]
+# Datenstandardnummern (Text) hinter dem Attribut und seinen _anteile; nur Schema infravelo
+for _attr, _nr in (("fuehr", datenstandard.FUEHR_NR_SPALTE), ("ofm", datenstandard.OFM_NR_SPALTE)):
+    AGGREGATED_COLUMN_ORDER.insert(AGGREGATED_COLUMN_ORDER.index(_attr + SHARE_SUFFIX) + 1, _nr)
 
 
 # --------------------------------------------------------- Hilfsfunktionen --
@@ -1060,10 +1067,7 @@ def normalize_radfahrstreifen_types(gdf):
     gdf = gdf.copy()
     
     # Definiere die zu normalisierenden Radfahrstreifen-Varianten
-    radfahrstreifen_variants = [
-        "Radfahrstreifen (OSM:Schutzstreifen an Haltestelle)",
-        "Radfahrstreifen (OSM:Kurzer Schutzstreifen)"
-    ]
+    radfahrstreifen_variants = datenstandard.RADFAHRSTREIFEN_VARIANTEN
     
     # Zähle Vorkommen vor der Konvertierung
     variant_counts = {}
@@ -1119,6 +1123,16 @@ def normalize_mischverkehr_types(gdf):
             gdf.loc[mischverkehr_mask, 'breite'] = None
     
     return gdf
+
+
+def derive_datenstandard_numbers(gdf):
+    """
+    Leitet `fuehr_nr` und `ofm_nr` aus den finalen Werten von `fuehr`, `verkehrsri` und `ofm` ab.
+
+    Muss nach der Aggregation, den normalize_*-Schritten und der NULL-Setzung bei „Keine Radinfrastruktur
+    vorhanden“ laufen, damit die Nummer zum Wert in C passt. Vorhandene Spalten (aus B) werden überschrieben.
+    """
+    return datenstandard.ergaenze(gdf)
 
 
 def add_afid_column(gdf):
@@ -1320,10 +1334,6 @@ def process(input_path, output_path, crs, clip_region=None, data_dir="./data", a
     logging.info("Füge AFID-Spalte hinzu...")
     result_gdf = add_afid_column(result_gdf)
     
-    # ---------- Spalten ordnen ----------------------------------------------
-    logging.info("Ordne Spalten für finale Ausgabe...")
-    result_gdf = reorder_aggregated_columns(result_gdf, TILDA_COLUMN_ORDER if tilda else AGGREGATED_COLUMN_ORDER)
-
     # ---------- NULL-Werte für "Keine Radinfrastruktur vorhanden" setzen ---
     if tilda:
         pass  # Ohne zugeordneten TILDA-Weg sind die Attribute schon leer
@@ -1349,6 +1359,16 @@ def process(input_path, output_path, crs, clip_region=None, data_dir="./data", a
             logging.info("  Keine Features mit 'Keine Radinfrastruktur vorhanden' gefunden")
     else:
         logging.warning("Attribut 'fuehr' nicht gefunden - überspringe NULL-Setzung bei 'Keine Radinfrastruktur vorhanden'")
+
+    # ---------- Datenstandardnummern ----------------------------------------
+    # Aus dem finalen fuehr/verkehrsri/ofm, also nach der NULL-Setzung; die Werte aus B werden überschrieben
+    if not tilda and 'fuehr' in result_gdf.columns:
+        logging.info("Leite fuehr_nr und ofm_nr aus den aggregierten Werten ab...")
+        result_gdf = derive_datenstandard_numbers(result_gdf)
+
+    # ---------- Spalten ordnen ----------------------------------------------
+    logging.info("Ordne Spalten für finale Ausgabe...")
+    result_gdf = reorder_aggregated_columns(result_gdf, TILDA_COLUMN_ORDER if tilda else AGGREGATED_COLUMN_ORDER)
 
     # ---------- Ergebnis speichern ------------------------------------------
     write_output(result_gdf, output_path, clip_region)
