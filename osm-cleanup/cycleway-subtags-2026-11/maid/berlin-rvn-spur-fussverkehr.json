@@ -1,0 +1,565 @@
+{
+ "type": "FeatureCollection",
+ "maid_tasks": {
+  "version": 1,
+  "list_id": "berlin-rvn-spur-fussverkehr-2026-11",
+  "title": "Radvorrangnetz Berlin: Spuren mit Fußverkehr prüfen",
+  "description": "Spuren auf der Fahrbahn (`cycleway:<Seite>=lane`) mit Fußverkehr daneben (`traffic_mode=foot`). TILDA liest sie als getrennten Geh- und Radweg neben der Straße. Nur Wege im Radvorrangnetz. (Auszug 2026-11-30, Liste 2026-11-30)."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4615569,
+      52.4217497
+     ],
+     [
+      13.4616786,
+      52.4217142
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-30076966",
+    "title": "Kölner Damm: Spur rechts mit Fußverkehr prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:traffic_mode=foot`\n\nFußverkehr direkt neben einer Spur auf der Fahrbahn gibt es nicht; das passt zu einem getrennten Geh- und Radweg im Seitenraum. TILDA liest die Spur deshalb als Geh- und Radweg neben der Straße. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/30076966"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/30076966"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:traffic_mode"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4574538,
+      52.4227173
+     ],
+     [
+      13.4576449,
+      52.4226723
+     ],
+     [
+      13.4577063,
+      52.4226578
+     ],
+     [
+      13.4577417,
+      52.4226495
+     ],
+     [
+      13.459727,
+      52.4221817
+     ],
+     [
+      13.4613755,
+      52.4217933
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-172242937",
+    "title": "Kölner Damm: Spur rechts mit Fußverkehr prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:traffic_mode=foot`\n\nFußverkehr direkt neben einer Spur auf der Fahrbahn gibt es nicht; das passt zu einem getrennten Geh- und Radweg im Seitenraum. TILDA liest die Spur deshalb als Geh- und Radweg neben der Straße. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/172242937"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/172242937"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:traffic_mode"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4616786,
+      52.4217142
+     ],
+     [
+      13.4617112,
+      52.4217661
+     ],
+     [
+      13.4617386,
+      52.4218097
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-846732250",
+    "title": "tertiary: Spur rechts mit Fußverkehr prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:traffic_mode=foot`\n\nFußverkehr direkt neben einer Spur auf der Fahrbahn gibt es nicht; das passt zu einem getrennten Geh- und Radweg im Seitenraum. TILDA liest die Spur deshalb als Geh- und Radweg neben der Straße. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/846732250"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/846732250"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:traffic_mode"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4573448,
+      52.4227427
+     ],
+     [
+      13.4574538,
+      52.4227173
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-854460711",
+    "title": "Kölner Damm: Spur rechts mit Fußverkehr prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:traffic_mode=foot`\n\nFußverkehr direkt neben einer Spur auf der Fahrbahn gibt es nicht; das passt zu einem getrennten Geh- und Radweg im Seitenraum. TILDA liest die Spur deshalb als Geh- und Radweg neben der Straße. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/854460711"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/854460711"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:traffic_mode"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4397209,
+      52.4242445
+     ],
+     [
+      13.4396329,
+      52.4242172
+     ],
+     [
+      13.4395726,
+      52.4241996
+     ],
+     [
+      13.4394659,
+      52.4241772
+     ],
+     [
+      13.4393035,
+      52.4241448
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1079246319",
+    "title": "Johannisthaler Chaussee: Spur rechts mit Fußverkehr prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:traffic_mode=foot`\n\nFußverkehr direkt neben einer Spur auf der Fahrbahn gibt es nicht; das passt zu einem getrennten Geh- und Radweg im Seitenraum. TILDA liest die Spur deshalb als Geh- und Radweg neben der Straße. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1079246319"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1079246319"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:traffic_mode"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4613755,
+      52.4217933
+     ],
+     [
+      13.4614101,
+      52.421785
+     ],
+     [
+      13.4615569,
+      52.4217497
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1191418334",
+    "title": "Kölner Damm: Spur rechts mit Fußverkehr prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:traffic_mode=foot`\n\nFußverkehr direkt neben einer Spur auf der Fahrbahn gibt es nicht; das passt zu einem getrennten Geh- und Radweg im Seitenraum. TILDA liest die Spur deshalb als Geh- und Radweg neben der Straße. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1191418334"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1191418334"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:traffic_mode"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4617386,
+      52.4218097
+     ],
+     [
+      13.4617937,
+      52.4218986
+     ],
+     [
+      13.4618069,
+      52.42192
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1191418336",
+    "title": "Lipschitzallee: Spur rechts mit Fußverkehr prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:traffic_mode=foot`\n\nFußverkehr direkt neben einer Spur auf der Fahrbahn gibt es nicht; das passt zu einem getrennten Geh- und Radweg im Seitenraum. TILDA liest die Spur deshalb als Geh- und Radweg neben der Straße. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1191418336"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1191418336"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:traffic_mode"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.439319,
+      52.4240885
+     ],
+     [
+      13.4395079,
+      52.4240994
+     ],
+     [
+      13.4396238,
+      52.4241163
+     ],
+     [
+      13.4397416,
+      52.4241389
+     ],
+     [
+      13.439856,
+      52.42417
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1225572348",
+    "title": "Johannisthaler Chaussee: Spur rechts mit Fußverkehr prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:traffic_mode=foot`\n\nFußverkehr direkt neben einer Spur auf der Fahrbahn gibt es nicht; das passt zu einem getrennten Geh- und Radweg im Seitenraum. TILDA liest die Spur deshalb als Geh- und Radweg neben der Straße. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1225572348"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1225572348"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:traffic_mode"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.1625248,
+      52.548296
+     ],
+     [
+      13.1626545,
+      52.5484914
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1462036789",
+    "title": "Am Kiesteich: Spur links mit Fußverkehr prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:traffic_mode:right=foot`\n\nFußverkehr direkt neben einer Spur auf der Fahrbahn gibt es nicht; das passt zu einem getrennten Geh- und Radweg im Seitenraum. TILDA liest die Spur deshalb als Geh- und Radweg neben der Straße. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1462036789"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1462036789"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

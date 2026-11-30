@@ -1,5 +1,33 @@
 # Redundant sub-tags of lanes and tracks on the road line (Berlin, November 2026)
 
+**Status (2026-11-30):** the automated edit below is **not done** (FixMyBerlin/infravelo-radnetz#22, closed): it would change too many things on too many ways at once. Only the two most important cases are fixed now, by hand in MAID (see "MAID lists"). The rest of this README documents the analysis of the dropped edit.
+
+## MAID lists: `segregated` and foot traffic on lanes
+
+Lanes on the carriageway (`cycleway:<side>=lane`) that also carry
+- `segregated` (`cycleway:<side>:segregated`, `…:both:…`, `cycleway:segregated`): tilda-geo never shows such a lane as a protected lane;
+- foot traffic next to them (`cycleway:<side>:traffic_mode[:left|:right]=foot`): tilda-geo reads such a lane as a segregated foot and cycle path next to the road.
+
+Both describe a footway on the same way. That fits a track next to the footway, not a lane on the carriageway. Mostly the tags are just wrong; sometimes the "lane" is really a track. So a human decides, with three answers as in the earlier RVN list `oneway-2026-11/maid/rvn-spur-mit-fussverkehr.json` (#11): "Spur auf der Fahrbahn" removes the foot tags and `segregated`; "Radweg im Seitenraum" turns `lane` into `track` and keeps them; "Die Angaben stimmen so" sets a `check_date`.
+
+| List | Tasks |
+| --- | ---: |
+| `maid/berlin-rvn-spur-segregated.json` (Radvorrangnetz) | 9 |
+| `maid/berlin-spur-segregated.json` (Berlin without the RVN) | 55 |
+| `maid/berlin-rvn-spur-fussverkehr.json` (Radvorrangnetz) | 9 |
+| `maid/berlin-spur-fussverkehr.json` (Berlin without the RVN) | 15 |
+
+Geofabrik extract 2026-11-30. 43 ways have both cases; they are only in the `segregated` lists, and the answer "Spur auf der Fahrbahn" removes both. The second list of each case covers all of Berlin outside the RVN, not only the REN: outside the REN there are no such lanes. The open task of #11 (way/1462036789) is in `berlin-rvn-spur-fussverkehr.json`.
+
+```bash
+.venv/bin/python -I osm-cleanup/cycleway-subtags-2026-11/scripts/build_maid.py "$PBF_DIR/berlin-latest.osm.pbf" osm-cleanup/cycleway-subtags-2026-11/output/maid
+cp osm-cleanup/cycleway-subtags-2026-11/output/maid/*.json osm-cleanup/cycleway-subtags-2026-11/maid/
+```
+
+Check the lists with `bun run tasks-check <file>` in the Maid repository. `list_id` and `task_id` stay the same across runs, so Maid keeps the progress when a regenerated list is loaded. The MAID texts are German on purpose: they are read by mappers in Berlin.
+
+## The dropped automated edit
+
 An automated edit (osmChange upload, like [oneway-2026-11](../oneway-2026-11/README.md)): about 4,600 ways are too many to edit by hand in a task list.
 
 Many roads with `cycleway:<side>=lane` or `=track` carry sub-tags that only repeat a default or do not belong there. They make the data hard to read and create edge cases in tilda-geo. Example: Anna-Louisa-Karsch-Straße, [way/156364570](https://www.openstreetmap.org/way/156364570):

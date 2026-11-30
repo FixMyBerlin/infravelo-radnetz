@@ -1,0 +1,3513 @@
+{
+ "type": "FeatureCollection",
+ "maid_tasks": {
+  "version": 1,
+  "list_id": "berlin-spur-segregated-2026-11",
+  "title": "Berlin: Spuren mit `segregated` prüfen",
+  "description": "Spuren auf der Fahrbahn (`cycleway:<Seite>=lane`) mit `segregated`. Das beschreibt einen Gehweg auf demselben Weg; TILDA erkennt solche Spuren nie als geschützten Radfahrstreifen. Berlin ohne das Radvorrangnetz. (Auszug 2026-11-30, Liste 2026-11-30)."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3413062,
+      52.4853302
+     ],
+     [
+      13.3412535,
+      52.4854799
+     ],
+     [
+      13.3412412,
+      52.4855142
+     ],
+     [
+      13.3412319,
+      52.4855399
+     ],
+     [
+      13.341208,
+      52.4856052
+     ],
+     [
+      13.3411839,
+      52.485671
+     ],
+     [
+      13.3411742,
+      52.4856978
+     ],
+     [
+      13.341168,
+      52.4857146
+     ],
+     [
+      13.3411403,
+      52.4857983
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-4525750",
+    "title": "Innsbrucker Straße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/4525750"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/4525750"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3449769,
+      52.4845246
+     ],
+     [
+      13.3449762,
+      52.4844699
+     ],
+     [
+      13.3449851,
+      52.4843322
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-4525902",
+    "title": "John-F.-Kennedy-Platz: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/4525902"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/4525902"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3393572,
+      52.4885268
+     ],
+     [
+      13.3393891,
+      52.4884296
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-4693530",
+    "title": "Bayerischer Platz: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/4693530"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/4693530"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3569709,
+      52.4869246
+     ],
+     [
+      13.3571409,
+      52.4868623
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-25205087",
+    "title": "Richard-von-Weizsäcker-Platz: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n- `cycleway:left:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/25205087"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/25205087"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated",
+       "cycleway:left:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3437896,
+      52.4784562
+     ],
+     [
+      13.3441025,
+      52.4783591
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-25982636",
+    "title": "Wexstraße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/25982636"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/25982636"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3450363,
+      52.4795457
+     ],
+     [
+      13.3450148,
+      52.479599
+     ],
+     [
+      13.3449586,
+      52.4798514
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-27719693",
+    "title": "Martin-Luther-Straße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/27719693"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/27719693"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3614869,
+      52.4860458
+     ],
+     [
+      13.3613348,
+      52.4860839
+     ],
+     [
+      13.3612998,
+      52.4860935
+     ],
+     [
+      13.3611577,
+      52.4861395
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-28497525",
+    "title": "Kolonnenstraße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/28497525"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/28497525"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3451483,
+      52.4826175
+     ],
+     [
+      13.3451201,
+      52.4826902
+     ],
+     [
+      13.3451144,
+      52.4827088
+     ],
+     [
+      13.3451099,
+      52.4827293
+     ],
+     [
+      13.3450964,
+      52.4828141
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-28497758",
+    "title": "Martin-Luther-Straße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/28497758"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/28497758"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3863015,
+      52.4117251
+     ],
+     [
+      13.3860661,
+      52.4116891
+     ],
+     [
+      13.3854453,
+      52.411594
+     ],
+     [
+      13.3850791,
+      52.4115379
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-29546980",
+    "title": "Buckower Chaussee: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (exclusive) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/29546980"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/29546980"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.352731,
+      52.4845184
+     ],
+     [
+      13.3529027,
+      52.4843977
+     ],
+     [
+      13.3529682,
+      52.4843516
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-34871036",
+    "title": "Albertstraße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/34871036"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/34871036"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3985053,
+      52.3866843
+     ],
+     [
+      13.3986378,
+      52.3866848
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-37910144",
+    "title": "Bahnhofstraße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/37910144"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/37910144"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3679419,
+      52.4850757
+     ],
+     [
+      13.3680122,
+      52.485074
+     ],
+     [
+      13.3680883,
+      52.4850728
+     ],
+     [
+      13.3681513,
+      52.4850736
+     ],
+     [
+      13.3682272,
+      52.4850739
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-50535353",
+    "title": "Kolonnenstraße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n- `cycleway:left:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/50535353"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/50535353"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated",
+       "cycleway:left:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3441025,
+      52.4783591
+     ],
+     [
+      13.3443108,
+      52.4785271
+     ],
+     [
+      13.3443638,
+      52.4785692
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-95928372",
+    "title": "Hauptstraße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/95928372"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/95928372"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3684176,
+      52.4840895
+     ],
+     [
+      13.3682717,
+      52.4838379
+     ],
+     [
+      13.3679587,
+      52.4832983
+     ],
+     [
+      13.3679125,
+      52.4832186
+     ],
+     [
+      13.3677125,
+      52.4828737
+     ],
+     [
+      13.3675202,
+      52.4825421
+     ],
+     [
+      13.3674881,
+      52.4824868
+     ],
+     [
+      13.3673557,
+      52.4822585
+     ],
+     [
+      13.3672025,
+      52.4819904
+     ],
+     [
+      13.3671739,
+      52.4819423
+     ],
+     [
+      13.3671391,
+      52.481886
+     ],
+     [
+      13.3670981,
+      52.4818297
+     ],
+     [
+      13.3670647,
+      52.4817836
+     ],
+     [
+      13.3670313,
+      52.4817394
+     ],
+     [
+      13.3669551,
+      52.481651
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-152264795",
+    "title": "Wilhelm-Kabus-Straße: Spur links und rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links und rechts, zugleich mit:\n\n- `cycleway:both:segregated=yes`\n- `cycleway:both:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/152264795"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/152264795"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:both:segregated",
+       "cycleway:both:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:both": "track"
+      },
+      "remove": [
+       "cycleway:both:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3614869,
+      52.4860458
+     ],
+     [
+      13.3615252,
+      52.486139
+     ],
+     [
+      13.3615386,
+      52.4861554
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-152954321",
+    "title": "Czeminskistraße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n- `cycleway:left:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/152954321"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/152954321"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated",
+       "cycleway:left:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4482666,
+      52.4645473
+     ],
+     [
+      13.4483077,
+      52.4644651
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-154837291",
+    "title": "Naumburger Straße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n- `cycleway:left:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/154837291"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/154837291"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated",
+       "cycleway:left:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3403589,
+      52.4885233
+     ],
+     [
+      13.340385,
+      52.4885266
+     ],
+     [
+      13.3404589,
+      52.488537
+     ],
+     [
+      13.3405856,
+      52.4885593
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-211216616",
+    "title": "Grunewaldstraße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/211216616"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/211216616"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4065003,
+      52.3937029
+     ],
+     [
+      13.406817,
+      52.3937107
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-211549663",
+    "title": "Groß-Ziethener Straße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/211549663"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/211549663"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3669551,
+      52.481651
+     ],
+     [
+      13.3668631,
+      52.481563
+     ],
+     [
+      13.3667649,
+      52.4814769
+     ],
+     [
+      13.3666619,
+      52.4813994
+     ],
+     [
+      13.366569,
+      52.4813356
+     ],
+     [
+      13.3664429,
+      52.4812576
+     ],
+     [
+      13.3662128,
+      52.4811209
+     ],
+     [
+      13.3661431,
+      52.4810755
+     ],
+     [
+      13.3660886,
+      52.4810381
+     ],
+     [
+      13.3660149,
+      52.4809818
+     ],
+     [
+      13.3659632,
+      52.480939
+     ],
+     [
+      13.3659051,
+      52.4808824
+     ],
+     [
+      13.3658638,
+      52.4808365
+     ],
+     [
+      13.3658153,
+      52.4807764
+     ],
+     [
+      13.3657666,
+      52.4807053
+     ],
+     [
+      13.3657289,
+      52.4806364
+     ],
+     [
+      13.3656544,
+      52.4804772
+     ],
+     [
+      13.3656144,
+      52.4803806
+     ],
+     [
+      13.3655811,
+      52.4802896
+     ],
+     [
+      13.3655509,
+      52.4801966
+     ],
+     [
+      13.3655228,
+      52.4800937
+     ],
+     [
+      13.3654993,
+      52.47999
+     ],
+     [
+      13.3654813,
+      52.4798975
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-240959630",
+    "title": "Wilhelm-Kabus-Straße: Spur links und rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links und rechts, zugleich mit:\n\n- `cycleway:both:segregated=yes`\n- `cycleway:both:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/240959630"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/240959630"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:both:segregated",
+       "cycleway:both:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:both": "track"
+      },
+      "remove": [
+       "cycleway:both:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.353943,
+      52.499605
+     ],
+     [
+      13.353943,
+      52.4995383
+     ],
+     [
+      13.3539121,
+      52.4994274
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-379352064",
+    "title": "Nollendorfplatz: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (exclusive) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/379352064"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/379352064"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3393004,
+      52.4887134
+     ],
+     [
+      13.339314,
+      52.4886666
+     ],
+     [
+      13.3393192,
+      52.4886475
+     ],
+     [
+      13.339325,
+      52.4886264
+     ],
+     [
+      13.3393302,
+      52.4886102
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-529086020",
+    "title": "Bayerischer Platz: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/529086020"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/529086020"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3426451,
+      52.4855542
+     ],
+     [
+      13.3427342,
+      52.485551
+     ],
+     [
+      13.3428351,
+      52.4855474
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-529086038",
+    "title": "Badensche Straße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/529086038"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/529086038"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3959617,
+      52.4231177
+     ],
+     [
+      13.3960241,
+      52.4231522
+     ],
+     [
+      13.3960895,
+      52.4231884
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-928854935",
+    "title": "Säntisstraße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/928854935"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/928854935"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5860312,
+      52.4412596
+     ],
+     [
+      13.5858416,
+      52.4413338
+     ],
+     [
+      13.5855748,
+      52.4414343
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-966483434",
+    "title": "Müggelheimer Straße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (lane) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/966483434"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/966483434"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": []
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.368918,
+      52.4849304
+     ],
+     [
+      13.3688942,
+      52.4848796
+     ],
+     [
+      13.3686319,
+      52.4844351
+     ],
+     [
+      13.3684176,
+      52.4840895
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1001886268",
+    "title": "Wilhelm-Kabus-Straße: Spur links und rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links und rechts, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n- `cycleway:left:traffic_mode:left=foot`\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1001886268"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1001886268"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated",
+       "cycleway:left:traffic_mode:left",
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:both": "track"
+      },
+      "remove": [
+       "cycleway:both:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5876053,
+      52.4389243
+     ],
+     [
+      13.5876343,
+      52.4388823
+     ],
+     [
+      13.5876515,
+      52.4388592
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1032351187",
+    "title": "Grüne Trift: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n- `cycleway:left:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1032351187"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1032351187"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated",
+       "cycleway:left:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.328,
+      52.47718
+     ],
+     [
+      13.3279193,
+      52.4771499
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1131032373",
+    "title": "Südwestkorso: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1131032373"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1131032373"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5877641,
+      52.4387025
+     ],
+     [
+      13.5878026,
+      52.438649
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1131553729",
+    "title": "Grüne Trift: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1131553729"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1131553729"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3230672,
+      52.4745264
+     ],
+     [
+      13.3230394,
+      52.4745026
+     ],
+     [
+      13.3230169,
+      52.4744835
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1132016256",
+    "title": "Südwestkorso: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1132016256"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1132016256"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3539121,
+      52.4994274
+     ],
+     [
+      13.3538868,
+      52.4993565
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1161817421",
+    "title": "Nollendorfplatz: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (exclusive) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1161817421"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1161817421"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3449623,
+      52.4799729
+     ],
+     [
+      13.3449632,
+      52.4800034
+     ],
+     [
+      13.3449645,
+      52.4800489
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1164954498",
+    "title": "Martin-Luther-Straße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n- `cycleway:left:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1164954498"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1164954498"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated",
+       "cycleway:left:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3449586,
+      52.4798514
+     ],
+     [
+      13.344959,
+      52.4798665
+     ],
+     [
+      13.3449623,
+      52.4799729
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1164954499",
+    "title": "Martin-Luther-Straße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1164954499"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1164954499"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3571409,
+      52.4868623
+     ],
+     [
+      13.3572793,
+      52.4868115
+     ],
+     [
+      13.3573288,
+      52.4867934
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1165232907",
+    "title": "Richard-von-Weizsäcker-Platz: Spur links und rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (exclusive) links und rechts, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n- `cycleway:left:traffic_mode:right=foot`\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1165232907"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1165232907"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated",
+       "cycleway:left:traffic_mode:right",
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:both": "track"
+      },
+      "remove": [
+       "cycleway:both:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3405856,
+      52.4885593
+     ],
+     [
+      13.3407313,
+      52.4885729
+     ],
+     [
+      13.3407666,
+      52.4885764
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1178429586",
+    "title": "Grunewaldstraße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1178429586"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1178429586"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3421306,
+      52.4887044
+     ],
+     [
+      13.3421782,
+      52.4887095
+     ],
+     [
+      13.3423286,
+      52.4887251
+     ],
+     [
+      13.3424463,
+      52.4887381
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1178475619",
+    "title": "Grunewaldstraße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (exclusive) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1178475619"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1178475619"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.6433934,
+      52.4791986
+     ],
+     [
+      13.6433879,
+      52.4791905
+     ],
+     [
+      13.6433441,
+      52.4791261
+     ],
+     [
+      13.6433186,
+      52.4790935
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1188382511",
+    "title": "Dahlwitzer Landstraße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1188382511"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1188382511"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4107928,
+      52.3942354
+     ],
+     [
+      13.4108761,
+      52.3942448
+     ],
+     [
+      13.4110823,
+      52.394268
+     ],
+     [
+      13.4112313,
+      52.3942848
+     ],
+     [
+      13.4113373,
+      52.3942968
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1188921358",
+    "title": "Groß-Ziethener Straße: Spur links und rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (lane) links und rechts, zugleich mit:\n\n- `cycleway:both:segregated=yes`\n- `cycleway:both:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1188921358"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1188921358"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:both:segregated",
+       "cycleway:both:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3450204,
+      52.4838986
+     ],
+     [
+      13.3450746,
+      52.4837857
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1216795602",
+    "title": "Martin-Luther-Straße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1216795602"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1216795602"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3647882,
+      52.4850995
+     ],
+     [
+      13.3649088,
+      52.4850985
+     ],
+     [
+      13.3649844,
+      52.485098
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1254820443",
+    "title": "Kolonnenstraße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n- `cycleway:left:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1254820443"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1254820443"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated",
+       "cycleway:left:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3850791,
+      52.4115379
+     ],
+     [
+      13.3845031,
+      52.4113861
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1262836998",
+    "title": "Buckower Chaussee: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (exclusive) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1262836998"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1262836998"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3449645,
+      52.4800489
+     ],
+     [
+      13.3449667,
+      52.480122
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1268223357",
+    "title": "Martin-Luther-Straße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n- `cycleway:left:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1268223357"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1268223357"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated",
+       "cycleway:left:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5855748,
+      52.4414343
+     ],
+     [
+      13.5855153,
+      52.4414567
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1430885415",
+    "title": "Müggelheimer Straße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (lane) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1430885415"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1430885415"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": []
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3708935,
+      52.4925084
+     ],
+     [
+      13.370885,
+      52.4923985
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1435949740",
+    "title": "Bautzener Straße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n- `cycleway:left:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1435949740"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1435949740"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated",
+       "cycleway:left:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3849576,
+      52.4114285
+     ],
+     [
+      13.3854792,
+      52.4115076
+     ],
+     [
+      13.3856268,
+      52.4115299
+     ],
+     [
+      13.3860967,
+      52.4116011
+     ],
+     [
+      13.3863301,
+      52.4116365
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1436557581",
+    "title": "Buckower Chaussee: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (exclusive) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1436557581"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1436557581"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5876202,
+      52.4224943
+     ],
+     [
+      13.5876058,
+      52.4225258
+     ],
+     [
+      13.5875375,
+      52.4226772
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1451370039",
+    "title": "Wendenschloßstraße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1451370039"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1451370039"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5875375,
+      52.4226772
+     ],
+     [
+      13.5874678,
+      52.4228318
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1451370040",
+    "title": "Wendenschloßstraße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1451370040"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1451370040"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5872496,
+      52.4232955
+     ],
+     [
+      13.5871786,
+      52.4234398
+     ],
+     [
+      13.5870582,
+      52.4236928
+     ],
+     [
+      13.587004,
+      52.4238058
+     ],
+     [
+      13.586921,
+      52.4239816
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1451370045",
+    "title": "Wendenschloßstraße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1451370045"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1451370045"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.586921,
+      52.4239816
+     ],
+     [
+      13.5867315,
+      52.4243833
+     ],
+     [
+      13.5866937,
+      52.4244626
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1451370046",
+    "title": "Wendenschloßstraße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1451370046"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1451370046"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5866937,
+      52.4244626
+     ],
+     [
+      13.5866584,
+      52.4245346
+     ],
+     [
+      13.5865693,
+      52.4247165
+     ],
+     [
+      13.586528,
+      52.4248017
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1451370048",
+    "title": "Wendenschloßstraße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1451370048"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1451370048"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3677149,
+      52.4850781
+     ],
+     [
+      13.3679419,
+      52.4850757
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1498764146",
+    "title": "Kolonnenstraße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n- `cycleway:left:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1498764146"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1498764146"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated",
+       "cycleway:left:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.406817,
+      52.3937107
+     ],
+     [
+      13.4069084,
+      52.3937176
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1574937602",
+    "title": "Groß-Ziethener Straße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1574937602"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1574937602"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4450755,
+      52.4524209
+     ],
+     [
+      13.4449034,
+      52.4524186
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1577641978",
+    "title": "Blaschkoallee: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (exclusive) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1577641978"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1577641978"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3393302,
+      52.4886102
+     ],
+     [
+      13.3393443,
+      52.4885667
+     ],
+     [
+      13.3393572,
+      52.4885268
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1579322544",
+    "title": "Bayerischer Platz: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1579322544"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1579322544"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3455545,
+      52.4847097
+     ],
+     [
+      13.3454975,
+      52.4846941
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1581294888",
+    "title": "Belziger Straße: Spur rechts mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1581294888"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1581294888"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:right:segregated",
+       "cycleway:right:traffic_mode:right"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:right": "track"
+      },
+      "remove": [
+       "cycleway:right:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:right:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5823749,
+      52.4370426
+     ],
+     [
+      13.5823671,
+      52.437095
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1581959669",
+    "title": "Wendenschloßstraße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "osm": [
+     "way/1581959669"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
+     "https://www.openstreetmap.org/way/1581959669"
+    ],
+    "options": [
+     {
+      "id": "lane",
+      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
+      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
+      "remove": [
+       "cycleway:left:segregated"
+      ]
+     },
+     {
+      "id": "track",
+      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
+      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
+      "set": {
+       "cycleway:left": "track"
+      },
+      "remove": [
+       "cycleway:left:lane"
+      ]
+     },
+     {
+      "id": "keep",
+      "label": "Die Angaben stimmen so",
+      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
+      "set": {
+       "cycleway:left:check_date": "2026-11-30"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
