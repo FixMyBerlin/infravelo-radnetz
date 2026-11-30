@@ -19,7 +19,10 @@ Wichtige Funktionen:
 """
 
 import logging
+import numpy as np
 import pandas as pd
+import shapely
+from shapely import STRtree
 from shapely.geometry import Point, LineString, MultiLineString
 from collections import defaultdict
 
@@ -270,37 +273,54 @@ def find_connected_schutzstreifen(schutzstreifen_gdf, tolerance=0.1):
                 'ri': row.get('ri', None)  # Richtungsattribut hinzufügen
             }
     
-    # Optimierte Verbindungssuche
+    # Verbindungssuche über räumlichen Index statt Vergleich aller Paare (O(n²)).
+    # Zwei Schutzstreifen sind verbunden, wenn irgendein Endpunktpaar höchstens
+    # `tolerance` auseinanderliegt.
     connections = defaultdict(set)
     indices = list(endpoints.keys())
-    
+
     logger.debug(f"Verarbeite {len(indices)} Schutzstreifen...")
-    
-    for i, idx1 in enumerate(indices):
-        if i % 500 == 0 and i > 0:  # Progress logging
-            logger.debug(f"Fortschritt: {i}/{len(indices)}")
-            
+
+    point_geoms = []
+    point_owner = []  # Position des Schutzstreifens in `indices`
+    for pos, idx in enumerate(indices):
+        for endpoint in endpoints[idx]['endpoints']:
+            point_geoms.append(endpoint)
+            point_owner.append(pos)
+    point_geoms = np.array(point_geoms, dtype=object)
+    point_owner = np.array(point_owner, dtype=np.int64)
+
+    candidate_pairs = set()
+    if len(point_geoms) > 0:
+        # Kandidaten mit etwas größerem Radius suchen, dann exakt mit derselben
+        # Distanzberechnung wie Point.distance prüfen, damit Grenzfälle gleich bleiben.
+        tree = STRtree(point_geoms)
+        search_distance = tolerance * (1 + 1e-6) + 1e-9
+        src, dst = tree.query(point_geoms, predicate='dwithin', distance=search_distance)
+        owner_src = point_owner[src]
+        owner_dst = point_owner[dst]
+        keep = owner_src < owner_dst
+        src, dst = src[keep], dst[keep]
+        owner_src, owner_dst = owner_src[keep], owner_dst[keep]
+        within = shapely.distance(point_geoms[src], point_geoms[dst]) <= tolerance
+        candidate_pairs = set(zip(owner_src[within].tolist(), owner_dst[within].tolist()))
+
+    # In derselben Reihenfolge wie der frühere Paarvergleich einfügen (i < j, aufsteigend),
+    # damit die Sets und damit die Reihenfolge innerhalb der Segmente identisch bleiben.
+    for i, j in sorted(candidate_pairs):
+        idx1 = indices[i]
+        idx2 = indices[j]
         data1 = endpoints[idx1]
-        
-        for j, idx2 in enumerate(indices[i+1:], i+1):
-            data2 = endpoints[idx2]
-            
-            # Prüfe alle Kombinationen von Endpunkten
-            min_distance = float('inf')
-            for endpoint1 in data1['endpoints']:
-                for endpoint2 in data2['endpoints']:
-                    distance = endpoint1.distance(endpoint2)
-                    min_distance = min(min_distance, distance)
-            
-            if min_distance <= tolerance:
-                # Zusätzlich: Prüfe ob beide Schutzstreifen die gleiche Richtung haben
-                ri1 = data1.get('ri')
-                ri2 = data2.get('ri')
-                
-                # Nur verbinden wenn Richtung identisch ist (oder eine der Richtungen unbekannt ist)
-                if ri1 is None or ri2 is None or ri1 == ri2:
-                    connections[idx1].add(idx2)
-                    connections[idx2].add(idx1)
+        data2 = endpoints[idx2]
+
+        # Zusätzlich: Prüfe ob beide Schutzstreifen die gleiche Richtung haben
+        ri1 = data1.get('ri')
+        ri2 = data2.get('ri')
+
+        # Nur verbinden wenn Richtung identisch ist (oder eine der Richtungen unbekannt ist)
+        if ri1 is None or ri2 is None or ri1 == ri2:
+            connections[idx1].add(idx2)
+            connections[idx2].add(idx1)
     
     # Erstelle zusammenhängende Komponenten (Segmente)
     visited = set()
