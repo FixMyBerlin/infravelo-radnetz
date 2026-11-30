@@ -4,6 +4,7 @@
 # Komplette Prozessierung TILDA -> REN+ mit den neusten TILDA-Daten in einem Aufruf:
 #   1. ../data/download_tilda.sh processing        TILDA-Exporte und Routing-Export laden
 #   2. scripts/prepare_tilda_routing.py --netz ren Routing-Netz mit den TILDA-Attributen verbinden und übersetzen
+#                                                  (Ausgabe nur in output/logs/prepare_tilda_routing_*.log)
 #   3. ./process_radnetz.sh --netz ren             Zielnetz vorbereiten
 #   4. ./execute_processing.sh --netz ren          HMM-Map-Matching, Schutzstreifen, Aggregation
 #   5. scripts/convert_to_geojson.py --netz ren    GeoJSON der Datensätze A, B, C
@@ -41,7 +42,7 @@ while [[ $# -gt 0 ]]; do
         --neu-laden) DOWNLOAD_ARGS+=(--neu); shift ;;
         --neu-uebersetzen) FORCE_TRANSLATE=true; shift ;;
         --clean-cache) EXECUTE_ARGS+=(--clean-cache); shift ;;
-        -h|--help) sed -n '4,27p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '4,28p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "❌ Unbekanntes Argument: $1 (erlaubt: --ohne-download, --neu-laden, --neu-uebersetzen, --clean-cache)" >&2; exit 1 ;;
     esac
 done
@@ -108,7 +109,23 @@ if [[ "$FORCE_TRANSLATE" == false ]] && translation_up_to_date; then
     echo ""
     echo "=== 2. TILDA-Routing vorbereiten: übersprungen, Ausgaben in output/TILDA-routing-ren/ sind aktuell (--neu-uebersetzen erzwingt)"
 else
-    step 2 "TILDA-Routing vorbereiten" "$PYTHON" scripts/prepare_tilda_routing.py --netz ren
+    # Die vielen Zeilen dieses Schritts (Übersetzung, Fortschritt, Warnungen) gehen nur in die Log-Datei
+    mkdir -p output/logs
+    PREPARE_LOG="output/logs/prepare_tilda_routing_$(date +%Y%m%d_%H%M%S).log"
+    echo ""
+    echo "=== 2. TILDA-Routing vorbereiten"
+    echo "Datei: processing/scripts/prepare_tilda_routing.py"
+    echo "📝 Log-Datei: processing/$PREPARE_LOG"
+    status_step_begin 2 "2. TILDA-Routing vorbereiten"
+    if "$PYTHON" scripts/prepare_tilda_routing.py --netz ren > "$PREPARE_LOG" 2>&1; then
+        status_step_end
+        echo "✓ 2. TILDA-Routing vorbereiten ($(status_fmt "$STATUS_STEP_SECS"))"
+    else
+        status_cleanup
+        echo "❌ 2. TILDA-Routing vorbereiten fehlgeschlagen, letzte Zeilen aus $PREPARE_LOG:" >&2
+        tail -n 30 "$PREPARE_LOG" >&2
+        exit 1
+    fi
 fi
 step 3 "Zielnetz vorbereiten" ./process_radnetz.sh --netz ren
 step 4 "Hauptverarbeitung" ./execute_processing.sh --netz ren "${EXECUTE_ARGS[@]}"
