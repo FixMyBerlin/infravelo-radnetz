@@ -11,7 +11,9 @@
 #   <name>     a-z, 0-9, _; Tabellen diff.<name>_*, Dateien <name>.*
 #
 # Umgebung: LABEL_A, LABEL_B (Namen der Seiten in Text und Spalten, Standard a und b), SAMPLE_M (Stücklänge, Standard 5),
-# TOL_M (Abstand zum Gegenstück, Standard 2), MAX_WINKEL (Richtungsabweichung in Grad, Standard 45).
+# TOL_M (Abstand zum Gegenstück, Standard 2), MAX_WINKEL (Richtungsabweichung in Grad, Standard 45),
+# BREITE_MISCH (Standard 0: eine andere Breite gilt nicht als Änderung, wenn beide Seiten Mischverkehr mit motorisiertem
+# Verkehr sind, weil dort 2026 die Fahrbahnbreite neu eingetragen ist; 1: auch dort vergleichen).
 #
 # Verfahren: beide Datensätze in Stücke von SAMPLE_M m mit Fahrtrichtung (ri 0 in Digitalisierungsrichtung, ri 1
 # umgekehrt); je Stück das nächste Stück der anderen Seite bis TOL_M m mit höchstens MAX_WINKEL Grad Richtungsabweichung.
@@ -23,10 +25,11 @@
 # (km je Unterschied). Tabellen diff.<name>_stuecke, _paare, _diff, _zusammenfassung.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
-[ $# -ge 3 ] || { sed -n '2,24p' "$0" >&2; exit 1; }
+[ $# -ge 3 ] || { sed -n '2,25p' "$0" >&2; exit 1; }
 A="$1"; B="$2"; NAME="$3"; DIR="${4:-.}"
 LABEL_A="${LABEL_A:-a}"; LABEL_B="${LABEL_B:-b}"
-SAMPLE_M="${SAMPLE_M:-5}"; TOL_M="${TOL_M:-2}"; MAX_WINKEL="${MAX_WINKEL:-45}"
+SAMPLE_M="${SAMPLE_M:-5}"; TOL_M="${TOL_M:-2}"; MAX_WINKEL="${MAX_WINKEL:-45}"; BREITE_MISCH="${BREITE_MISCH:-0}"
+case "$BREITE_MISCH" in 0) BREITE_MISCH_SQL=false ;; 1) BREITE_MISCH_SQL=true ;; *) echo "BREITE_MISCH nur 0 oder 1" >&2; exit 1 ;; esac
 [[ "$NAME" =~ ^[a-z_][a-z0-9_]*$ ]] || { echo "Name nur a-z, 0-9, _" >&2; exit 1; }
 for l in "$LABEL_A" "$LABEL_B"; do [[ "$l" =~ ^[a-z0-9_]+$ ]] || { echo "LABEL_A/LABEL_B nur a-z, 0-9, _" >&2; exit 1; }; done
 [ "$LABEL_A" != "$LABEL_B" ] || { echo "LABEL_A und LABEL_B müssen verschieden sein" >&2; exit 1; }
@@ -59,10 +62,10 @@ lade "$A" "${NAME}_a"
 echo "== Laden: B ($LABEL_B) $B"
 lade "$B" "${NAME}_b"
 
-echo "== Vergleich (Stücke ${SAMPLE_M} m, Gegenstück bis ${TOL_M} m, Richtung bis ${MAX_WINKEL}°)"
+echo "== Vergleich (Stücke ${SAMPLE_M} m, Gegenstück bis ${TOL_M} m, Richtung bis ${MAX_WINKEL}°, Breite im Mischverkehr: $([ "$BREITE_MISCH" = 1 ] && echo verglichen || echo ignoriert))"
 vars=(-v a="diff.${NAME}_a" -v b="diff.${NAME}_b" -v pre_stuecke="${NAME}_stuecke" -v pre_paare="${NAME}_paare"
       -v pre_diff="${NAME}_diff" -v pre_zusammenfassung="${NAME}_zusammenfassung"
-      -v sample_m="$SAMPLE_M" -v tol_m="$TOL_M" -v max_winkel="$MAX_WINKEL" -v label_a="$LABEL_A" -v label_b="$LABEL_B")
+      -v sample_m="$SAMPLE_M" -v tol_m="$TOL_M" -v max_winkel="$MAX_WINKEL" -v breite_misch="$BREITE_MISCH_SQL" -v label_a="$LABEL_A" -v label_b="$LABEL_B")
 for c in element_nr fuehr breite pflicht ofm farbe protek trennstreifen nutz_beschr; do
     vars+=(-v "col_${c}_a=${c}_${LABEL_A}" -v "col_${c}_b=${c}_${LABEL_B}")
 done

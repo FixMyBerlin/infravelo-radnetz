@@ -1,7 +1,8 @@
 -- Geometrischer Vergleich zweier Datensätze B oder C (diff_geo.sh), unabhängig von element_nr und Teilung der Kanten.
 -- Eingang: :a und :b (Tabellen mit element_nr, ri, den acht Attributen, geom in EPSG:25833), geladen von diff_geo.sh.
 -- Variablen: pre_* (Tabellennamen im Schema diff), sample_m (Stücklänge), tol_m (Abstand), max_winkel (Grad),
--- label_a / label_b (Namen der Seiten im Text), col_*_a / col_*_b (Spaltennamen der Werte, z. B. fuehr_2025).
+-- label_a / label_b (Namen der Seiten im Text), col_*_a / col_*_b (Spaltennamen der Werte, z. B. fuehr_2025),
+-- breite_misch (true: Breite auch dort vergleichen, wo beide Seiten Mischverkehr sind; false: dort nicht als Änderung werten).
 -- Ausgang:
 --   diff.<name>_stuecke  beide Datensätze in Stücke von sample_m Metern, je Stück Fahrtrichtung (ri 0 in Digitalisierungsrichtung,
 --                 ri 1 umgekehrt)
@@ -55,7 +56,9 @@ WITH p AS (
     WHERE g.seite = 'a'),
 d AS (
     SELECT *,
-        fa IS DISTINCT FROM fb AS d_f, pg_temp.zahl_oder_text(ba) IS DISTINCT FROM pg_temp.zahl_oder_text(bb) AS d_b,
+        fa IS DISTINCT FROM fb AS d_f,
+        pg_temp.zahl_oder_text(ba) IS DISTINCT FROM pg_temp.zahl_oder_text(bb)
+            AND (:breite_misch OR NOT coalesce(fa = 'Mischverkehr mit motorisiertem Verkehr' AND fb = fa, false)) AS d_b,
         pa IS DISTINCT FROM pb AS d_p, oa IS DISTINCT FROM ob AS d_o, ca IS DISTINCT FROM cb AS d_c,
         xa IS DISTINCT FROM xb AS d_x, ta IS DISTINCT FROM tb AS d_t, na IS DISTINCT FROM nb AS d_n
     FROM p),
