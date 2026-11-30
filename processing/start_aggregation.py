@@ -44,6 +44,7 @@ SCHEMA (--schema, Standard auto):
 import argparse, sys
 from pathlib import Path
 import os, logging
+import numpy as np
 import pandas as pd
 import geopandas as gpd
 from shapely.ops import linemerge
@@ -183,6 +184,59 @@ AGGREGATED_COLUMN_ORDER = [
 
 
 # --------------------------------------------------------- Hilfsfunktionen --
+class EdgeGroup:
+    """
+    Segmente einer Kante als Zeilenpositionen in Spalten-Arrays des ganzen Netzes (numpy), statt als eigenes
+    (Geo)DataFrame je Kante: pandas kostet bei rund 30 000 kleinen Gruppen fast die ganze Laufzeit (Spaltenzugriff,
+    Filter, iloc), die Regeln selbst kaum. `group[spalte]` gibt die Werte der Segmente als numpy-Array in
+    Zeilenreihenfolge, `group[bool_maske]` die Teilgruppe.
+    """
+    __slots__ = ("_arrays", "positions", "columns")
+
+    def __init__(self, arrays, positions, columns):
+        self._arrays = arrays
+        self.positions = positions
+        self.columns = columns
+
+    @classmethod
+    def from_frame(cls, df):
+        arrays = {c: df[c].to_numpy() for c in df.columns}
+        return cls(arrays, np.arange(len(df)), list(df.columns))
+
+    def __len__(self):
+        return len(self.positions)
+
+    def __getitem__(self, key):
+        if isinstance(key, str):
+            return self._arrays[key][self.positions]
+        return EdgeGroup(self._arrays, self.positions[key], self.columns)
+
+    @property
+    def geometry(self):
+        return self["geometry"]
+
+
+def as_edge_group(group):
+    """EdgeGroup aus einem (Geo)DataFrame, eine EdgeGroup bleibt, wie sie ist."""
+    return group if isinstance(group, EdgeGroup) else EdgeGroup.from_frame(group)
+
+
+def notna_values(values):
+    """Werte ohne fehlende (wie Series.dropna().tolist())."""
+    return values[~pd.isna(values)].tolist()
+
+
+def unique_notna(values):
+    """Einzigartige Werte ohne fehlende in Reihenfolge des Auftretens (wie Series.dropna().unique())."""
+    return list(dict.fromkeys(values[~pd.isna(values)].tolist()))
+
+
+def numeric_notna(values):
+    """Numerische Werte ohne fehlende (wie pd.to_numeric(Series, errors='coerce').dropna())."""
+    numbers = pd.to_numeric(values, errors='coerce')
+    return numbers[~pd.isna(numbers)]
+
+
 def lines_from_geom(g):
     """
     Gibt alle Linien einer Geometrie als Liste von LineStrings zurück.
@@ -224,17 +278,17 @@ def add_helper_columns(gdf, schema="infravelo"):
 def segment_lengths(segments_group):
     """Längen der Segmente (aus LENGTH_COLUMN, falls vorhanden) als numpy-Array in Zeilenreihenfolge."""
     if LENGTH_COLUMN in segments_group.columns:
-        return segments_group[LENGTH_COLUMN].to_numpy()
-    return segments_group.geometry.length.to_numpy()
+        return segments_group[LENGTH_COLUMN]
+    return np.array([geom.length for geom in segments_group.geometry], dtype=float)
 
 
 def crossing_mask(segments_group):
-    """Boolesche Series: Segment ist ein Kreuzungsweg (aus CROSSING_COLUMN, falls vorhanden)."""
+    """Boolesches Array: Segment ist ein Kreuzungsweg (aus CROSSING_COLUMN, falls vorhanden)."""
     if CROSSING_COLUMN in segments_group.columns:
         return segments_group[CROSSING_COLUMN].astype(bool)
     if 'fuehr' not in segments_group.columns:
-        return pd.Series(False, index=segments_group.index)
-    return segments_group['fuehr'].apply(is_kreuzungsweg).astype(bool)
+        return np.zeros(len(segments_group), dtype=bool)
+    return np.array([is_kreuzungsweg(v) for v in segments_group['fuehr']], dtype=bool)
 
 
 def format_values(values):
@@ -286,12 +340,12 @@ def detect_significant_changes(segments_group):
     changes = []
     
     # Prüfe Änderungen bei Benutzungspflicht
-    pflicht_values = segments_group['pflicht'].dropna().unique()
+    pflicht_values = unique_notna(segments_group['pflicht'])
     if len(pflicht_values) > 1:
         changes.append(f"Benutzungspflicht-Änderung: {format_values(pflicht_values)}")
 
     # Prüfe Änderungen bei Nutzungsbeschränkung
-    nutz_values = segments_group['nutz_beschr'].dropna().unique()
+    nutz_values = unique_notna(segments_group['nutz_beschr'])
     if len(nutz_values) > 1:
         changes.append(f"Nutzungsbeschränkung-Änderung: {format_values(nutz_values)}")
 
@@ -300,32 +354,33 @@ def detect_significant_changes(segments_group):
 
     if len(long_segments) > 0:
         # Art der Radverkehrsführung
-        fuehr_values = long_segments['fuehr'].dropna().unique()
+        fuehr_values = unique_notna(long_segments['fuehr'])
         if len(fuehr_values) > 1:
             changes.append(f"RVA-Änderung auf {len(long_segments)} langen Segmenten: {format_values(fuehr_values)}")
-        
+
         # Breite (Änderung >30cm)
-        breite_values = long_segments['breite'].dropna()
+        breite_values = long_segments['breite']
+        breite_values = breite_values[~pd.isna(breite_values)]
         if len(breite_values) > 1:
             # Konvertiere zu numerischen Werten, falls als String gespeichert
-            numeric_breite = pd.to_numeric(breite_values, errors='coerce').dropna()
+            numeric_breite = numeric_notna(breite_values)
             if len(numeric_breite) > 1:
                 breite_range = numeric_breite.max() - numeric_breite.min()
                 if breite_range > MIN_SIGNIFICANT_WIDTH_CHANGE:
                     changes.append(f"Breiten-Änderung >{MIN_SIGNIFICANT_WIDTH_CHANGE}m auf langen Segmenten: {breite_range:.2f}m")
         
         # Oberflächenmaterial
-        ofm_values = long_segments['ofm'].dropna().unique()
+        ofm_values = unique_notna(long_segments['ofm'])
         if len(ofm_values) > 1:
             changes.append(f"Oberflächenmaterial-Änderung: {format_values(ofm_values)}")
 
         # Protektion
-        protek_values = long_segments['protek'].dropna().unique()
+        protek_values = unique_notna(long_segments['protek'])
         if len(protek_values) > 1:
             changes.append(f"Protektion-Änderung: {format_values(protek_values)}")
 
         # Sicherheitstrennstreifen
-        trenn_values = long_segments['trennstreifen'].dropna().unique()
+        trenn_values = unique_notna(long_segments['trennstreifen'])
         if len(trenn_values) > 1:
             changes.append(f"Trennstreifen-Änderung: {format_values(trenn_values)}")
     
@@ -356,7 +411,7 @@ def aggregate_by_longest_section(segments_group, attribute):
     
     # Gruppiere Segmente nach Attributwert und summiere Längen (in Zeilenreihenfolge, wie bisher)
     value_lengths = {}
-    for value, length in zip(segments_group[attribute].to_numpy(), segment_lengths(segments_group)):
+    for value, length in zip(segments_group[attribute], segment_lengths(segments_group)):
         if pd.notna(value):
             if value not in value_lengths:
                 value_lengths[value] = 0
@@ -387,7 +442,7 @@ def aggregate_fuehr_by_longest_section(segments_group):
     
     # Gruppiere Segmente nach Führungsform und summiere Längen (in Zeilenreihenfolge, wie bisher)
     value_lengths = {}
-    for value, length in zip(segments_group['fuehr'].to_numpy(), segment_lengths(segments_group)):
+    for value, length in zip(segments_group['fuehr'], segment_lengths(segments_group)):
         if pd.notna(value):
             if value not in value_lengths:
                 value_lengths[value] = 0
@@ -465,7 +520,7 @@ def aggregate_breite_excluding_kreuzungsweg(segments_group):
     if 'fuehr' not in segments_group.columns:
         # Ohne fuehr-Spalte können wir Kreuzungswege nicht identifizieren
         # Fallback: normale min-Aggregation
-        values = segments_group['breite'].dropna().tolist()
+        values = notna_values(segments_group['breite'])
         if not values:
             return None, False
         numeric_values = pd.to_numeric(values, errors='coerce')
@@ -482,7 +537,7 @@ def aggregate_breite_excluding_kreuzungsweg(segments_group):
         return None, True
     
     # Extrahiere Breiten der Nicht-Kreuzungsweg-Segmente
-    breite_values = non_kreuzungsweg_segments['breite'].dropna().tolist()
+    breite_values = notna_values(non_kreuzungsweg_segments['breite'])
     if not breite_values:
         return None, False
     
@@ -516,10 +571,10 @@ def aggregate_by_worst_case(segments_group, attribute, aggregation_type):
     if attribute not in segments_group.columns:
         return None
     
-    values = segments_group[attribute].dropna().tolist()
+    values = notna_values(segments_group[attribute])
     if not values:
         return None
-    
+
     if aggregation_type == "min":
         # Kleinster numerischer Wert (für Breite)
         # HINWEIS: Für Breite sollte aggregate_breite_excluding_kreuzungsweg verwendet werden
@@ -556,7 +611,7 @@ def aggregate_tilda_attributes(segments_group, attribute):
     # Einzigartige nicht-leere Werte als Text; leere Strings sowie 'nan'/'none' (in jeder Schreibweise) zählen nicht.
     # Einfaches Python statt pandas-Operationen je Spalte: die Gruppen sind klein, pandas kostet hier nur Overhead.
     unique_values = set()
-    for value in segments_group[attribute].to_numpy():
+    for value in segments_group[attribute]:
         if pd.isna(value):
             continue
         text = str(value)
@@ -590,7 +645,7 @@ def highest_maxspeed(segments_group, column='tilda_maxspeed'):
     Werte über 200 sind Tippfehler in OSM (z. B. eine Telefonnummer im Tag) und zählen nicht."""
     if column not in segments_group.columns:
         return None
-    speeds = pd.to_numeric(segments_group[column], errors='coerce').dropna()
+    speeds = numeric_notna(segments_group[column])
     speeds = speeds[speeds <= 200]
     return int(speeds.max()) if len(speeds) > 0 else None
 
@@ -631,10 +686,13 @@ def add_shares(aggregated, edge_group, share_attributes=SHARE_ATTRIBUTES,
     Die Parameter gelten für das Schema tilda (`category` statt `fuehr`, Kreuzungen mit ihrem
     TILDA-Wert bei context_crossing_label=None); die Standardwerte sind das Schema infravelo.
     """
-    lengths = dict(zip(edge_group.index, segment_lengths(edge_group)))
-    total = sum(lengths.values())
+    lengths = segment_lengths(edge_group).tolist()
+    total = sum(lengths)
     has_fuehr = context_column in edge_group.columns
-    segment_is_crossing = crossing_mask(edge_group) if has_fuehr else pd.Series(False, index=edge_group.index)
+    segment_is_crossing = (crossing_mask(edge_group) if has_fuehr
+                           else np.zeros(len(edge_group), dtype=bool)).tolist()
+    no_crossing = [False] * len(edge_group)
+    context_values = edge_group[context_column] if has_fuehr else [None] * len(edge_group)
     for attr in share_attributes:
         if attr not in edge_group.columns:
             continue
@@ -644,18 +702,16 @@ def add_shares(aggregated, edge_group, share_attributes=SHARE_ATTRIBUTES,
         chosen = aggregated.get(attr)
         # Wie aggregate_breite_excluding_kreuzungsweg: Breiten von Kreuzungswegen zählen nicht, außer es gibt nur
         # Kreuzungswege (dann bleibt die Breite leer, bei einem einzelnen konvertierten Segment bleibt sie stehen)
-        crossing = (segment_is_crossing.copy() if attr in without_crossings_attributes
-                    else pd.Series(False, index=edge_group.index))
-        if crossing.all():
-            crossing[:] = False
+        crossing = segment_is_crossing if attr in without_crossings_attributes else no_crossing
+        if all(crossing):
+            crossing = no_crossing
         entries = {}
-        for idx, value, fuehr, fuehr_is_crossing in zip(
-            edge_group.index, edge_group[attr],
-            edge_group[context_column] if has_fuehr else [None] * len(edge_group), segment_is_crossing,
+        for length, value, fuehr, fuehr_is_crossing, is_crossing in zip(
+            lengths, edge_group[attr], context_values, segment_is_crossing, crossing,
         ):
-            excluded = bool(pd.notna(value) and crossing[idx])
+            excluded = bool(pd.notna(value) and is_crossing)
             entry = entries.setdefault((_share_label(attr, value), excluded), {"length": 0.0, "fuehr": []})
-            entry["length"] += lengths[idx]
+            entry["length"] += length
             fuehr_label = context_crossing_label if fuehr_is_crossing and context_crossing_label else fuehr
             if attr not in no_context_attributes and pd.notna(fuehr) and fuehr_label not in entry["fuehr"]:
                 entry["fuehr"] = sorted(entry["fuehr"] + [fuehr_label])
@@ -681,14 +737,17 @@ def first_row(edge_group):
     Ein dict statt einer Series, weil die Aggregation viele neue Felder ergänzt und jedes neue Feld eine Series
     kopiert.
     """
-    return dict(edge_group.iloc[0].items())
+    first = edge_group.positions[0]
+    return {c: edge_group._arrays[c][first] for c in edge_group.columns}
 
 
 def aggregate_edge_group(edge_group):
     """
     Aggregiert alle Segmente einer Kante (gleiche element_nr und ri) zu einer finalen Kante.
     Wendet die definierten Aggregationsregeln an. Gibt die Kante als dict zurück (Spalte → Wert).
+    edge_group: EdgeGroup oder (Geo)DataFrame.
     """
+    edge_group = as_edge_group(edge_group)
     if len(edge_group) == 1:
         # Nur ein Segment - keine Aggregation nötig
         aggregated = first_row(edge_group)
@@ -817,7 +876,7 @@ def smallest_width(segments_group, column):
     """Kleinster numerischer Wert der Spalte (m), sonst None."""
     if column not in segments_group.columns:
         return None
-    widths = pd.to_numeric(segments_group[column], errors='coerce').dropna()
+    widths = numeric_notna(segments_group[column])
     return float(widths.min()) if len(widths) > 0 else None
 
 
@@ -829,6 +888,7 @@ def aggregate_edge_group_tilda(edge_group):
     """
     if CROSSING_COLUMN not in edge_group.columns:
         edge_group = add_helper_columns(edge_group, "tilda")
+    edge_group = as_edge_group(edge_group)
     aggregated = first_row(edge_group)
     aggregated['category'] = aggregate_category(edge_group)
     if len(edge_group) > 1:
@@ -882,11 +942,21 @@ def aggregate_network(gdf, aggregate_edge=aggregate_edge_group):
     if 'ri' not in gdf.columns:
         logging.warning("Attribut 'ri' (Richtung) fehlt! Aggregiere nur nach element_nr.")
         # Fallback: Gruppiere nur nach element_nr
-        grouped = list(gdf.groupby('element_nr'))
+        keys = ['element_nr']
     else:
         # Gruppiere nach element_nr UND Richtung (ri)
-        grouped = list(gdf.groupby(['element_nr', 'ri']))
-    
+        keys = ['element_nr', 'ri']
+
+    # Gruppen als Zeilenpositionen (EdgeGroup) in der Reihenfolge von groupby (nach Schlüssel sortiert, Zeilen in
+    # Eingabereihenfolge, ohne fehlende Schlüssel), statt je Gruppe ein GeoDataFrame zu bauen
+    group_numbers = gdf.groupby(keys).ngroup().to_numpy()
+    order = np.argsort(group_numbers, kind='stable')
+    order = order[group_numbers[order] >= 0]
+    bounds = np.flatnonzero(np.diff(group_numbers[order])) + 1
+    arrays = {c: gdf[c].to_numpy() for c in gdf.columns}
+    columns = list(gdf.columns)
+    grouped = [EdgeGroup(arrays, positions, columns) for positions in np.split(order, bounds) if len(positions)]
+
     total_groups = len(grouped)
     
     logging.info(f"Aggregiere {len(gdf)} Segmente in {total_groups} Richtungs-Kanten...")
@@ -895,14 +965,15 @@ def aggregate_network(gdf, aggregate_edge=aggregate_edge_group):
     progress_step = max(1, total_groups // 100)
     debug_enabled = logging.getLogger().isEnabledFor(logging.DEBUG)
 
-    for idx, (group_key, edge_group) in enumerate(grouped, 1):
+    for idx, edge_group in enumerate(grouped, 1):
         # Aggregiere die Segmente der aktuellen Kante mit gleicher Richtung
         aggregated_edge = aggregate_edge(edge_group)
         aggregated_edges.append(aggregated_edge)
 
         # Erweiterte Logging-Info bei Richtungsgruppierung
         if debug_enabled and 'ri' in gdf.columns:
-            element_nr, ri = group_key
+            first = edge_group.positions[0]
+            element_nr, ri = arrays['element_nr'][first], arrays['ri'][first]
             logging.debug(f"Aggregiere element_nr={element_nr}, ri={ri}: {len(edge_group)} Segmente")
 
         if idx % progress_step == 0 or idx == total_groups:
