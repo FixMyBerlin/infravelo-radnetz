@@ -44,6 +44,7 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+from shapely.geometry import Point
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT / "ren-network"))
@@ -202,7 +203,8 @@ def network_end_points(network, nodes):
     candidates = []
     for _, edge in network[network["element_nr"].notna()].iterrows():
         line = ren._as_multiline(edge.geometry)
-        start, end = line.geoms[0].boundary.geoms[0], line.geoms[-1].boundary.geoms[-1]
+        # Anfang/Ende über die Koordinaten: bei geschlossenen Kanten (von = bis) ist die boundary leer
+        start, end = Point(line.geoms[0].coords[0]), Point(line.geoms[-1].coords[-1])
         for node, other, own_end in [(edge["von_knoten"], edge["bis_knoten"], start),
                                      (edge["bis_knoten"], edge["von_knoten"], end)]:
             node, other = id_text(node), id_text(other)
@@ -228,6 +230,13 @@ def ren_nodes(network, detail):
     if proposals:
         attributes = attributes.drop(index=proposals)
         logging.info(f"{len(proposals)} offene Knotenvorschläge (P…) übersprungen: erst nach Übernahme in der App Knotenpunkte")
+    # Virtuelle Knoten (4-stellige Nummer) tragen die Kanten seit Schritt 3 als Kantenende. Sie kommen mit Lage
+    # und ist_virtuell = 1 aus virtual_nodes() und dürfen hier nicht zusätzlich entstehen
+    virtual_ids = set(vk.read_active()[vk.ID_COLUMN].map(id_text))
+    virtual_in_network = [node_id for node_id in attributes.index if node_id in virtual_ids]
+    if virtual_in_network:
+        attributes = attributes.drop(index=virtual_in_network)
+        logging.info(f"{len(virtual_in_network)} virtuelle Knoten aus den Kantenenden übersprungen (kommen aus virtuelle_knoten.gpkg)")
     points = load_connection_points(detail)
     nodes = attributes.join(points, how="left")
 
