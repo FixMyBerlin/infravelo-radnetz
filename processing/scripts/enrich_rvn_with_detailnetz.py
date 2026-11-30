@@ -329,7 +329,7 @@ def reverse_geometry_for_gegenrichtung(detailnetz_in_buffer):
             result.at[idx, 'geometry'] = reversed_geom
             reversed_count += 1
             
-            logger.warning(
+            logger.info(
                 f"Geometrie umgedreht für element_nr {row['element_nr']} "
                 f"(verkehrsrichtung='G', Kante läuft entgegen Digitalisierungsrichtung)"
             )
