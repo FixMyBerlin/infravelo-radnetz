@@ -35,6 +35,11 @@ from helpers.convert_schutzstreifen_at_bus_stops import (
 )
 from helpers.convert_segments_near_intersections import convert_segments_near_intersections
 
+# Spalten des Matchings, die in Datensatz B (und damit C) den Namen aus der Leistungsbeschreibung bekommen.
+# `tilda_smoothness` ist Attribut 23 „Zustand nach OSM“; `tilda_smoothness_source` behält seinen Namen.
+# Nur Schema infravelo: das Schema tilda (ohne `fuehr`) läuft nicht durch diesen Schritt.
+OUTPUT_RENAMES = {"tilda_smoothness": "zustand_nach_osm"}
+
 
 def read_input_file(file_path):
     """
@@ -171,6 +176,11 @@ def process_bikelane_conversion(input_path, output_path, clip_region=None, data_
     logging.info(f"Gesamt konvertierte Schutzstreifen: {total_converted}")
     logging.info(f"Verbleibende Schutzstreifen: {schutzstreifen_final}")
     
+    # ---------- Länge neu berechnen -----------------------------------------
+    # Die Konvertierungen teilen Segmente (Haltestellen, MultiLineString-Auflösung) und übernehmen dabei die
+    # Länge des ursprünglichen Segments. Daher hier für alle Segmente aus der Geometrie: Meter, auf 10 cm gerundet.
+    gdf["Länge"] = gdf.geometry.length.round(1).astype(float)
+
     # ---------- Ausgabe speichern -------------------------------------------
     # Stelle sicher, dass das Ausgabeverzeichnis existiert
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
@@ -178,6 +188,9 @@ def process_bikelane_conversion(input_path, output_path, clip_region=None, data_
     # Lösche existierende Ausgabedatei
     Path(output_path).unlink(missing_ok=True)
     
+    # Namen der Leistungsbeschreibung (OUTPUT_RENAMES)
+    gdf = gdf.rename(columns=OUTPUT_RENAMES)
+
     # Speichere Ergebnis
     gdf.to_file(output_path, driver="FlatGeoBuf")
     

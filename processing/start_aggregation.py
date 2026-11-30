@@ -85,11 +85,11 @@ WORST_CASE_ATTRIBUTES = {
 # Die Spalten ändern keinen Wert.
 SHARE_ATTRIBUTES = [
     "fuehr", "verkehrsri", "pflicht", "breite", "ofm", "farbe", "protek", "trennstreifen", "nutz_beschr",
-    "tilda_smoothness", "tilda_maxspeed",
+    "zustand_nach_osm", "tilda_maxspeed",
 ]
 SHARE_SUFFIX = "_anteile"
 # Attribute, bei denen Kreuzungswege nicht zählen, außer die Kante besteht nur aus Kreuzungswegen
-WITHOUT_CROSSINGS_ATTRIBUTES = ["breite", "tilda_maxspeed", "tilda_smoothness"]
+WITHOUT_CROSSINGS_ATTRIBUTES = ["breite", "tilda_maxspeed", "zustand_nach_osm"]
 # Name für Kreuzungswege (aus OSM und an Knotenpunkten konvertiert) in <attr>_anteile
 CROSSING_LABEL = "Kreuzungsbereich"
 
@@ -112,7 +112,9 @@ TRENNSTREIFEN_HIERARCHY = [
     "entfällt"
 ]
 
-# Reihenfolge der Fahrqualität (beste zuerst) für `tilda_smoothness`: die Werte von TILDA (topic-docs, `smoothness`);
+# Reihenfolge der Fahrqualität (beste zuerst) für `zustand_nach_osm` (Attribut 23 „Zustand nach OSM“, im
+# Matching `tilda_smoothness`, umbenannt in start_bikelane_conversion.py) und `smoothness` (Schema tilda): die
+# Werte von TILDA (topic-docs, `smoothness`);
 # TILDA fasst horrible, very_horrible und impassable zu very_bad zusammen
 SMOOTHNESS_ORDER = [
     "excellent", "good", "intermediate", "bad", "very_bad"
@@ -166,7 +168,7 @@ AGGREGATED_COLUMN_ORDER = [
     "element_nr",             # 2. element_nr
     "beginnt_bei_vp",         # 3. beginnt_bei_vp
     "endet_bei_vp",           # 4. endet_bei_vp
-    "Länge",                  # 5. Länge (gerundet, ohne Nachkommastellen)
+    "Länge",                  # 5. Länge in Metern, auf 10 cm gerundet (eine Nachkommastelle)
     "ri",                     # 6. ri
     "verkehrsri",             # 7. verkehrsri
     "Bezirksnummer",          # 8. Bezirksnummer
@@ -181,6 +183,7 @@ AGGREGATED_COLUMN_ORDER = [
     "protek",                 # 15. protek
     "trennstreifen",          # 16. trennstreifen
     "nutz_beschr",            # 17. nutzungsbeschränkung
+    "zustand_nach_osm",       # 17a. Zustand nach OSM (Leistungsbeschreibung Nr. 23)
     "Kommentar",              # 18. Kommentar
 ]
 
@@ -263,6 +266,13 @@ def calculate_segment_length(geometry):
     Berechnet die Länge eines Segments in Metern.
     """
     return geometry.length
+
+
+def rounded_length(geometry):
+    """
+    Länge in Metern auf 10 cm gerundet (Attribut `Länge`, laut Leistungsbeschreibung), als float.
+    """
+    return round(float(calculate_segment_length(geometry)), 1)
 
 
 def add_helper_columns(gdf, schema="infravelo"):
@@ -630,9 +640,9 @@ def aggregate_tilda_attributes(segments_group, attribute):
     return ';'.join(sorted(unique_values)) if unique_values else None
 
 
-def longest_smoothness(segments_group, column='tilda_smoothness'):
+def longest_smoothness(segments_group, column='zustand_nach_osm'):
     """
-    Fahrqualität (`tilda_smoothness`) mit dem größten Längenanteil an der Kante, wie die Bewertung des
+    Fahrqualität (`zustand_nach_osm`) mit dem größten Längenanteil an der Kante, wie die Bewertung des
     Radvorrangnetzes (infravelo-radnetz-bewertung, Annahme A17). Bei gleicher Länge zählt die schlechtere nach
     SMOOTHNESS_ORDER. Unbekannte Werte werden ignoriert.
     """
@@ -835,7 +845,7 @@ def aggregate_edge_group(edge_group):
         
         # TILDA-Attribute durch Semikolon-Kombination aggregieren (dynamisch erkannt)
         tilda_attributes = [col for col in edge_group.columns
-                            if col.startswith('tilda_') and col not in ('tilda_maxspeed', 'tilda_smoothness')]
+                            if col.startswith('tilda_') and col != 'tilda_maxspeed']
         for attr in tilda_attributes:
             aggregated[attr] = aggregate_tilda_attributes(edge_group, attr)
 
@@ -847,14 +857,14 @@ def aggregate_edge_group(edge_group):
             without_crossings = non_crossings
     if 'tilda_maxspeed' in edge_group.columns:
         aggregated['tilda_maxspeed'] = highest_maxspeed(without_crossings)
-    if 'tilda_smoothness' in edge_group.columns:
-        aggregated['tilda_smoothness'] = longest_smoothness(without_crossings)
+    if 'zustand_nach_osm' in edge_group.columns:
+        aggregated['zustand_nach_osm'] = longest_smoothness(without_crossings)
     
     aggregated = add_shares(aggregated, edge_group)
     aggregated = aggregate_radverkehrsnetz(aggregated, edge_group)
 
     # Berechne die Länge für ALLE Kanten (Einzelsegmente und aggregierte Kanten)
-    aggregated['Länge'] = int(round(calculate_segment_length(aggregated['geometry'])))
+    aggregated['Länge'] = rounded_length(aggregated['geometry'])
     
     # Regeneriere tilda_link für die aggregierte Geometrie
     # (tilda_link sollte auf den Mittelpunkt der aggregierten Geometrie zeigen)
@@ -936,7 +946,7 @@ def aggregate_edge_group_tilda(edge_group):
         context_crossing_label=None, no_context_attributes=("category",),
     )
     aggregated = aggregate_radverkehrsnetz(aggregated, edge_group)
-    aggregated['Länge'] = int(round(calculate_segment_length(aggregated['geometry'])))
+    aggregated['Länge'] = rounded_length(aggregated['geometry'])
     tilda_id_value = str(aggregated.get('tilda_id') or '')
     if tilda_id_value and tilda_id_value.lower() not in ['none', 'nan']:
         aggregated['tilda_link'] = generate_aggregation_tilda_link(tilda_id_value, aggregated['geometry'])
@@ -1015,7 +1025,7 @@ def aggregate_network(gdf, aggregate_edge=aggregate_edge_group):
     if 'Länge' in result_gdf.columns:
         total_length = result_gdf['Länge'].sum()
         avg_length = result_gdf['Länge'].mean()
-        logging.info(f"Längenstatistiken: Gesamtlänge={total_length:.0f}m, Durchschnitt={avg_length:.0f}m")
+        logging.info(f"Längenstatistiken: Gesamtlänge={total_length:.1f}m, Durchschnitt={avg_length:.1f}m")
     
     # Statistiken über Richtungsverteilung
     if 'ri' in result_gdf.columns:

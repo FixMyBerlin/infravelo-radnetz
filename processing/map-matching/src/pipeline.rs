@@ -498,7 +498,7 @@ pub fn write_output(p: &Prepared, cfg: &Config, segs: &[OutSegment], path: &std:
         ("element_nr", FieldKind::Str),
         ("beginnt_bei_vp", FieldKind::Str),
         ("endet_bei_vp", FieldKind::Str),
-        ("Länge", FieldKind::Int),
+        ("Länge", FieldKind::Real),
         ("ri", FieldKind::Int),
         ("Bezirksnummer", FieldKind::Str),
         ("strassenname", FieldKind::Str),
@@ -528,7 +528,8 @@ pub fn write_output(p: &Prepared, cfg: &Config, segs: &[OutSegment], path: &std:
             e.element_nr.as_str().into(),
             e.beginnt_bei_vp.as_deref().into(),
             e.endet_bei_vp.as_deref().into(),
-            Value::Int(s.len().round() as i64),
+            // Länge in Metern, auf 10 cm gerundet (Leistungsbeschreibung)
+            Value::Real((s.len() * 10.0).round() / 10.0),
             Value::Int(s.dir.ri as i64),
             p.districts.lookup(mid).into(),
             e.strassenname.as_deref().into(),

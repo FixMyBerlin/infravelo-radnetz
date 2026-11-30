@@ -141,17 +141,19 @@ Vom gewinnenden TILDA-Weg gehen außerdem Oberfläche, Fahrqualität und Höchst
 | Spalte | Inhalt |
 |---|---|
 | `tilda_surface` | OSM-`surface` des Wegs (Rohwert) |
-| `tilda_smoothness`, `tilda_smoothness_source` | `smoothness` und seine Herkunft (`tag`, `surface_to_smoothness`, `parent_highway_tag`, …) |
+| `tilda_smoothness`, `tilda_smoothness_source` | `smoothness` und seine Herkunft (`tag`, `surface_to_smoothness`, `parent_highway_tag`, …). `tilda_smoothness` heißt ab Datensatz B `zustand_nach_osm` (Attribut 23 „Zustand nach OSM“ der Leistungsbeschreibung, umbenannt in Schritt 3) |
 | `tilda_maxspeed`, `tilda_maxspeed_source` | Höchstgeschwindigkeit der Fahrbahn in km/h und Herkunft. Straßen: TILDA `maxspeed`. Radwege: `parent_maxspeed`, sonst `adjoining_maxspeed` (Quelle = Spaltenname). Sonstige Wege: `adjoining_maxspeed`. Hat der Straßenweg OSM `maxspeed:forward` bzw. `maxspeed:backward`, ersetzt der Wert für die Fahrtrichtung `ri` den allgemeinen (Quelle `osm_maxspeed:forward|backward`). Vorwärts heißt: Fahrtrichtung auf dem Teilsegment = Linienrichtung des TILDA-Wegs (`directional_maxspeed` in `map-matching/src/pipeline.rs`). |
 | `tilda_maxspeed_conditional` | OSM `maxspeed:conditional`, z. B. `30 @ (22:00-06:00)`, nur an Straßen |
 
-`tilda_maxspeed` und `tilda_smoothness` kommen vom gewinnenden Weg: bei Radinfrastruktur die Werte des Radwegs, ohne Weg (`Keine Radinfrastruktur vorhanden`) sind alle leer. Enthält der TILDA-Export `parent_maxspeed` und `adjoining_maxspeed` nicht (so in den Exporten bis 2026-10-05), bleibt `tilda_maxspeed` an Radwegen und Wegen leer.
+`tilda_maxspeed` und `tilda_smoothness` (`zustand_nach_osm`) kommen vom gewinnenden Weg: bei Radinfrastruktur die Werte des Radwegs, ohne Weg (`Keine Radinfrastruktur vorhanden`) sind alle leer. Enthält der TILDA-Export `parent_maxspeed` und `adjoining_maxspeed` nicht (so in den Exporten bis 2026-10-05), bleibt `tilda_maxspeed` an Radwegen und Wegen leer.
 
 #### Schritt 3: Schutzstreifen-Konvertierung (`start_bikelane_conversion.py`)
 Konvertiert Schutzstreifen unter bestimmten Bedingungen:
 - An Bushaltestellen → Radfahrstreifen (nur rechte Seite, benachbart zu Radfahrstreifen)
 - Kurze Segmente (<50m) → Radfahrstreifen (benachbart zu Radfahrstreifen)
 - Kurze Segmente an Knotenpunkten → Kreuzungswege
+
+Dabei bekommt `tilda_smoothness` den Namen aus der Leistungsbeschreibung: `zustand_nach_osm` (`OUTPUT_RENAMES`, Werte unverändert; `tilda_smoothness_source` behält seinen Namen).
 
 **Ausgabe**: `output/snapping_converted_bikelanes.fgb`
 
@@ -160,11 +162,11 @@ Aggregiert Segmente nach `element_nr` + `ri` (Fahrtrichtung). Regelbasiert: län
 
 Die Aggregation nimmt alle Segmente der Kante, ohne Mindestlänge. Die geltenden Regeln und ihre gewollten Besonderheiten stehen in [REQUIREMENTS.md](REQUIREMENTS.md#aggregation-in-datensatz-c-geltende-regeln). Je Attribut zeigt `<attr>_anteile`, woraus der Wert entsteht, z. B. `8 % 0,90 m (Radweg); 86 % 1,50 m (Radweg); 6 % 2,00 m (nicht gewertet, da Kreuzungsbereich)` (der erste Eintrag ist der Wert der Kante). Ausprägungen unter 1 % der Länge fallen weg, außer dem Wert der Kante; die Liste ergibt dann nicht immer 100 %.
 
-Für Netze mit `schema = "tilda"` in der Rust-Konfiguration (`map-matching/config/default.toml`) hat Datensatz C die Attribute mit Namen und Werten wie in TILDA. `category` ist die Kategorie des TILDA-Routings, das Gegenstück zu `fuehr` (Radwege ihre Kategorie aus bikelanes, Straßen `mixedTrafficMotor`, Wege `mixedTrafficFoot`), und wird wie `fuehr` aggregiert: längster Abschnitt, `crossing` nur, wenn es nichts anderes gibt, Stücke ohne Weg zählen mit wie „Keine Radinfrastruktur vorhanden“. Dazu `road`, `oneway`, `traffic_sign`, `surface`, `surface_color`, `separation_left`, `separation_right` (längster Abschnitt), `width` (kleinster Wert), `smoothness` und `maxspeed` (wie `tilda_smoothness` und `tilda_maxspeed`), je mit `<attr>_anteile`; Kreuzungen zählen bei `width`, `smoothness` und `maxspeed` nicht. In Klammern steht `category`. Die Infravelo-Nachbearbeitung entfällt. `start_aggregation.py` erkennt das Schema an der Eingabe (`--schema auto`: ohne `fuehr`, aber mit `routing_category` tilda, sonst infravelo).
+Für Netze mit `schema = "tilda"` in der Rust-Konfiguration (`map-matching/config/default.toml`) hat Datensatz C die Attribute mit Namen und Werten wie in TILDA. `category` ist die Kategorie des TILDA-Routings, das Gegenstück zu `fuehr` (Radwege ihre Kategorie aus bikelanes, Straßen `mixedTrafficMotor`, Wege `mixedTrafficFoot`), und wird wie `fuehr` aggregiert: längster Abschnitt, `crossing` nur, wenn es nichts anderes gibt, Stücke ohne Weg zählen mit wie „Keine Radinfrastruktur vorhanden“. Dazu `road`, `oneway`, `traffic_sign`, `surface`, `surface_color`, `separation_left`, `separation_right` (längster Abschnitt), `width` (kleinster Wert), `smoothness` und `maxspeed` (wie `zustand_nach_osm` und `tilda_maxspeed`), je mit `<attr>_anteile`; Kreuzungen zählen bei `width`, `smoothness` und `maxspeed` nicht. In Klammern steht `category`. Die Infravelo-Nachbearbeitung entfällt. `start_aggregation.py` erkennt das Schema an der Eingabe (`--schema auto`: ohne `fuehr`, aber mit `routing_category` tilda, sonst infravelo).
 
 **Ausgabe**: `output/aggregated_rvn_final.gpkg` (Layer: `hinrichtung`, `gegenrichtung`)
 
-Die `tilda_*`-Spalten (auch die neuen) fasst die Aggregation je Kante und Richtung als sortierte, mit `;` verbundene Liste der verschiedenen Werte zusammen. Ausnahmen sind zwei einzelne Werte, beide ohne Kreuzungswege (außer die Kante besteht nur daraus): `tilda_maxspeed` (höchste numerische Geschwindigkeit, ganze km/h) und `tilda_smoothness` (Fahrqualität mit dem größten Längenanteil wie in der Bewertung, bei gleicher Länge die schlechtere nach der Reihenfolge der TILDA-Werte `excellent` < `good` < `intermediate` < `bad` < `very_bad`).
+Die `tilda_*`-Spalten (auch die neuen) fasst die Aggregation je Kante und Richtung als sortierte, mit `;` verbundene Liste der verschiedenen Werte zusammen. `tilda_maxspeed` ist ein einzelner Wert ohne Kreuzungswege (außer die Kante besteht nur daraus): höchste numerische Geschwindigkeit, ganze km/h. Ebenso `zustand_nach_osm` (aus `tilda_smoothness`, daher ohne Präfix; Fahrqualität mit dem größten Längenanteil wie in der Bewertung, bei gleicher Länge die schlechtere nach der Reihenfolge der TILDA-Werte `excellent` < `good` < `intermediate` < `bad` < `very_bad`).
 
 ### 4. Validierung (`run_validation.sh`)
 

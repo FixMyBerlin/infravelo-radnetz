@@ -817,8 +817,8 @@ def translate_tilda_attributes(gdf: gpd.GeoDataFrame, data_source: str) -> gpd.G
     for attr, values in translated.items():
         result_gdf[attr] = pd.Series(values, index=result_gdf.index, dtype=object)
     result_gdf["breite"] = pd.to_numeric(result_gdf["breite"], errors="coerce").astype(float)
-    # Länge in Metern, gerundet ohne Nachkommastellen
-    result_gdf["Länge"] = result_gdf.geometry.length.round().astype(float)
+    # Länge in Metern, auf 10 cm gerundet (eine Nachkommastelle)
+    result_gdf["Länge"] = result_gdf.geometry.length.round(1).astype(float)
     result_gdf["Kommentar"] = pd.Series(kommentare, index=result_gdf.index, dtype=object)
     
     # Logge Statistiken über nicht-gefundene Zuordnungen

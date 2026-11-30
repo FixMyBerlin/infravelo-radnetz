@@ -57,7 +57,8 @@ class TildaSchemaTest(unittest.TestCase):
         self.assertEqual(edge["maxspeed"], 50)
         self.assertEqual(edge["surface"], "paving_stones")
         self.assertEqual(edge["tilda_id"], "way/1;way/2;way/3")
-        self.assertEqual(edge["Länge"], 190)
+        self.assertEqual(edge["Länge"], 190.0)
+        self.assertIsInstance(edge["Länge"], float)
         self.assertEqual(edge["category_anteile"], "47 % cycleway_adjoining; 53 % crossing")
         self.assertEqual(
             edge["width_anteile"],
@@ -106,6 +107,13 @@ class TildaSchemaTest(unittest.TestCase):
         gdf = gdf.rename(columns={src: a for a, src in agg.TILDA_SOURCE_COLUMNS.items()})
         self.assertEqual(agg.aggregate_edge_group_tilda(gdf)["category"], "cycleway_adjoining")
 
+    def test_length_rounded_to_10_cm(self):
+        # Länge in Metern auf 10 cm gerundet: 12,34 + 7,77 = 20,11 m -> 20,1; 3,26 + 0,6 = 3,86 m -> 3,9
+        edge = aggregate([(12.34, {"routing_category": "crossing"}), (7.77, {"routing_category": "crossing"})])
+        self.assertEqual(edge["Länge"], 20.1)
+        edge = aggregate([(3.26, {"routing_category": "crossing"}), (0.6, {"routing_category": "crossing"})])
+        self.assertEqual(edge["Länge"], 3.9)
+
     def test_segment_without_way_stays_empty(self):
         edge = aggregate([(10, {"routing_category": None, "tilda_width": None, "tilda_id": None})])
         self.assertIsNone(edge["category"])
@@ -113,6 +121,33 @@ class TildaSchemaTest(unittest.TestCase):
         self.assertEqual(edge["category_anteile"], "100 % ohne Wert")
         self.assertNotIn("tilda_link", edge)
 
+
+
+class ZustandNachOsmTest(unittest.TestCase):
+    """Attribut 23 „Zustand nach OSM“ (`zustand_nach_osm`, im Matching `tilda_smoothness`), Schema infravelo."""
+
+    def test_longest_section_without_crossings(self):
+        edge = agg.aggregate_edge_group(segments([
+            (60, {"fuehr": "Radweg", "zustand_nach_osm": "good", "tilda_smoothness_source": "tag"}),
+            (40, {"fuehr": "Radweg", "zustand_nach_osm": "bad", "tilda_smoothness_source": "surface_to_smoothness"}),
+            (200, {"fuehr": "Kreuzungsweg", "zustand_nach_osm": "excellent", "tilda_smoothness_source": "tag"}),
+        ]))
+        self.assertEqual(edge["zustand_nach_osm"], "good")
+        self.assertIn("zustand_nach_osm_anteile", edge)
+        self.assertNotIn("tilda_smoothness", edge)
+        # tilda_smoothness_source bleibt eine `;`-Liste wie die übrigen tilda_*-Spalten
+        self.assertEqual(edge["tilda_smoothness_source"], "surface_to_smoothness;tag")
+
+    def test_tie_takes_worse(self):
+        edge = agg.aggregate_edge_group(segments([
+            (50, {"fuehr": "Radweg", "zustand_nach_osm": "good"}),
+            (50, {"fuehr": "Radweg", "zustand_nach_osm": "bad"}),
+        ]))
+        self.assertEqual(edge["zustand_nach_osm"], "bad")
+
+    def test_conversion_renames_matching_column(self):
+        import start_bikelane_conversion as conversion
+        self.assertEqual(conversion.OUTPUT_RENAMES, {"tilda_smoothness": "zustand_nach_osm"})
 
 
 class RadverkehrsnetzTest(unittest.TestCase):

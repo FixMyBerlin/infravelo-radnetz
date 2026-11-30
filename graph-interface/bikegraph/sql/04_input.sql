@@ -265,7 +265,7 @@ SELECT x.reihe, x.id, x.gruppe,
               'verkehrsri', x.verkehrsri, 'fuehr', x.fuehr, 'pflicht', CASE WHEN x.pflicht THEN 'True' ELSE 'False' END,
               'breite', bikegraph.tr_ausgabe(to_jsonb(x.breite)), 'ofm', x.ofm, 'farbe', CASE WHEN x.farbe THEN 'True' ELSE 'False' END,
               'protek', x.protek, 'trennstreifen', x.trennstreifen, 'nutz_beschr', x.nutz_beschr,
-              'Länge', round(ST_Length(x.g))::bigint,
+              'Länge', round(ST_Length(x.g)::numeric, 1),  -- Meter, auf 10 cm gerundet
               -- determine_kommentar: Baustelle oder temporäre Markierung, dazu die fehlenden Attribute in der Reihenfolge
               -- von CONFIG_ATTRIBUTES_TODO_CHECK (Pflicht und Farbe sind nie leer). array_to_string überspringt NULL; die
               -- Namen werden mit "<Text>; " verbunden und "<Text>" angehängt, ohne fehlendes Attribut bleibt nur "<Text>" (nullif)
