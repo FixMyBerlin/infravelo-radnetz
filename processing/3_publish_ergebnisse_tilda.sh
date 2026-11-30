@@ -246,8 +246,8 @@ echo -e "${GREEN}Fertig.${NC} Nichts committet. Prüfen mit:"
 echo "  git -C \"$(dirname "$(dirname "$TILDA_STATIC_BASE")")\" status"
 echo "Upload (in tilda-geo/app), z. B. erst auf staging:"
 if [[ "$DO_BC" == true ]]; then
-    echo "  bun run static-datasets-update -- --env=staging --folder-filter=infravelo-rvn-2026-datensatz"
+    echo "  cd ~/Code/tilda-geo/app && bun run static-datasets-update -- --env=staging --folder-filter=infravelo-rvn-2026-datensatz"
 fi
 if [[ "$DO_KNOTEN" == true ]]; then
-    echo "  bun run static-datasets-update -- --env=staging --folder-filter=infravelo-ren-knotenpunkte"
+    echo "  cd ~/Code/tilda-geo/app && bun run static-datasets-update -- --env=staging --folder-filter=infravelo-ren-knotenpunkte-ergebnisse"
 fi
