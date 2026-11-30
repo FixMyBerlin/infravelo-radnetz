@@ -148,18 +148,35 @@ def _lade_c(ctx):
     return gdf
 
 
-# Abgabestand der Knotenpunkt-Pipeline (knotenpunkte/README.md); hängt nicht von --netz/--clip/--output-dir ab
+# Abgabestand der Knotenpunkt-Pipeline (knotenpunkte/README.md); --netz filtert über das Attribut radverkehrsnetz
 KNOTENPUNKTE_PATH = REPO_DIR / "knotenpunkte" / "output" / "knotenpunkte_abgabe.gpkg"
 
 
+RVN_ATTRIBUT = "radverkehrsnetz"
+RVN_VORRANG = "Radvorrangnetz"
+
+
+def _lese_k(ctx):
+    return gpd.read_file(ctx.eingabe("K", KNOTENPUNKTE_PATH))
+
+
 def _lade_k(ctx):
-    gdf = gpd.read_file(ctx.eingabe("K", KNOTENPUNKTE_PATH))
+    gdf = _lese_k(ctx)
+    if ctx.netz == "rvn":  # REN+: alle Werte gültig; RVN: nur Radvorrangnetz
+        gdf = gdf[gdf[RVN_ATTRIBUT] == RVN_VORRANG].reset_index(drop=True)
     gdf["_key"] = stabile_schluessel(gdf, lambda g: g[KP_ID].fillna("ohne ID").astype(str))
     return gdf
 
 
 def _lade_vk(ctx):
     gdf = vk.read_all(ctx.eingabe("VK", vk.OUTPUT_PATH))
+    if ctx.netz == "rvn":
+        # Die VK-Datei hat kein Attribut radverkehrsnetz: Zuordnung über die Knotenpunkt-ID in K.
+        # Gelöschte Knoten stehen nicht in K; die von 2025 (id_rvn_2025) sind per Definition Radvorrangnetz,
+        # andere gelöschte lassen sich nicht zuordnen und fallen heraus.
+        k = _lese_k(ctx)
+        rvn_ids = set(k.loc[k[RVN_ATTRIBUT] == RVN_VORRANG, KP_ID])
+        gdf = gdf[gdf[vk.ID_COLUMN].isin(rvn_ids) | gdf["id_rvn_2025"].notna()].reset_index(drop=True)
     gdf["_key"] = stabile_schluessel(gdf, lambda g: g[vk.ID_COLUMN].fillna("ohne Nummer").astype(str))
     return gdf
 
