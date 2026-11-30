@@ -25,6 +25,7 @@ import csv
 import gzip
 import json
 import logging
+import os
 import re
 import sys
 from pathlib import Path
@@ -92,7 +93,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0],
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--input', type=Path, default=DEFAULT_INPUT,
-                        help=f'Endergebnis im Format von Datensatz C (Standard: {DEFAULT_INPUT.relative_to(ROOT)})')
+                        help=f'Endergebnis im Format von Datensatz C (Standard: {os.path.relpath(DEFAULT_INPUT, ROOT)})')
     args = parser.parse_args()
 
     logging.info(f"Lese {args.input}")
