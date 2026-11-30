@@ -12,6 +12,8 @@
 # Bricht beim ersten Fehler ab. Schlägt nur die Validierung fehl, liegen alle Ausgaben trotzdem vor.
 # Im Terminal zeigt die unterste Zeile den laufenden Schritt mit Spinner, Zeit und geschätzter Restzeit
 # (../tools/status_line.sh); diese Zeile landet nie in einem Log (> datei, | tee).
+# Am Ende (auch nach einem Abbruch) fasst eine Tabelle jeden Schritt mit Dauer, Vergleich zum letzten Lauf
+# und Anteil sowie die Gesamtstatistik zusammen; sie steht im Log.
 # Schritt 2 entfällt, wenn seine Ausgaben neuer sind als die TILDA-Dateien und der Code der Übersetzung
 # (prepare_tilda_routing.py und die genutzten helpers/), also wenn heute nichts Neues geladen wurde.
 #
@@ -56,7 +58,8 @@ ROOT="$(cd .. && pwd)"
 # Statuszeile ganz unten im Terminal (tools/status_line.sh): Spinner, Schritt, Zeiten, Restzeit aus dem
 # letzten Lauf. Sie geht nur nach /dev/tty, ein Log dieses Skripts (> datei, | tee) bleibt frei davon.
 source "$ROOT/tools/status_line.sh"
-status_init 2_process_tilda 6
+STEPS_TOTAL=6
+status_init 2_process_tilda "$STEPS_TOTAL"
 # Gibt die Skript-Datei eines Aufrufs (erstes Argument mit Endung .sh oder .py) relativ zum Projekt aus
 script_file() {
     local arg
@@ -67,14 +70,56 @@ script_file() {
         fi
     done
 }
+
+# Zusammenfassung am Ende: eine Zeile je Schritt (Nummer|Bezeichnung|Dauer in s oder -|letzte Dauer oder -|Status)
+SUMMARY=()
+summary_add() {  # Nummer, Bezeichnung, Dauer, Status (ok, übersprungen, FEHLER)
+    SUMMARY+=("$1|$2|$3|${_SL_LAST[$1]:--}|$4")
+}
+print_summary() {
+    local line no label secs last state sum=0 ran=0 skipped=0 failed=0 pct cmp
+    echo ""
+    echo "=== Zusammenfassung"
+    printf '%-4s %-28s %9s %9s %7s  %s\n' "Nr." "Schritt" "Dauer" "zuletzt" "Anteil" "Status"
+    for line in "${SUMMARY[@]}"; do
+        IFS='|' read -r no label secs last state <<<"$line"
+        [[ "$secs" =~ ^[0-9]+$ ]] && sum=$((sum + secs))
+    done
+    for line in "${SUMMARY[@]}"; do
+        IFS='|' read -r no label secs last state <<<"$line"
+        if [[ "$secs" =~ ^[0-9]+$ ]]; then
+            pct=$(( sum > 0 ? 100 * secs / sum : 0 ))
+            secs=$(status_fmt "$secs"); pct="$pct %"
+        else
+            secs="-"; pct="-"
+        fi
+        [[ "$last" =~ ^[0-9]+$ ]] && last=$(status_fmt "$last")
+        case "$state" in
+            ok) ran=$((ran + 1)); state="✓" ;;
+            FEHLER) failed=$((failed + 1)); state="❌ fehlgeschlagen" ;;
+            *) skipped=$((skipped + 1)); state="⏭ $state" ;;
+        esac
+        printf '%-4s %-28s %9s %9s %7s  %s\n' "$no." "$label" "$secs" "$last" "$pct" "$state"
+    done
+    echo "Gesamt: $(status_fmt "$(status_elapsed)") Laufzeit, davon $(status_fmt "$sum") in Schritten" \
+         "($ran ausgeführt, $skipped übersprungen, $failed fehlgeschlagen von $STEPS_TOTAL)"
+}
+
 step() {
-    local no=$1 label="$1. $2"
+    local no=$1 name=$2 label="$1. $2" rc=0
     shift 2
     echo ""
     echo "=== $label"
     script_file "$@"
     status_step_begin "$no" "$label"
-    "$@"
+    "$@" || rc=$?
+    if (( rc != 0 )); then
+        summary_add "$no" "$name" "$(status_step_elapsed)" FEHLER
+        status_cleanup
+        print_summary >&2
+        exit "$rc"
+    fi
+    summary_add "$no" "$name" "$(status_step_elapsed)" ok
     status_step_end
     echo "✓ $label ($(status_fmt "$STATUS_STEP_SECS"))"
 }
@@ -83,6 +128,7 @@ if [[ "$DOWNLOAD" == true ]]; then
     step 1 "TILDA-Daten laden" ../data/download_tilda.sh "${DOWNLOAD_ARGS[@]}" processing
 else
     echo "=== 1. TILDA-Daten laden: übersprungen (--ohne-download)"
+    summary_add 1 "TILDA-Daten laden" - "übersprungen (--ohne-download)"
 fi
 [[ -f data-raw-tilda/tilda_export.json ]] && echo "Datenstände: $(cat data-raw-tilda/tilda_export.json)"
 
@@ -108,6 +154,7 @@ translation_up_to_date() {
 if [[ "$FORCE_TRANSLATE" == false ]] && translation_up_to_date; then
     echo ""
     echo "=== 2. TILDA-Routing vorbereiten: übersprungen, Ausgaben in output/TILDA-routing-ren/ sind aktuell (--neu-uebersetzen erzwingt)"
+    summary_add 2 "TILDA-Routing vorbereiten" - "übersprungen (Ausgaben aktuell)"
 else
     # Die vielen Zeilen dieses Schritts (Übersetzung, Fortschritt, Warnungen) gehen nur in die Log-Datei
     mkdir -p output/logs
@@ -118,12 +165,15 @@ else
     echo "📝 Log-Datei: processing/$PREPARE_LOG"
     status_step_begin 2 "2. TILDA-Routing vorbereiten"
     if "$PYTHON" scripts/prepare_tilda_routing.py --netz ren > "$PREPARE_LOG" 2>&1; then
+        summary_add 2 "TILDA-Routing vorbereiten" "$(status_step_elapsed)" ok
         status_step_end
         echo "✓ 2. TILDA-Routing vorbereiten ($(status_fmt "$STATUS_STEP_SECS"))"
     else
+        summary_add 2 "TILDA-Routing vorbereiten" "$(status_step_elapsed)" FEHLER
         status_cleanup
         echo "❌ 2. TILDA-Routing vorbereiten fehlgeschlagen, letzte Zeilen aus $PREPARE_LOG:" >&2
         tail -n 30 "$PREPARE_LOG" >&2
+        print_summary >&2
         exit 1
     fi
 fi
@@ -136,13 +186,17 @@ echo "=== 6. Validierung"
 script_file ./run_validation.sh
 status_step_begin 6 "6. Validierung"
 if ./run_validation.sh --netz ren; then
+    summary_add 6 "Validierung" "$(status_step_elapsed)" ok
     status_step_end
     echo "✓ 6. Validierung ($(status_fmt "$STATUS_STEP_SECS"))"
 else
+    summary_add 6 "Validierung" "$(status_step_elapsed)" FEHLER
     status_cleanup
     echo "❌ Validierung mit Fehlern (Ausgaben liegen trotzdem vor, Details oben)" >&2
+    print_summary >&2
     exit 1
 fi
 
+print_summary
 echo ""
 echo "Fertig in $(status_fmt "$(status_elapsed)"). Kopie nach tilda-static-data von Hand: ./3_publish_ergebnisse_tilda.sh"
