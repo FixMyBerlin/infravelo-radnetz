@@ -196,12 +196,21 @@ class RadverkehrsnetzTest(NetzattributTests, unittest.TestCase):
     ATTR, KURZ, LANG = "radverkehrsnetz", "Radvorrangnetz", "Radergänzungsnetz"
 
 
-class HauptverkehrsstrasseTest(NetzattributTests, unittest.TestCase):
-    ATTR, KURZ, LANG = "hauptverkehrsstrasse", "ja", "nein"
+class RoutenFernradwegTest(NetzattributTests, unittest.TestCase):
+    # LANG ist eine Kombination mehrerer Routen: als ganzer Text gewertet, nicht in Einzelrouten zerlegt
+    ATTR, KURZ, LANG = "routen_fernradweg", "Kein Radfernweg vorhanden", "Berlin-Dresden; Spreeradweg"
 
     def test_reihenfolge_nach_radverkehrsnetz(self):
         for order in (agg.AGGREGATED_COLUMN_ORDER, agg.TILDA_COLUMN_ORDER):
-            self.assertEqual(order.index("hauptverkehrsstrasse"), order.index("radverkehrsnetz_anteile") + 1)
+            self.assertEqual(order.index("routen_fernradweg"), order.index("radverkehrsnetz_anteile") + 1)
+
+
+class HauptverkehrsstrasseTest(NetzattributTests, unittest.TestCase):
+    ATTR, KURZ, LANG = "hauptverkehrsstrasse", "ja", "nein"
+
+    def test_reihenfolge_nach_routen_fernradweg(self):
+        for order in (agg.AGGREGATED_COLUMN_ORDER, agg.TILDA_COLUMN_ORDER):
+            self.assertEqual(order.index("hauptverkehrsstrasse"), order.index("routen_fernradweg_anteile") + 1)
 
 
 class DatenstandardTest(unittest.TestCase):

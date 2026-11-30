@@ -13,10 +13,11 @@ INPUT:
 - output/rvn/Berlin Detailnetz_mit_virtuellen-knotenpunkten.fgb (gesplittet an virtuellen Knotenpunkten)
 - --netz ren: Spalte verkehrsrichtung des Eingangsnetzes (ren_netz.gpkg und ren_netz_korrigiert.gpkg, aus der
   App Netzanpassungen): überschreibt die verkehrsrichtung des Detailnetzes
-- Netzattribute des Zielnetzes (helpers/netzattribut.py: radverkehrsnetz, hauptverkehrsstrasse): gehen je Kante
-  auf die Detailnetz-Kanten über, vom selben Netzstück wie die element_nr, sonst vom Netzstück mit der größten
-  Überdeckung. Das RVN 2025 hat die Spalten nicht: dort ist jede Kante Radvorrangnetz, hauptverkehrsstrasse
-  bleibt leer (Netzattribut.ohne_spalte).
+- Netzattribute des Zielnetzes (helpers/netzattribut.py: radverkehrsnetz, routen_fernradweg, hauptverkehrsstrasse):
+  gehen je Kante auf die Detailnetz-Kanten über, vom selben Netzstück wie die element_nr, sonst vom Netzstück mit
+  der größten Überdeckung. Leere Werte bekommen Netzattribut.leer_wert (routen_fernradweg: „Kein Radfernweg
+  vorhanden“). Das RVN 2025 hat die Spalten nicht: dort ist jede Kante Radvorrangnetz, routen_fernradweg und
+  hauptverkehrsstrasse bleiben leer (Netzattribut.ohne_spalte).
 - --netz rvn: ../netzanpassungen/one_time_import/2025/rvn_korrekturen.csv (Korrekturliste von 2025, im
   Archiv; gilt bis zur Lieferung des RVN)
 
@@ -116,7 +117,7 @@ def prepare_datasets(vorrangnetz, detailnetz):
     # Netzattribute je Kante; dem RVN 2025 fehlen die Spalten (Wert dann Netzattribut.ohne_spalte)
     for attr in netzattribut.alle():
         if attr.name in vorrangnetz.columns:
-            vorrangnetz_prepared[attr.name] = vorrangnetz[attr.name]
+            vorrangnetz_prepared[attr.name] = attr.fuelle_leer(vorrangnetz[attr.name])
         else:
             logger.info(f"Zielnetz ohne Spalte {attr.name}: alle Kanten {attr.ohne_spalte}")
             vorrangnetz_prepared[attr.name] = attr.ohne_spalte

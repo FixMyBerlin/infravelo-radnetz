@@ -18,7 +18,7 @@ SELECT row_number() OVER (ORDER BY r.ogc_fid, d.path) AS id,
        r.ogc_fid AS raw_fid,
        COALESCE(d.path[1], 1) AS part,
        d.geom::geometry(LineString, 25833) AS geom,
-       r.element_nr, r.beginnt_bei_vp, r.endet_bei_vp, r.strassenname, r.verkehrsrichtung, r.edge_source, r.radverkehrsnetz, r.hauptverkehrsstrasse
+       r.element_nr, r.beginnt_bei_vp, r.endet_bei_vp, r.strassenname, r.verkehrsrichtung, r.edge_source, r.radverkehrsnetz, r.routen_fernradweg, r.hauptverkehrsstrasse
 FROM matching_staging.reference_raw r
 CROSS JOIN LATERAL ST_Dump(r.geom) d
 WHERE r.element_nr IS NOT NULL
@@ -54,7 +54,7 @@ SELECT p.id,
        ST_Length(p.geom) AS reverse_cost,
        matching.normalize_match_key(p.strassenname) AS match_key,
        p.geom,
-       p.element_nr, p.part, p.beginnt_bei_vp, p.endet_bei_vp, p.strassenname, p.verkehrsrichtung, p.edge_source, p.radverkehrsnetz, p.hauptverkehrsstrasse
+       p.element_nr, p.part, p.beginnt_bei_vp, p.endet_bei_vp, p.strassenname, p.verkehrsrichtung, p.edge_source, p.radverkehrsnetz, p.routen_fernradweg, p.hauptverkehrsstrasse
 FROM ref_parts p
 JOIN ref_clustered cs ON cs.edge_id = p.id AND cs.side = 'source'
 JOIN ref_clustered ct ON ct.edge_id = p.id AND ct.side = 'target'
