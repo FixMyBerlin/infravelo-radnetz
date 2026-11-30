@@ -121,7 +121,7 @@ PROPOSALS_PATH = OUTPUT_DIR / "virtuelle_knoten_vorschlaege.gpkg"
 PROPOSALS_LAYER = "virtuelle_knoten_vorschlaege"
 MISSING_REPORT_PATH = OUTPUT_DIR / "element_nr_nicht_im_detailnetz.csv"
 # Ergebnis 2025 (Datensatz C): lebt nur in tilda-static-data, das als Schwesterordner
-# ausgecheckt sein muss. processing/copy_to_tilda_static.sh schreibt es dorthin.
+# ausgecheckt sein muss. processing/3_publish_ergebnisse_tilda.sh schreibt es dorthin.
 TILDA_STATIC_DATA_DIR = ROOT.parent / "tilda-static-data"
 RESULT_2025_PATH = (TILDA_STATIC_DATA_DIR / "geojson" / "region-infravelo"
                     / "infravelo-datensatz-c-fortlaufend" / "aggregated_rvn_final.geojson.gz")

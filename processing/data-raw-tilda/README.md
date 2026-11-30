@@ -21,4 +21,4 @@ Der Export muss `smoothness`, `smoothness_source`, `surface`, `maxspeed`, `maxsp
 
 ## Weiterverarbeitung
 
-`processing/run_all.sh` lädt die Daten und führt die ganze Prozessierung aus (siehe [processing/README.md](../README.md)).
+`processing/2_process_tilda.sh` lädt die Daten und führt die ganze Prozessierung aus (siehe [processing/README.md](../README.md)).

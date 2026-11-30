@@ -33,16 +33,16 @@ pip install -r requirements.txt
 
 ## Verarbeitungskette
 
-Voraussetzung ist ein Lauf von `../run_pipeline.sh` (REN+-Netz und virtuelle Knoten). Danach in einem Aufruf, mit den neusten TILDA-Daten. TILDA rechnet einmal pro Nacht neu, deshalb lädt `run_all.sh` höchstens einmal am Tag:
+Voraussetzung ist ein Lauf von `../1_build_ren_netz.sh` (REN+-Netz und virtuelle Knoten). Danach in einem Aufruf, mit den neusten TILDA-Daten. TILDA rechnet einmal pro Nacht neu, deshalb lädt `2_process_tilda.sh` höchstens einmal am Tag:
 
 ```sh
-processing/run_all.sh                   # aus dem Projekt-Root, oder ./run_all.sh in processing/
-processing/run_all.sh --ohne-download   # mit den vorhandenen Dateien in data-raw-tilda/
-processing/run_all.sh --neu-laden       # TILDA-Daten auch laden, wenn heute schon geladen
-processing/run_all.sh --neu-uebersetzen # Schritt 2 auch, wenn seine Ausgaben neuer sind als TILDA-Dateien und Code
+processing/2_process_tilda.sh                   # aus dem Projekt-Root, oder ./2_process_tilda.sh in processing/
+processing/2_process_tilda.sh --ohne-download   # mit den vorhandenen Dateien in data-raw-tilda/
+processing/2_process_tilda.sh --neu-laden       # TILDA-Daten auch laden, wenn heute schon geladen
+processing/2_process_tilda.sh --neu-uebersetzen # Schritt 2 auch, wenn seine Ausgaben neuer sind als TILDA-Dateien und Code
 ```
 
-`run_all.sh` führt diese Schritte aus (einzeln aufrufbar, aus `processing/`):
+`2_process_tilda.sh` führt diese Schritte aus (einzeln aufrufbar, aus `processing/`):
 
 ```sh
 ../data/download_tilda.sh processing                          # 1. TILDA-Exporte laden (data-raw-tilda/, data/TILDA Routing Berlin.gpkg)
@@ -53,9 +53,9 @@ processing/run_all.sh --neu-uebersetzen # Schritt 2 auch, wenn seine Ausgaben ne
 ./run_validation.sh --netz ren                                # 6. Validierung
 ```
 
-Von Hand danach: `./copy_to_tilda_static.sh --ratings <export>.geojson` bringt Datensatz B und C (Kategorie „Ergebnisse REN+ 2026“) und die Knotenpunkte in `../../tilda-static-data/geojson/region-infravelo` auf den neuesten Stand und baut danach die CSV für TILDA in `../tilda-pseudo-tags`. Es committet nichts; beide Repos danach prüfen und einchecken. Details unter [Ergebnisse 2026 in TILDA](#ergebnisse-2026-in-tilda).
+Von Hand danach: `./3_publish_ergebnisse_tilda.sh --ratings <export>.geojson` bringt Datensatz B und C (Kategorie „Ergebnisse REN+ 2026“) und die Knotenpunkte in `../../tilda-static-data/geojson/region-infravelo` auf den neuesten Stand und baut danach die CSV für TILDA in `../tilda-pseudo-tags`. Es committet nichts; beide Repos danach prüfen und einchecken. Details unter [Ergebnisse 2026 in TILDA](#ergebnisse-2026-in-tilda).
 
-`execute_processing.sh` und `run_validation.sh` akzeptieren `--clip neukoelln|norden|sueden`. `execute_processing.sh` außerdem `--start-step 1-4` und `--clean-cache` (über `run_all.sh --clean-cache` durchgereicht).
+`execute_processing.sh` und `run_validation.sh` akzeptieren `--clip neukoelln|norden|sueden`. `execute_processing.sh` außerdem `--start-step 1-4` und `--clean-cache` (über `2_process_tilda.sh --clean-cache` durchgereicht).
 
 ### Zielnetz (`--netz`)
 
@@ -65,7 +65,7 @@ Korrekturen aus der App Netzanpassungen (`netzanpassungen/apply_app_result.py`) 
 
 Die Befehle fürs REN+ stehen oben unter [Verarbeitungskette](#verarbeitungskette).
 
-Das Radvorrangnetz 2025 wird nicht mehr aktualisiert. `copy_to_tilda_static.sh` kopiert nur noch das REN+ (das RVN 2026 entsteht in tilda-static-data per Filter daraus) und lehnt `--netz rvn` ab: `infravelo-datensatz-{a,b,c}-fortlaufend` in tilda-static-data ist das Ergebnis 2025, aus dem `ren-network/merge_networks.py` `bearbeitet_2025` berechnet. Wenn überhaupt, werden diese Daten von Hand in tilda-static-data ersetzt.
+Das Radvorrangnetz 2025 wird nicht mehr aktualisiert. `3_publish_ergebnisse_tilda.sh` kopiert nur noch das REN+ (das RVN 2026 entsteht in tilda-static-data per Filter daraus) und lehnt `--netz rvn` ab: `infravelo-datensatz-{a,b,c}-fortlaufend` in tilda-static-data ist das Ergebnis 2025, aus dem `ren-network/merge_networks.py` `bearbeitet_2025` berechnet. Wenn überhaupt, werden diese Daten von Hand in tilda-static-data ersetzt.
 
 | | `rvn` | `ren` |
 |---|---|---|
@@ -75,7 +75,7 @@ Das Radvorrangnetz 2025 wird nicht mehr aktualisiert. `copy_to_tilda_static.sh` 
 | Matching | `output/map-matching/` | `output/map-matching-ren/` |
 | Folgeschritte | `output/snapping_*.fgb`, `output/aggregated_rvn_final.gpkg` | dieselben Namen mit `_ren`, z. B. `output/aggregated_rvn_final_ren.gpkg` |
 | GeoJSON (`convert_to_geojson.py`) | `output/{matched_tilda_ways,snapping_converted_bikelanes,aggregated_rvn_final}.geojson.gz` | dieselben Namen mit `_ren`; B und C mit Spalte `radverkehrsnetz` für den Pseudo-Tag |
-| TILDA (`copy_to_tilda_static.sh`) | `infravelo-datensatz-{a,b,c}-fortlaufend` (Ergebnis 2025, nicht mehr kopiert) | B und C: `infravelo-ren-datensatz-{b,c}-fortlaufend`, gefiltert `infravelo-rvn-2026-datensatz-{b,c}-fortlaufend` |
+| TILDA (`3_publish_ergebnisse_tilda.sh`) | `infravelo-datensatz-{a,b,c}-fortlaufend` (Ergebnis 2025, nicht mehr kopiert) | B und C: `infravelo-ren-datensatz-{b,c}-fortlaufend`, gefiltert `infravelo-rvn-2026-datensatz-{b,c}-fortlaufend` |
 
 Die Pfade je Netz stehen in `helpers/netz.py` und in `map-matching/config/default.toml` (`[netze.*]`). Beim REN+ wird dessen `element_nr` übernommen. Nur Teilkanten an virtuellen Knotenpunkten bekommen eine neu berechnete Nummer, wie beim Radvorrangnetz.
 
@@ -92,14 +92,14 @@ Datensatz B und C kommen in TILDA in die Kategorie „Ergebnisse REN+ 2026“ (`
 | `infravelo-ren-knotenpunkte-bewerten` | Symlink auf `../knotenpunkte/output/knotenpunkte_bewerten.geojson` (Kategorie Kartierung) |
 
 ```bash
-processing/copy_to_tilda_static.sh --ratings <export>.geojson                   # alles, Datenstand = heute
-processing/copy_to_tilda_static.sh --ratings <export>.geojson --use-tilda-date  # Datenstand B und C = neuester TILDA-Export
-processing/copy_to_tilda_static.sh --ohne-knoten                                # nur B und C
-processing/copy_to_tilda_static.sh --nur-knoten --ratings <export>.geojson      # nur die Knotenpunkte
-processing/copy_to_tilda_static.sh --ohne-csv                                   # Pseudo-Tag-CSV nicht neu bauen
+processing/3_publish_ergebnisse_tilda.sh --ratings <export>.geojson                   # alles, Datenstand = heute
+processing/3_publish_ergebnisse_tilda.sh --ratings <export>.geojson --use-tilda-date  # Datenstand B und C = neuester TILDA-Export
+processing/3_publish_ergebnisse_tilda.sh --ohne-knoten                                # nur B und C
+processing/3_publish_ergebnisse_tilda.sh --nur-knoten --ratings <export>.geojson      # nur die Knotenpunkte
+processing/3_publish_ergebnisse_tilda.sh --ohne-csv                                   # Pseudo-Tag-CSV nicht neu bauen
 ```
 
-Die Knotenpunkte macht das Skript zuerst: `../knotenpunkte/build_knotenpunkte.py` (Netz und virtuelle Knoten aus dem letzten `../run_pipeline.sh`), dann `../knotenpunkte/merge_bewertungen.py` mit dem GeoJSON-Export der Knotenpunkt-App (`--ratings`). Die beiden Knotenpunkt-Ordner in tilda-static-data sind Symlinks auf `knotenpunkte/output/` und zeigen danach den neuen Stand; das Skript prüft die Symlinks vorher und setzt `dataUpdatedNote` in ihren `meta.ts` auf heute. Achtung: `build_knotenpunkte.py` überschreibt auch `knotenpunkte_bewerten.geojson`, die Eingabe der Knotenpunkt-App und von infravelo-ml-knotenpunkte.
+Die Knotenpunkte macht das Skript zuerst: `../knotenpunkte/build_knotenpunkte.py` (Netz und virtuelle Knoten aus dem letzten `../1_build_ren_netz.sh`), dann `../knotenpunkte/merge_bewertungen.py` mit dem GeoJSON-Export der Knotenpunkt-App (`--ratings`). Die beiden Knotenpunkt-Ordner in tilda-static-data sind Symlinks auf `knotenpunkte/output/` und zeigen danach den neuen Stand; das Skript prüft die Symlinks vorher und setzt `dataUpdatedNote` in ihren `meta.ts` auf heute. Achtung: `build_knotenpunkte.py` überschreibt auch `knotenpunkte_bewerten.geojson`, die Eingabe der Knotenpunkt-App und von infravelo-ml-knotenpunkte.
 
 Das Skript bricht ab, wenn `output/snapping_converted_bikelanes_ren.fgb` oder `output/aggregated_rvn_final_ren.gpkg` neuer ist als die GeoJSON (dann fehlt `scripts/convert_to_geojson.py --netz ren`). `--use-tilda-date` nimmt das Datum des zuletzt geladenen Exports; stammt das Ergebnis aus einem älteren Lauf, das Datum in `buildMeta.ts` von Hand korrigieren. Hochladen in `tilda-geo/app`, erst nur das RVN: `bun run static-datasets-update -- --env=staging --folder-filter=infravelo-rvn-2026-datensatz`, später das REN+ mit `--folder-filter=infravelo-ren-datensatz`, die Knotenpunkte mit `--folder-filter=infravelo-ren-knotenpunkte`.
 

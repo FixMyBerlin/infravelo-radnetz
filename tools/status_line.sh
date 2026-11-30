@@ -8,7 +8,7 @@
 # CI) or with STATUS_LINE=0 everything here does nothing. Runs with the bash 3.2 of macOS.
 #
 #   source "$REPO_DIR/tools/status_line.sh"
-#   status_init run_all 6          # name for the stored durations, number of steps; sets the EXIT trap
+#   status_init 2_process_tilda 6          # name for the stored durations, number of steps; sets the EXIT trap
 #   status_step_begin 3 "Zielnetz vorbereiten"
 #   ...                            # the step itself, in the foreground (Ctrl+C reaches it as before)
 #   status_step_end                # stops the spinner, stores the duration in STATUS_STEP_SECS and the file

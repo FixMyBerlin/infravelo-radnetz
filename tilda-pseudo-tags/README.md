@@ -11,7 +11,7 @@ https://raw.githubusercontent.com/FixMyBerlin/infravelo-radnetz/main/tilda-pseud
 .venv/bin/python tilda-pseudo-tags/build_csv.py --input processing/output/aggregated_rvn_final.geojson.gz   # neues Ergebnis
 ```
 
-`processing/copy_to_tilda_static.sh` ruft das am Ende mit dem neuen Ergebnis auf. Danach die geänderte CSV committen und pushen.
+`processing/3_publish_ergebnisse_tilda.sh` ruft das am Ende mit dem neuen Ergebnis auf. Danach die geänderte CSV committen und pushen.
 
 ## Format
 

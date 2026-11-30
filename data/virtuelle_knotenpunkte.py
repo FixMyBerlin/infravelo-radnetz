@@ -64,7 +64,7 @@ TEXT_COLUMNS = ["status", "angelegt_am", "geloescht_am", "grund", "id_rvn_2025",
 
 MISSING_OUTPUT_MESSAGE = (
     f"Virtual nodes missing: {OUTPUT_PATH} does not exist. Run step 3 first "
-    "(netzanpassungen/apply_app_result.py, or ./run_pipeline.sh); it writes the 53 nodes of 2025 together "
+    "(netzanpassungen/apply_app_result.py, or ./1_build_ren_netz.sh); it writes the 53 nodes of 2025 together "
     "with the nodes of the Netzanpassungen app.")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")

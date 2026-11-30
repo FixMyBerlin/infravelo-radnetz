@@ -7,7 +7,7 @@ set -euo pipefail
 #   3. committet und pusht tilda-static-data,
 #   4. lädt die drei Datensätze nach TILDA hoch.
 #
-# Verwendung: bearbeitungsstand/update.sh [--env production|staging]
+# Verwendung: bearbeitungsstand/4_publish_bearbeitungsstand.sh [--env production|staging]
 #   --env  Ziel in TILDA (Standard: production)
 #
 # Erwartet tilda-static-data und tilda-geo als Geschwister-Ordner dieses Repos

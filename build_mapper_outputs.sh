@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-# Outputs for TILDA and the Mapper, built on the result of ./run_pipeline.sh (docs/network-pipeline.md).
-# Runs only by hand, on request: run_pipeline.sh never calls it.
+# Outputs for TILDA and the Mapper, built on the result of ./1_build_ren_netz.sh (docs/network-pipeline.md).
+# Runs only by hand, on request: 1_build_ren_netz.sh never calls it.
 #   1. ren-network/create_mask.py                                  mask of the network
 #   2. mapping-zuteilung/update_assignment.py                     Zuteilung: areas and edges per Mapper
 #   3. befahrungsbedarf/build.py                                   Befahrungsbedarf
@@ -10,13 +10,13 @@ set -euo pipefail
 # Stops at the first error.
 #
 # Usage (repo root):
-#   ./run_mapper_outputs.sh
+#   ./build_mapper_outputs.sh
 #
 # Needs the output of step 3 (ren-network/output/ren_netz.gpkg, ren_netz_kartierung.gpkg) and the inputs
 # of the single scripts: befahrungsbedarf/data/ (data/download_tilda.sh befahrungsbedarf) and
 # maproulette-centerline-tracks/data/ (symlinks, see the READMEs).
 # Writes only into this repo. Nothing goes to tilda-static-data or TILDA; that stays a separate step
-# (bearbeitungsstand/update.sh, processing/copy_to_tilda_static.sh).
+# (bearbeitungsstand/4_publish_bearbeitungsstand.sh, processing/3_publish_ergebnisse_tilda.sh).
 
 REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 PYTHON="${PYTHON:-$REPO_DIR/.venv/bin/python}"
@@ -42,7 +42,7 @@ cd "$REPO_DIR"
 
 for input in ren-network/output/ren_netz.gpkg ren-network/output/ren_netz_kartierung.gpkg; do
     if [[ ! -f "$input" ]]; then
-        echo "Missing $input: run ./run_pipeline.sh first." >&2
+        echo "Missing $input: run ./1_build_ren_netz.sh first." >&2
         exit 1
     fi
 done

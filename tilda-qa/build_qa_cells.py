@@ -41,7 +41,7 @@ SIMPLIFY_TOLERANCE_M = 1.0
 
 
 def tilda_static_data_dir():
-    # Like bearbeitungsstand/update.sh: sibling folder, otherwise set by environment variable.
+    # Like bearbeitungsstand/4_publish_bearbeitungsstand.sh: sibling folder, otherwise set by environment variable.
     return Path(os.environ.get("TILDA_STATIC_DATA_DIR", ROOT.parent / "tilda-static-data"))
 
 

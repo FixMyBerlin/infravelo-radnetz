@@ -30,8 +30,8 @@ Jeder Abruf wird mit Zeitpunkt in `cache/<aufgabe>.json` abgelegt (nicht version
 Ein Befehl macht alles:
 
 ```bash
-bearbeitungsstand/update.sh              # Ziel: production
-bearbeitungsstand/update.sh --env staging
+bearbeitungsstand/4_publish_bearbeitungsstand.sh              # Ziel: production
+bearbeitungsstand/4_publish_bearbeitungsstand.sh --env staging
 ```
 
 Er ruft beide Skripte auf (beide lesen die key-value-db), trägt den Zeitpunkt des Abrufs in `description` und `dataUpdatedNote` der drei Datensätze in `tilda-static-data` ein (`infravelo-ren-netz-zuteilung-netz`, `infravelo-ren-netz-zuteilung-gebiete`, `infravelo-ren-kartierung-tracks`), committet und pusht `tilda-static-data` und lädt die drei Datensätze nach TILDA hoch. Erledigte Linien sind dort grün unterlegt.

@@ -29,7 +29,7 @@
 #   --clean-cache       Vollständige Bereinigung aller Cache-Dateien vor der Verarbeitung
 # 
 # Voraussetzung: Python venv ist bereits erstellt und requirements.txt wurde installiert
-#               TILDA-Routing ist vorbereitet (scripts/prepare_tilda_routing.py --netz ren, siehe run_all.sh)
+#               TILDA-Routing ist vorbereitet (scripts/prepare_tilda_routing.py --netz ren, siehe 2_process_tilda.sh)
 
 set -e  # Script bei Fehlern beenden
 

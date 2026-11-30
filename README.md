@@ -23,12 +23,12 @@ Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 
 ## REN+-Netz in einem Befehl
 
-`run_pipeline.sh` baut das REN+-Netz von den Netzquellen bis Schritt 3 und bricht beim ersten Fehler ab (Gesamtbild: [`docs/network-pipeline.md`](./docs/network-pipeline.md)):
+`1_build_ren_netz.sh` baut das REN+-Netz von den Netzquellen bis Schritt 3 und bricht beim ersten Fehler ab (Gesamtbild: [`docs/network-pipeline.md`](./docs/network-pipeline.md)):
 
 ```sh
-./run_pipeline.sh                       # Einträge der App Netzanpassungen aus der KV-Datenbank, Gebiet berlin
-./run_pipeline.sh --export <datei>.json # statt der KV-Datenbank der App-Export „Alle Einträge“
-./run_pipeline.sh --gebiet <gebiet>     # anderes Gebiet der App
+./1_build_ren_netz.sh                       # Einträge der App Netzanpassungen aus der KV-Datenbank, Gebiet berlin
+./1_build_ren_netz.sh --export <datei>.json # statt der KV-Datenbank der App-Export „Alle Einträge“
+./1_build_ren_netz.sh --gebiet <gebiet>     # anderes Gebiet der App
 ```
 
 | Schritt | Skript | Ergebnis |
@@ -43,10 +43,10 @@ Voraussetzungen: `.env` mit `INPUTS_DRIVE_FOLDER_URL` (Eingangsdaten) und `VITE_
 
 ### Ausgaben für TILDA und die Mapper: nur von Hand
 
-Maske, Zuteilung (Gebiete und Kanten je Mapper), Befahrungsbedarf und MapRoulette-Aufgaben baut `run_pipeline.sh` nicht. Sie laufen nur auf Anweisung, mit einem eigenen Skript auf dem Ergebnis von Schritt 3:
+Maske, Zuteilung (Gebiete und Kanten je Mapper), Befahrungsbedarf und MapRoulette-Aufgaben baut `1_build_ren_netz.sh` nicht. Sie laufen nur auf Anweisung, mit einem eigenen Skript auf dem Ergebnis von Schritt 3:
 
 ```sh
-./run_mapper_outputs.sh
+./build_mapper_outputs.sh
 ```
 
 | Skript | Ergebnis |
@@ -56,7 +56,7 @@ Maske, Zuteilung (Gebiete und Kanten je Mapper), Befahrungsbedarf und MapRoulett
 | `befahrungsbedarf/build.py` | Befahrungsbedarf |
 | `maproulette-centerline-tracks/extract_centerline_tracks.py` | MapRoulette-Aufgaben |
 
-Voraussetzungen: ein Lauf von `run_pipeline.sh`, die eigenen Eingangsdaten der Skripte (`data/download_tilda.sh befahrungsbedarf`, Symlinks in `maproulette-centerline-tracks/data/`). Ändert die Zuteilung `mapping-zuteilung/assignment.csv`, die Datei committen. Das Skript schreibt nur in dieses Repo. Das Hochladen nach tilda-static-data und TILDA bleibt ein eigener Schritt von Hand (`bearbeitungsstand/update.sh`, `processing/copy_to_tilda_static.sh`).
+Voraussetzungen: ein Lauf von `1_build_ren_netz.sh`, die eigenen Eingangsdaten der Skripte (`data/download_tilda.sh befahrungsbedarf`, Symlinks in `maproulette-centerline-tracks/data/`). Ändert die Zuteilung `mapping-zuteilung/assignment.csv`, die Datei committen. Das Skript schreibt nur in dieses Repo. Das Hochladen nach tilda-static-data und TILDA bleibt ein eigener Schritt von Hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
 
 ## Setup
 
@@ -73,8 +73,8 @@ Für das Map-Matching wird zusätzlich Rust (`cargo`) benötigt.
 ## Schnellstart
 
 ```sh
-# Komplette Verarbeitung mit den neusten TILDA-Daten, nach run_pipeline.sh (Details in processing/README.md)
-processing/run_all.sh
+# Komplette Verarbeitung mit den neusten TILDA-Daten, nach 1_build_ren_netz.sh (Details in processing/README.md)
+processing/2_process_tilda.sh
 
 # Nur die TILDA-Exporte laden (processing: Region infravelo, befahrungsbedarf: eigene Daten)
 data/download_tilda.sh processing
@@ -89,7 +89,7 @@ python netzanpassungen/match_cycle_routes.py
 python netzanpassungen/write_app_input.py   # Datei für die App Netzanpassungen hochladen
 
 # Bearbeitungsstand der Mapper nach TILDA (Zuteilung und Mittellinien-Radwege, Upload nach production)
-bearbeitungsstand/update.sh
+bearbeitungsstand/4_publish_bearbeitungsstand.sh
 
 # Export der App Netzanpassungen einlesen: ren_netz.gpkg (Kunde), ren_netz_korrigiert.gpkg (Matching, Mapping) und die virtuellen Knoten (netzanpassungen/output/virtuelle_knoten.gpkg); vor processing/ und knotenpunkte/
 python netzanpassungen/apply_app_result.py <export-alle-eintraege>.json   # oder --ohne-export

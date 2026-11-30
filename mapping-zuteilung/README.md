@@ -7,7 +7,7 @@ Teilt das Kartierungsnetz auf die Mapping-Accounts auf: Pro Bezirk bekommt jeder
 | Phase | Skript | Wann |
 |---|---|---|
 | Ersterfassung | `assign_accounts.py` | einmalig; bricht ab, solange `assignment.csv` existiert |
-| **Update** | `update_assignment.py` | nur von Hand, auf Anweisung: nach einem neuen Netz (`./run_mapper_outputs.sh`) und um den Bearbeitungsstand zu übertragen (`bearbeitungsstand/update.sh`) |
+| **Update** | `update_assignment.py` | nur von Hand, auf Anweisung: nach einem neuen Netz (`./build_mapper_outputs.sh`) und um den Bearbeitungsstand zu übertragen (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`) |
 
 Gemeinsam genutzt: `assignment_output.py` (Tabellen der Zuteilung, Bearbeitungsstand, Statistik, Editor-Links, Ausgabe).
 
@@ -25,7 +25,7 @@ Gemeinsam genutzt: `assignment_output.py` (Tabellen der Zuteilung, Bearbeitungss
 
 Die `lfd_nr` der Zuteilung ist damit eine eigene Nummer. Sie ist anfangs gleich der `lfd_nr` des REN+-Netzes vom 2026-10-26, weicht aber ab, sobald `ren-network/merge_networks.py` das Netz neu nummeriert (dort ist `lfd_nr` nur eine laufende Nummer nach `element_nr`).
 
-Für den Stand in TILDA nicht einzeln aufrufen, sondern `bearbeitungsstand/update.sh` (siehe [`bearbeitungsstand/`](../bearbeitungsstand/README.md)).
+Für den Stand in TILDA nicht einzeln aufrufen, sondern `bearbeitungsstand/4_publish_bearbeitungsstand.sh` (siehe [`bearbeitungsstand/`](../bearbeitungsstand/README.md)).
 
 ## Zuteilung (eingecheckt)
 

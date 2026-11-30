@@ -9,18 +9,18 @@ set -euo pipefail
 #                                            ren_netz.gpkg, ren_netz_korrigiert.gpkg (with Kartierung),
 #                                            netzanpassungen/output/virtuelle_knoten.gpkg
 # The outputs for TILDA and the Mapper (mask, Zuteilung, Befahrungsbedarf, MapRoulette tracks) are not part
-# of it: they run only by hand with ./run_mapper_outputs.sh, after this script.
+# of it: they run only by hand with ./build_mapper_outputs.sh, after this script.
 # Stops at the first error. In a terminal the bottom line shows the running step with a spinner, its time and
 # the estimated remaining time (tools/status_line.sh); that line never ends up in a log (> file, | tee).
 #
 # Usage (repo root):
-#   ./run_pipeline.sh                       # steps 1 to 3, app entries of area berlin from the KV database
-#   ./run_pipeline.sh --gebiet neukoelln    # another area of the app
-#   ./run_pipeline.sh --export <file>.json  # app export „Alle Einträge“ instead of the KV database
+#   ./1_build_ren_netz.sh                       # steps 1 to 3, app entries of area berlin from the KV database
+#   ./1_build_ren_netz.sh --gebiet neukoelln    # another area of the app
+#   ./1_build_ren_netz.sh --export <file>.json  # app export „Alle Einträge“ instead of the KV database
 #
 # Needs .env with INPUTS_DRIVE_FOLDER_URL (input data) and VITE_KV_BASE_URL, VITE_KV_PROJECT,
 # VITE_KV_API_KEY (app entries), see .env.example. Uploading to TILDA stays a separate step
-# (bearbeitungsstand/update.sh, processing/copy_to_tilda_static.sh).
+# (bearbeitungsstand/4_publish_bearbeitungsstand.sh, processing/3_publish_ergebnisse_tilda.sh).
 
 REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 PYTHON="${PYTHON:-$REPO_DIR/.venv/bin/python}"
@@ -38,7 +38,7 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         --ohne-tilda)
-            # Earlier option; the TILDA outputs are now ./run_mapper_outputs.sh and never part of this script.
+            # Earlier option; the TILDA outputs are now ./build_mapper_outputs.sh and never part of this script.
             shift
             ;;
         -h|--help)
@@ -63,7 +63,7 @@ cd "$REPO_DIR"
 # from the last run. It goes to /dev/tty only, so a log of this script (> file, | tee) stays free of it.
 source "$REPO_DIR/tools/status_line.sh"
 STEP_NO=0
-status_init run_pipeline 5
+status_init 1_build_ren_netz 5
 
 run() {
     local label=$1 rc=0
@@ -93,4 +93,4 @@ fi
 run "Check the virtual nodes" "$PYTHON" data/virtuelle_knotenpunkte.py pruefen
 
 echo ""
-echo "Done in $(status_fmt "$(status_elapsed)"). Outputs for TILDA and the Mapper only by hand: ./run_mapper_outputs.sh"
+echo "Done in $(status_fmt "$(status_elapsed)"). Outputs for TILDA and the Mapper only by hand: ./build_mapper_outputs.sh"

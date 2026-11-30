@@ -26,7 +26,7 @@ A QA view needs two tables in tilda-geo and a QA config:
 
 ## Why here and not in tilda-geo
 
-The networks and the TILDA exports of a delivery live in this repo, so cells and reference are built here too. tilda-geo only loads the result: With `--data-schema`, both scripts write their SQL file directly to `../tilda-geo/data-schema/<table>/` (like `processing/copy_to_tilda_static.sh` writes to tilda-static-data). A symlink would not help, because the folder `data-schema/<table>/` in tilda-geo is not versioned. The source is noted in the `spec.yaml` of the table instead, which is also stored on S3 and shown under `/admin/data-schema`.
+The networks and the TILDA exports of a delivery live in this repo, so cells and reference are built here too. tilda-geo only loads the result: With `--data-schema`, both scripts write their SQL file directly to `../tilda-geo/data-schema/<table>/` (like `processing/3_publish_ergebnisse_tilda.sh` writes to tilda-static-data). A symlink would not help, because the folder `data-schema/<table>/` in tilda-geo is not versioned. The source is noted in the `spec.yaml` of the table instead, which is also stored on S3 and shown under `/admin/data-schema`.
 
 The measuring still uses the code of tilda-geo: `build_qa_reference.py` calls the QA functions (`processing/qa/qa_functions.sql`) in a local tilda-geo database, so the reference and the nightly QA calculate the same way.
 

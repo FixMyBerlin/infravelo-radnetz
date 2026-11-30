@@ -1,5 +1,5 @@
 #!/bin/bash
-# run_all.sh
+# 2_process_tilda.sh
 #
 # Komplette Prozessierung TILDA -> REN+ mit den neusten TILDA-Daten in einem Aufruf:
 #   1. ../data/download_tilda.sh processing        TILDA-Exporte und Routing-Export laden
@@ -14,16 +14,16 @@
 # Schritt 2 entfällt, wenn seine Ausgaben neuer sind als die TILDA-Dateien und der Code der Übersetzung
 # (prepare_tilda_routing.py und die genutzten helpers/), also wenn heute nichts Neues geladen wurde.
 #
-# Voraussetzung: ein Lauf von ../run_pipeline.sh (ren-network/output/ren_netz*.gpkg,
+# Voraussetzung: ein Lauf von ../1_build_ren_netz.sh (ren-network/output/ren_netz*.gpkg,
 # netzanpassungen/output/virtuelle_knoten.gpkg). Das Kopieren nach tilda-static-data
-# (./copy_to_tilda_static.sh, Datensatz B und C) bleibt ein eigener Schritt von Hand.
+# (./3_publish_ergebnisse_tilda.sh, Datensatz B und C) bleibt ein eigener Schritt von Hand.
 #
 # Verwendung (von überall):
-#   processing/run_all.sh                  # mit Download, außer er lief heute schon (TILDA rechnet nachts neu)
-#   processing/run_all.sh --neu-laden      # Download auch, wenn heute schon geladen
-#   processing/run_all.sh --ohne-download  # mit den vorhandenen Dateien in data-raw-tilda/
-#   processing/run_all.sh --neu-uebersetzen  # Schritt 2 auch, wenn seine Ausgaben aktuell sind
-#   processing/run_all.sh --clean-cache    # an execute_processing.sh durchgereicht
+#   processing/2_process_tilda.sh                  # mit Download, außer er lief heute schon (TILDA rechnet nachts neu)
+#   processing/2_process_tilda.sh --neu-laden      # Download auch, wenn heute schon geladen
+#   processing/2_process_tilda.sh --ohne-download  # mit den vorhandenen Dateien in data-raw-tilda/
+#   processing/2_process_tilda.sh --neu-uebersetzen  # Schritt 2 auch, wenn seine Ausgaben aktuell sind
+#   processing/2_process_tilda.sh --clean-cache    # an execute_processing.sh durchgereicht
 
 set -euo pipefail
 
@@ -55,7 +55,7 @@ ROOT="$(cd .. && pwd)"
 # Statuszeile ganz unten im Terminal (tools/status_line.sh): Spinner, Schritt, Zeiten, Restzeit aus dem
 # letzten Lauf. Sie geht nur nach /dev/tty, ein Log dieses Skripts (> datei, | tee) bleibt frei davon.
 source "$ROOT/tools/status_line.sh"
-status_init run_all 6
+status_init 2_process_tilda 6
 # Gibt die Skript-Datei eines Aufrufs (erstes Argument mit Endung .sh oder .py) relativ zum Projekt aus
 script_file() {
     local arg
@@ -128,4 +128,4 @@ else
 fi
 
 echo ""
-echo "Fertig in $(status_fmt "$(status_elapsed)"). Kopie nach tilda-static-data von Hand: ./copy_to_tilda_static.sh"
+echo "Fertig in $(status_fmt "$(status_elapsed)"). Kopie nach tilda-static-data von Hand: ./3_publish_ergebnisse_tilda.sh"

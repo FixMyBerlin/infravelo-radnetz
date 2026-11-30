@@ -1,12 +1,12 @@
 #!/bin/bash
-# copy_to_tilda_static.sh
+# 3_publish_ergebnisse_tilda.sh
 #
 # Bringt die Ergebnisse 2026 des REN+ in einem Aufruf in tilda-static-data (region-infravelo) auf den
 # neuesten Stand: Datensatz B und C (Kategorie „Ergebnisse REN+ 2026“, siehe dort
 # _infravelo-ren-ergebnisse-2026/README.md) und die Knotenpunkte.
 #   1. Knotenpunkte (vor dem Kopieren, weil hier am ehesten etwas schiefgeht):
 #      ../knotenpunkte/build_knotenpunkte.py   Knoten des REN+ mit den virtuellen Knoten der App Netzanpassungen
-#                                              (netzanpassungen/output/virtuelle_knoten.gpkg aus ../run_pipeline.sh)
+#                                              (netzanpassungen/output/virtuelle_knoten.gpkg aus ../1_build_ren_netz.sh)
 #      ../knotenpunkte/merge_bewertungen.py    Bewertungen aus dem Export der Knotenpunkt-App (--ratings)
 #      infravelo-ren-knotenpunkte-ergebnisse/ und infravelo-ren-knotenpunkte-bewerten/ sind Symlinks auf
 #      knotenpunkte/output/knotenpunkte_{abgabe,bewerten}.geojson und zeigen damit sofort den neuen Stand.
@@ -20,19 +20,19 @@
 #   5. CSV für den TILDA-Pseudo-Tag infravelo_netz aus Datensatz C neu bauen (../tilda-pseudo-tags)
 # Committet und pusht nichts, weder hier noch in tilda-static-data.
 #
-# Voraussetzung: ../run_pipeline.sh (Netz und virtuelle Knoten), für B und C außerdem
-# scripts/convert_to_geojson.py --netz ren (Schritt 5 von run_all.sh). Für die Knoten ein GeoJSON-Export
+# Voraussetzung: ../1_build_ren_netz.sh (Netz und virtuelle Knoten), für B und C außerdem
+# scripts/convert_to_geojson.py --netz ren (Schritt 5 von 2_process_tilda.sh). Für die Knoten ein GeoJSON-Export
 # der Knotenpunkt-App (Export, „ratings-<bereich>-<datum>.geojson“).
 # Datensatz A und das Radvorrangnetz 2025 (infravelo-datensatz-{a,b,c}-fortlaufend) werden nicht
 # kopiert: Das ist das Ergebnis 2025, aus dem ren-network/merge_networks.py liest.
 #
 # Verwendung (von überall):
-#   processing/copy_to_tilda_static.sh --ratings <export>.geojson   # alles, Datenstand = heute
-#   processing/copy_to_tilda_static.sh --ratings <export>.geojson --use-tilda-date
+#   processing/3_publish_ergebnisse_tilda.sh --ratings <export>.geojson   # alles, Datenstand = heute
+#   processing/3_publish_ergebnisse_tilda.sh --ratings <export>.geojson --use-tilda-date
 #                                                       # Datenstand von B und C = neuester TILDA-Export
-#   processing/copy_to_tilda_static.sh --ohne-knoten    # nur B und C (dann ohne --ratings)
-#   processing/copy_to_tilda_static.sh --nur-knoten --ratings <export>.geojson   # nur die Knotenpunkte
-#   processing/copy_to_tilda_static.sh --ohne-csv       # Pseudo-Tag-CSV nicht neu bauen
+#   processing/3_publish_ergebnisse_tilda.sh --ohne-knoten    # nur B und C (dann ohne --ratings)
+#   processing/3_publish_ergebnisse_tilda.sh --nur-knoten --ratings <export>.geojson   # nur die Knotenpunkte
+#   processing/3_publish_ergebnisse_tilda.sh --ohne-csv       # Pseudo-Tag-CSV nicht neu bauen
 # --netz ren wird für alte Aufrufe noch angenommen; ein anderes Netz gibt es nicht.
 
 set -euo pipefail
