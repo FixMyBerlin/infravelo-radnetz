@@ -25,7 +25,7 @@ INPUT:
 
 OUTPUT (output/TILDA-routing/, mit --netz ren output/TILDA-routing-ren/):
 - TILDA Routing {Bikelanes,Streets,Paths} Translated.fgb
-- ausserhalb_hauptnetz.fgb                 (Kanten außerhalb der größten Komponente)
+- ausserhalb_hauptnetz.fgb                 (Kanten außerhalb der größten Komponente; fehlt, wenn es keine gibt)
 - report.json                              (Kennzahlen zu Join und Topologie)
 
 Aufruf (aus processing/):
@@ -937,6 +937,9 @@ def main():
     parser.add_argument("--max-missing-share", type=float, default=0.01, help="max. Anteil Kanten ohne Quellobjekt je Tabelle")
     parser.add_argument("--min-bikelane-share", type=float, default=0.95, help="min. Anteil Radinfrastruktur (km) im Hauptnetz")
     parser.add_argument("--ohne-rvn-zuschnitt", action="store_true", help="ganz Berlin behalten (bei --netz ren immer)")
+    parser.add_argument("--alle-komponenten", action="store_true",
+                        help="alle zusammenhängenden Teile behalten, nicht nur den größten (für Eingänge, die schon auf "
+                             "einen schmalen Korridor um das Netz zugeschnitten sind und dadurch zerfallen)")
     add_netz_argument(parser)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -951,7 +954,7 @@ def main():
     segments["_len_m"] = segments.to_crs(DEFAULT_CRS).length
     logging.info(f"Topologie: {len(joined)} Wege -> {len(segments)} Kanten zwischen Knoten")
 
-    in_main = main_component(segments)
+    in_main = np.ones(len(segments), dtype=bool) if args.alle_komponenten else main_component(segments)
     km = segments.groupby(["routing_source_table", in_main])["_len_m"].sum() / 1000
     topo_stats = {
         st: {"hauptnetz_km": round(float(km.get((st, True), 0)), 1), "ausserhalb_km": round(float(km.get((st, False), 0)), 1)}
@@ -961,7 +964,8 @@ def main():
     bike_share = bike["hauptnetz_km"] / max(bike["hauptnetz_km"] + bike["ausserhalb_km"], 1e-9)
     logging.info(f"Hauptnetz: {json.dumps(topo_stats)}; Radinfrastruktur im Hauptnetz: {bike_share:.1%}")
     outside = segments.loc[~in_main, ["routing_id", "routing_source_table", "category", "road", "seg_idx", "_len_m", "geometry"]]
-    outside.to_file(out_dir / "ausserhalb_hauptnetz.fgb", driver="FlatGeobuf")
+    if len(outside):
+        outside.to_file(out_dir / "ausserhalb_hauptnetz.fgb", driver="FlatGeobuf")
     if bike_share < args.min_bikelane_share:
         raise SystemExit(f"Nur {bike_share:.1%} der Radinfrastruktur im Hauptnetz (min. {args.min_bikelane_share:.0%}). Abbruch.")
 
