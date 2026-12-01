@@ -21,6 +21,8 @@ Signifikante Änderungen:
 Aggregationsregeln:
 - Längster Abschnitt: Bezirk, Art der Radverkehrsführung, Benutzungspflicht, 
   Oberflächenmaterial, farbliche Beschichtung, Art der Protektion
+- Verkehrsrichtung: längster Abschnitt unter den Segmenten mit der gewählten Art der Radverkehrsführung
+  (verkehrsri_of_fuehr), damit fuehr_nr zu fuehr passt
 - Schlechteste Ausprägung: Breite (kleinste), Sicherheitstrennstreifen, 
   Nutzungsbeschränkung (physische Sperre > Schadensschild > keine)
 
@@ -454,6 +456,25 @@ def aggregate_by_longest_section(segments_group, attribute):
     return longest_value
 
 
+def verkehrsri_of_fuehr(segments_group, fuehr):
+    """
+    `verkehrsri` der Kante: längster Abschnitt unter den Segmenten mit der gewählten Führungsform `fuehr`.
+
+    `fuehr_nr` wird aus `fuehr` und `verkehrsri` abgeleitet (Radweg: 301 Einrichtung, 302 Zweirichtung). Damit die
+    Nummer zur Führungsform passt, zählen nur die Abschnitte dieser Führungsform: 5 m Kreuzungsweg in Zweirichtung vor
+    200 m Radweg in Einrichtung ergeben Einrichtungsverkehr und damit 301. Ohne Segment mit `fuehr` (oder ohne Wert
+    dort) zählen alle Segmente.
+    """
+    if 'verkehrsri' not in segments_group.columns:
+        return None
+    mask = np.array([v == fuehr for v in segments_group['fuehr']], dtype=bool)
+    if mask.any():
+        value = aggregate_by_longest_section(segments_group[mask], 'verkehrsri')
+        if value is not None:
+            return value
+    return aggregate_by_longest_section(segments_group, 'verkehrsri')
+
+
 def aggregate_fuehr_by_longest_section(segments_group):
     """
     Aggregiert das 'fuehr'-Attribut (Führungsform) basierend auf dem längsten Abschnitt.
@@ -835,6 +856,8 @@ def aggregate_edge_group(edge_group):
         # Spezielle Behandlung für 'fuehr' (Führungsform) mit Kreuzungsweg-Ausschluss
         if 'fuehr' in edge_group.columns:
             aggregated['fuehr'] = aggregate_fuehr_by_longest_section(edge_group)
+            if 'verkehrsri' in edge_group.columns:
+                aggregated['verkehrsri'] = verkehrsri_of_fuehr(edge_group, aggregated['fuehr'])
         
         # Attribute nach "längster Abschnitt" aggregieren (außer 'fuehr', das bereits behandelt wurde)
         for attr in LONGEST_SECTION_ATTRIBUTES:
