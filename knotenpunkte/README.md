@@ -25,11 +25,12 @@ uv run python 04_vorhersage.py
 uv run python 06_export_knotenpunkte.py               # -> _output/knotenpunkte_vorschlaege.json
 
 # 3. Knotenpunkt-App: knotenpunkte_bewerten.geojson importieren, knotenpunkte_vorschlaege.json hochladen
-# 4. Bewertungen exportieren und übernehmen (infravelo-radnetz)
-python knotenpunkte/merge_bewertungen.py ratings-<bereich>-<datum>.geojson
+#    (beides bleibt lokal im Browser); die Bewertungen speichert die App in ihrer KV-Datenbank
+# 4. Bewertungen aus der KV-Datenbank übernehmen (infravelo-radnetz)
+python knotenpunkte/merge_bewertungen.py
 ```
 
-Schritt 1 und 4 zusammen mit tilda-static-data (Datenstand in den `meta.ts`, Prüfung der Symlinks): `processing/3_publish_ergebnisse_tilda.sh --nur-knoten --ratings ratings-<bereich>-<datum>.geojson`, ohne `--nur-knoten` auch Datensatz B und C.
+Schritt 4 läuft auch in `processing/2_process_tilda.sh` (Schritt 4 dort, mit Rückfrage, wenn sich Bewertungen geändert haben). Schritt 1 und 4 zusammen mit tilda-static-data (Datenstand in den `meta.ts`, Prüfung der Symlinks): `processing/3_publish_ergebnisse_tilda.sh --nur-knoten`, ohne `--nur-knoten` auch Datensatz B und C.
 
 ## Eingangsdaten
 
@@ -57,11 +58,12 @@ In `knotenpunkte/output/`:
 
 | Datei | Inhalt |
 |---|---|
-| `knotenpunkte_gesamt.gpkg` / `.geojson` | Alle Knoten (GPKG in EPSG:25833, GeoJSON in WGS84). Die Prozessierung liest sie für die Kreuzungswege in Datensatz B, solange es `knotenpunkte_abgabe.gpkg` nicht gibt (`processing/helpers/knotenpunkte.py`) |
+| `knotenpunkte_gesamt.gpkg` / `.geojson` | Alle Knoten (GPKG in EPSG:25833, GeoJSON in WGS84). Grundlage von `knotenpunkte_abgabe.gpkg` |
 | `knotenpunkte_bewerten.geojson` | Nur `bearbeitet_2025 = nein`, Eingabe für App und ML |
 | `knotenpunkte_vorschlaege.json` | ML-Vorschläge je Knoten und Attribut aus `infravelo-ml-knotenpunkte`, hier abgelegt für den Upload in die App |
 | `pruefliste.csv` | Auffälligkeiten mit `lon`/`lat`: Lage-Rückfälle, 2025-Knoten ohne Treffer, abweichende Werte 2025, Knoten, die das Netz nicht erreicht, Kanten ohne Knoten |
-| `knotenpunkte_abgabe.gpkg` / `.geojson` | Abgabestand nach `merge_bewertungen.py`; daraus liest die Prozessierung die Knoten für die Kreuzungswege (`KP_Nichtbetrachten = 0`) |
+| `knotenpunkte_abgabe.gpkg` / `.geojson` | Abgabestand nach `merge_bewertungen.py`; daraus liest die Prozessierung die Knoten für die Kreuzungswege (`KP_Nichtbetrachten = 0`, `processing/helpers/knotenpunkte.py`) |
+| `knotenpunkte_abgabe_kv.json` | Stand der KV-Datenbank beim letzten `merge_bewertungen.py` (Bereich, Zahl der Einträge, letzte Änderung), für `--pruefen` |
 
 ## Attribute
 
@@ -91,10 +93,12 @@ Knotendatei, ML-Ergebnis, Knotenpunkt-App und Abgabe nutzen dieselben Attribute 
 
 1. **ML:** `knotenpunkte_bewerten.geojson` nach `infravelo-ml-knotenpunkte/_input/bewerten.geojson` kopieren. Dann `04_vorhersage.py` und `06_export_knotenpunkte.py` ausführen, das ergibt `knotenpunkte_vorschlaege.json`.
 2. **App, in jedem Browser, der bewertet:** Einen Bereich anlegen, z. B. `infravelo-2026`, und `knotenpunkte_bewerten.geojson` importieren. Unter demselben Bereich die Vorschläge hochladen. Knoten und Vorschläge liegen nur lokal im Browser, die Bewertungen werden geteilt.
-3. **Abgabe:** Die Bewertungen aus der App als GeoJSON exportieren und übernehmen:
+3. **Abgabe:** `merge_bewertungen.py` liest die Bewertungen direkt aus der KV-Datenbank der App (`kv_ratings.py`: Projekt `knotenpunkte`, Bereich `berlin`, nur lesend, ohne Anmeldung; Adresse und öffentlicher Projekt-Schlüssel stehen als Konstanten im Code wie in der App) und legt sie auf `knotenpunkte_gesamt.gpkg`:
 
    ```bash
-   python knotenpunkte/merge_bewertungen.py ratings-<bereich>-<datum>.geojson
+   python knotenpunkte/merge_bewertungen.py             # Bereich berlin
+   python knotenpunkte/merge_bewertungen.py --pruefen   # nur prüfen, ob sich seit dem letzten Lauf etwas geändert hat
+   python knotenpunkte/kv_ratings.py                    # nur zählen, was in der KV-Datenbank liegt
    ```
 
-   Übernommen werden nur vollständig bewertete Knoten. Werte von 2025 bleiben unverändert.
+   Übernommen werden nur vollständig bewertete Knoten (`status = complete`). Werte von 2025 bleiben unverändert. Einträge, die nicht zum Schema der App passen, meldet das Skript und überspringt sie. Ohne Verbindung zur KV-Datenbank bricht es ab.

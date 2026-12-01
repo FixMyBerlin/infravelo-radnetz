@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Tests for kv_ratings.py and the check of merge_bewertungen.py with a fake HTTP layer (no network).
+
+    .venv/bin/python knotenpunkte/test_kv_ratings.py
+"""
+
+import json
+import os
+import sys
+import tempfile
+import unittest
+import urllib.parse
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parent))
+
+import kv_ratings  # noqa: E402
+import merge_bewertungen as mb  # noqa: E402
+
+
+class FakeKv:
+    """Answers like the KV API: pages of `items` with `next_cursor`, filtered by tag and updated_since (>=)."""
+
+    def __init__(self, items):
+        self.items = items
+        self.calls = []
+
+    def __call__(self, url, headers):
+        self.calls.append((url, headers))
+        query = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(url).query))
+        found = [item for item in self.items if query["tag"] in item["tags"]
+                 and item["updated_at"] >= query.get("updated_since", "")]
+        start = int(query.get("cursor", 0))
+        end = start + int(query["limit"])
+        return {"items": found[start:end], "next_cursor": str(end) if end < len(found) else None}
+
+
+def entry(node_id, dataset="berlin", updated_at="2026-11-30T10:00:00.000Z", **data):
+    record = {"KP_Nichtbetrachten": 0, "status": "complete", "created_by": "a", "created_at": updated_at,
+              "updated_by": "a", "updated_at": updated_at, **data}
+    return {"id": f"{dataset}:{node_id}", "data": record, "tags": [dataset], "version": 1, "updated_at": updated_at}
+
+
+META = {"id": "_meta/berlin", "data": {"name": "berlin", "created_at": "2026-10-08"}, "tags": ["kp-project-meta"],
+        "updated_at": "2026-10-08T00:00:00.000Z"}
+
+
+class RatingsFromEntriesTest(unittest.TestCase):
+    def test_reads_fields_and_defaults(self):
+        rows = kv_ratings.ratings_from_entries([
+            entry("40530022", KP_HVS=1, Furt_rot="teilweise", Kommentar="x"),
+            {**entry("0012"), "data": {"status": "incomplete", "created_by": "a", "created_at": "t",
+                                       "updated_by": "a", "updated_at": "t"}},
+        ], "berlin")
+        self.assertEqual(list(rows["node_id"]), ["40530022", "0012"])
+        first, second = rows.iloc[0], rows.iloc[1]
+        self.assertEqual((first["KP_HVS"], first["Furt_rot"], first["Kommentar"]), (1, "teilweise", "x"))
+        # KP_Nichtbetrachten and qa default like in the app schema
+        self.assertEqual((second["KP_Nichtbetrachten"], second["qa"], second["status"]), (0, "none", "incomplete"))
+
+    def test_skips_meta_and_reports_unreadable(self):
+        entries = [META, entry("1"), entry("2", status="fertig"), entry("3", KP_Nichtbetrachten=2),
+                   entry("4", Mar_RVF_KP="viel"), entry("5", Kommentar=5), {**entry("6"), "id": "anderes:6"},
+                   {**entry("7"), "data": None}]
+        with self.assertLogs(level="WARNING") as logs:
+            rows = kv_ratings.ratings_from_entries(entries, "berlin")
+        self.assertEqual(list(rows["node_id"]), ["1"])
+        self.assertIn("6 unreadable entries", logs.output[0])
+        self.assertNotIn("_meta", logs.output[0])
+
+    def test_bool_is_no_binary_value(self):
+        self.assertIsNotNone(kv_ratings.problem({"status": "complete", "LSA_KP": True}))
+
+
+class FetchTest(unittest.TestCase):
+    def test_paginates_with_origin_of_the_app_and_returns_state(self):
+        items = [META] + [entry(str(i), updated_at=f"2026-11-0{i}T00:00:00.000Z") for i in range(1, 6)]
+        fake = FakeKv(items)
+        sent = []
+
+        def get(url, headers):
+            sent.append(headers)
+            return fake(url, headers)
+
+        rows, state = kv_ratings.fetch_ratings("berlin", get_json=get, page_size=2)
+        self.assertEqual(len(rows), 5)
+        self.assertEqual(len(fake.calls), 3)
+        self.assertTrue(fake.calls[0][0].startswith(
+            "https://key-value-store.fixmycity.workers.dev/v1/projects/knotenpunkte/entries?"))
+        self.assertEqual(state, {"dataset": "berlin", "entries": 5, "updated_at": "2026-11-05T00:00:00.000Z"})
+
+    def test_get_json_sets_the_origin_of_the_knotenpunkt_app(self):
+        seen = {}
+        original = kv_ratings.kv_entries.http_get_json
+        kv_ratings.kv_entries.http_get_json = lambda url, headers: seen.update(headers) or {}
+        try:
+            kv_ratings.get_json("https://x", {"Origin": "http://127.0.0.1:33480", "X-Api-Key": "k"})
+        finally:
+            kv_ratings.kv_entries.http_get_json = original
+        self.assertEqual(seen["Origin"], "http://127.0.0.1:33479")
+
+    def test_changes_since_counts_only_later_entries(self):
+        state = {"dataset": "berlin", "entries": 2, "updated_at": "2026-11-30T10:00:00.000Z"}
+        fake = FakeKv([entry("1"), entry("2", updated_at="2026-11-29T00:00:00.000Z"),
+                       entry("3", updated_at="2026-12-01T08:00:00.000Z"),
+                       entry("4", dataset="test-gebiet", updated_at="2026-12-01T08:00:00.000Z")])
+        self.assertEqual(kv_ratings.changes_since(state, get_json=fake), ["berlin:3"])
+        self.assertIn("updated_since=2026-11-30T10", fake.calls[0][0])
+
+
+class CheckTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        folder = Path(self.tmp.name)
+        self.delivery, self.state, self.nodes = (folder / "abgabe.gpkg", folder / "abgabe_kv.json",
+                                                 folder / "gesamt.gpkg")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def check(self, changed=()):
+        return mb.check("berlin", self.delivery, self.state, self.nodes, changes=lambda state: list(changed))
+
+    def write(self, nodes_mtime=1000, delivery_mtime=2000, dataset="berlin"):
+        self.nodes.write_text("x")
+        self.delivery.write_text("x")
+        self.state.write_text(json.dumps({"dataset": dataset, "entries": 1, "updated_at": "2026-11-30T10:00:00Z"}))
+        os.utime(self.nodes, (nodes_mtime, nodes_mtime))
+        os.utime(self.delivery, (delivery_mtime, delivery_mtime))
+
+    def test_without_delivery_a_merge_is_needed(self):
+        self.assertEqual(self.check()[0], mb.MERGE_NEEDED)
+
+    def test_newer_node_list_needs_a_merge(self):
+        self.write(nodes_mtime=3000)
+        self.assertEqual(self.check()[0], mb.MERGE_NEEDED)
+
+    def test_other_dataset_needs_a_merge(self):
+        self.write(dataset="test-gebiet")
+        self.assertEqual(self.check()[0], mb.MERGE_NEEDED)
+
+    def test_changed_ratings(self):
+        self.write()
+        code, message = self.check(["berlin:1", "berlin:2"])
+        self.assertEqual(code, mb.KV_CHANGED)
+        self.assertIn("2 Bewertungen", message)
+
+    def test_current(self):
+        self.write()
+        self.assertEqual(self.check()[0], mb.CURRENT)
+
+
+if __name__ == "__main__":
+    unittest.main()

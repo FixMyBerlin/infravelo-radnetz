@@ -7,7 +7,7 @@
 #   1. Knotenpunkte (vor dem Kopieren, weil hier am ehesten etwas schiefgeht):
 #      ../knotenpunkte/build_knotenpunkte.py   Knoten des REN+ mit den virtuellen Knoten der App Netzanpassungen
 #                                              (netzanpassungen/output/virtuelle_knoten.gpkg aus ../1_build_ren_netz.sh)
-#      ../knotenpunkte/merge_bewertungen.py    Bewertungen aus dem Export der Knotenpunkt-App (--ratings)
+#      ../knotenpunkte/merge_bewertungen.py    Bewertungen der Knotenpunkt-App aus deren KV-Datenbank
 #      infravelo-ren-knotenpunkte-ergebnisse/ und infravelo-ren-knotenpunkte-bewerten/ sind Symlinks auf
 #      knotenpunkte/output/knotenpunkte_{abgabe,bewerten}.geojson und zeigen damit sofort den neuen Stand.
 #      Beide bilden das gesamte REN+ ab, nicht nur das Radvorrangnetz.
@@ -21,22 +21,20 @@
 # Committet und pusht nichts, weder hier noch in tilda-static-data.
 #
 # Voraussetzung: ../1_build_ren_netz.sh (Netz und virtuelle Knoten), für B und C außerdem
-# scripts/convert_to_geojson.py (Schritt 5 von 2_process_tilda.sh). Für die Knoten ein GeoJSON-Export
-# der Knotenpunkt-App (Export, „ratings-<bereich>-<datum>.geojson“).
+# scripts/convert_to_geojson.py (Schritt 6 von 2_process_tilda.sh). Für die Knoten Zugriff auf die KV-Datenbank
+# der Knotenpunkt-App (lesend, ohne Anmeldung).
 # Datensatz A und das Radvorrangnetz 2025 (infravelo-datensatz-{a,b,c}-fortlaufend) werden nicht
 # kopiert: Das ist das Ergebnis 2025, aus dem ren-network/merge_networks.py liest.
 #
 # Verwendung (von überall):
-#   processing/3_publish_ergebnisse_tilda.sh --ratings <export>.geojson   # alles, Datenstand = heute
-#   processing/3_publish_ergebnisse_tilda.sh --ratings <export>.geojson --use-tilda-date
-#                                                       # Datenstand von B und C = neuester TILDA-Export
-#   processing/3_publish_ergebnisse_tilda.sh --ohne-knoten    # nur B und C (dann ohne --ratings)
-#   processing/3_publish_ergebnisse_tilda.sh --nur-knoten --ratings <export>.geojson   # nur die Knotenpunkte
+#   processing/3_publish_ergebnisse_tilda.sh                  # alles, Datenstand = heute
+#   processing/3_publish_ergebnisse_tilda.sh --use-tilda-date # Datenstand von B und C = neuester TILDA-Export
+#   processing/3_publish_ergebnisse_tilda.sh --ohne-knoten    # nur B und C
+#   processing/3_publish_ergebnisse_tilda.sh --nur-knoten     # nur die Knotenpunkte
 #   processing/3_publish_ergebnisse_tilda.sh --ohne-csv       # Pseudo-Tag-CSV nicht neu bauen
 
 set -euo pipefail
 
-CALL_DIR="$PWD"
 SCRIPT="$(realpath "$0")"
 cd "$(dirname "$SCRIPT")"
 
@@ -61,7 +59,6 @@ USE_TILDA_DATE=false
 BUILD_CSV=true
 DO_KNOTEN=true
 DO_BC=true
-RATINGS=""
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -69,17 +66,8 @@ while [[ $# -gt 0 ]]; do
         --ohne-csv) BUILD_CSV=false; shift ;;
         --ohne-knoten) DO_KNOTEN=false; shift ;;
         --nur-knoten) DO_BC=false; BUILD_CSV=false; shift ;;
-        --ratings)
-            if [[ -z "${2:-}" ]]; then
-                echo -e "${RED}--ratings braucht eine Datei.${NC}" >&2
-                exit 1
-            fi
-            # Relativ zum Aufrufort, nicht zu processing/
-            RATINGS="$(cd "$CALL_DIR" && abs_path "$2")"
-            shift 2
-            ;;
-        -h|--help) sed -n '2,35p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        *) echo -e "${RED}Unbekanntes Argument: $1${NC} (erlaubt: --ratings <datei>, --ohne-knoten, --nur-knoten, --use-tilda-date, --ohne-csv)" >&2; exit 1 ;;
+        -h|--help) sed -n '2,34p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) echo -e "${RED}Unbekanntes Argument: $1${NC} (erlaubt: --ohne-knoten, --nur-knoten, --use-tilda-date, --ohne-csv)" >&2; exit 1 ;;
     esac
 done
 
@@ -124,14 +112,6 @@ if [[ ! -d "$TILDA_STATIC_BASE" ]]; then
 fi
 
 if [[ "$DO_KNOTEN" == true ]]; then
-    if [[ -z "$RATINGS" ]]; then
-        echo -e "${RED}Für die Knotenpunkte fehlt --ratings <export>.geojson${NC} (GeoJSON-Export der Knotenpunkt-App). Nur B und C: --ohne-knoten" >&2
-        exit 1
-    fi
-    if [[ ! -f "$RATINGS" ]]; then
-        echo -e "${RED}Nicht gefunden: $RATINGS${NC}" >&2
-        exit 1
-    fi
     for dir in "${KNOTEN_ORDNER[@]}"; do
         datei="$(knoten_datei "$dir")"
         link="$TILDA_STATIC_BASE/$dir/$datei"
@@ -221,8 +201,8 @@ set_updated_note() {
 if [[ "$DO_KNOTEN" == true ]]; then
     echo -e "${BLUE}Baue die Knotenpunkte neu (build_knotenpunkte.py) ...${NC}"
     "$PYTHON" ../knotenpunkte/build_knotenpunkte.py
-    echo -e "${BLUE}Übernehme die Bewertungen aus $(basename "$RATINGS") (merge_bewertungen.py) ...${NC}"
-    "$PYTHON" ../knotenpunkte/merge_bewertungen.py "$RATINGS"
+    echo -e "${BLUE}Übernehme die Bewertungen der Knotenpunkt-App aus der KV-Datenbank (merge_bewertungen.py) ...${NC}"
+    "$PYTHON" ../knotenpunkte/merge_bewertungen.py
     for dir in "${KNOTEN_ORDNER[@]}"; do
         datei="$(knoten_datei "$dir")"
         echo -e "${GREEN}✓${NC} $dir/$datei -> knotenpunkte/output/$datei (Symlink)"
