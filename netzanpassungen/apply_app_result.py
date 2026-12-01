@@ -38,6 +38,10 @@ Einträge des Exports (Einträge mit geloescht = true werden übersprungen):
   REN+-Kanten in `unten` am Knoten bekommen den neuen Knoten `<Knoten>-unten` (gleiche Lage, steht in
   netzanpassungen/output/bauwerk_knoten.gpkg), alle Kanten am Knoten die Spalten bauwerk und bauwerk_lage (oben | unten). Wird als Letztes
   angewendet (apply_bridge_checks); eine fehlende Kante oder ein fehlender Knoten ist ein Konflikt.
+- dead_end_check: Prüfung „Sackgassen“ der App (Tag `sackgasse`): ein Kantenende, das als einziges an seinem Knoten endet
+  und höchstens 3 m neben einer anderen Kante liegt, ist als Sackgasse bestätigt (`ergebnis = sackgasse`). Zusammen mit
+  den anderen Quellen (mark_dead_ends) bekommt jede Kante mit einem Ende an einer Sackgasse `sackgasse = ja` und
+  `sackgasse_quelle`.
 - Nach dem Abspielen liegt jedes Kantenende, das einen Knoten nennt (virtuell oder Detailnetz) und höchstens 3 m
   daneben liegt, genau auf dem Knoten (beide Ergebnisnetze). Treffen sich alle Kanten eines Knotens weiter weg an
   einem Punkt, bleibt alles, und der Knoten steht in korrekturen_konflikte.csv (eine Person entscheidet).
@@ -102,7 +106,7 @@ Aufruf:
 """
 
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 import json
 import logging
 import numbers
@@ -168,12 +172,15 @@ NEW_EDGES_LAYER = "touristische_kanten"
 BRIDGE_NODES_NAME = "bauwerk_knoten.gpkg"
 BRIDGE_NODES_LAYER = "bauwerk_knoten"
 LOWER_NODE_SUFFIX = "-unten"
+# Sources of a dead end in `sackgasse_quelle`, in this order (mark_dead_ends)
+DEAD_END_SOURCES = ("pruefung", "gezeichnet", "detailnetz")
 NODE_COLUMNS = ("von_knoten", "bis_knoten", "knoten_anfang", "knoten_ende")
 
 # Spalten, die beide Ergebnisnetze zusätzlich zum Netz aus Schritt 2 tragen (Reihenfolge der Datei)
 MARK_COLUMNS = ["verkehrsrichtung_original", "verkehrsrichtung_korrigiert", "fahrbahn_typ", "fahrbahn_gruppe",
                 "ausgeschlossen", "ausschluss_grund", "eintrag_ids", "anzahl_vorgaenge", "letzte_aenderung_am",
-                "letzte_aenderung_von", "korrektur_kommentar", "aenderung", "element_nr_eingabe", "bauwerk", "bauwerk_lage"]
+                "letzte_aenderung_von", "korrektur_kommentar", "aenderung", "element_nr_eingabe", "bauwerk", "bauwerk_lage",
+                "sackgasse", "sackgasse_quelle"]
 # Nur im korrigierten Netz
 LAGE_COLUMNS = ["lage_korrigiert", "hausdorff_m", "max_verschiebung_m", "differenzflaeche_m2", "laenge_alt_m", "laenge_neu_m"]
 CONFLICT_COLUMNS = ["grund", "art", "eintrag_id", "ref", "element_nr", "abweichung_m", "bearbeitet_von", "bearbeitet_am"]
@@ -313,6 +320,8 @@ def blank_correction_columns(network):
     network["korrektur_kommentar"] = None
     network["bauwerk"] = None
     network["bauwerk_lage"] = None
+    network["sackgasse"] = None
+    network["sackgasse_quelle"] = None
     for column in ("quelle", "grund_aufnahme", "routen_fernradweg", "routen_quelle"):
         if column not in network.columns:
             network[column] = "radnetz" if column == "quelle" else None
@@ -1387,6 +1396,76 @@ def apply_bridge_checks(network, entries, parts, labels_of_ref, app_nodes, node_
     return network, new_nodes, conflicts, stats
 
 
+def detail_node_degrees(detail_path):
+    """Number of Detailnetz edge ends per node id (beginnt_bei_vp, endet_bei_vp); empty without the file."""
+    if detail_path is None or not Path(detail_path).exists():
+        return Counter()
+    detail = gpd.read_file(detail_path, columns=["beginnt_bei_vp", "endet_bei_vp"], read_geometry=False)
+    return Counter(node_text(value) for column in ("beginnt_bei_vp", "endet_bei_vp") for value in detail[column]
+                   if has_text(node_text(value)))
+
+
+def mark_dead_ends(network, entries, app_nodes, known_ids, detail_degrees):
+    """Marks the edges that end at a dead end: `sackgasse = ja` and `sackgasse_quelle` (several with `; `).
+
+    A dead end is a node where exactly one edge of the network ends (excluded edges do not count; the node of an end is
+    knoten_anfang/knoten_ende, else von_knoten/bis_knoten). Its sources:
+    - `pruefung`: confirmed in the check „Sackgassen“ of the app (dead_end_check, not deleted);
+    - `gezeichnet`: the free end of an edge drawn in the app as a dead end (a virtual node on its own drawn edge);
+    - `detailnetz`: the node is a dead end in the Detailnetz as well (`detail_degrees`: edge ends per node id).
+    A dead end with none of them (the network only ends there) stays unmarked. A confirmed node that is no dead end
+    (any more) changes nothing. Returns (network, counts)."""
+    network = network.copy()
+    counts = Counter()
+    active = network[network["ausgeschlossen"] != "ja"] if "ausgeschlossen" in network.columns else network
+    ends = {}  # label -> [node at the start, node at the end]
+    for label, row in active.iterrows():
+        ends[label] = [node_text(row.get(column)) if has_text(node_text(row.get(column))) else node_text(row.get(fallback))
+                       for column, fallback in (("knoten_anfang", "von_knoten"), ("knoten_ende", "bis_knoten"))]
+    degree = Counter(node for nodes in ends.values() for node in nodes if has_text(node))
+    confirmed = {}
+    for entry in active_entries(entries, "dead_end_check"):
+        data = entry["data"]
+        if data.get("geloescht") or data.get("ergebnis") != "sackgasse":
+            continue
+        node = app_nodes.node_of_key(data.get("knoten") or "", known_ids)
+        node = app_nodes.accepted.get(node, node)
+        if node:
+            confirmed[node] = entry
+        else:
+            counts["bestaetigt_ohne_knoten"] += 1
+    drawn_free = set()
+    for entry in active_entries(entries, "virtual_node"):
+        data = entry["data"]
+        if not data.get("geloescht") and (data.get("traeger") or {}).get("art") == "neu":
+            node = app_nodes.by_entry.get(entry["id"])
+            if node:
+                drawn_free.add(node)
+    for label, nodes in ends.items():
+        sources = []
+        for node in nodes:
+            if not has_text(node) or degree[node] != 1:
+                continue
+            if node in confirmed:
+                sources.append("pruefung")
+                add_entry_id(network, label, confirmed[node]["id"])
+                comment = confirmed[node]["data"].get("kommentar")
+                add_change(network, label, f"Ende am Knoten {node} als Sackgasse bestätigt (Prüfung in der App"
+                                           + (f": {comment})" if comment else ")"))
+            if node in drawn_free:
+                sources.append("gezeichnet")
+            if detail_degrees.get(node) == 1:
+                sources.append("detailnetz")
+        if sources:
+            unique = [source for source in DEAD_END_SOURCES if source in sources]
+            network.at[label, "sackgasse"] = "ja"
+            network.at[label, "sackgasse_quelle"] = "; ".join(unique)
+            counts.update(unique)
+            counts["kanten"] += 1
+    counts["bestaetigt_ohne_sackgasse"] = sum(1 for node in confirmed if degree[node] != 1)
+    return network, counts
+
+
 def write_bridge_nodes(path, new_nodes):
     """bauwerk_knoten.gpkg: the new nodes of the lower level; without any, an old file is removed."""
     path = Path(path)
@@ -1945,6 +2024,13 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
                  f"{bridge_stats['konflikte']} Konflikte)")
     corrected, original_geometry, stats["enden_auf_knoten_gelegt"], node_conflicts = snap_ends_to_virtual_nodes(
         corrected, original_geometry, node_points)
+    corrected, dead_end_counts = mark_dead_ends(corrected, entries, app_nodes, known_ids | set(node_positions),
+                                                detail_node_degrees(detail_path))
+    stats.update({f"sackgasse_{key}": value for key, value in dead_end_counts.items()})
+    logging.info(f"Sackgassen: {dead_end_counts['kanten']} Kanten markiert ({dead_end_counts['pruefung']} bestätigt in "
+                 f"der App, {dead_end_counts['gezeichnet']} gezeichnet, {dead_end_counts['detailnetz']} wie im Detailnetz); "
+                 f"bestätigt, aber keine Sackgasse mehr: {dead_end_counts['bestaetigt_ohne_sackgasse']}, "
+                 f"Knoten unbekannt: {dead_end_counts['bestaetigt_ohne_knoten']}")
     conflicts += node_conflicts
     logging.info(f"Edge ends moved exactly onto their virtual node: {stats['enden_auf_knoten_gelegt']}; nodes where all "
                  f"edges meet farther than {NODE_END_SNAP_M:g} m away (conflict): {[c['ref'] for c in node_conflicts]}")

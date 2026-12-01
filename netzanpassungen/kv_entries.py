@@ -17,8 +17,9 @@ The three values come from the .env in the repo root (same names as in the app, 
 
 Every entry carries the area tag next to the tag of its kind (`korrektur`, `zuordnung`, `routenpruefung`, `bauwerk`, …), so
 one read by area returns all kinds, the checks of the app included: `route_check` (tag `routenpruefung`), `bridge_check`
-(tag `bauwerk`, KV id `{gebiet}:bauwerk:bw-<node id>`) and `parallel_check` (tag `parallel`). Step 3 picks the kinds it needs by
-`data.kind`; `route_check` and `parallel_check` are ignored by steps 1 and 3, `bridge_check` by step 1 and applied by step 3.
+(tag `bauwerk`, KV id `{gebiet}:bauwerk:bw-<node id>`), `parallel_check` (tag `parallel`) and `dead_end_check` (tag
+`sackgasse`). Step 3 picks the kinds it needs by `data.kind`; `route_check` and `parallel_check` are ignored by steps 1
+and 3, `bridge_check` and `dead_end_check` by step 1 and applied by step 3.
 
 Result: the same shape as the app export „Alle Einträge“ (`{gebiet, exported_at, entries}`), so step 3
 treats both alike.

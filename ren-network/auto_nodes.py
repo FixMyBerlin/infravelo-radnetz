@@ -747,7 +747,7 @@ def corrected_edges(entries):
 
 
 # Kinds of app entries that depend on no proposal and no element_nr of step 1
-IGNORED_APP_KINDS = ("route_check", "bridge_check", "parallel_check")
+IGNORED_APP_KINDS = ("route_check", "bridge_check", "dead_end_check", "parallel_check")
 
 
 def app_references(entries):

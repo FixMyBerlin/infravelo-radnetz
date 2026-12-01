@@ -1399,5 +1399,54 @@ class BridgeCheckTest(unittest.TestCase):
         self.assertEqual(pieces[pieces["bis_knoten"] == "20000005"]["bauwerk_lage"].isna().all(), True)
 
 
+def dead_end_check(node, result="sackgasse", **fields):
+    data = {"kind": "dead_end_check", "knoten": node, "kante": "ren:20000009_20000010.01",
+            "neben": "ren:20000001_20000002.01", "ergebnis": result, **fields}
+    return stored(f"test:sackgasse:se-{node.removeprefix('k:')}", data)
+
+
+class DeadEndTest(BridgeCheckTest):
+    """Dead ends: an edge end at a node where no other edge ends gets `sackgasse = ja` with its sources."""
+
+    def setUp(self):
+        super().setUp()
+        # In the Detailnetz 20000009 is a dead end, 20000010 is not (a second Detailnetz edge ends there)
+        detail = gpd.GeoDataFrame(
+            {"element_nr": ["20000009_20000010.01", "20000010_20000011.01"], "beginnt_bei_vp": ["20000009", "20000010"],
+             "endet_bei_vp": ["20000010", "20000011"], "strassenname": ["A", "B"], "verkehrsebene": [0, 0],
+             "okstra_id": ["x", "y"], "verkehrsrichtung": ["B", "B"], "strassenklasse1": ["V", "V"],
+             "strassenklasse2": ["STRA", "STRA"]},
+            geometry=[MultiLineString([line((500, 3000), (600, 3000))]), MultiLineString([line((600, 3000), (700, 3000))])],
+            crs=imp.CRS)
+        (self.dir / "detailnetz.gpkg").unlink()
+        detail.to_file(self.dir / "detailnetz.gpkg", driver="GPKG")
+        self.official = gpd.GeoDataFrame(
+            {imp.ren.NODE_ID_COLUMN: [BRIDGE_NODE, "20000009", "20000010"]},
+            geometry=[Point(X0 + 100, Y0 + 3000), Point(X0 + 500, Y0 + 3000), Point(X0 + 600, Y0 + 3000)], crs=imp.CRS)
+
+    def test_sources_of_a_dead_end(self):
+        stats, _, networks = self.run_import([dead_end_check("k:20000010", kommentar="Wendehammer")])
+        for name, network in networks.items():
+            # 20000009: dead end in the Detailnetz; 20000010: confirmed in the app
+            self.assertEqual(network.loc["20000009_20000010.01", "sackgasse"], "ja", name)
+            self.assertEqual(network.loc["20000009_20000010.01", "sackgasse_quelle"], "pruefung; detailnetz", name)
+            self.assertIn("Ende am Knoten 20000010 als Sackgasse bestätigt (Prüfung in der App: Wendehammer)",
+                          network.loc["20000009_20000010.01", "aenderung"], name)
+            # Ends of the network that nobody confirmed and the Detailnetz does not know stay unmarked
+            self.assertTrue(pd.isna(network.loc["20000001_20000002.01", "sackgasse"]), name)
+        self.assertEqual((stats["sackgasse_kanten"], stats["sackgasse_pruefung"], stats["sackgasse_detailnetz"]), (1, 1, 1))
+
+    def test_a_confirmed_node_that_is_no_dead_end_changes_nothing(self):
+        stats, _, networks = self.run_import([dead_end_check("k:" + BRIDGE_NODE)])
+        network = networks["ren_netz.gpkg"]
+        self.assertTrue(pd.isna(network.loc["20000001_20000002.01", "sackgasse_quelle"]))
+        self.assertEqual(stats["sackgasse_bestaetigt_ohne_sackgasse"], 1)
+
+    def test_a_deleted_check_does_not_count(self):
+        _, _, networks = self.run_import([dead_end_check("k:20000010", geloescht=True)])
+        self.assertEqual(networks["ren_netz.gpkg"].loc["20000009_20000010.01", "sackgasse_quelle"], "detailnetz")
+
+
+
 if __name__ == "__main__":
     unittest.main()
