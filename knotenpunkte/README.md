@@ -1,6 +1,6 @@
 # Knotenpunkte
 
-`build_knotenpunkte.py` erstellt den Knotenpunkt-Datensatz für alle Netzknoten des [REN+-Netzes](../ren-network/README.md). Knoten aus der Lieferung 2025 (Radvorrangnetz) bleiben enthalten, samt ihren Bewertungen, und sind mit `bearbeitet_2025 = ja` markiert. Alle anderen Knoten gehen zur Bewertung an die [Knotenpunkt-App](https://github.com/FixMyBerlin/knotenpunkte) und an [infravelo-ml-knotenpunkte](https://github.com/FixMyBerlin/infravelo-ml-knotenpunkte).
+`build_knotenpunkte.py` erstellt den Knotenpunkt-Datensatz für alle Netzknoten des [REN+-Netzes](../ren-network/README.md). Knoten aus der Lieferung 2025 (Radvorrangnetz) bleiben enthalten, samt ihren Bewertungen, und sind mit `bearbeitet_2025 = ja` markiert. Alle Knoten ohne Bewertung von 2025 gehen zur Bewertung an die [Knotenpunkt-App](https://github.com/FixMyBerlin/knotenpunkte) und an [infravelo-ml-knotenpunkte](https://github.com/FixMyBerlin/infravelo-ml-knotenpunkte).
 
 ```bash
 python ren-network/merge_networks.py      # REN+-Netz, Schritt 1
@@ -59,7 +59,7 @@ In `knotenpunkte/output/`:
 | Datei | Inhalt |
 |---|---|
 | `knotenpunkte_gesamt.gpkg` / `.geojson` | Alle Knoten (GPKG in EPSG:25833, GeoJSON in WGS84). Grundlage von `knotenpunkte_abgabe.gpkg` |
-| `knotenpunkte_bewerten.geojson` | Nur `bearbeitet_2025 = nein`, Eingabe für App und ML |
+| `knotenpunkte_bewerten.geojson` | Alle Knoten ohne Bewertung von 2025 (`bearbeitet_2025 = nein` und die 43 virtuellen Knoten von 2025 ohne `KP_Nichtbetrachten`), Eingabe für App und ML |
 | `knotenpunkte_vorschlaege.json` | ML-Vorschläge je Knoten und Attribut aus `infravelo-ml-knotenpunkte`, hier abgelegt für den Upload in die App |
 | `pruefliste.csv` | Auffälligkeiten mit `lon`/`lat`: Lage-Rückfälle, 2025-Knoten ohne Treffer, abweichende Werte 2025, Knoten, die das Netz nicht erreicht, Kanten ohne Knoten |
 | `knotenpunkte_abgabe.gpkg` / `.geojson` | Abgabestand nach `merge_bewertungen.py`; daraus liest die Prozessierung die Knoten für die Kreuzungswege (`KP_Nichtbetrachten = 0`, `processing/helpers/knotenpunkte.py`) |
@@ -81,7 +81,7 @@ In `knotenpunkte/output/`:
 | `KP_Nichtbetrachten`, `Mapillary-ID`, `Kommentar` | Bewertung | 2025 / App |
 | `ist_virtuell` | 1 für virtuelle Knoten, sonst 0; nur aus `virtuelle_knoten.gpkg` (die Knoten der App einschließlich der 53 von 2025, Schritt 3) | `virtuelle_knoten.gpkg` |
 | `bearbeitet_2025`, `knotenpunkt_id_2025` | In der Lieferung 2025 enthalten, ID dort | Abgleich |
-| `bewertungsstand` | Nur in `knotenpunkte_abgabe`: `2025` (2025 bewertet), `App` (in der Knotenpunkt-App bewertet) oder `offen` (noch nicht bewertet, die Bewertungsfelder sind leer; auch die 43 virtuellen Knoten von 2025, die 2025 nicht bewertet wurden) | `merge_bewertungen.py` |
+| `bewertungsstand` | Nur in `knotenpunkte_abgabe`: `2025` (2025 bewertet), `App` (in der Knotenpunkt-App bewertet) oder `offen` (noch nicht bewertet, die Bewertungsfelder sind leer) | `merge_bewertungen.py` |
 | `netz_quellen`, `anzahl_kanten` | Netzquellen und Zahl der anliegenden REN+-Kanten | REN+ |
 
 ## Virtuelle und fehlende Knoten
@@ -102,4 +102,4 @@ Knotendatei, ML-Ergebnis, Knotenpunkt-App und Abgabe nutzen dieselben Attribute 
    python knotenpunkte/kv_ratings.py                    # nur zählen, was in der KV-Datenbank liegt
    ```
 
-   Übernommen werden nur vollständig bewertete Knoten (`status = complete`). Werte von 2025 bleiben unverändert. Einträge, die nicht zum Schema der App passen, meldet das Skript und überspringt sie. Ohne Verbindung zur KV-Datenbank bricht es ab.
+   Übernommen wird jede vollständige Bewertung (`status = complete`), auch für Knoten von 2025: Eine Bewertung aus der App ersetzt die Werte von 2025. Einträge, die nicht zum Schema der App passen, meldet das Skript und überspringt sie. Ohne Verbindung zur KV-Datenbank bricht es ab.

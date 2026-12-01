@@ -5,8 +5,8 @@ merge_bewertungen.py
 --------------------------------------------------------------------
 Merges the ratings of the Knotenpunkt app into the node dataset (delivery state).
 
-The ratings come from the KV database of the app (kv_ratings.py, dataset berlin). Only completely rated nodes (status = complete) that were not delivered in 2025
-are taken over. Values of 2025 stay unchanged. App and dataset use the same attributes and values;
+The ratings come from the KV database of the app (kv_ratings.py, dataset berlin). Every completely rated node (status = complete) is taken over; a rating of the app
+replaces the values of 2025. App and dataset use the same attributes and values;
 KP_HVS and LSA_KP from the app replace the derived values.
 
 INPUT:
@@ -92,15 +92,15 @@ def check(dataset, delivery=OUTPUT_DELIVERY_PATH, state_path=STATE_PATH, nodes_p
 
 
 def merge(nodes, ratings):
-    delivered = nodes.loc[nodes["bearbeitet_2025"] == "ja", NODE_ID]
-    in_2025 = ratings.index.isin(delivered)
-    if in_2025.any():
-        logging.warning(f"{in_2025.sum()} rated nodes were delivered in 2025 and stay unchanged: "
-                        f"{sorted(ratings.index[in_2025])[:10]}")
+    rated_2025 = nodes.loc[(nodes["bearbeitet_2025"] == "ja") & nodes["KP_Nichtbetrachten"].notna(), NODE_ID]
+    replaced = ratings.index.isin(rated_2025)
+    if replaced.any():
+        logging.info(f"{replaced.sum()} nodes rated in 2025 get the rating of the app: "
+                     f"{sorted(ratings.index[replaced])[:10]}")
     unknown = ~ratings.index.isin(nodes[NODE_ID])
     if unknown.any():
         logging.warning(f"{unknown.sum()} rated nodes are missing in the dataset: {sorted(ratings.index[unknown])[:10]}")
-    ratings = ratings[~in_2025 & ~unknown]
+    ratings = ratings[~unknown]
 
     rows = nodes[NODE_ID].isin(ratings.index)
     source = ratings.reindex(nodes.loc[rows, NODE_ID])
@@ -122,12 +122,11 @@ def merge(nodes, ratings):
             logging.warning(f"{differs.sum()} nodes with a different ist_virtuell from the app, ignored: "
                             f"{sorted(nodes.loc[differs[differs].index, NODE_ID])[:10]}")
 
-    open_nodes = (nodes["bearbeitet_2025"] == "nein") & ~rows
     nodes[STATUS_COLUMN] = "offen"
     # A node of the delivery 2025 without KP_Nichtbetrachten was never rated (e.g. virtual nodes of 2025)
     nodes.loc[(nodes["bearbeitet_2025"] == "ja") & nodes["KP_Nichtbetrachten"].notna(), STATUS_COLUMN] = "2025"
     nodes.loc[rows, STATUS_COLUMN] = "App"
-    logging.info(f"Taken over: {rows.sum()} nodes, still open: {open_nodes.sum()}")
+    logging.info(f"Taken over: {rows.sum()} nodes, still open: {(nodes[STATUS_COLUMN] == 'offen').sum()}")
     return nodes
 
 

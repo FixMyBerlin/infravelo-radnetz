@@ -31,7 +31,8 @@ INPUT:
 
 OUTPUT:
 - knotenpunkte/output/knotenpunkte_gesamt.gpkg (Layer: knotenpunkte) / .geojson (WGS84)
-- knotenpunkte/output/knotenpunkte_bewerten.geojson (WGS84, nur bearbeitet_2025 = nein)
+- knotenpunkte/output/knotenpunkte_bewerten.geojson (WGS84, alle Knoten ohne Bewertung von 2025: bearbeitet_2025 = nein
+  und die 2025 gelieferten Knoten ohne KP_Nichtbetrachten, z. B. virtuelle Knoten von 2025)
 - knotenpunkte/output/pruefliste.csv
 """
 
@@ -468,6 +469,11 @@ def finalize(nodes):
     return gpd.GeoDataFrame(nodes[FINAL_COLUMNS], geometry="geometry", crs=CRS)
 
 
+def to_rate(nodes):
+    """Knoten ohne Bewertung von 2025: nicht geliefert, oder geliefert ohne KP_Nichtbetrachten."""
+    return (nodes["bearbeitet_2025"] == "nein") | nodes["KP_Nichtbetrachten"].isna()
+
+
 def write_outputs(nodes):
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     nodes.to_file(OUTPUT_PATH, layer=OUTPUT_LAYER, driver="GPKG")
@@ -477,10 +483,10 @@ def write_outputs(nodes):
     wgs84.to_file(geojson_path, driver="GeoJSON", COORDINATE_PRECISION=7)
     logging.info(f"Geschrieben: {geojson_path}")
 
-    # App und ML bewerten nur Knoten, die nicht 2025 geliefert wurden
-    rating = wgs84[wgs84["bearbeitet_2025"] == "nein"]
-    if (rating["bearbeitet_2025"] != "nein").any() or rating[NODE_ID].duplicated().any():
-        raise SystemExit("knotenpunkte_bewerten enthält gelieferte oder doppelte Knoten")
+    # App und ML bewerten alle Knoten, die 2025 nicht bewertet wurden
+    rating = wgs84[to_rate(wgs84)]
+    if rating[NODE_ID].duplicated().any():
+        raise SystemExit("knotenpunkte_bewerten enthält doppelte Knoten")
     rating.to_file(RATING_PATH, driver="GeoJSON", COORDINATE_PRECISION=7)
     logging.info(f"Geschrieben: {RATING_PATH} ({len(rating)} Knoten)")
 
@@ -496,7 +502,8 @@ def log_summary(nodes):
     for column in ["bearbeitet_2025", "radverkehrsnetz", "KP_HVS", "LSA_KP", "LSA_Konflikt",
                    "ist_virtuell", "Bezirksnummer"]:
         logging.info(f"{column}: {nodes[column].value_counts(dropna=False).sort_index().to_dict()}")
-    logging.info(f"Zu bewerten (bearbeitet_2025 = nein): {(nodes['bearbeitet_2025'] == 'nein').sum()}")
+    logging.info(f"Zu bewerten: {to_rate(nodes).sum()}, davon 2025 geliefert ohne Bewertung: "
+                 f"{(to_rate(nodes) & (nodes['bearbeitet_2025'] == 'ja')).sum()}")
 
 
 def main():

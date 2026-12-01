@@ -127,6 +127,24 @@ class MergeStatusTest(unittest.TestCase):
         self.assertEqual(list(merged[mb.STATUS_COLUMN]), ["2025", "offen", "App", "offen"])
         self.assertEqual(merged.loc[2, "KP_Nichtbetrachten"], 1)
 
+    def test_app_rating_replaces_2025_and_rates_never_rated_2025_nodes(self):
+        columns = [mb.NODE_ID, "bearbeitet_2025", "KP_HVS", "LSA_KP", "LSA_Konflikt", "ist_virtuell", *mb.RATED_COLUMNS]
+        nodes = pd.DataFrame([["1", "ja", 0, 0, None, 0, *["keine"] * 5, 0, "m", None],
+                              ["0001", "ja", 0, 0, None, 1, *[None] * 7]], columns=columns)
+        nodes["KP_Nichtbetrachten"] = nodes["KP_Nichtbetrachten"].astype("Int64")
+        ratings = pd.DataFrame([{"node_id": "1", "status": "complete", "KP_Nichtbetrachten": 1},
+                                {"node_id": "0001", "status": "complete", "KP_Nichtbetrachten": 0,
+                                 "Furt_rot": "teilweise", "ist_virtuell": 1}]).set_index("node_id")
+        merged = mb.merge(nodes, ratings)
+        self.assertEqual(list(merged[mb.STATUS_COLUMN]), ["App", "App"])
+        self.assertEqual(list(merged["KP_Nichtbetrachten"]), [1, 0])
+        self.assertEqual(merged.loc[1, "Furt_rot"], "teilweise")
+
+    def test_to_rate_includes_2025_nodes_without_rating(self):
+        import build_knotenpunkte
+        nodes = pd.DataFrame({"bearbeitet_2025": ["ja", "ja", "nein"], "KP_Nichtbetrachten": [0, None, None]})
+        self.assertEqual(list(build_knotenpunkte.to_rate(nodes)), [False, True, True])
+
 
 class CheckTest(unittest.TestCase):
     def setUp(self):
