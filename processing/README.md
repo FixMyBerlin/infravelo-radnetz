@@ -48,12 +48,15 @@ processing/2_process_tilda.sh --neu-uebersetzen # Schritt 2 auch, wenn seine Aus
 ../data/download_tilda.sh processing                          # 1. TILDA-Exporte laden (data-raw-tilda/, data/TILDA Routing Berlin.gpkg)
 ../.venv/bin/python scripts/prepare_tilda_routing.py  # 2. TILDA-Routing verbinden und übersetzen
 ./process_radnetz.sh                                  # 3. REN+ für das Matching vorbereiten
-./execute_processing.sh                               # 4. Hauptverarbeitung, am Ende Rückmatching und RVN-Teilnetz
-../.venv/bin/python scripts/convert_to_geojson.py     # 5. GeoJSON-Export der Datensätze A, B, C (REN+ und RVN)
-./run_validation.sh                                   # 6. Validierung (--teilnetz rvn: nur das RVN)
+../.venv/bin/python ../knotenpunkte/merge_bewertungen.py  # 4. Knotenliste mit den Bewertungen der Knotenpunkt-App (KV)
+./execute_processing.sh                               # 5. Hauptverarbeitung, am Ende Rückmatching und RVN-Teilnetz
+../.venv/bin/python scripts/convert_to_geojson.py     # 6. GeoJSON-Export der Datensätze A, B, C (REN+ und RVN)
+./run_validation.sh                                   # 7. Validierung (--teilnetz rvn: nur das RVN)
 ```
 
-Von Hand danach: `./3_publish_ergebnisse_tilda.sh --ratings <export>.geojson` bringt Datensatz B und C (Kategorie „Ergebnisse REN+ 2026“) und die Knotenpunkte in `../../tilda-static-data/geojson/region-infravelo` auf den neuesten Stand und baut danach die CSV für TILDA in `../tilda-pseudo-tags`. Es committet nichts; beide Repos danach prüfen und einchecken. Details unter [Ergebnisse 2026 in TILDA](#ergebnisse-2026-in-tilda).
+Schritt 4 holt die Bewertungen der Knotenpunkt-App aus deren KV-Datenbank und schreibt `../knotenpunkte/output/knotenpunkte_abgabe.gpkg`, daraus liest Schritt 5 die Knoten für die Kreuzungswege. Vorher prüft `merge_bewertungen.py --pruefen` mit einer kleinen Anfrage, ob sich seit dem letzten Abgleich Bewertungen geändert haben. Ist alles aktuell, entfällt der Schritt. Gibt es neue Bewertungen, fragt das Skript im Terminal, ob es sie übernehmen soll (Enter = ja, `n` behält den alten Stand); ohne Terminal übernimmt es sie. Fehlt `knotenpunkte_abgabe.gpkg` oder ist `knotenpunkte_gesamt.gpkg` neuer, läuft der Abgleich ohne Rückfrage. Ohne Verbindung zur KV-Datenbank bricht der Lauf ab.
+
+Von Hand danach: `./3_publish_ergebnisse_tilda.sh` bringt Datensatz B und C (Kategorie „Ergebnisse REN+ 2026“) und die Knotenpunkte in `../../tilda-static-data/geojson/region-infravelo` auf den neuesten Stand und baut danach die CSV für TILDA in `../tilda-pseudo-tags`. Es committet nichts; beide Repos danach prüfen und einchecken. Details unter [Ergebnisse 2026 in TILDA](#ergebnisse-2026-in-tilda).
 
 `execute_processing.sh` und `run_validation.sh` akzeptieren `--clip neukoelln|norden|sueden`. `execute_processing.sh` außerdem `--start-step 1-5` und `--clean-cache` (über `2_process_tilda.sh --clean-cache` durchgereicht).
 
@@ -120,14 +123,14 @@ Datensatz B und C kommen in TILDA in die Kategorie „Ergebnisse REN+ 2026“ (`
 | `infravelo-ren-knotenpunkte-bewerten` | Symlink auf `../knotenpunkte/output/knotenpunkte_bewerten.geojson` (Kategorie Kartierung) |
 
 ```bash
-processing/3_publish_ergebnisse_tilda.sh --ratings <export>.geojson                   # alles, Datenstand = heute
-processing/3_publish_ergebnisse_tilda.sh --ratings <export>.geojson --use-tilda-date  # Datenstand B und C = neuester TILDA-Export
-processing/3_publish_ergebnisse_tilda.sh --ohne-knoten                                # nur B und C
-processing/3_publish_ergebnisse_tilda.sh --nur-knoten --ratings <export>.geojson      # nur die Knotenpunkte
-processing/3_publish_ergebnisse_tilda.sh --ohne-csv                                   # Pseudo-Tag-CSV nicht neu bauen
+processing/3_publish_ergebnisse_tilda.sh                   # alles, Datenstand = heute
+processing/3_publish_ergebnisse_tilda.sh --use-tilda-date  # Datenstand B und C = neuester TILDA-Export
+processing/3_publish_ergebnisse_tilda.sh --ohne-knoten     # nur B und C
+processing/3_publish_ergebnisse_tilda.sh --nur-knoten      # nur die Knotenpunkte
+processing/3_publish_ergebnisse_tilda.sh --ohne-csv        # Pseudo-Tag-CSV nicht neu bauen
 ```
 
-Die Knotenpunkte macht das Skript zuerst: `../knotenpunkte/build_knotenpunkte.py` (Netz und virtuelle Knoten aus dem letzten `../1_build_ren_netz.sh`), dann `../knotenpunkte/merge_bewertungen.py` mit dem GeoJSON-Export der Knotenpunkt-App (`--ratings`). Die beiden Knotenpunkt-Ordner in tilda-static-data sind Symlinks auf `knotenpunkte/output/` und zeigen danach den neuen Stand; das Skript prüft die Symlinks vorher und setzt `dataUpdatedNote` in ihren `meta.ts` auf heute. Achtung: `build_knotenpunkte.py` überschreibt auch `knotenpunkte_bewerten.geojson`, die Eingabe der Knotenpunkt-App und von infravelo-ml-knotenpunkte.
+Die Knotenpunkte macht das Skript zuerst: `../knotenpunkte/build_knotenpunkte.py` (Netz und virtuelle Knoten aus dem letzten `../1_build_ren_netz.sh`), dann `../knotenpunkte/merge_bewertungen.py` mit den Bewertungen aus der KV-Datenbank der Knotenpunkt-App. Die beiden Knotenpunkt-Ordner in tilda-static-data sind Symlinks auf `knotenpunkte/output/` und zeigen danach den neuen Stand; das Skript prüft die Symlinks vorher und setzt `dataUpdatedNote` in ihren `meta.ts` auf heute. Achtung: `build_knotenpunkte.py` überschreibt auch `knotenpunkte_bewerten.geojson`, die Eingabe der Knotenpunkt-App und von infravelo-ml-knotenpunkte.
 
 Das Skript bricht ab, wenn `output/snapping_converted_bikelanes_ren.fgb` oder `output/aggregated_rvn_final_ren.gpkg` neuer ist als die GeoJSON (dann fehlt `scripts/convert_to_geojson.py`). `--use-tilda-date` nimmt das Datum des zuletzt geladenen Exports; stammt das Ergebnis aus einem älteren Lauf, das Datum in `buildMeta.ts` von Hand korrigieren. Hochladen in `tilda-geo/app`, erst nur das RVN: `bun run static-datasets-update -- --env=staging --folder-filter=infravelo-rvn-2026-datensatz`, später das REN+ mit `--folder-filter=infravelo-ren-datensatz`, die Knotenpunkte mit `--folder-filter=infravelo-ren-knotenpunkte`.
 
@@ -167,7 +170,7 @@ Vom gewinnenden TILDA-Weg gehen außerdem Oberfläche, Fahrqualität und Höchst
 Konvertiert Schutzstreifen unter bestimmten Bedingungen:
 - An Bushaltestellen → Radfahrstreifen (nur rechte Seite, benachbart zu Radfahrstreifen)
 - Kurze Segmente (<50m) → Radfahrstreifen (benachbart zu Radfahrstreifen)
-- Kurze Segmente an Knotenpunkten → Kreuzungswege: Abschnitte unter 50 m, die zu mindestens 60 % im Umkreis von 25 m um einen Knoten mit `KP_Nichtbetrachten = 0` liegen, werden „Kreuzungsweg (Konvertiert)“. Die Knoten kommen aus `../knotenpunkte/output/` (`knotenpunkte/build_knotenpunkte.py`, Pfad in `helpers/knotenpunkte.py`): `knotenpunkte_abgabe.gpkg` mit den Bewertungen der Knotenpunkt-App (`knotenpunkte/merge_bewertungen.py`), solange es sie nicht gibt `knotenpunkte_gesamt.gpkg` mit den Bewertungen von 2025. Noch nicht bewertete Knoten (`KP_Nichtbetrachten` leer, die neuen Knoten des REN+ vor der Bewertung) zählen nicht. Fehlen beide Dateien, bricht der Schritt ab; fehlt die Abgabe oder ist eine Datei älter als nötig, warnt er.
+- Kurze Segmente an Knotenpunkten → Kreuzungswege: Abschnitte unter 50 m, die zu mindestens 60 % im Umkreis von 25 m um einen Knoten mit `KP_Nichtbetrachten = 0` liegen, werden „Kreuzungsweg (Konvertiert)“. Die Knoten kommen aus `../knotenpunkte/output/` (`knotenpunkte/build_knotenpunkte.py`, Pfad in `helpers/knotenpunkte.py`): `knotenpunkte_abgabe.gpkg`, die Knotenliste mit den Bewertungen von 2025 und denen der Knotenpunkt-App (`knotenpunkte/merge_bewertungen.py`, Schritt 4 von `2_process_tilda.sh`). Noch nicht bewertete Knoten (`KP_Nichtbetrachten` leer, die neuen Knoten des REN+ vor der Bewertung) zählen nicht. Fehlt die Datei, bricht der Schritt ab; ist sie älter als `knotenpunkte_gesamt.gpkg` oder das Netz, warnt er.
 
 Dabei bekommt `tilda_smoothness` den Namen aus der Leistungsbeschreibung: `zustand_nach_osm` (`OUTPUT_RENAMES`, Werte unverändert; `tilda_smoothness_source` behält seinen Namen).
 

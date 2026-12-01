@@ -1,6 +1,6 @@
 # Network pipeline: from the raw network to the customer network and the working network
 
-As of 2026-12-01. Two repos take part: this repo `infravelo-radnetz` (Python, all network files) and [`infravelo-apps`](https://github.com/FixMyBerlin/infravelo-apps) with the **Netzanpassungen app** (`netzanpassungen/` there, all handwork, stored in the app's KV database). The app itself is described in its [README](https://github.com/FixMyBerlin/infravelo-apps/blob/main/netzanpassungen/README.md). The state before this pipeline is tagged `old-pipeline-2026-11`.
+As of 2026-12-01. Two repos take part: this repo `infravelo-radnetz` (Python, all network files) and [`infravelo-apps`](https://github.com/FixMyBerlin/infravelo-apps) with the **Netzanpassungen app** (`netzanpassungen/` there, all handwork, stored in the app's KV database) and the **Knotenpunkt app** (`knotenpunkte/` there, the ratings of the nodes, stored in its own KV project; see [Knotenpunkte and the Knotenpunkt app](#knotenpunkte-and-the-knotenpunkt-app)). The apps are described in their READMEs ([Netzanpassungen](https://github.com/FixMyBerlin/infravelo-apps/blob/main/netzanpassungen/README.md), [Knotenpunkte](https://github.com/FixMyBerlin/infravelo-apps/blob/main/knotenpunkte/README.md)). The state before this pipeline is tagged `old-pipeline-2026-11`.
 
 **Language rule for both repos:** code, comments, file names, commit messages and our documents are in English. The app UI and the customer's data fields (`element_nr`, `verkehrsrichtung`, `routen_fernradweg`, `fahrbahn_typ`, …) stay German.
 
@@ -105,7 +105,7 @@ flowchart TD
   P5 --> REP
   subgraph KU["For the customer"]
     K1["ren_netz.gpkg"]
-    K2["Knotenpunkte<br/><i>knotenpunkte/build_knotenpunkte.py on ren_netz.gpkg</i>"]
+    K2["Knotenpunkte with ratings<br/><i>knotenpunkte_abgabe, see Knotenpunkte and the Knotenpunkt app</i>"]
     K3["Datensatz B and C"]
   end
   ORIG --> K1
@@ -130,7 +130,36 @@ flowchart TD
 - Both also come as the filtered mapping version (`…_kartierung…`, `.gpkg` and `.geojson`).
 - **Datensatz B and C** are computed on the corrected network and then mapped back onto `ren_netz.gpkg` (below). What is delivered and published (`snapping_converted_bikelanes_ren.*`, `aggregated_rvn_final_ren.*`, the RVN-Teilnetz and the GeoJSON) is on the original geometry; the versions on the corrected lines stay next to them as `*_ren_korrigiert*`.
 - **For the Mapper** (mask, Zuteilung, Befahrungsbedarf, MapRoulette tracks): only `./build_mapper_outputs.sh` builds them, by hand and on request, from `ren_netz_korrigiert.gpkg` / `ren_netz_kartierung_korrigiert.gpkg`. Uploading them to tilda-static-data and TILDA is another step by hand. The TILDA dataset `infravelo-ren-netz-kartierung` is a symlink in tilda-static-data; it has to point to `ren_netz_kartierung_korrigiert.geojson`.
-- **Knotenpunkte** are built on `ren_netz.gpkg` (customer position).
+- **Knotenpunkte** are built on `ren_netz.gpkg` (customer position) and rated in the Knotenpunkt app (next section). The processing reads them for the Kreuzungswege of Datensatz B.
+
+### Knotenpunkte and the Knotenpunkt app
+
+The Knotenpunkt app keeps **only the ratings** in its KV database (project `knotenpunkte`, area `berlin`): one entry per rated node, key `berlin:<node id>`, with `KP_Nichtbetrachten`, the markings, LSA and so on, but no position and no other node attribute. The **node list** comes from the pipeline: `knotenpunkte/build_knotenpunkte.py` builds every node of the REN+ with position, district, network attributes and the values of 2025 (`knotenpunkte_gesamt.gpkg`), and writes the nodes still to be rated (`knotenpunkte_bewerten.geojson`, without the nodes of 2025). That file and the ML suggestions are imported into the app by hand in every browser that rates and stay there locally (IndexedDB); they never reach the KV database. So the complete list with ratings exists only after the merge: `knotenpunkte/merge_bewertungen.py` reads the ratings from the KV database (`knotenpunkte/kv_ratings.py`, read-only, no export) and lays the complete ones onto the node list (`knotenpunkte_abgabe.gpkg`).
+
+```mermaid
+flowchart TD
+  NET["ren_netz.gpkg + virtuelle_knoten.gpkg<br/><i>step 3</i>"]
+  B["<b>build_knotenpunkte.py</b><br/>every node of the REN+, values of 2025"]
+  G["knotenpunkte_gesamt.gpkg"]
+  BW["knotenpunkte_bewerten.geojson<br/><i>nodes not rated in 2025</i>"]
+  ML["infravelo-ml-knotenpunkte<br/>suggestions"]
+  APP["<b>Knotenpunkt app</b><br/>nodes and suggestions only local in the browser"]
+  KV["<b>KV database</b> project knotenpunkte<br/>only the ratings, one entry per node"]
+  M["<b>merge_bewertungen.py</b><br/><i>reads the KV database itself, no export</i>"]
+  A["<b>knotenpunkte_abgabe.gpkg</b><br/>node list + ratings"]
+  P["processing: Kreuzungswege in Datensatz B<br/><i>step 4 of 2_process_tilda.sh asks when ratings changed</i>"]
+  T["tilda-static-data: Knotenpunkte<br/><i>3_publish_ergebnisse_tilda.sh, by hand</i>"]
+  NET --> B --> G
+  B --> BW -. "import by hand, per browser" .-> APP
+  BW --> ML -. "upload by hand" .-> APP
+  APP == "every save" ==> KV
+  G --> M
+  KV == "automatic, no export" ==> M
+  M --> A --> P
+  A --> T
+```
+
+Step 4 of `processing/2_process_tilda.sh` first asks the KV database whether a rating changed since the last merge (`merge_bewertungen.py --pruefen`: one request with `updated_since`; the state of the last merge is in `knotenpunkte_abgabe_kv.json`). If nothing changed the step is skipped; if ratings changed the script asks in the terminal whether to take them over; without `knotenpunkte_abgabe.gpkg` or with a newer node list it merges without asking. The open gap: the node list reaches the app only as a file imported by hand, so a changed REN+ needs a new import in every browser.
 
 ### Back-mapping of B and C (Rückmatching)
 
@@ -268,3 +297,4 @@ Small sections: stretches below 25 m of the same state, gaps below 20 m and stre
 8. **Changes as columns** (2026-11-19): every change is described in `aenderung` and the marking columns of the delivered network; no separate documentation files.
 9. **Virtual nodes are rated** (2026-11-18) like every other node not rated in 2025.
 10. **Old override lists** stay as archive in `netzanpassungen/one_time_import/2025/` (2026-11-19); the RVN processing reads them until the RVN delivery.
+11. **Node ratings from the KV database** (2026-12-01): `merge_bewertungen.py` reads the ratings of the Knotenpunkt app directly, without an export and without a fallback; the processing merges them in its own step and asks before it takes over changed ratings.

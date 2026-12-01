@@ -6,11 +6,13 @@
 #   2. scripts/prepare_tilda_routing.py   Routing-Netz mit den TILDA-Attributen verbinden und übersetzen
 #                                         (Ausgabe nur in output/logs/prepare_tilda_routing_*.log)
 #   3. ./process_radnetz.sh               REN+ für das Matching vorbereiten
-#   4. ./execute_processing.sh            HMM-Map-Matching, Schutzstreifen, Aggregation auf dem korrigierten
+#   4. ../knotenpunkte/merge_bewertungen.py  Knotenliste mit den Bewertungen der Knotenpunkt-App aus deren
+#                                         KV-Datenbank (knotenpunkte_abgabe.gpkg, für die Kreuzungswege)
+#   5. ./execute_processing.sh            HMM-Map-Matching, Schutzstreifen, Aggregation auf dem korrigierten
 #                                         Netz, dann Rückmatching von B und C auf ren_netz.gpkg und die
 #                                         RVN-Teilnetz-Dateien (nur Radvorrangnetz, bisherige RVN-Namen)
-#   5. scripts/convert_to_geojson.py      GeoJSON der Datensätze A, B, C, auch die .geojson.gz des RVN-Teilnetzes
-#   6. ./run_validation.sh                Validierung des REN+
+#   6. scripts/convert_to_geojson.py      GeoJSON der Datensätze A, B, C, auch die .geojson.gz des RVN-Teilnetzes
+#   7. ./run_validation.sh                Validierung des REN+
 # Bricht beim ersten Fehler ab. Schlägt nur die Validierung fehl, liegen alle Ausgaben trotzdem vor.
 # Im Terminal zeigt die unterste Zeile den laufenden Schritt mit Spinner, Zeit und geschätzter Restzeit
 # (../tools/status_line.sh); diese Zeile landet nie in einem Log (> datei, | tee).
@@ -18,10 +20,14 @@
 # und Anteil sowie die Gesamtstatistik zusammen; sie steht im Log.
 # Schritt 2 entfällt, wenn seine Ausgaben neuer sind als die TILDA-Dateien und der Code der Übersetzung
 # (prepare_tilda_routing.py und die genutzten helpers/), also wenn heute nichts Neues geladen wurde.
+# Schritt 4 fragt erst die KV-Datenbank, ob sich seit dem letzten Abgleich Bewertungen geändert haben
+# (merge_bewertungen.py --pruefen, eine kleine Anfrage). Wenn ja, fragt das Skript im Terminal, ob es sie
+# übernehmen soll (Enter = ja); ohne Terminal übernimmt es sie. Ohne knotenpunkte_abgabe.gpkg oder mit einer
+# neueren Knotenliste läuft der Abgleich ohne Rückfrage. Ohne Verbindung zur KV-Datenbank bricht der Lauf ab.
 #
 # Voraussetzung: ein Lauf von ../1_build_ren_netz.sh (ren-network/output/ren_netz*.gpkg,
-# netzanpassungen/output/virtuelle_knoten.gpkg) und danach ../knotenpunkte/build_knotenpunkte.py (Knoten für die
-# Kreuzungswege in Schritt 4). Das Kopieren nach tilda-static-data
+# netzanpassungen/output/virtuelle_knoten.gpkg) und danach ../knotenpunkte/build_knotenpunkte.py (Knotenliste
+# für Schritt 4). Das Kopieren nach tilda-static-data
 # (./3_publish_ergebnisse_tilda.sh, Datensatz B und C) bleibt ein eigener Schritt von Hand.
 #
 # Verwendung (von überall):
@@ -47,7 +53,7 @@ while [[ $# -gt 0 ]]; do
         --neu-laden) DOWNLOAD_ARGS+=(--neu); shift ;;
         --neu-uebersetzen) FORCE_TRANSLATE=true; shift ;;
         --clean-cache) EXECUTE_ARGS+=(--clean-cache); shift ;;
-        -h|--help) sed -n '4,32p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '4,38p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "❌ Unbekanntes Argument: $1 (erlaubt: --ohne-download, --neu-laden, --neu-uebersetzen, --clean-cache)" >&2; exit 1 ;;
     esac
 done
@@ -61,7 +67,7 @@ ROOT="$(cd .. && pwd)"
 # Statuszeile ganz unten im Terminal (tools/status_line.sh): Spinner, Schritt, Zeiten, Restzeit aus dem
 # letzten Lauf. Sie geht nur nach /dev/tty, ein Log dieses Skripts (> datei, | tee) bleibt frei davon.
 source "$ROOT/tools/status_line.sh"
-STEPS_TOTAL=6
+STEPS_TOTAL=7
 status_init 2_process_tilda "$STEPS_TOTAL"
 # Gibt die Skript-Datei eines Aufrufs (erstes Argument mit Endung .sh oder .py) relativ zum Projekt aus
 script_file() {
@@ -184,19 +190,53 @@ else
     fi
 fi
 step 3 "Zielnetz vorbereiten" ./process_radnetz.sh
-step 4 "Hauptverarbeitung" ./execute_processing.sh ${EXECUTE_ARGS[@]+"${EXECUTE_ARGS[@]}"}
-step 5 "GeoJSON-Export" "$PYTHON" scripts/convert_to_geojson.py
+
+# Schritt 4: Bewertungen der Knotenpunkt-App nur übernehmen, wenn sich etwas geändert hat (Exit-Codes siehe
+# merge_bewertungen.py: 0 aktuell, 10 Bewertungen geändert, 11 Abgleich nötig)
+RATINGS_RC=0
+RATINGS_MSG="$("$PYTHON" ../knotenpunkte/merge_bewertungen.py --pruefen)" || RATINGS_RC=$?
+case $RATINGS_RC in
+    0)
+        echo ""
+        echo "=== 4. Knotenbewertungen übernehmen: übersprungen, $RATINGS_MSG"
+        summary_add 4 "Knotenbewertungen übernehmen" - "übersprungen (aktuell)"
+        ;;
+    10|11)
+        echo ""
+        echo "Knotenbewertungen: $RATINGS_MSG"
+        ANSWER=j
+        if [[ $RATINGS_RC -eq 10 ]] && { : < /dev/tty; } 2>/dev/null; then
+            read -r -p "Bewertungen jetzt übernehmen? [J/n] " ANSWER < /dev/tty || ANSWER=j
+        fi
+        case "$ANSWER" in
+            n|N|nein|Nein)
+                echo "=== 4. Knotenbewertungen übernehmen: übersprungen, knotenpunkte_abgabe.gpkg bleibt auf dem alten Stand"
+                summary_add 4 "Knotenbewertungen übernehmen" - "übersprungen (alter Stand behalten)"
+                ;;
+            *) step 4 "Knotenbewertungen übernehmen" "$PYTHON" ../knotenpunkte/merge_bewertungen.py ;;
+        esac
+        ;;
+    *)
+        echo "❌ Knotenbewertungen: Prüfung fehlgeschlagen (Exit-Code $RATINGS_RC)" >&2
+        summary_add 4 "Knotenbewertungen übernehmen" - FEHLER
+        status_cleanup
+        print_summary >&2
+        exit "$RATINGS_RC"
+        ;;
+esac
+step 5 "Hauptverarbeitung" ./execute_processing.sh ${EXECUTE_ARGS[@]+"${EXECUTE_ARGS[@]}"}
+step 6 "GeoJSON-Export" "$PYTHON" scripts/convert_to_geojson.py
 
 echo ""
-echo "=== 6. Validierung"
+echo "=== 7. Validierung"
 script_file ./run_validation.sh
-status_step_begin 6 "6. Validierung"
+status_step_begin 7 "7. Validierung"
 if ./run_validation.sh; then
-    summary_add 6 "Validierung" "$(status_step_elapsed)" ok
+    summary_add 7 "Validierung" "$(status_step_elapsed)" ok
     status_step_end
-    echo "✓ 6. Validierung ($(status_fmt "$STATUS_STEP_SECS"))"
+    echo "✓ 7. Validierung ($(status_fmt "$STATUS_STEP_SECS"))"
 else
-    summary_add 6 "Validierung" "$(status_step_elapsed)" FEHLER
+    summary_add 7 "Validierung" "$(status_step_elapsed)" FEHLER
     status_cleanup
     echo "❌ Validierung mit Fehlern (Ausgaben liegen trotzdem vor, Details oben)" >&2
     print_summary >&2

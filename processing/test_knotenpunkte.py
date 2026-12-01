@@ -36,22 +36,20 @@ class KnotenpunktePfadTest(unittest.TestCase):
         frame.to_file(path, driver="GPKG")
         os.utime(path, (mtime, mtime))
 
-    def test_abgabe_wins_when_not_older(self):
+    def test_abgabe(self):
         self.write(self.gesamt, 1000)
         self.write(self.abgabe, 2000)
         self.assertEqual(kp.knotenpunkte_pfad(self.gesamt, self.abgabe), self.abgabe)
 
-    def test_abgabe_wins_even_when_older(self):
-        """Only abgabe has the ratings of the app; gesamt has them for the nodes of 2025 only."""
+    def test_abgabe_even_when_older(self):
+        """Only a warning: merge_bewertungen.py has to run again."""
         self.write(self.gesamt, 2000)
         self.write(self.abgabe, 1000)
         self.assertEqual(kp.knotenpunkte_pfad(self.gesamt, self.abgabe), self.abgabe)
 
-    def test_gesamt_without_abgabe(self):
+    def test_stops_without_abgabe(self):
+        """gesamt alone has the ratings of 2025 only, so the processing does not use it."""
         self.write(self.gesamt, 1000)
-        self.assertEqual(kp.knotenpunkte_pfad(self.gesamt, self.abgabe), self.gesamt)
-
-    def test_stops_without_any_node_list(self):
         with self.assertRaises(SystemExit):
             kp.knotenpunkte_pfad(self.gesamt, self.abgabe)
 
