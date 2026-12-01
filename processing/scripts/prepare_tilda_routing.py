@@ -14,9 +14,7 @@ Schritte:
 3. Zusammenhang: Nur die größte zusammenhängende Komponente wird behalten. Bricht ab, wenn
    sie zu wenig Radinfrastruktur enthält. Ausgeschlossene Kanten landen im Report.
 4. Übersetzung der TILDA-Attribute in RVN-Attribute (`translate_tilda_attributes`,
-   Mapping-Regeln im Abschnitt „Übersetzung TILDA -> RVN“ unten). Es bleibt ganz Berlin; den
-   Zuschnitt auf einen Puffer um das Radvorrangnetz 2025 (alter Zweig --netz rvn) gibt es seit
-   2026-12 nicht mehr.
+   Mapping-Regeln im Abschnitt „Übersetzung TILDA -> RVN“ unten). Es bleibt ganz Berlin.
 
 INPUT:
 - data/TILDA Routing Berlin.gpkg           (Export `routing`)
@@ -30,7 +28,7 @@ OUTPUT (output/TILDA-routing-ren/, mit --output-dir woanders):
 - report.json                              (Kennzahlen zu Join und Topologie)
 
 Aufruf (aus processing/):
-    python scripts/prepare_tilda_routing.py --netz ren
+    python scripts/prepare_tilda_routing.py
 """
 
 import argparse
@@ -50,7 +48,7 @@ from shapely import LineString
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from helpers.construction_comments import collect_todo_attributes  # noqa: E402
 from helpers.globals import DEFAULT_CRS  # noqa: E402
-from helpers.netz import TILDA_ROUTING_DIR, add_netz_argument  # noqa: E402
+from helpers.netz import TILDA_ROUTING_DIR  # noqa: E402
 from helpers.progressbar import print_progressbar  # noqa: E402
 from helpers.traffic_signs import has_traffic_sign  # noqa: E402
 from helpers.width_parser import parse_width  # noqa: E402
@@ -856,10 +854,9 @@ def main():
     parser.add_argument("--alle-komponenten", action="store_true",
                         help="alle zusammenhängenden Teile behalten, nicht nur den größten (für Eingänge, die schon auf "
                              "einen schmalen Korridor um das Netz zugeschnitten sind und dadurch zerfallen)")
-    add_netz_argument(parser)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    out_dir = Path(args.output_dir or TILDA_ROUTING_DIR[args.netz])
+    out_dir = Path(args.output_dir or TILDA_ROUTING_DIR)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     routing = gpd.read_file(args.routing)

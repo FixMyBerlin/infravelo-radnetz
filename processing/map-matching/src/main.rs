@@ -6,7 +6,7 @@ use map_matching::config::Config;
 use map_matching::pipeline::RunOptions;
 use map_matching::{commands, logging};
 
-/// HMM-/Viterbi-Map-Matching von TILDA-Wegen auf das Radvorrangsnetz oder das REN+.
+/// HMM-/Viterbi-Map-Matching von TILDA-Wegen auf das REN+.
 #[derive(Parser)]
 #[command(version, about)]
 struct Cli {
@@ -16,10 +16,6 @@ struct Cli {
     /// Konfigurationswert überschreiben, z. B. --set hmm.beta_m=6
     #[arg(long = "set", global = true)]
     set: Vec<String>,
-    /// Zielnetz aus [netze.*] der Konfiguration: ren (REN+, alle Netzquellen gemeinsam).
-    /// Ohne Angabe gilt [paths], ebenfalls das REN+.
-    #[arg(long, global = true)]
-    netz: Option<String>,
     /// Eingang aus PostGIS (pgRouting-Tabellen aus graph-interface/, Verbindung aus MATCHING_PG)
     /// statt aus den Dateien; entspricht --set postgres.enabled=true
     #[arg(long, global = true)]
@@ -74,7 +70,7 @@ enum Cmd {
         #[arg(long)]
         secondary: bool,
     },
-    /// Topologie-Report des RVN
+    /// Topologie-Report des Zielnetzes
     Topology {
         #[command(flatten)]
         area: Area,
@@ -110,7 +106,7 @@ fn main() -> Result<()> {
     let cli = Cli::parse();
     // --pg zuerst, damit --set es noch überschreiben kann
     let overrides: Vec<String> = cli.pg.then(|| "postgres.enabled=true".to_string()).into_iter().chain(cli.set.iter().cloned()).collect();
-    let cfg = Config::load(&cli.config, cli.netz.as_deref(), &overrides)?;
+    let cfg = Config::load(&cli.config, &overrides)?;
     let name = match &cli.cmd {
         Cmd::Run { .. } => "run",
         Cmd::Assemble { .. } => "assemble",
@@ -120,7 +116,7 @@ fn main() -> Result<()> {
         Cmd::Tune { .. } => "tune",
     };
     let _guard = logging::init(&cfg.output_dir().join("logs"), name);
-    tracing::info!("Konfiguration: {} (Netz: {}, Eingang: {}, Overrides: {:?})", cli.config.display(), cli.netz.as_deref().unwrap_or("[paths]"), if cfg.postgres.enabled { "PostGIS" } else { "Dateien" }, cli.set);
+    tracing::info!("Konfiguration: {} (Eingang: {}, Overrides: {:?})", cli.config.display(), if cfg.postgres.enabled { "PostGIS" } else { "Dateien" }, cli.set);
     match cli.cmd {
         Cmd::Run { area, debug, tilda_ids, eval } => commands::run(&cfg, &options(&area, debug, tilda_ids)?, eval),
         Cmd::Assemble { area } => commands::assemble(&cfg, &options(&area, false, vec![])?),

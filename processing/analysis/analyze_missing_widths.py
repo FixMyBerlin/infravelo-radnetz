@@ -16,7 +16,6 @@ Prüft:
 """
 
 import sys
-from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 
@@ -53,7 +52,7 @@ KOMMENTAR_AUSSCHLUSS = [
 
 def main():
     args = argumente("Radinfrastruktur ohne Breite und die zugehörigen TILDA-Wege").parse_args()
-    p = Pfade(args.netz, args.clip)
+    p = Pfade(args.clip)
     SNAPPING_FILE = p.snapping_enriched
     MATCHED_TILDA_FILE = p.matched_tilda_ways
     OUTPUT_FILE = p.analyse("tilda_missing_widths.geojson")

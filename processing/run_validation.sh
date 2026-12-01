@@ -8,7 +8,8 @@
 # anderen Lauf vergleichen.
 #
 # Verwendung:
-#   ./run_validation.sh [--netz ren|rvn] [--clip neukoelln|norden|sueden] [--output-dir DIR] [--nur B- K-]
+#   ./run_validation.sh [--teilnetz ren|rvn] [--clip neukoelln|norden|sueden] [--output-dir DIR] [--nur B- K-]
+#                                            # --teilnetz rvn: nur die Kanten und Knoten des Radvorrangnetzes
 #   ./run_validation.sh list                 # gespeicherte Läufe
 #   ./run_validation.sh diff                 # zwei Läufe vergleichen (fragt interaktiv)
 #   ./run_validation.sh diff 3 7 [--check B-NULL]

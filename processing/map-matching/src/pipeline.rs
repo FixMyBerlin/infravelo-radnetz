@@ -122,7 +122,7 @@ pub fn prepare(cfg: &Config, opts: &RunOptions) -> Result<Prepared> {
         }
     }
     let districts = Districts::load(&cfg.resolve(&cfg.paths.districts))?;
-    info!("Daten geladen in {:.1} s: {} RVN-Kanten, {} TILDA-Wege", t.elapsed().as_secs_f64(), net.edges.len(), ways.len());
+    info!("Daten geladen in {:.1} s: {} Netzkanten, {} TILDA-Wege", t.elapsed().as_secs_f64(), net.edges.len(), ways.len());
     Ok(Prepared { net, ways, schema, districts, suffix: opts.suffix() })
 }
 

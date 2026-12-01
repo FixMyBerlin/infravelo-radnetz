@@ -11,9 +11,7 @@ Prüft:
 """
 
 import sys
-from pathlib import Path
 import geopandas as gpd
-import pandas as pd
 
 # ANSI Farb-Codes
 ORANGE = '\033[38;5;214m'
@@ -28,7 +26,7 @@ FUEHR_WITHOUT_WIDTH_REQUIREMENT = [MISCHVERKEHR]
 
 def main():
     args = argumente("Segmente mit breite=NULL je Führungsform").parse_args()
-    SNAPPING_FILE = Pfade(args.netz, args.clip).snapping_enriched
+    SNAPPING_FILE = Pfade(args.clip).snapping_enriched
 
     print("=" * 80)
     print("ANALYSE: Segmente mit breite=NULL")

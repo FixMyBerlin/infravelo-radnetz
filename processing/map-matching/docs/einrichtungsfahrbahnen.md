@@ -180,7 +180,7 @@ Alles, was danach übrig bleibt, ist ein Fehler im RVN-Netz und wird dort korrig
 1. **Einfache Einbahnstraße (entschieden 16.10.2026):** `ri=1` entfällt. „Keine Radinfrastruktur vorhanden“ wird nicht ausgegeben.
 2. **B-Fälle (umgesetzt 16.10.2026; seit 2026-11-10 in der App Netzanpassungen):** Die Liste `data/rvn_korrekturen.csv` und die alte Liste `opposite_edge_overwrite_element_nr.txt` gibt es nicht mehr. Ihre Einträge sind als Korrekturen `verkehrsrichtung` in `netzanpassungen/one_time_import/altlisten_korrekturen.json` übertragen; die Richtung steht im korrigierten REN+. Die folgenden Punkte beschreiben den Stand vom 16.10.:
    - **Liste (Stand 16.10., gelöscht):** Die 17 B-Kanten und eine RVN-Kante ohne Detailnetz (`55560007_56560038.02`) standen in `data/rvn_korrekturen.csv`.
-   - **Anwendung heute:** Die Richtung steht in der Spalte `verkehrsrichtung` des korrigierten REN+; `scripts/prepare_ren_netz.py` dreht die G-Kanten. Der Zweig `--netz rvn` ist seit 2026-12 entfernt.
+   - **Anwendung heute:** Die Richtung steht in der Spalte `verkehrsrichtung` des korrigierten REN+; `scripts/prepare_ren_netz.py` dreht die G-Kanten.
    - **Richtung:** Sie folgt der OSM-Einbahnrichtung. Zwei Kanten am Müggelbergplatz (`59430029_59430035.02`, `59430034_59430029.02`) laufen gegen die Digitalisierung und bekommen G. Die alte Liste hatte dort die falsche Richtung behalten.
    - **Erweiterbar:** Weitere Sonderfälle werden in der App Netzanpassungen erfasst (Korrektur `verkehrsrichtung`).
 3. **C-Fälle (offen, Prüfung durch den Nutzer):**

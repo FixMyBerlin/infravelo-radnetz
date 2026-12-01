@@ -17,7 +17,7 @@ flowchart TD
         direction TB
         B1[data/download_tilda.sh] --> B2[scripts/prepare_tilda_routing.py]
         B2 --> B3[process_radnetz.sh]
-        B3 --> B4[execute_processing.sh]
+        B3 --> B4["execute_processing.sh<br/>REN+ und RVN-Teilnetz"]
         B4 --> B5[scripts/convert_to_geojson.py]
         B5 --> B6[run_validation.sh]
     end
@@ -38,13 +38,13 @@ flowchart TD
     A -->|"Voraussetzung: ren_netz*.gpkg"| B
     A -->|"Voraussetzung: ren_netz_korrigiert.gpkg"| C
     A -->|"Voraussetzung: virtuelle_knoten.gpkg"| D1
-    B -->|"Voraussetzung: GeoJSON B und C"| D1
+    B -->|"Voraussetzung: GeoJSON B und C des REN+"| D1
 ```
 
 ## Unterschied `1_build_ren_netz.sh` und `2_process_tilda.sh`
 
 - `./1_build_ren_netz.sh` (Repo-Root): erzeugt das **Netz** (REN+). Sein Ergebnis ist die Voraussetzung für alle anderen.
-- `processing/2_process_tilda.sh`: nimmt dieses Netz und **prozessiert** es mit den TILDA-Daten (Map-Matching, Aggregation, Validierung). Läuft erst nach `1_build_ren_netz.sh`.
+- `processing/2_process_tilda.sh`: nimmt dieses Netz und **prozessiert** es mit den TILDA-Daten (Map-Matching, Aggregation, Validierung). Jeder Lauf schreibt das ganze REN+ und daraus gefiltert das RVN-Teilnetz (Kanten mit `radverkehrsnetz = Radvorrangnetz`); ein eigenes RVN-Netz gibt es nicht. Läuft erst nach `1_build_ren_netz.sh`.
 - Keines der beiden ruft das andere auf.
 
 ## `1_build_ren_netz.sh` (Repo-Root)
@@ -80,21 +80,21 @@ flowchart TD
 - `processing/2_process_tilda.sh`
   - `tools/status_line.sh` (per `source`)
   - 1. `data/download_tilda.sh processing` (entfällt mit `--ohne-download`)
-  - 2. `processing/scripts/prepare_tilda_routing.py --netz ren` (entfällt, wenn Ausgaben aktuell)
-  - 3. `processing/process_radnetz.sh --netz ren`
+  - 2. `processing/scripts/prepare_tilda_routing.py` (entfällt, wenn Ausgaben aktuell)
+  - 3. `processing/process_radnetz.sh`
     - `processing/scripts/prepare_ren_netz.py`
-  - 4. `processing/execute_processing.sh --netz ren`
+  - 4. `processing/execute_processing.sh`
     - `cargo run --release` in `processing/map-matching/` (Rust, HMM-Map-Matching)
     - `processing/scripts/prepare_bus_stops.py`
     - `processing/start_bikelane_conversion.py`
       - importiert `processing/helpers/*` (clipping, convert_schutzstreifen, convert_schutzstreifen_at_bus_stops, convert_segments_near_intersections, netz, globals)
     - `processing/start_aggregation.py`
       - importiert `processing/helpers/*` (progressbar, district_assignment, globals, tilda_link_generator)
-  - 5. `processing/scripts/convert_to_geojson.py --netz ren`
-  - 6. `processing/run_validation.sh --netz ren`
     - `ren-network/map_back_to_original.py` (Schritt 5, Rückmatching von B und C auf `ren_netz.gpkg`)
       - importiert `processing/helpers/tilda_link_generator.py`
-    - `processing/scripts/export_rvn_teilnetz.py`
+    - `processing/scripts/export_rvn_teilnetz.py` (Schritt 5, RVN-Teilnetz unter den bisherigen RVN-Namen)
+  - 5. `processing/scripts/convert_to_geojson.py` (REN+ und RVN-Teilnetz)
+  - 6. `processing/run_validation.sh` (REN+; `--teilnetz rvn` prüft nur das RVN)
     - `python -m validation` (`processing/validation/`)
 
 ## `build_mapper_outputs.sh` (Repo-Root)

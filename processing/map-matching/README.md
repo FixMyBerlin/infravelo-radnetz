@@ -13,7 +13,7 @@ Alle Datenpfade in `config/default.toml` sind relativ zu `processing/`.
 cd processing/map-matching
 cargo build --release
 
-# Ganz Berlin (schreibt processing/output/map-matching/network_enriched_hmm.fgb)
+# Ganz Berlin (schreibt processing/output/map-matching-ren/network_enriched_hmm.fgb)
 cargo run --release -- run
 
 # Region + Debug-Layer + direkte Evaluation gegen die Referenz
@@ -35,8 +35,8 @@ cargo run --release -- tune --clip neukoelln --grid grid.toml
 # Beliebige Konfigurationswerte überschreiben
 cargo run --release -- run --set hmm.beta_m=6 --set trace.sample_interval_m=4
 
-# REN+ (alle Netzquellen gemeinsam) statt Radvorrangnetz
-cargo run --release -- --netz ren run
+# Ausgabeschema tilda statt infravelo (Namen und Werte wie in TILDA)
+cargo run --release -- run --set assemble.schema=\"tilda\"
 
 # Eingang aus PostGIS (pgRouting-Tabellen aus ../../graph-interface/) statt aus Dateien
 MATCHING_PG="host=127.0.0.1 port=5432 dbname=… user=…" PGPASSWORD=… cargo run --release -- --pg run
@@ -67,11 +67,11 @@ Für ganz Berlin ist das Ergebnis von `assemble` auf den Intervallen eines Laufs
 
 Stand 2026-11-10 (Radvorrangnetz, ganz Berlin): gleiche Kanten-, Knoten- und Trace-Zahlen und eine Ausgabe, die in allen Zeilen, Geometrien und Attributen mit dem Lauf aus den Dateien übereinstimmt.
 
-Zielnetz ist das REN+: `[paths]` in `config/default.toml` zeigt auf `output/ren/ren_netz_details_combined.fgb` und `output/TILDA-routing-ren/`, geschrieben wird nach `output/map-matching-ren/`. Das braucht `../process_radnetz.sh` und `../scripts/prepare_tilda_routing.py --netz ren`. `--netz ren` wählt `[netze.ren]` (gleiche Werte), `--set` wirkt danach. Den Zweig `--netz rvn` (Radvorrangnetz 2025) gibt es seit 2026-12 nicht mehr; das RVN ist ein Teilnetz des REN+-Ergebnisses.
+Zielnetz ist das REN+: `[paths]` in `config/default.toml` zeigt auf `output/ren/ren_netz_details_combined.fgb` und `output/TILDA-routing-ren/`, geschrieben wird nach `output/map-matching-ren/`. Das braucht `../process_radnetz.sh` und `../scripts/prepare_tilda_routing.py`. Das RVN ist ein Teilnetz des REN+-Ergebnisses (`../scripts/export_rvn_teilnetz.py`); `--netz` und `[netze.*]` gibt es seit 2026-12 nicht mehr.
 
-Ein Netz kann mit `schema = "<name>"` in `[netze.<netz>]` ein Ausgabeschema aus `[schemas.*]` wählen; dessen Werte ersetzen die gleichnamigen in `[assemble]` (`transfer_attributes`, `merge_attributes`). Ohne Angabe gilt `infravelo`, also `[assemble]` mit `fuehr`, `ofm`, `breite`, … (Berlin). `schema = "tilda"` schreibt die Attribute mit Namen und Werten wie in TILDA (`routing_category` als Gegenstück zu `fuehr`, `tilda_width`, `tilda_surface`, …), für Netze außerhalb Berlins. Matching und Auswahlregeln bleiben gleich: `[rules]` prüft auf `fuehr`, deshalb übersetzt `../scripts/prepare_tilda_routing.py` für jedes Netz ins Infravelo-Schema; `fuehr` ist dann nur Eingang der Regeln und steht nicht in der Ausgabe. `../start_aggregation.py` erkennt das Schema an der Ausgabe.
+`schema` in `[assemble]` wählt ein Ausgabeschema aus `[schemas.*]` (`--set assemble.schema=\"tilda\"`); dessen Werte ersetzen die gleichnamigen in `[assemble]` (`transfer_attributes`, `merge_attributes`). Standard ist `infravelo`, also `[assemble]` mit `fuehr`, `ofm`, `breite`, … (Berlin). `schema = "tilda"` schreibt die Attribute mit Namen und Werten wie in TILDA (`routing_category` als Gegenstück zu `fuehr`, `tilda_width`, `tilda_surface`, …), für Netze außerhalb Berlins. Matching und Auswahlregeln bleiben gleich: `[rules]` prüft auf `fuehr`, deshalb übersetzt `../scripts/prepare_tilda_routing.py` für jedes Netz ins Infravelo-Schema; `fuehr` ist dann nur Eingang der Regeln und steht nicht in der Ausgabe. `../start_aggregation.py` erkennt das Schema an der Ausgabe.
 
-Log-Level über `RUST_LOG` (z. B. `RUST_LOG=debug`). Logs landen zusätzlich in `output/map-matching/logs/`.
+Log-Level über `RUST_LOG` (z. B. `RUST_LOG=debug`). Logs landen zusätzlich in `output/map-matching-ren/logs/`.
 
 Voraussetzungen: Rust ≥ 1.85, GDAL (getestet mit 3.13) und libclang für die GDAL-Bindings.
 
@@ -108,14 +108,14 @@ verwendet, nur in der Evaluation zur Einordnung. Die Liste `opposite_edge_overwr
 `netzanpassungen/one_time_import/2025/` und wird bis zur Lieferung des RVN von dort gelesen, ebenfalls nur in der Evaluation.
 Fürs REN+ sind ihre Fälle als Korrekturen in der App Netzanpassungen erfasst (`verkehrsrichtung`).
 
-Das REN+-Netz (`output/ren/ren_netz_details_combined.fgb`) übernimmt `../process_radnetz.sh --netz ren` mit
+Das REN+-Netz (`output/ren/ren_netz_details_combined.fgb`) übernimmt `../process_radnetz.sh` mit
 `scripts/prepare_ren_netz.py` direkt aus `ren_netz_korrigiert.gpkg`, wenn die Datei existiert (`--quelle original`
 erzwingt das Original): Geometrie und `element_nr` bleiben wie in der Quelle, G-Kanten sind gedreht
 (`ri = 0` ist die Fahrtrichtung), eine Detailnetz-Anreicherung gibt es nicht. Das Netz hat genau die Spalten des
 Vertrags `helpers/netz_vertrag.py`. Das Ergebnis liegt auf den korrigierten
 Linien; `ren-network/map_back_to_original.py` legt es aufs Original.
 
-## Ausgaben (`output/map-matching/`)
+## Ausgaben (`output/map-matching-ren/`)
 
 | Datei | Inhalt |
 |---|---|

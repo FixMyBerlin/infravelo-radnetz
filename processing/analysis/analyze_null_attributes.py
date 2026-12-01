@@ -93,7 +93,7 @@ def analyze_gdf(gdf, attributes):
 def main():
     """Hauptfunktion."""
     args = argumente("NULL-Werte in Netz mit Attributen, Datensatz B und C").parse_args()
-    p = Pfade(args.netz, args.clip)
+    p = Pfade(args.clip)
     files_to_analyze = [
         (p.snapping_enriched, "Netz mit Attributen aus dem Matching (vor der Konvertierung)"),
         (p.datensatz_b, "Datensatz B, Radverkehrsanlagen (Input für Aggregation)"),

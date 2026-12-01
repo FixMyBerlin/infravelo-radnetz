@@ -6,7 +6,7 @@ map_back_to_original.py
 Back-mapping (Rückmatching): puts datasets B and C of the REN+ from the corrected network onto the uncorrected
 network that the customer gets (ren_netz.gpkg).
 
-The processing (processing/execute_processing.sh --netz ren) matches on the network of
+The processing (processing/execute_processing.sh) matches on the network of
 processing/scripts/prepare_ren_netz.py, which by default is ren_netz_korrigiert.gpkg without the excluded edges.
 Steps 3 and 4 of the processing write B and C on these lines (`*_ren_korrigiert*`); this script, step 5, writes the
 delivered B and C (`snapping_converted_bikelanes_ren.fgb`, `aggregated_rvn_final_ren.gpkg`) on the original lines.
@@ -51,7 +51,7 @@ OUTPUT:
 - processing/output/rueckmatching<z>.json (counts and check results)
 - processing/output/rueckmatching<z>_ohne_wert.csv (edges of ren_netz.gpkg without a value in C, with reason)
 
-Usage (repo root; normally step 5 of processing/execute_processing.sh --netz ren):
+Usage (repo root; normally step 5 of processing/execute_processing.sh):
     .venv/bin/python ren-network/map_back_to_original.py
     .venv/bin/python ren-network/map_back_to_original.py --clip neukoelln
 Test: .venv/bin/python ren-network/test_map_back_to_original.py

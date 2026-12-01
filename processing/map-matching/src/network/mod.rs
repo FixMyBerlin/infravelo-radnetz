@@ -1,4 +1,4 @@
-//! RVN-Netz als gerichteter Graph. Knoten entstehen geometrisch aus Endpunkten,
+//! Zielnetz als gerichteter Graph. Knoten entstehen geometrisch aus Endpunkten,
 //! die innerhalb der numerischen Toleranz übereinstimmen – es wird nichts repariert.
 
 pub mod routing;
@@ -19,7 +19,7 @@ use crate::model::DirEdge;
 use spatial::SpatialIndex;
 use topology::TopologyReport;
 
-/// Eine (ungerichtete) RVN-Kante mit Detailnetz-Attributen.
+/// Eine (ungerichtete) Kante des Zielnetzes mit ihren Attributen.
 #[derive(Debug, Clone)]
 pub struct Edge {
     pub element_nr: String,
@@ -63,7 +63,7 @@ pub struct Network {
     pub nodes: Vec<Coord<f64>>,
     /// Ausgehende gerichtete Kanten je Knoten.
     pub out: Vec<Vec<DirEdge>>,
-    /// Kanten je element_nr (einige element_nr sind im RVN mehrfach vergeben).
+    /// Kanten je element_nr (einige element_nr sind im Zielnetz mehrfach vergeben).
     pub by_element: FxHashMap<String, Vec<u32>>,
     pub spatial: SpatialIndex,
     pub topology: TopologyReport,
@@ -80,7 +80,7 @@ const PG_NETZATTRIBUTE: usize = 11;
 const NETWORK_FIELDS: [&str; 5] = ["element_nr", "beginnt_bei_vp", "endet_bei_vp", "strassenname", "verkehrsrichtung"];
 
 impl Network {
-    /// Lädt das RVN und baut Graph, räumlichen Index und Topologie-Report.
+    /// Lädt das Zielnetz und baut Graph, räumlichen Index und Topologie-Report.
     /// `keep` filtert Kanten (z. B. für `--clip`). Mit `postgres.enabled` kommt das Netz aus
     /// der pgRouting-Tabelle `postgres.reference_edges` statt aus `path`.
     pub fn load(cfg: &Config, path: &Path, keep: impl Fn(&Polyline) -> bool) -> Result<Network> {
@@ -93,7 +93,7 @@ impl Network {
         let mut multipart = 0usize;
         for f in raw {
             let Some(element_nr) = f.fields[0].clone() else {
-                warn!("RVN-Feature ohne element_nr übersprungen");
+                warn!("Netz-Feature ohne element_nr übersprungen");
                 continue;
             };
             if f.lines.len() > 1 {
@@ -123,11 +123,11 @@ impl Network {
             }
         }
         if edges.is_empty() {
-            bail!("RVN enthält nach dem Filtern keine Kanten: {}", path.display());
+            bail!("Zielnetz enthält nach dem Filtern keine Kanten: {}", path.display());
         }
         let net = Network::build(edges, cfg.network.node_tolerance_m, cfg.network.gap_report_m, multipart);
         info!(
-            "RVN geladen: {} Kanten, {} Knoten, {} Komponenten, {} Topologie-Auffälligkeiten",
+            "Zielnetz geladen: {} Kanten, {} Knoten, {} Komponenten, {} Topologie-Auffälligkeiten",
             net.edges.len(),
             net.nodes.len(),
             net.topology.components,
@@ -251,7 +251,7 @@ impl Network {
         }
         let duplicated = by_element.values().filter(|v| v.len() > 1).count();
         if duplicated > 0 {
-            warn!("{duplicated} element_nr sind im RVN mehrfach vergeben (werden als getrennte Kanten geführt)");
+            warn!("{duplicated} element_nr sind im Zielnetz mehrfach vergeben (werden als getrennte Kanten geführt)");
         }
         let spatial = SpatialIndex::build(&edges);
         let mut net = Network { edges, nodes, out, by_element, spatial, topology: TopologyReport::default() };

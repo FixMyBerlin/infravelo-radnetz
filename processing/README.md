@@ -46,24 +46,24 @@ processing/2_process_tilda.sh --neu-uebersetzen # Schritt 2 auch, wenn seine Aus
 
 ```sh
 ../data/download_tilda.sh processing                          # 1. TILDA-Exporte laden (data-raw-tilda/, data/TILDA Routing Berlin.gpkg)
-../.venv/bin/python scripts/prepare_tilda_routing.py --netz ren  # 2. TILDA-Routing verbinden und übersetzen
-./process_radnetz.sh --netz ren                               # 3. Netz vorbereiten
-./execute_processing.sh --netz ren                            # 4. Hauptverarbeitung, am Ende Rückmatching auf ren_netz.gpkg
-../.venv/bin/python scripts/convert_to_geojson.py --netz ren  # 5. GeoJSON-Export der Datensätze A, B, C
-./run_validation.sh --netz ren                                # 6. Validierung
+../.venv/bin/python scripts/prepare_tilda_routing.py  # 2. TILDA-Routing verbinden und übersetzen
+./process_radnetz.sh                                  # 3. REN+ für das Matching vorbereiten
+./execute_processing.sh                               # 4. Hauptverarbeitung, am Ende Rückmatching und RVN-Teilnetz
+../.venv/bin/python scripts/convert_to_geojson.py     # 5. GeoJSON-Export der Datensätze A, B, C (REN+ und RVN)
+./run_validation.sh                                   # 6. Validierung (--teilnetz rvn: nur das RVN)
 ```
 
 Von Hand danach: `./3_publish_ergebnisse_tilda.sh --ratings <export>.geojson` bringt Datensatz B und C (Kategorie „Ergebnisse REN+ 2026“) und die Knotenpunkte in `../../tilda-static-data/geojson/region-infravelo` auf den neuesten Stand und baut danach die CSV für TILDA in `../tilda-pseudo-tags`. Es committet nichts; beide Repos danach prüfen und einchecken. Details unter [Ergebnisse 2026 in TILDA](#ergebnisse-2026-in-tilda).
 
 `execute_processing.sh` und `run_validation.sh` akzeptieren `--clip neukoelln|norden|sueden`. `execute_processing.sh` außerdem `--start-step 1-5` und `--clean-cache` (über `2_process_tilda.sh --clean-cache` durchgereicht).
 
-### Zielnetz (`--netz`)
+### Zielnetz und RVN-Teilnetz
 
-Die Prozessierung läuft auf dem REN+, also allen Netzquellen gemeinsam (`../ren-network/output/ren_netz.gpkg`). `process_radnetz.sh`, `execute_processing.sh` und die Python-Skripte nehmen `--netz ren` noch an (einziger Wert, für bestehende Aufrufe); ohne Angabe gilt dasselbe. `run_validation.sh --netz rvn` gibt es weiter: Es prüft die Kanten des REN+-Ergebnisses mit `radverkehrsnetz = Radvorrangnetz`. Virtuelle Knotenpunkte teilen die Kanten des REN+ nur in `netzanpassungen/apply_app_result.py`; `process_radnetz.sh` teilt nichts, prüft nur, dass jeder aktive Knoten an einem Kantenende liegt, und bricht sonst ab (zum Testen `--knoten-warnung`). Die Knoten leben in der App Netzanpassungen; `netzanpassungen/apply_app_result.py` schreibt sie nach `netzanpassungen/output/virtuelle_knoten.gpkg`, ohne diese Datei brechen `process_radnetz.sh`, die Validierung und `knotenpunkte/build_knotenpunkte.py` mit einem Hinweis ab (Pfad zentral in `helpers/virtuelle_knoten.py`).
+Die Prozessierung läuft auf dem REN+, also allen Netzquellen gemeinsam (`../ren-network/output/ren_netz.gpkg`). Jeder Lauf schreibt das ganze REN+ und daraus gefiltert das RVN-Teilnetz (siehe unten); eine Wahl des Netzes gibt es nicht. Die Pfade stehen in `helpers/netz.py`. `run_validation.sh --teilnetz rvn` prüft nur die Kanten und Knoten des Radvorrangnetzes. Virtuelle Knotenpunkte teilen die Kanten des REN+ nur in `netzanpassungen/apply_app_result.py`; `process_radnetz.sh` teilt nichts, prüft nur, dass jeder aktive Knoten an einem Kantenende liegt, und bricht sonst ab (zum Testen `--knoten-warnung`). Die Knoten leben in der App Netzanpassungen; `netzanpassungen/apply_app_result.py` schreibt sie nach `netzanpassungen/output/virtuelle_knoten.gpkg`, ohne diese Datei brechen `process_radnetz.sh`, die Validierung und `knotenpunkte/build_knotenpunkte.py` mit einem Hinweis ab (Pfad zentral in `helpers/virtuelle_knoten.py`).
 
 Korrekturen aus der App Netzanpassungen (`netzanpassungen/apply_app_result.py`): `process_radnetz.sh` nimmt standardmäßig `ren_netz_korrigiert.gpkg` (`--quelle original` erzwingt das Original). Die 18 Korrekturen von `verkehrsrichtung` aus der Liste von 2025 stehen als Einträge in der App. Gelöscht sind außerdem `helpers/override_edges.py`, `validation/analyse_einrichtungsfahrbahnen.py` und `qgis/erzeuge_einrichtungsfahrbahnen_projekt.py`.
 
-**Der alte Zweig `--netz rvn` ist seit 2026-12 entfernt.** Er hat das Radvorrangnetz 2025 (`data/Berlin Radvorrangsnetz.fgb`) eigenständig vorbereitet (Knotenpunkt-IDs, Teilen an virtuellen Knoten, `element_nr`, Anreicherung mit dem Detailnetz, TILDA-Routing auf einen 33-m-Puffer zugeschnitten) und gematcht. Ein Vergleich am 2026-12-01 auf denselben TILDA-Daten: Matching, Konvertierung und Aggregation sind dieselben, die Unterschiede kamen allein aus dem Netz. Auf den 5080 Kanten mit gleicher `element_nr` stimmte `fuehr` auf 99,4 % der Länge überein; das REN+ hat 21 km RVN-Kanten mehr, ohne die App-Korrekturen fehlen sie im alten Netz. Gelöscht sind `scripts/assign_node_ids.py`, `scripts/split_rvn_at_virtual_nodes.py`, `scripts/assign_element_nr_to_rvn.py` und `scripts/enrich_rvn_with_detailnetz.py`; die zwei Funktionen, die `ren-network/merge_networks.py` und `knotenpunkte/build_knotenpunkte.py` brauchen, liegen in `helpers/knoten_ids.py`.
+**Bis 2026-12 gab es den Zweig `--netz rvn`.** Er hat das Radvorrangnetz 2025 (`data/Berlin Radvorrangsnetz.fgb`) eigenständig vorbereitet (Knotenpunkt-IDs, Teilen an virtuellen Knoten, `element_nr`, Anreicherung mit dem Detailnetz, TILDA-Routing auf einen 33-m-Puffer zugeschnitten) und gematcht. Ein Vergleich am 2026-12-01 auf denselben TILDA-Daten: Matching, Konvertierung und Aggregation sind dieselben, die Unterschiede kamen allein aus dem Netz. Auf den 5080 Kanten mit gleicher `element_nr` stimmte `fuehr` auf 99,4 % der Länge überein; das REN+ hat 21 km RVN-Kanten mehr, ohne die App-Korrekturen fehlen sie im alten Netz. Mit dem Zweig sind der Schalter `--netz` (in allen Skripten und im Rust-Matching) und die vier Skripte `scripts/assign_node_ids.py`, `scripts/split_rvn_at_virtual_nodes.py`, `scripts/assign_element_nr_to_rvn.py` und `scripts/enrich_rvn_with_detailnetz.py` entfallen; die zwei Funktionen, die `ren-network/merge_networks.py` und `knotenpunkte/build_knotenpunkte.py` brauchen, liegen in `helpers/knoten_ids.py`.
 
 Die Befehle stehen oben unter [Verarbeitungskette](#verarbeitungskette).
 
@@ -81,7 +81,7 @@ Das Radvorrangnetz 2025 wird nicht mehr aktualisiert. `3_publish_ergebnisse_tild
 
 Die Pfade stehen in `helpers/netz.py` und in `map-matching/config/default.toml`. `scripts/prepare_ren_netz.py` übernimmt Geometrie und `element_nr` aus der Quelle (keine Neuvergabe, keine Anreicherung mit dem Detailnetz) und dreht die Kanten mit `verkehrsrichtung = G`. Das Ergebnis muss den Netzvertrag `helpers/netz_vertrag.py` erfüllen (Spalten, eindeutige `element_nr`, gültige Werte, EPSG:25833).
 
-**RVN-Teilnetz.** Das Radvorrangnetz wird nicht mehr separat prozessiert, sondern aus dem Ergebnis des REN+ gefiltert: einmal auf dem ganzen REN+ matchen und aggregieren, dann in Schritt 5 von `execute_processing.sh` alle Kanten mit `radverkehrsnetz = Radvorrangnetz` ausgeben (`scripts/export_rvn_teilnetz.py`). So hat jede Kante im RVN dieselben Werte wie im REN+. Die Dateien tragen die bisherigen RVN-Namen (ohne `_ren`), Spalten und Werte wie in der REN+-Datei (`afid`, `sfid`, `lfd_nr` bleiben). Für die Knotenpunkte gibt es hier keine RVN-Datei, die RVN-Sicht entsteht in tilda-static-data. `convert_to_geojson.py --netz ren` konvertiert die RVN-Dateien mit, sofern sie nicht älter sind als ihr REN+-Gegenstück.
+**RVN-Teilnetz.** Das Radvorrangnetz wird nicht mehr separat prozessiert, sondern aus dem Ergebnis des REN+ gefiltert: einmal auf dem ganzen REN+ matchen und aggregieren, dann in Schritt 5 von `execute_processing.sh` alle Kanten mit `radverkehrsnetz = Radvorrangnetz` ausgeben (`scripts/export_rvn_teilnetz.py`). So hat jede Kante im RVN dieselben Werte wie im REN+. Die Dateien tragen die bisherigen RVN-Namen (ohne `_ren`), Spalten und Werte wie in der REN+-Datei (`afid`, `sfid`, `lfd_nr` bleiben). Für die Knotenpunkte gibt es hier keine RVN-Datei, die RVN-Sicht entsteht in tilda-static-data. `convert_to_geojson.py` konvertiert die RVN-Dateien mit, sofern sie nicht älter sind als ihr REN+-Gegenstück.
 
 | Datensatz | REN+ | RVN-Teilnetz |
 |---|---|---|
@@ -103,7 +103,7 @@ Für die Netzklasse im Einzelnen:
 - **Durchgereicht** je Kante: `scripts/prepare_ren_netz.py` übernimmt sie direkt aus dem REN+ und bricht über den Netzvertrag ab, wenn eine Kante keine gültige Klasse hat. Das Rust-Matching schreibt sie nach `network_enriched_hmm.fgb`, Datensatz B übernimmt sie.
 - **Datensatz C**: Eine `element_nr` kann Netzkanten verschiedener Klassen umfassen. Die Kante bekommt die Klasse mit dem größten Längenanteil, dazu `radverkehrsnetz_anteile` (`aggregate_netzattribute` in `start_aggregation.py`, Regel vorläufig; `routen_fernradweg` und `hauptverkehrsstrasse` ebenso mit `<attr>_anteile`, Spaltenreihenfolge in C: `radverkehrsnetz`, `routen_fernradweg`, `hauptverkehrsstrasse`).
 - Datensatz A (TILDA-Wege) hat keine `element_nr` und keine Netzattribute.
-- `convert_to_geojson.py` bricht ab, wenn B oder C des REN+ ohne gültige Klasse sind (ebenso ohne gültiges `routen_fernradweg` oder `hauptverkehrsstrasse`; bei `routen_fernradweg` prüft jeder „; “-Teil). Die Validierung prüft das mit `RADVERKEHRSNETZ` (bzw. `ROUTEN_FERNRADWEG`, `HAUPTVERKEHRSSTRASSE`) und filtert mit `run_validation.sh --netz rvn` darüber auf das Radvorrangnetz, wie `filterRvn.ts` in tilda-static-data.
+- `convert_to_geojson.py` bricht ab, wenn B oder C des REN+ ohne gültige Klasse sind (ebenso ohne gültiges `routen_fernradweg` oder `hauptverkehrsstrasse`; bei `routen_fernradweg` prüft jeder „; “-Teil). Die Validierung prüft das mit `RADVERKEHRSNETZ` (bzw. `ROUTEN_FERNRADWEG`, `HAUPTVERKEHRSSTRASSE`) und filtert mit `run_validation.sh --teilnetz rvn` darüber auf das Radvorrangnetz, wie `filterRvn.ts` in tilda-static-data.
 
 Bis 2026-11-30 kam die Klasse erst beim GeoJSON-Export über `element_nr` an B und C. Weil `element_nr` nicht eindeutig ist und Detailnetz-Kanten eigene Nummern behalten, fehlte sie an 324 Features von C und 582 von B (fielen aus dem RVN-Filter), und 141 Nummern mit gemischten Klassen bekamen den höchsten Rang.
 
@@ -129,13 +129,13 @@ processing/3_publish_ergebnisse_tilda.sh --ohne-csv                             
 
 Die Knotenpunkte macht das Skript zuerst: `../knotenpunkte/build_knotenpunkte.py` (Netz und virtuelle Knoten aus dem letzten `../1_build_ren_netz.sh`), dann `../knotenpunkte/merge_bewertungen.py` mit dem GeoJSON-Export der Knotenpunkt-App (`--ratings`). Die beiden Knotenpunkt-Ordner in tilda-static-data sind Symlinks auf `knotenpunkte/output/` und zeigen danach den neuen Stand; das Skript prüft die Symlinks vorher und setzt `dataUpdatedNote` in ihren `meta.ts` auf heute. Achtung: `build_knotenpunkte.py` überschreibt auch `knotenpunkte_bewerten.geojson`, die Eingabe der Knotenpunkt-App und von infravelo-ml-knotenpunkte.
 
-Das Skript bricht ab, wenn `output/snapping_converted_bikelanes_ren.fgb` oder `output/aggregated_rvn_final_ren.gpkg` neuer ist als die GeoJSON (dann fehlt `scripts/convert_to_geojson.py --netz ren`). `--use-tilda-date` nimmt das Datum des zuletzt geladenen Exports; stammt das Ergebnis aus einem älteren Lauf, das Datum in `buildMeta.ts` von Hand korrigieren. Hochladen in `tilda-geo/app`, erst nur das RVN: `bun run static-datasets-update -- --env=staging --folder-filter=infravelo-rvn-2026-datensatz`, später das REN+ mit `--folder-filter=infravelo-ren-datensatz`, die Knotenpunkte mit `--folder-filter=infravelo-ren-knotenpunkte`.
+Das Skript bricht ab, wenn `output/snapping_converted_bikelanes_ren.fgb` oder `output/aggregated_rvn_final_ren.gpkg` neuer ist als die GeoJSON (dann fehlt `scripts/convert_to_geojson.py`). `--use-tilda-date` nimmt das Datum des zuletzt geladenen Exports; stammt das Ergebnis aus einem älteren Lauf, das Datum in `buildMeta.ts` von Hand korrigieren. Hochladen in `tilda-geo/app`, erst nur das RVN: `bun run static-datasets-update -- --env=staging --folder-filter=infravelo-rvn-2026-datensatz`, später das REN+ mit `--folder-filter=infravelo-ren-datensatz`, die Knotenpunkte mit `--folder-filter=infravelo-ren-knotenpunkte`.
 
 ### 1. TILDA-Daten laden und vorbereiten (`../data/download_tilda.sh`, `scripts/prepare_tilda_routing.py`)
 
 `../data/download_tilda.sh processing` lädt die Exporte `bikelanes`, `roads`, `roadsPathClasses` (Region `infravelo`) nach `data-raw-tilda/` und `routing` nach `data/TILDA Routing Berlin.gpkg`. Die Datenstände stehen danach in `data-raw-tilda/tilda_export.json` (siehe [data-raw-tilda/README.md](./data-raw-tilda/README.md)).
 
-`scripts/prepare_tilda_routing.py --netz ren` verbindet jede Routing-Kante mit den Attributen ihres Quellobjekts, teilt die Wege an gemeinsamen Stützpunkten, behält das zusammenhängende Hauptnetz und übersetzt in RVN-Attribute (Details: [Workdoc](./map-matching/docs/tilda-routing.md)).
+`scripts/prepare_tilda_routing.py` verbindet jede Routing-Kante mit den Attributen ihres Quellobjekts, teilt die Wege an gemeinsamen Stützpunkten, behält das zusammenhängende Hauptnetz und übersetzt in RVN-Attribute (Details: [Workdoc](./map-matching/docs/tilda-routing.md)).
 
 **Ausgabe**: `output/TILDA-routing-ren/TILDA Routing {Bikelanes,Streets,Paths} Translated.fgb`, `ausserhalb_hauptnetz.fgb`, `report.json`
 
@@ -148,9 +148,9 @@ Ein Schritt, `scripts/prepare_ren_netz.py`: übernimmt das REN+ aus `ren_netz_ko
 ### 3. Hauptverarbeitung (`execute_processing.sh`)
 
 #### Schritt 1-2: Map-Matching (`map-matching/`, Rust)
-Matcht die TILDA-Wege per Hidden Markov Model und Viterbi auf die gerichteten RVN-Kanten, teilt jede Kante nach den Routen-Anteilen auf und überträgt die TILDA-Attribute.
+Matcht die TILDA-Wege per Hidden Markov Model und Viterbi auf die gerichteten Kanten des REN+, teilt jede Kante nach den Routen-Anteilen auf und überträgt die TILDA-Attribute.
 
-**Ausgabe**: `output/map-matching/network_enriched_hmm.fgb` (REN+: `output/map-matching-ren/`), von `execute_processing.sh` nach `output/snapping_network_enriched.fgb` (REN+: `…_ren.fgb`) kopiert
+**Ausgabe**: `output/map-matching-ren/network_enriched_hmm.fgb`, von `execute_processing.sh` nach `output/snapping_network_enriched_ren.fgb` kopiert
 
 Vom gewinnenden TILDA-Weg gehen außerdem Oberfläche, Fahrqualität und Höchstgeschwindigkeit der Fahrbahn in Datensatz B (`transfer_attributes` in `map-matching/config/default.toml`):
 
@@ -188,7 +188,7 @@ Für Netze mit `schema = "tilda"` in der Rust-Konfiguration (`map-matching/confi
 
 Die `tilda_*`-Spalten (auch die neuen) fasst die Aggregation je Kante und Richtung als sortierte, mit `;` verbundene Liste der verschiedenen Werte zusammen. `tilda_maxspeed` ist ein einzelner Wert ohne Kreuzungswege (außer die Kante besteht nur daraus): höchste numerische Geschwindigkeit, ganze km/h. Ebenso `zustand_nach_osm` (aus `tilda_smoothness`, daher ohne Präfix; Fahrqualität mit dem größten Längenanteil wie in der Bewertung, bei gleicher Länge die schlechtere nach der Reihenfolge der TILDA-Werte `excellent` < `good` < `intermediate` < `bad` < `very_bad`).
 
-#### Schritt 5: Rückmatching (`../ren-network/map_back_to_original.py`, nur `--netz ren`)
+#### Schritt 5: Rückmatching (`../ren-network/map_back_to_original.py`) und RVN-Teilnetz
 
 Schritt 1 bis 4 rechnen auf dem Netz des Matchings, standardmäßig `ren_netz_korrigiert.gpkg` (näher an OSM), und schreiben `output/snapping_converted_bikelanes_ren_korrigiert.fgb` (B) und `output/aggregated_rvn_final_ren_korrigiert.gpkg` (C). Schritt 5 legt beide über `element_nr` auf `ren_netz.gpkg`, die Lage, die der Kunde bekommt, und schreibt die gelieferten Namen `output/snapping_converted_bikelanes_ren.fgb` und `output/aggregated_rvn_final_ren.gpkg`; daraus entstehen das RVN-Teilnetz, die GeoJSON-Dateien und die Dateien für TILDA. Verschoben werden nur Zeilen auf Kanten mit Lagekorrektur; alle anderen Zeilen und alle Spalten außer `Länge`, `tilda_link` und `tilda_link_mapillary` bleiben gleich. Schlägt eine Prüfung fehl (Zeilen verloren oder doppelt, Zeile nicht auf ihrer Kante, Abdeckung geändert, Kante des Matching-Netzes ohne Wert), bricht der Schritt ab. Bericht: `output/rueckmatching_ren.json` und `output/rueckmatching_ren_ohne_wert.csv` (jede Kante von `ren_netz.gpkg` ohne Wert in C, mit Grund). Details: [docs/network-pipeline.md](../docs/network-pipeline.md#back-mapping-of-b-and-c-rückmatching).
 

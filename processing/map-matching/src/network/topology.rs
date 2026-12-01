@@ -1,4 +1,4 @@
-//! Topologie-Report des RVN: Stellen, an denen das Netz nicht topologisch korrekt ist.
+//! Topologie-Report des Zielnetzes: Stellen, an denen das Netz nicht topologisch korrekt ist.
 //! An diesen Stellen existiert kein Übergang, das HMM matcht nicht darüber hinweg.
 
 use geo::{Coord, Geometry, Point};

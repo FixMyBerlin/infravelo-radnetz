@@ -2,7 +2,7 @@
 name = "map-matching"
 version = "0.1.0"
 edition = "2024"
-description = "HMM-/Viterbi-basiertes Map-Matching von TILDA-Wegen auf das Radvorrangsnetz (Detailnetz)"
+description = "HMM-/Viterbi-basiertes Map-Matching von TILDA-Wegen auf das REN+"
 license = "AGPL-3.0-only"
 publish = false
 

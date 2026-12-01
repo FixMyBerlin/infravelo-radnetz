@@ -1,8 +1,8 @@
-//! Viterbi im Log-Raum mit Null-Zustand ("nicht auf dem RVN").
+//! Viterbi im Log-Raum mit Null-Zustand ("nicht auf dem Zielnetz").
 //!
 //! Zustände je Schritt: die Kandidaten der Beobachtung plus ein Null-Zustand
 //! (Index = Anzahl Kandidaten). Ein Übergang Kandidat -> Kandidat existiert nur,
-//! wenn das RVN beide Positionen verbindet. Gibt es an einem Schritt keinen
+//! wenn das Zielnetz beide Positionen verbindet. Gibt es an einem Schritt keinen
 //! einzigen solchen Übergang, ist das ein HMM-Bruch: die Folge läuft über den
 //! Null-Zustand weiter und wird nie über die Lücke hinweg gematcht.
 

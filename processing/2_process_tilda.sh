@@ -3,14 +3,14 @@
 #
 # Komplette Prozessierung TILDA -> REN+ mit den neusten TILDA-Daten in einem Aufruf:
 #   1. ../data/download_tilda.sh processing        TILDA-Exporte und Routing-Export laden
-#   2. scripts/prepare_tilda_routing.py --netz ren Routing-Netz mit den TILDA-Attributen verbinden und übersetzen
-#                                                  (Ausgabe nur in output/logs/prepare_tilda_routing_*.log)
-#   3. ./process_radnetz.sh --netz ren             Zielnetz vorbereiten
-#   4. ./execute_processing.sh --netz ren          HMM-Map-Matching, Schutzstreifen, Aggregation auf dem korrigierten
-#                                                  Netz, dann Rückmatching von B und C auf ren_netz.gpkg und die
-#                                                  RVN-Teilnetz-Dateien (nur Radvorrangnetz, bisherige RVN-Namen)
-#   5. scripts/convert_to_geojson.py --netz ren    GeoJSON der Datensätze A, B, C, auch die .geojson.gz des RVN-Teilnetzes
-#   6. ./run_validation.sh --netz ren              Validierung
+#   2. scripts/prepare_tilda_routing.py   Routing-Netz mit den TILDA-Attributen verbinden und übersetzen
+#                                         (Ausgabe nur in output/logs/prepare_tilda_routing_*.log)
+#   3. ./process_radnetz.sh               REN+ für das Matching vorbereiten
+#   4. ./execute_processing.sh            HMM-Map-Matching, Schutzstreifen, Aggregation auf dem korrigierten
+#                                         Netz, dann Rückmatching von B und C auf ren_netz.gpkg und die
+#                                         RVN-Teilnetz-Dateien (nur Radvorrangnetz, bisherige RVN-Namen)
+#   5. scripts/convert_to_geojson.py      GeoJSON der Datensätze A, B, C, auch die .geojson.gz des RVN-Teilnetzes
+#   6. ./run_validation.sh                Validierung des REN+
 # Bricht beim ersten Fehler ab. Schlägt nur die Validierung fehl, liegen alle Ausgaben trotzdem vor.
 # Im Terminal zeigt die unterste Zeile den laufenden Schritt mit Spinner, Zeit und geschätzter Restzeit
 # (../tools/status_line.sh); diese Zeile landet nie in einem Log (> datei, | tee).
@@ -170,7 +170,7 @@ else
     echo "Datei: processing/scripts/prepare_tilda_routing.py"
     echo "📝 Log-Datei: processing/$PREPARE_LOG"
     status_step_begin 2 "2. TILDA-Routing vorbereiten"
-    if "$PYTHON" scripts/prepare_tilda_routing.py --netz ren > "$PREPARE_LOG" 2>&1; then
+    if "$PYTHON" scripts/prepare_tilda_routing.py > "$PREPARE_LOG" 2>&1; then
         summary_add 2 "TILDA-Routing vorbereiten" "$(status_step_elapsed)" ok
         status_step_end
         echo "✓ 2. TILDA-Routing vorbereiten ($(status_fmt "$STATUS_STEP_SECS"))"
@@ -183,15 +183,15 @@ else
         exit 1
     fi
 fi
-step 3 "Zielnetz vorbereiten" ./process_radnetz.sh --netz ren
-step 4 "Hauptverarbeitung" ./execute_processing.sh --netz ren ${EXECUTE_ARGS[@]+"${EXECUTE_ARGS[@]}"}
-step 5 "GeoJSON-Export" "$PYTHON" scripts/convert_to_geojson.py --netz ren
+step 3 "Zielnetz vorbereiten" ./process_radnetz.sh
+step 4 "Hauptverarbeitung" ./execute_processing.sh ${EXECUTE_ARGS[@]+"${EXECUTE_ARGS[@]}"}
+step 5 "GeoJSON-Export" "$PYTHON" scripts/convert_to_geojson.py
 
 echo ""
 echo "=== 6. Validierung"
 script_file ./run_validation.sh
 status_step_begin 6 "6. Validierung"
-if ./run_validation.sh --netz ren; then
+if ./run_validation.sh; then
     summary_add 6 "Validierung" "$(status_step_elapsed)" ok
     status_step_end
     echo "✓ 6. Validierung ($(status_fmt "$STATUS_STEP_SECS"))"

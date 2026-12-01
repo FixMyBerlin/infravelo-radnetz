@@ -36,7 +36,7 @@ sys.path.insert(0, str(REPO_DIR / "data"))
 from helpers.clipping import clip_to_region  # noqa: E402
 from helpers.datensatz_c import read_datensatz_c  # noqa: E402
 from helpers.globals import DEFAULT_CRS  # noqa: E402
-from helpers.netz import datei_zusatz  # noqa: E402
+from helpers.netz import datensaetze  # noqa: E402
 from helpers import radverkehrsnetz as rvn_klasse  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
 
@@ -91,7 +91,7 @@ def fingerabdruck(path):
 
 @dataclass
 class Kontext:
-    netz: str
+    teilnetz: str  # ren: das ganze REN+, rvn: nur die Kanten und Knoten des Radvorrangnetzes
     clip: str | None
     output_dir: Path
     eingaben: dict = field(default_factory=dict)  # Name -> Fingerabdruck (+ Objekte)
@@ -121,28 +121,25 @@ class Kontext:
         return self._cache[ds]
 
 
-# B und C kommen immer aus dem REN+. --netz rvn prüft das Radvorrangnetz 2026: die Kanten mit
+# B und C kommen immer aus den REN+-Dateien. --teilnetz rvn prüft das Radvorrangnetz 2026: die Kanten mit
 # radverkehrsnetz = Radvorrangnetz, wie tilda-static-data (filterRvn.ts) und wie bei K und VK.
-# Die Ausgaben der RVN-Pipeline von 2025 (ohne _ren) werden nicht mehr geprüft.
-QUELLNETZ = "ren"
 
 
 def _nur_rvn(ctx, gdf):
-    """Bei --netz rvn nur die Zeilen des Radvorrangnetzes (Attribut radverkehrsnetz)."""
-    if ctx.netz != "rvn":
+    """Bei --teilnetz rvn nur die Zeilen des Radvorrangnetzes (Attribut radverkehrsnetz)."""
+    if ctx.teilnetz != "rvn":
         return gdf
     if rvn_klasse.ATTRIBUT not in gdf:
-        raise ValueError(f"--netz rvn filtert über {rvn_klasse.ATTRIBUT}, die Spalte fehlt in B/C "
+        raise ValueError(f"--teilnetz rvn filtert über {rvn_klasse.ATTRIBUT}, die Spalte fehlt in B/C "
                          "(Prozessierung neu laufen lassen)")
     return gdf[gdf[rvn_klasse.ATTRIBUT] == rvn_klasse.RVN_VORRANG].reset_index(drop=True)
 
 
 def _lade_b(ctx):
-    zusatz = datei_zusatz(QUELLNETZ, ctx.clip)
-    path = ctx.output_dir / f"snapping_converted_bikelanes{zusatz}.fgb"
+    path = ctx.output_dir / Path(datensaetze("ren", ctx.clip)["B"]).name
     if ctx.clip and not path.exists():
         # wie bisher: fehlt die zugeschnittene Datei, wird die vollständige dynamisch zugeschnitten
-        path = ctx.output_dir / f"snapping_converted_bikelanes{datei_zusatz(QUELLNETZ)}.fgb"
+        path = ctx.output_dir / Path(datensaetze("ren")["B"]).name
         gdf = gpd.read_file(ctx.eingabe("B", path))
         gdf = clip_to_region(gdf, data_dir=str(PROCESSING_DIR / "data"), crs=f"EPSG:{DEFAULT_CRS}", region=ctx.clip)
         ctx.eingaben["B"]["zugeschnitten_auf"] = ctx.clip
@@ -155,14 +152,14 @@ def _lade_b(ctx):
 
 
 def _lade_c(ctx):
-    path = ctx.eingabe("C", ctx.output_dir / f"aggregated_rvn_final{datei_zusatz(QUELLNETZ, ctx.clip)}.gpkg")
+    path = ctx.eingabe("C", ctx.output_dir / Path(datensaetze("ren", ctx.clip)["C"]).name)
     gdf = _nur_rvn(ctx, read_datensatz_c(path))
     gdf["_key"] = stabile_schluessel(
         gdf, lambda g: g["element_nr"].astype(str) + " ri=" + g["ri"].astype(str))
     return gdf
 
 
-# Abgabestand der Knotenpunkt-Pipeline (knotenpunkte/README.md); --netz filtert über das Attribut radverkehrsnetz
+# Abgabestand der Knotenpunkt-Pipeline (knotenpunkte/README.md); --teilnetz rvn filtert über das Attribut radverkehrsnetz
 KNOTENPUNKTE_PATH = REPO_DIR / "knotenpunkte" / "output" / "knotenpunkte_abgabe.gpkg"
 
 
@@ -172,7 +169,7 @@ def _lese_k(ctx):
 
 def _lade_k(ctx):
     gdf = _lese_k(ctx)
-    if ctx.netz == "rvn":  # REN+: alle Werte gültig; RVN: nur Radvorrangnetz
+    if ctx.teilnetz == "rvn":  # REN+: alle Werte gültig; RVN: nur Radvorrangnetz
         gdf = gdf[gdf[rvn_klasse.ATTRIBUT] == rvn_klasse.RVN_VORRANG].reset_index(drop=True)
     gdf["_key"] = stabile_schluessel(gdf, lambda g: g[KP_ID].fillna("ohne ID").astype(str))
     return gdf
@@ -180,7 +177,7 @@ def _lade_k(ctx):
 
 def _lade_vk(ctx):
     gdf = vk.read_all(ctx.eingabe("VK", vk.OUTPUT_PATH))
-    if ctx.netz == "rvn":
+    if ctx.teilnetz == "rvn":
         # Die VK-Datei hat kein Attribut radverkehrsnetz: Zuordnung über die Knotenpunkt-ID in K.
         # Gelöschte Knoten stehen nicht in K; die von 2025 (id_rvn_2025) sind per Definition Radvorrangnetz,
         # andere gelöschte lassen sich nicht zuordnen und fallen heraus.

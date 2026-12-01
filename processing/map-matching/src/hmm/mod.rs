@@ -1,4 +1,4 @@
-//! HMM-Map-Matching einer Trace auf das RVN und Ableitung der Kantenintervalle.
+//! HMM-Map-Matching einer Trace auf das Zielnetz und Ableitung der Kantenintervalle.
 
 pub mod emission;
 pub mod transition;
@@ -86,7 +86,7 @@ pub fn match_trace(net: &Network, ways: &[TildaWay], cfg: &HmmConfig, trace: &Tr
 }
 
 /// HMM-Brüche im gewählten Pfad: Der Pfad wechselt über den Null-Zustand zwischen zwei
-/// gematchten Positionen, die im RVN nicht verbunden sind (Topologie-Lücke).
+/// gematchten Positionen, die im Zielnetz nicht verbunden sind (Topologie-Lücke).
 fn topology_breaks(cfg: &HmmConfig, trace: &Trace, states: &[ObsState], router: &mut Router) -> Vec<usize> {
     let mut out = Vec::new();
     let mut last: Option<(usize, Candidate)> = None;

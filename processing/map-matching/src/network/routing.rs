@@ -1,4 +1,4 @@
-//! Kürzeste Wege auf dem gerichteten RVN-Graphen mit Distanzlimit und Cache.
+//! Kürzeste Wege auf dem gerichteten Graphen des Zielnetzes mit Distanzlimit und Cache.
 //! Ein Router gehört genau einer Trace (kein Sperren nötig, rayon-freundlich).
 
 use std::cmp::Ordering;

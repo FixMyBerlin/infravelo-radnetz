@@ -14,7 +14,7 @@ Das Ergebnis wird immer als GeoJSON in WGS84 (EPSG:4326) exportiert, um der
 GeoJSON-Spezifikation zu entsprechen.
 
 AUTOMATISCHE KONVERTIERUNG:
-Standardmäßig werden die drei Datensätze des REN+ (--netz ren) konvertiert:
+Standardmäßig werden die drei Datensätze des REN+ konvertiert:
 - Datensatz A: output/map-matching-ren/matched_tilda_ways.fgb
 - Datensatz B: output/snapping_converted_bikelanes_ren.fgb
 - Datensatz C: output/aggregated_rvn_final_ren.gpkg
@@ -25,7 +25,7 @@ Sie werden nur konvertiert, wenn sie existieren und nicht älter sind als ihr RE
 Warnung und sie werden übersprungen. Die Netzattribut-Prüfung gilt für sie wie für das REN+.
 
 Datensatz B und C tragen die Netzattribute radverkehrsnetz und hauptverkehrsstrasse schon aus der Prozessierung
-(je Netzkante bis ins Matching durchgereicht, helpers/netzattribut.py). Beim REN+ bricht der Export ab, wenn eins
+(je Netzkante bis ins Matching durchgereicht, helpers/netzattribut.py). Der Export bricht ab, wenn eins
 fehlt oder ungültig ist: tilda-static-data filtert über radverkehrsnetz das Radvorrangnetz,
 tilda-pseudo-tags/build_csv.py braucht es.
 
@@ -37,7 +37,6 @@ Standardmäßig werden Spalten die mit 'priority' oder 'angle' beginnen entfernt
 VERWENDUNG:
     # Automatische Konvertierung aller Standarddateien
     python scripts/convert_to_geojson.py
-    python scripts/convert_to_geojson.py --netz ren
     
     # Spezifische Datei konvertieren
     python scripts/convert_to_geojson.py \
@@ -63,12 +62,11 @@ import sys
 import os
 
 import geopandas as gpd
-import pandas as pd
 import gzip
 import shutil
 
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-from helpers.netz import DEFAULT_NETZ, MATCHING_DIR, add_netz_argument, datei_zusatz  # noqa: E402
+from helpers.netz import datei_zusatz, datensaetze  # noqa: E402
 from helpers import netzattribut  # noqa: E402
 from helpers.datensatz_c import read_datensatz_c  # noqa: E402
 
@@ -78,40 +76,36 @@ EXCLUDE_FIELD_PREFIXES = ['priority', 'angle']
 
 
 
-def default_files(netz: str) -> list:
+def default_files(teilnetz: str = "ren") -> list:
     """
-    Standard-Dateien je Netz: Datensatz A, B und C.
-    
+    Datensatz A, B und C einer Fassung (ren = ganzes REN+, rvn = RVN-Teilnetz), siehe helpers/netz.py.
+
     Returns:
         Liste von (Eingabedatei relativ zu processing/, Ausgabename ohne Endung)
     """
-    zusatz = datei_zusatz(netz)
-    return [
-        (os.path.join(MATCHING_DIR[netz], 'matched_tilda_ways.fgb'), f'matched_tilda_ways{zusatz}'),
-        (f'output/snapping_converted_bikelanes{zusatz}.fgb', f'snapping_converted_bikelanes{zusatz}'),
-        (f'output/aggregated_rvn_final{zusatz}.gpkg', f'aggregated_rvn_final{zusatz}'),
+    zusatz = datei_zusatz(teilnetz)
+    pfade = datensaetze(teilnetz)
+    return [(pfade["A"], f"matched_tilda_ways{zusatz}")] + [
+        (pfade[ds], os.path.splitext(os.path.basename(pfade[ds]))[0]) for ds in ("B", "C")
     ]
 
 
-def find_default_files(netz: str) -> list:
+def find_default_files() -> list:
     """
-    Findet die Standard-Dateien des Netzes.
-    
-    Args:
-        netz: Zielnetz (rvn oder ren)
-        
+    Findet Datensatz A, B und C des REN+.
+
     Returns:
         Liste der gefundenen (Eingabedatei, Ausgabename)
     """
     found_files = []
-    
-    for file_path, output_name in default_files(netz):
+
+    for file_path, output_name in default_files("ren"):
         if os.path.exists(file_path):
             found_files.append((file_path, output_name))
             logging.info(f"Gefundene Standard-Datei: {file_path}")
         else:
             logging.warning(f"Standard-Datei nicht gefunden: {file_path}")
-    
+
     return found_files
 
 
@@ -119,14 +113,14 @@ def rvn_teilnetz_files() -> list:
     """
     RVN-Teilnetz-Dateien (scripts/export_rvn_teilnetz.py) zum Konvertieren neben dem REN+.
 
-    Eine Datei kommt nur dazu, wenn sie und ihr REN+-Gegenstück (default_files("ren")) existieren und sie nicht
-    älter ist als das Gegenstück; sonst Warnung und überspringen.
+    Eine Datei kommt nur dazu, wenn sie und ihr REN+-Gegenstück existieren und sie nicht älter ist als das
+    Gegenstück; sonst Warnung und überspringen.
 
     Returns:
         Liste von (Eingabedatei relativ zu processing/, Ausgabename ohne Endung)
     """
     gefunden = []
-    for (ren_pfad, _), (rvn_pfad, rvn_name) in zip(default_files('ren'), default_files('rvn')):
+    for (ren_pfad, _), (rvn_pfad, rvn_name) in zip(default_files("ren"), default_files("rvn")):
         if not os.path.exists(rvn_pfad):
             logging.warning(f"RVN-Teilnetz-Datei fehlt: {rvn_pfad}, zuerst scripts/export_rvn_teilnetz.py")
         elif not os.path.exists(ren_pfad):
@@ -139,14 +133,13 @@ def rvn_teilnetz_files() -> list:
     return gefunden
 
 
-def convert_multiple_files(input_files: list, output_dir: str, netz: str = DEFAULT_NETZ):
+def convert_multiple_files(input_files: list, output_dir: str):
     """
     Konvertiert mehrere Dateien zu GeoJSON.
     
     Args:
         input_files: Liste von (Eingabedatei, Ausgabename ohne Endung)
         output_dir: Verzeichnis für die Ausgabedateien
-        netz: Zielnetz (rvn oder ren)
     """
     success_count = 0
     
@@ -159,7 +152,7 @@ def convert_multiple_files(input_files: list, output_dir: str, netz: str = DEFAU
             logging.info(f"Nach: {output_file}")
             logging.info(f"{'='*60}")
             
-            convert_to_geojson(input_file, output_file, netz)
+            convert_to_geojson(input_file, output_file)
             success_count += 1
             
         except Exception as e:
@@ -253,14 +246,13 @@ def load_geopackage_layers(input_path: str) -> gpd.GeoDataFrame:
     return gdf
 
 
-def convert_to_geojson(input_path: str, output_path: str, netz: str = DEFAULT_NETZ):
+def convert_to_geojson(input_path: str, output_path: str):
     """
     Konvertiert eine Geodatei (GeoPackage oder FlatGeoBuf) in GeoJSON-Format.
     
     Args:
         input_path: Pfad zur Eingabedatei
         output_path: Pfad für die Ausgabe-GeoJSON-Datei
-        netz: Zielnetz (rvn oder ren); beim REN+ werden die Netzattribute geprüft
     """
     try:
         # Erkenne den Dateityp
@@ -278,8 +270,8 @@ def convert_to_geojson(input_path: str, output_path: str, netz: str = DEFAULT_NE
         # Filtere unerwünschte Spalten
         combined_gdf = filter_columns(combined_gdf)
         
-        # Netzkanten (B, C) des REN+ brauchen alle Netzattribute; A (TILDA-Wege) hat keine element_nr
-        if netz == 'ren' and 'element_nr' in combined_gdf.columns:
+        # Netzkanten (B, C) brauchen alle Netzattribute; A (TILDA-Wege) hat keine element_nr
+        if 'element_nr' in combined_gdf.columns:
             for attribut in netzattribut.alle():
                 attribut.pruefe(combined_gdf, input_path)
         
@@ -359,7 +351,6 @@ def main():
         default="./output",
         help="Verzeichnis für Ausgabedateien bei automatischer Konvertierung (Standard: ./output)"
     )
-    add_netz_argument(parser)
     
     args = parser.parse_args()
     
@@ -377,31 +368,30 @@ def main():
             logging.info(f"Automatische Ausgabedatei: {args.output}")
         
         # Konvertierung durchführen
-        convert_to_geojson(args.input, args.output, args.netz)
+        convert_to_geojson(args.input, args.output)
         
     else:
         # Automatische Konvertierung der Standard-Dateien
         logging.info("Keine spezifische Eingabedatei angegeben - konvertiere Standard-Dateien")
         
         # Finde Standard-Dateien
-        found_files = find_default_files(args.netz)
+        found_files = find_default_files()
         
         if not found_files:
             logging.error("Keine Standard-Dateien gefunden!")
-            logging.info(f"Gesuchte Dateien (Netz {args.netz}):")
-            for file_path, _ in default_files(args.netz):
+            logging.info("Gesuchte Dateien:")
+            for file_path, _ in default_files("ren"):
                 logging.info(f"  - {file_path}")
             sys.exit(1)
         
         # Konvertiere alle gefundenen Dateien
-        success_count = convert_multiple_files(found_files, args.output_dir, args.netz)
+        success_count = convert_multiple_files(found_files, args.output_dir)
         erwartet = len(found_files)
 
-        # Beim REN+ zusätzlich das RVN-Teilnetz; Netzattribut-Prüfung wie beim REN+ (netz="ren")
-        if args.netz == 'ren':
-            teilnetz = rvn_teilnetz_files()
-            success_count += convert_multiple_files(teilnetz, args.output_dir, 'ren')
-            erwartet += len(teilnetz)
+        # Dazu das RVN-Teilnetz, mit derselben Netzattribut-Prüfung
+        teilnetz = rvn_teilnetz_files()
+        success_count += convert_multiple_files(teilnetz, args.output_dir)
+        erwartet += len(teilnetz)
 
         if success_count == 0:
             logging.error("Keine Dateien erfolgreich konvertiert!")

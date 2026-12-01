@@ -7,13 +7,10 @@ Analysiert Schutzstreifen im Umkreis von Knotenpunkten zur Validierung
 der Konvertierungsparameter.
 """
 
-import os
-import sys
 import logging
 import geopandas as gpd
 import pandas as pd
 import numpy as np
-from shapely.geometry import Point
 
 from pfade import Pfade, argumente
 
@@ -348,7 +345,7 @@ def analyze_schutzstreifen_coverage(
 def main():
     """Hauptfunktion"""
     args = argumente("Abdeckung von Schutzstreifen an Knotenpunkten").parse_args()
-    p = Pfade(args.netz, args.clip)
+    p = Pfade(args.clip)
     input_file = p.snapping_enriched
     knotenpunkte_file = p.knotenpunkte
     

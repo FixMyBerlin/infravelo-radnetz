@@ -26,7 +26,7 @@ OUTPUT:
 - Übersicht im Terminal
 
 Aufruf aus processing/:
-    ../.venv/bin/python analysis/analyse_kreuzungswege_auf_strecke.py [--netz ren] [--clip ...] [--abstand 25]
+    ../.venv/bin/python analysis/analyse_kreuzungswege_auf_strecke.py [--clip ...] [--abstand 25]
 """
 
 import geopandas as gpd
@@ -57,7 +57,7 @@ def main():
     parser.add_argument("--abstand", type=float, default=25.0,
                         help="Mindestabstand zum nächsten Knotenpunkt in m (Standard: 25, wie die Konvertierung)")
     args = parser.parse_args()
-    p = Pfade(args.netz, args.clip)
+    p = Pfade(args.clip)
 
     for pfad in (p.datensatz_b, p.knotenpunkte_abgabe, p.tilda_routing("streets")):
         if not pfad.exists():

@@ -1,14 +1,14 @@
 #!/bin/bash
 # execute_processing.sh
 # 
-# Dieses Script führt den gesamten infraVelo Radnetz Verarbeitungsprozess aus.
-# Es sichert finale Dateien vom vorherigen Lauf in output-last-run/
+# Dieses Script führt den gesamten infraVelo Radnetz Verarbeitungsprozess auf dem REN+ aus und schreibt dabei
+# auch das RVN-Teilnetz. Es sichert finale Dateien vom vorherigen Lauf in output-last-run/
 #
 # Verarbeitungsschritte:
 # 1.+2. HMM-Map-Matching (Rust, map-matching/)
 # 3. Schutzstreifen-Konvertierung
 # 4. Finale Aggregation
-# 5. Nur --netz ren: Rückmatching (../ren-network/map_back_to_original.py). Schritte 1 bis 4 rechnen auf dem Netz des
+# 5. Rückmatching (../ren-network/map_back_to_original.py). Schritte 1 bis 4 rechnen auf dem Netz des
 #    Matchings (standardmäßig ren_netz_korrigiert.gpkg) und schreiben B und C als *_ren_korrigiert*; Schritt 5 legt
 #    sie auf ren_netz.gpkg (Lage wie beim Kunden) und schreibt die gelieferten Namen *_ren*, mit Prüfungen und Bericht
 #    output/rueckmatching_ren*.json. Danach das RVN-Teilnetz (nur Kanten mit radverkehrsnetz = Radvorrangnetz) unter
@@ -19,15 +19,12 @@
 # - Temporäre Dateien werden vor dem entsprechenden Verarbeitungsschritt gelöscht
 # - Zwischendateien bleiben zwischen Schritten erhalten (für --start-step Funktionalität)
 #
-# Verwendung: ./execute_processing.sh [--netz ren] [--clip <region>] [--start-step <1-5>] [--clean-cache]
+# Ausgaben: Datensatz A, B und C des REN+ mit dem Zusatz _ren (Matching in output/map-matching-ren/) und das
+# RVN-Teilnetz unter den bisherigen RVN-Namen ohne _ren (Pfade in helpers/netz.py, datensaetze).
+#
+# Verwendung: ./execute_processing.sh [--clip <region>] [--start-step <1-5>] [--clean-cache]
 # 
 # Argumente:
-#   --netz ren          Zielnetz: das REN+ (alle Netzquellen gemeinsam), einziger Wert, nur für bestehende Aufrufe.
-#                       Alle Ausgaben tragen den Zusatz _ren, das Matching schreibt nach output/map-matching-ren/.
-#                       Schritt 5 schreibt das RVN-Teilnetz unter den bisherigen RVN-Namen (ohne _ren). Den alten Zweig
-#                       --netz rvn (Radvorrangnetz 2025 separat prozessiert) gibt es seit 2026-12 nicht mehr.
-#                       Vorher ./process_radnetz.sh --netz ren
-#                       und scripts/prepare_tilda_routing.py --netz ren.
 #   --clip <region>     Regionaler Zuschnitt: neukoelln, norden oder sueden
 #   --start-step <1-5>  Startet die Verarbeitung ab dem angegebenen Schritt
 #                       1-2: HMM-Map-Matching
@@ -37,7 +34,8 @@
 #   --clean-cache       Vollständige Bereinigung aller Cache-Dateien vor der Verarbeitung
 # 
 # Voraussetzung: Python venv ist bereits erstellt und requirements.txt wurde installiert
-#               TILDA-Routing ist vorbereitet (scripts/prepare_tilda_routing.py --netz ren, siehe 2_process_tilda.sh)
+#               ./process_radnetz.sh ist gelaufen, das TILDA-Routing ist vorbereitet (scripts/prepare_tilda_routing.py,
+#               siehe 2_process_tilda.sh)
 
 set -e  # Script bei Fehlern beenden
 
@@ -92,7 +90,6 @@ Verwendung: $0 [OPTIONEN]
 Führt den infraVelo Radnetz Verarbeitungsprozess aus.
 
 OPTIONEN:
-  --netz ren           Zielnetz REN+ (einziger Wert); das RVN entsteht als Teilnetz in Schritt 5
   --clip <region>      Regionale Verarbeitung: neukoelln, norden oder sueden
   --start-step <1-5>   Startet ab angegebenem Schritt:
                        1 = OSM-Wege Matching
@@ -149,7 +146,6 @@ show_total_time() {
 }
 
 # CLI-Argumente verarbeiten
-NETZ="ren"
 CLIP_REGION=""
 START_STEP=1
 CLEAN_CACHE=""
@@ -159,10 +155,6 @@ while [[ $# -gt 0 ]]; do
     case $1 in
         --help|-h)
             show_help
-            ;;
-        --netz)
-            NETZ="$2"
-            shift 2
             ;;
         --clip)
             CLIP_REGION="$2"
@@ -187,12 +179,6 @@ done
 # Validiere START_STEP
 if [[ ! "$START_STEP" =~ ^[1-5]$ ]]; then
     echo "❌ Ungültiger Schritt: $START_STEP. Erlaubt sind: 1-5"
-    exit 1
-fi
-
-# Validiere NETZ
-if [[ "$NETZ" != "ren" ]]; then
-    echo "❌ Ungültiges Netz: $NETZ. Erlaubt ist nur ren; das RVN entsteht in Schritt 5 als Teilnetz des REN+"
     exit 1
 fi
 
@@ -229,7 +215,7 @@ exec > >(tee -a "$LOG_FILE") 2>&1
 echo "📝 Log-Datei: $LOG_FILE"
 echo ""
 
-echo "🛤️  Zielnetz: $NETZ"
+echo "🛤️  Zielnetz: REN+ (dazu das RVN-Teilnetz)"
 if [[ -n "$CLIP_REGION" ]]; then
     echo "🌍 Verarbeitung wird auf Region $CLIP_REGION beschränkt."
 else
@@ -241,17 +227,16 @@ echo "🚀 Starte infraVelo Radnetz Verarbeitungsprozess ab Schritt $START_STEP.
 # Sichere finale Ausgabedateien von vorherigem Lauf in output-last-run
 echo "💾 Sichere finale Dateien von vorherigem Lauf..."
 # Dateizusatz: _ren für das REN+ (das RVN-Teilnetz aus Schritt 5 behält die bisherigen Namen), dann die Region
-NETZ_SUFFIX="_ren"
 MM_OUT_DIR="output/map-matching-ren"
 if [[ -n "$CLIP_REGION" ]]; then
     CLIP_SUFFIX="_${CLIP_REGION}"
 else
     CLIP_SUFFIX=""
 fi
-SUFFIX="${NETZ_SUFFIX}${CLIP_SUFFIX}"
-# Zusatz der Arbeitsdateien von Schritt 3 und 4 (B und C auf dem Netz des Matchings). Beim REN+ legt Schritt 5 sie
-# auf ren_netz.gpkg und schreibt die gelieferten Namen (${SUFFIX}).
-WORK_NETZ_SUFFIX="${NETZ_SUFFIX}_korrigiert"
+SUFFIX="_ren${CLIP_SUFFIX}"
+# Zusatz der Arbeitsdateien von Schritt 3 und 4 (B und C auf dem Netz des Matchings); Schritt 5 legt sie auf
+# ren_netz.gpkg und schreibt die gelieferten Namen (${SUFFIX}).
+WORK_NETZ_SUFFIX="_ren_korrigiert"
 WORK_SUFFIX="${WORK_NETZ_SUFFIX}${CLIP_SUFFIX}"
 
 BASE_OUT_DIR="output"
@@ -320,7 +305,7 @@ if [[ $START_STEP -le 2 ]]; then
 
     create_backup "${BASE_OUT_DIR}/snapping_network_enriched${SUFFIX}.fgb"
 
-    MM_ARGS=(--netz "$NETZ" run)
+    MM_ARGS=(run)
     if [[ -n "$CLIP_REGION" ]]; then
         MM_ARGS+=(--clip "$CLIP_REGION")
     fi
@@ -351,10 +336,10 @@ if [[ $START_STEP -le 3 ]]; then
     echo "  💾 Erstelle Backups der vorhandenen Dateien..."
     create_backup "${BASE_OUT_DIR}/snapping_converted_bikelanes${WORK_SUFFIX}.fgb"
     
-    # Bushaltestellen aus OSM (Cache) auf das aktuelle Zielnetz zuschneiden
-    "$VENV/bin/python" scripts/prepare_bus_stops.py --netz "$NETZ"
+    # Bushaltestellen aus OSM (Cache) auf das aktuelle REN+ zuschneiden
+    "$VENV/bin/python" scripts/prepare_bus_stops.py
 
-    CONVERSION_ARGS=(--netz "$NETZ" --input "./output/snapping_network_enriched${SUFFIX}.fgb" --output "./output/snapping_converted_bikelanes${WORK_SUFFIX}.fgb")
+    CONVERSION_ARGS=(--input "./output/snapping_network_enriched${SUFFIX}.fgb" --output "./output/snapping_converted_bikelanes${WORK_SUFFIX}.fgb")
     if [[ -n "$CLIP_REGION" ]]; then
         CONVERSION_ARGS+=(--clip "$CLIP_REGION")
     fi
@@ -448,7 +433,7 @@ echo "   - output-last-run/ (gesicherte Dateien vom vorherigen Lauf)"
 echo ""
 echo "🔍 Für QA-Zwecke:"
 echo "   - Öffne das QGIS Projekt: QGIS QA Processing.qgz"
-echo "   - Führe die Validierung durch: ./run_validation.sh --netz ${NETZ}${CLIP_REGION:+ --clip $CLIP_REGION} (Vergleich: ./run_validation.sh diff)"
+echo "   - Führe die Validierung durch: ./run_validation.sh${CLIP_REGION:+ --clip $CLIP_REGION} (nur RVN: --teilnetz rvn; Vergleich: ./run_validation.sh diff)"
 echo "   - Rückmatching: output/rueckmatching${SUFFIX}.json, output/rueckmatching${SUFFIX}_ohne_wert.csv"
 echo "   - auf dem Netz des Matchings: output/aggregated_rvn_final${WORK_SUFFIX}.gpkg, output/snapping_converted_bikelanes${WORK_SUFFIX}.fgb"
 echo "   - RVN-Teilnetz: output/aggregated_rvn_final${CLIP_SUFFIX}.gpkg"

@@ -21,7 +21,7 @@
 # Committet und pusht nichts, weder hier noch in tilda-static-data.
 #
 # Voraussetzung: ../1_build_ren_netz.sh (Netz und virtuelle Knoten), für B und C außerdem
-# scripts/convert_to_geojson.py --netz ren (Schritt 5 von 2_process_tilda.sh). Für die Knoten ein GeoJSON-Export
+# scripts/convert_to_geojson.py (Schritt 5 von 2_process_tilda.sh). Für die Knoten ein GeoJSON-Export
 # der Knotenpunkt-App (Export, „ratings-<bereich>-<datum>.geojson“).
 # Datensatz A und das Radvorrangnetz 2025 (infravelo-datensatz-{a,b,c}-fortlaufend) werden nicht
 # kopiert: Das ist das Ergebnis 2025, aus dem ren-network/merge_networks.py liest.
@@ -33,7 +33,6 @@
 #   processing/3_publish_ergebnisse_tilda.sh --ohne-knoten    # nur B und C (dann ohne --ratings)
 #   processing/3_publish_ergebnisse_tilda.sh --nur-knoten --ratings <export>.geojson   # nur die Knotenpunkte
 #   processing/3_publish_ergebnisse_tilda.sh --ohne-csv       # Pseudo-Tag-CSV nicht neu bauen
-# --netz ren wird für alte Aufrufe noch angenommen; ein anderes Netz gibt es nicht.
 
 set -euo pipefail
 
@@ -79,14 +78,7 @@ while [[ $# -gt 0 ]]; do
             RATINGS="$(cd "$CALL_DIR" && abs_path "$2")"
             shift 2
             ;;
-        --netz)
-            if [[ "${2:-}" != "ren" ]]; then
-                echo -e "${RED}Nur --netz ren ist möglich.${NC} Das Radvorrangnetz 2025 wird nicht mehr kopiert; das RVN 2026 entsteht in tilda-static-data per Filter aus dem REN+." >&2
-                exit 1
-            fi
-            shift 2
-            ;;
-        -h|--help) sed -n '2,40p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,35p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo -e "${RED}Unbekanntes Argument: $1${NC} (erlaubt: --ratings <datei>, --ohne-knoten, --nur-knoten, --use-tilda-date, --ohne-csv)" >&2; exit 1 ;;
     esac
 done
@@ -178,12 +170,12 @@ if [[ "$DO_BC" == true ]]; then
             fi
         done
         if [[ ! -f "$src" ]]; then
-            echo -e "${RED}Nicht gefunden: $src${NC} (zuerst ../.venv/bin/python scripts/convert_to_geojson.py --netz ren)" >&2
+            echo -e "${RED}Nicht gefunden: $src${NC} (zuerst ../.venv/bin/python scripts/convert_to_geojson.py)" >&2
             exit 1
         fi
         # Ist die Quelle neuer als die GeoJSON, fehlt die Konvertierung des letzten Laufs
         if [[ -f "$quelle" && "$quelle" -nt "$src" ]]; then
-            echo -e "${RED}$quelle ist neuer als $src.${NC} Zuerst ../.venv/bin/python scripts/convert_to_geojson.py --netz ren" >&2
+            echo -e "${RED}$quelle ist neuer als $src.${NC} Zuerst ../.venv/bin/python scripts/convert_to_geojson.py" >&2
             exit 1
         fi
         if [[ ! -f "$quelle" ]]; then

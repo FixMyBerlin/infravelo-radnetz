@@ -12,7 +12,7 @@ Dies ist ein eigenständiger Verarbeitungsschritt zwischen Snapping und finaler 
 
 INPUT:
 - output/snapping_network_enriched.fgb (angereicherte Netzwerkdaten nach Snapping)
-- output/bus_stops_on_<netz>.fgb (Bushaltestellen am Zielnetz, scripts/prepare_bus_stops.py)
+- output/bus_stops_on_ren.fgb (Bushaltestellen am REN+, scripts/prepare_bus_stops.py)
 - Knotenpunkte des REN+ (helpers/knotenpunkte.py): knotenpunkte/output/knotenpunkte_abgabe.gpkg (mit den
   Bewertungen der Knotenpunkt-App, knotenpunkte/merge_bewertungen.py), solange es sie nicht gibt
   knotenpunkte_gesamt.gpkg (knotenpunkte/build_knotenpunkte.py, nur die Bewertungen von 2025). Konvertiert wird nur an Knoten mit KP_Nichtbetrachten = 0;
@@ -32,7 +32,7 @@ import logging
 import geopandas as gpd
 from helpers import datenstandard
 from helpers.globals import DEFAULT_CRS
-from helpers.netz import BUSHALTESTELLEN, DEFAULT_NETZ, add_netz_argument
+from helpers.netz import BUSHALTESTELLEN
 from helpers.clipping import clip_to_region
 from helpers.convert_schutzstreifen import convert_short_schutzstreifen_to_radfahrstreifen
 from helpers.convert_schutzstreifen_at_bus_stops import (
@@ -62,8 +62,7 @@ def read_input_file(file_path):
         sys.exit(1)
 
 
-def process_bikelane_conversion(input_path, output_path, clip_region=None, data_dir="./data", netz=DEFAULT_NETZ,
-                                knotenpunkte=None):
+def process_bikelane_conversion(input_path, output_path, clip_region=None, data_dir="./data", knotenpunkte=None):
     """
     Hauptfunktion: Konvertiert Schutzstreifen zu Radfahrstreifen.
     
@@ -112,7 +111,7 @@ def process_bikelane_conversion(input_path, output_path, clip_region=None, data_
     logging.info(f"Anzahl Schutzstreifen vor Radfahrstreifen-Konvertierung: {schutzstreifen_before}")
     
     # Lade Bushaltestellen-Datei
-    bus_stops_path = BUSHALTESTELLEN[netz]
+    bus_stops_path = BUSHALTESTELLEN
     bus_stops_gdf = load_bus_stops_from_path(bus_stops_path)
     if bus_stops_gdf is None:
         logging.warning(f"Bushaltestellen-Datei '{bus_stops_path}' nicht gefunden oder leer; fahre fort ohne Haltestellen-Konvertierung")
@@ -219,7 +218,6 @@ if __name__ == "__main__":
                     help="Eingabedatei (Pfad) - Default: ./output/snapping_network_enriched.fgb")
     ap.add_argument("--output", default="./output/snapping_converted_bikelanes.fgb", 
                     help="Ausgabedatei (Pfad) - Default: ./output/snapping_converted_bikelanes.fgb")
-    add_netz_argument(ap)
     ap.add_argument("--clip", type=str, choices=['neukoelln', 'norden', 'sueden'],
                     help="Regionaler Zuschnitt: 'neukoelln', 'norden' oder 'sueden'.")
     ap.add_argument("--data-dir", default="./data", 
@@ -243,6 +241,5 @@ if __name__ == "__main__":
         args.output, 
         args.clip, 
         args.data_dir,
-        args.netz,
         args.knotenpunkte,
     )

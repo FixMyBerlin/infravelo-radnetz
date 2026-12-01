@@ -11,7 +11,7 @@ Aus `processing/`:
 ../.venv/bin/python analysis/analyze_null_width.py --clip neukoelln
 ```
 
-Alle Skripte außer `analyse_verteilung_ren.py` nehmen `--netz ren` (einziger Wert, wie die Pipeline) und `--clip neukoelln|norden|sueden`. Sie lesen dann die Dateien mit demselben Suffix, die `execute_processing.sh` schreibt, z. B. `output/snapping_network_enriched_ren.fgb`. Dateiausgaben landen in `output/analysis/`, ebenfalls mit Suffix.
+Alle Skripte außer `analyse_verteilung_ren.py` nehmen `--clip neukoelln|norden|sueden` und lesen die REN+-Dateien mit demselben Suffix, die `execute_processing.sh` schreibt, z. B. `output/snapping_network_enriched_ren.fgb`. Dateiausgaben landen in `output/analysis/`, ebenfalls mit Suffix.
 
 ## Skripte
 
@@ -25,7 +25,7 @@ Alle Skripte außer `analyse_verteilung_ren.py` nehmen `--netz ren` (einziger We
 | `analyse_kreuzungswege_auf_strecke.py` | Datensatz B, Knotenpunkte (Abgabestand), TILDA-Straßen | Kreuzungswege (auch konvertierte) weiter als `--abstand` (Standard 25 m) vom nächsten Knotenpunkt, z. B. Verschwenkungen; Spalte `quert_nebenstrasse`, wenn eine benannte Straße außerhalb des Netzes gequert wird (`kreuzungswege_auf_strecke.fgb`) |
 | `analyze_schutzstreifen_at_intersections.py` | Netz mit Attributen, Knotenpunkte | Abdeckung von Schutzstreifen an Knotenpunkten je Radius und Überlappung (Terminal) |
 | `debug_segment_conversion.py` | Netz mit Attributen, Knotenpunkte | Schritte der Konvertierung zu „Kreuzungsweg (Konvertiert)“ für ein Segment (`sfid` als Argument) |
-| `analyse_verteilung_ren.py` | REN+, TILDA-Routing | Verteilung der Führungsformen auf dem REN+ (ohne RVN); eigenes `--netz kartierung\|ohne-vorrangnetz`, rechnet das Matching selbst |
+| `analyse_verteilung_ren.py` | REN+, TILDA-Routing | Verteilung der Führungsformen auf dem REN+ (ohne RVN); `--auswahl kartierung\|ohne-vorrangnetz`, rechnet das Matching selbst |
 
 „Netz mit Attributen“ ist `output/snapping_network_enriched{suffix}.fgb`, das Netz mit den Attributen aus dem Matching vor der Konvertierung in `start_bikelane_conversion.py`.
 
@@ -41,7 +41,7 @@ from pfade import Pfade, argumente
 
 def main():
     args = argumente("Was die Analyse auswertet").parse_args()
-    p = Pfade(args.netz, args.clip)
+    p = Pfade(args.clip)
     gdf = gpd.read_file(p.datensatz_b)
     ...
     gdf.to_file(p.analyse("ergebnis.fgb"), driver="FlatGeobuf")

@@ -41,7 +41,7 @@ OUTPUT:
 SCHEMA (--schema, Standard auto):
 - infravelo: Attribute und Regeln oben (Berlin). auto wählt es, wenn die Eingabe `fuehr` hat.
 - tilda: Attribute mit Namen und Werten wie in TILDA (`category` aus dem Routing, `width`, `surface`, …, ohne Präfix), für Netze
-  außerhalb Berlins. Das Map-Matching schreibt sie mit `schema = "tilda"` in [netze.*] der Rust-Konfiguration
+  außerhalb Berlins. Das Map-Matching schreibt sie mit `assemble.schema = "tilda"` in der Rust-Konfiguration
   (map-matching/config/default.toml, [schemas.tilda]). Regeln: TILDA_* unten; ohne Infravelo-Nachbearbeitung
   und ohne Log der signifikanten Änderungen.
 """
@@ -1425,7 +1425,7 @@ if __name__ == "__main__":
                     help="Überspringe Bezirkszuweisung (optional)")
     ap.add_argument("--schema", choices=("auto",) + SCHEMAS, default="auto",
                     help="Attribute von Datensatz C: infravelo (Berlin) oder tilda (Namen und Werte wie in TILDA). "
-                         "Standard auto: infravelo, wenn die Eingabe `fuehr` hat (Map-Matching mit schema in [netze.*])")
+                         "Standard auto: infravelo, wenn die Eingabe `fuehr` hat (Map-Matching mit assemble.schema)")
     args = ap.parse_args()
     
     # Automatische Anpassung des Input-Pfads für regionale Clipping

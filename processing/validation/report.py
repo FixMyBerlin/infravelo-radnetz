@@ -47,7 +47,7 @@ def lauf_kopf(lauf):
     git = m.get("git") or {}
     commit = (git.get("commit") or "?") + ("+lokal geändert" if git.get("dirty") else "")
     clip = m.get("clip") or "–"
-    return (f"#{lauf.nr}  {lauf.zeit:%d.%m.%Y %H:%M}  netz={m['netz']}  clip={clip}  "
+    return (f"#{lauf.nr}  {lauf.zeit:%d.%m.%Y %H:%M}  teilnetz={lauf.teilnetz}  clip={clip}  "
             f"output={m.get('output_dir', 'output')}  commit {commit}")
 
 
@@ -170,7 +170,7 @@ def diff(a, b, alle=False):
     print(f"  Basis      {lauf_kopf(a)}")
     print(f"  Vergleich  {lauf_kopf(b)}")
     if a.variante != b.variante:
-        print(gelb("  Achtung: unterschiedliches Netz oder Zuschnitt, Anzahlen sind nur bedingt vergleichbar."))
+        print(gelb("  Achtung: unterschiedliches Teilnetz oder Zuschnitt, Anzahlen sind nur bedingt vergleichbar."))
     print("  Eingaben:  " + ", ".join(_eingaben_vergleich(a, b)))
     print()
 
@@ -224,7 +224,7 @@ def diff_details(a, b, cid, limit=20):
 
 
 def liste(laeufe):
-    print(grau(f"  {'Nr':>4}  {'Zeit':<16}  {'Netz':<4}  {'Clip':<10}  {'Commit':<14}  Ergebnis"))
+    print(grau(f"  {'Nr':>4}  {'Zeit':<16}  {'Teilnetz':<8}  {'Clip':<10}  {'Commit':<14}  Ergebnis"))
     for l in laeufe:
         z = Counter(e["status"] for e in l.meta["ergebnisse"])
         git = l.meta.get("git") or {}
@@ -235,7 +235,7 @@ def liste(laeufe):
             gelb(f"{z[WARN]}⚠") if z[WARN] else "",
             rot(f"{z[ERROR]}!") if z[ERROR] else "",
         ] if x)
-        print(f"  {'#' + str(l.nr):>4}  {l.zeit:%d.%m.%Y %H:%M}  {l.meta['netz']:<4}  "
+        print(f"  {'#' + str(l.nr):>4}  {l.zeit:%d.%m.%Y %H:%M}  {l.teilnetz:<8}  "
               f"{l.meta.get('clip') or '–':<10}  {commit:<14}  {ergebnis}")
 
 

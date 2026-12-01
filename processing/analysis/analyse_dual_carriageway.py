@@ -20,13 +20,11 @@ Logik:
 
 OUTPUT: output/analysis/potential_missing_dual_carriageway{_ren}{_clip}.fgb
 
-Aufruf aus processing/: ../.venv/bin/python analysis/analyse_dual_carriageway.py [--netz ren] [--clip ...]
+Aufruf aus processing/: ../.venv/bin/python analysis/analyse_dual_carriageway.py [--clip ...]
 """
 
 import geopandas as gpd
-import pandas as pd
 import numpy as np
-from pathlib import Path
 from shapely.geometry import LineString, MultiLineString
 import logging
 
@@ -191,7 +189,7 @@ def analyze_street_for_dual_carriageway(street_gdf):
 def main():
     """Hauptfunktion."""
     args = argumente("Potentiell fehlende dual_carriageway=yes in OSM").parse_args()
-    p = Pfade(args.netz, args.clip)
+    p = Pfade(args.clip)
 
     # Input/Output Pfade
     # Nur streets-Datensatz verwenden (keine Radwege etc.)

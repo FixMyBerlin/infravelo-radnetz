@@ -25,7 +25,7 @@ OUTPUT (EPSG:25833):
 - output/bus_stops_on_ren.fgb   (Haltestellen am Zielnetz)
 
 USAGE (aus processing/):
-- python scripts/prepare_bus_stops.py [--netz ren] [--neu] [--puffer 15]
+- python scripts/prepare_bus_stops.py [--neu] [--puffer 15]
   --neu      OSM-Daten erneut laden (sonst Cache verwenden)
   --puffer   Abstand der Haltestelle zum Netz in Metern (Standard 15)
 """
@@ -43,7 +43,7 @@ from shapely.geometry import Point
 PROCESSING_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROCESSING_DIR))
 from helpers.globals import DEFAULT_CRS
-from helpers.netz import PFADE, BUSHALTESTELLEN, add_netz_argument
+from helpers.netz import BUSHALTESTELLEN, QUELLE, QUELLE_LAYER
 
 CRS = f"EPSG:{DEFAULT_CRS}"
 CACHE_PATH = PROCESSING_DIR / "data" / "netzquellen" / "osm_bushaltestellen.gpkg"
@@ -118,21 +118,16 @@ def load_stops(neu):
     return stops
 
 
-def load_network(netz):
-    pfad = PFADE[netz]
-    path = PROCESSING_DIR / pfad["quelle"]
+def load_network():
+    path = PROCESSING_DIR / QUELLE
     if not path.exists():
-        raise SystemExit(
-            f"Zielnetz nicht gefunden: {path}"
-            + ("\nHinweis: zuerst ./1_build_ren_netz.sh ausführen (Schritt 3 schreibt ren_netz.gpkg)." if netz == "ren" else "")
-        )
-    kwargs = {"layer": pfad["quelle_layer"]} if pfad["quelle_layer"] else {}
-    return gpd.read_file(path, **kwargs).to_crs(CRS)
+        raise SystemExit(f"REN+ nicht gefunden: {path}\n"
+                         "Hinweis: zuerst ./1_build_ren_netz.sh ausführen (Schritt 3 schreibt ren_netz.gpkg).")
+    return gpd.read_file(path, layer=QUELLE_LAYER).to_crs(CRS)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="OSM-Bushaltestellen holen und auf das Zielnetz zuschneiden")
-    add_netz_argument(parser)
+    parser = argparse.ArgumentParser(description="OSM-Bushaltestellen holen und auf das REN+ zuschneiden")
     parser.add_argument("--neu", action="store_true", help="OSM-Daten erneut laden")
     parser.add_argument("--puffer", type=float, default=DEFAULT_BUFFER_METERS,
                         help=f"Abstand zum Netz in Metern (Standard {DEFAULT_BUFFER_METERS})")
@@ -141,19 +136,19 @@ def main():
     stops = load_stops(args.neu)
     if stops.empty:
         raise SystemExit(f"Keine Haltestellen geladen. Cache {CACHE_PATH} löschen und erneut versuchen.")
-    network = load_network(args.netz)
-    logging.info(f"{len(stops)} Haltestellen in Berlin, Netz {args.netz}: {len(network)} Kanten")
+    network = load_network()
+    logging.info(f"{len(stops)} Haltestellen in Berlin, REN+: {len(network)} Kanten")
 
     buffered = network.geometry.buffer(args.puffer).union_all()
     on_network = stops[stops.within(buffered)].reset_index(drop=True)
 
-    output = PROCESSING_DIR / BUSHALTESTELLEN[args.netz]
+    output = PROCESSING_DIR / BUSHALTESTELLEN
     output.parent.mkdir(parents=True, exist_ok=True)
     output.unlink(missing_ok=True)
     on_network.to_file(output, driver="FlatGeobuf")
     logging.info(
         f"{len(on_network)} von {len(stops)} Haltestellen ({len(on_network) / max(len(stops), 1):.1%}) "
-        f"liegen höchstens {args.puffer:g} m vom Netz {args.netz} → {output}"
+        f"liegen höchstens {args.puffer:g} m vom REN+ → {output}"
     )
 
 

@@ -144,7 +144,7 @@ pub fn eval_file(cfg: &Config, opts: &RunOptions, candidate: Option<PathBuf>, re
     Ok(())
 }
 
-/// `topology`: nur den Topologie-Report des RVN erzeugen.
+/// `topology`: nur den Topologie-Report des Zielnetzes erzeugen.
 pub fn topology(cfg: &Config, opts: &RunOptions) -> Result<()> {
     let p = pipeline::prepare_network_only(cfg, opts)?;
     let dir = cfg.output_dir();

@@ -24,7 +24,7 @@ OUTPUT (Pfad in helpers/netz.py):
 - output/ren/ren_netz_details_combined.fgb
 
 Aufruf: ../.venv/bin/python scripts/prepare_ren_netz.py [--quelle auto|korrigiert|original]
-        [--virtuelle-knoten fehler|warnung]   (meist über ./process_radnetz.sh --netz ren)
+        [--virtuelle-knoten fehler|warnung]   (meist über ./process_radnetz.sh)
 """
 
 import argparse
@@ -41,7 +41,7 @@ from shapely.geometry import LineString, MultiLineString
 sys.path.append(str(Path(__file__).parent.parent))
 sys.path.append(str(Path(__file__).resolve().parents[2] / "data"))
 from helpers import netz_vertrag, netzattribut  # noqa: E402
-from helpers.netz import PFADE, add_quelle_argument, waehle_quelle  # noqa: E402
+from helpers.netz import MATCHING_NETZ, QUELLE_LAYER, add_quelle_argument, waehle_quelle  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
 
 # Ein Knoten gilt als auf einer Kante, wenn er höchstens so weit von ihr entfernt ist
@@ -119,8 +119,8 @@ def pruefe_virtuelle_knoten(netz, knoten, modus="fehler", pfad="Eingangsnetz"):
                    f"(netzanpassungen/output/virtuelle_knoten.gpkg): {len(verstoesse)} Knoten liegen mitten auf einer "
                    f"Kante, die dort nicht endet: {liste}. "
                    f"Zuerst python netzanpassungen/apply_app_result.py ausführen (teilt die Kanten an den virtuellen "
-                   f"Knoten), dann ./process_radnetz.sh --netz ren erneut. "
-                   f"Nur zum Testen: ./process_radnetz.sh --netz ren --knoten-warnung")
+                   f"Knoten), dann ./process_radnetz.sh erneut. "
+                   f"Nur zum Testen: ./process_radnetz.sh --knoten-warnung")
         if modus == "fehler":
             raise SystemExit(meldung)
         logging.warning(meldung.removeprefix("❌ "))
@@ -162,10 +162,10 @@ def schreibe_netz(netz, ziel):
 
 
 def main(quelle_wahl="auto", modus="fehler"):
-    pfad, korrigiert = waehle_quelle("ren", quelle_wahl)
-    ziel = PFADE["ren"]["kombiniert"]
+    pfad, korrigiert = waehle_quelle(quelle_wahl)
+    ziel = MATCHING_NETZ
     logging.info(f"Lese {pfad}")
-    quelle = gpd.read_file(pfad, layer=PFADE["ren"]["quelle_layer"])
+    quelle = gpd.read_file(pfad, layer=QUELLE_LAYER)
     if quelle.crs is None or quelle.crs.to_epsg() != CRS:
         quelle = quelle.to_crs(CRS)
     knoten = vk.read_active().to_crs(CRS)

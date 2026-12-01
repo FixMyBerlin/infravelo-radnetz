@@ -10,8 +10,7 @@ des REN+) und knotenpunkte/build_knotenpunkte.py.
   an einem Ende kein Knoten, sucht es entlang der verbundenen Kanten weiter. Virtuelle Knoten (ist_virtuell = 1)
   beenden die Suche.
 
-Bis 2026-12 lagen beide Funktionen in scripts/assign_node_ids.py und scripts/assign_element_nr_to_rvn.py, den
-Skripten des alten Zweigs --netz rvn.
+Bis 2026-12 lagen beide Funktionen in scripts/assign_node_ids.py und scripts/assign_element_nr_to_rvn.py.
 """
 
 import logging

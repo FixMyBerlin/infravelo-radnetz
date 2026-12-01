@@ -4,8 +4,8 @@
 export_rvn_teilnetz.py
 --------------------------------------------------------------------
 Das Radvorrangnetz (RVN) wird nicht mehr separat prozessiert, sondern ist ein Teilnetz des REN+-Ergebnisses.
-Dieses Skript schreibt die RVN-Dateien unter den bisherigen RVN-Namen (wie sie der 2026-12 entfernte Zweig
-`execute_processing.sh --netz rvn` schrieb, ohne den Zusatz _ren) aus den REN+-Dateien. Spalten, Reihenfolge, Werte und Layer-Aufbau bleiben wie in der
+Dieses Skript schreibt die RVN-Dateien unter den bisherigen RVN-Namen (ohne den Zusatz _ren, Pfade in
+helpers/netz.py, datensaetze) aus den REN+-Dateien. Spalten, Reihenfolge, Werte und Layer-Aufbau bleiben wie in der
 REN+-Datei; afid, sfid und lfd_nr werden nicht neu nummeriert.
 
 REGEL
@@ -22,7 +22,7 @@ EINGABE -> AUSGABE (relativ zu processing/; mit --clip <region> kommt _<region> 
 
 Aufruf (aus processing/):
     python scripts/export_rvn_teilnetz.py [--clip neukoelln|norden|sueden]
-(execute_processing.sh --netz ren ruft es am Ende von Schritt 5 auf, nach dem Rückmatching auf ren_netz.gpkg.)
+(execute_processing.sh ruft es am Ende von Schritt 5 auf, nach dem Rückmatching auf ren_netz.gpkg.)
 Für die Knotenpunkte gibt es hier keine RVN-Fassung, die übernimmt tilda-static-data.
 """
 
@@ -36,20 +36,9 @@ import pyogrio
 
 PROCESSING_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROCESSING_DIR))
-from helpers.netz import MATCHING_DIR, datei_zusatz  # noqa: E402
+from helpers.netz import datensaetze  # noqa: E402
 from helpers.radverkehrsnetz import ATTRIBUT, RVN_VORRANG  # noqa: E402
 
-
-
-def dateien(netz, clip=None):
-    """Pfade der Datensätze A, B und C eines Netzes, relativ zu processing/."""
-    zusatz = datei_zusatz(netz, clip)
-    clip_zusatz = f"_{clip}" if clip else ""
-    return {
-        "A": f"{MATCHING_DIR[netz]}/matched_tilda_ways{clip_zusatz}.fgb",
-        "B": f"output/snapping_converted_bikelanes{zusatz}.fgb",
-        "C": f"output/aggregated_rvn_final{zusatz}.gpkg",
-    }
 
 
 def nur_vorrang(gdf, name):
@@ -107,7 +96,7 @@ def exportiere_fgb(ren_pfad, rvn_pfad, filter_funktion):
     """Liest eine FlatGeobuf, filtert und schreibt sie. Gibt (Zeilen REN, Zeilen RVN, gdf) zurück.
 
     Der Layername bleibt, außer er ist der Dateistamm der REN-Datei (z. B. snapping_converted_bikelanes_ren):
-    dann heißt er wie der Stamm der RVN-Datei, wie beim früheren Zweig --netz rvn.
+    dann heißt er wie der Stamm der RVN-Datei.
     """
     layer = pyogrio.read_info(ren_pfad)["layer_name"]
     if not layer or layer == Path(ren_pfad).stem:
@@ -160,11 +149,11 @@ def main():
     args = parser.parse_args()
 
     os.chdir(PROCESSING_DIR)
-    ren = dateien("ren", args.clip)
-    rvn = dateien("rvn", args.clip)
+    ren = datensaetze("ren", args.clip)
+    rvn = datensaetze("rvn", args.clip)
     for schluessel in ("A", "B", "C"):
         if not os.path.exists(ren[schluessel]):
-            raise SystemExit(f"Nicht gefunden: {ren[schluessel]}. Zuerst ./execute_processing.sh --netz ren"
+            raise SystemExit(f"Nicht gefunden: {ren[schluessel]}. Zuerst ./execute_processing.sh"
                              + (f" --clip {args.clip}" if args.clip else ""))
 
     try:

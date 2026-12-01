@@ -1,6 +1,6 @@
-//! HMM-/Viterbi-basiertes Map-Matching von TILDA-Wegen auf das Radvorrangsnetz.
+//! HMM-/Viterbi-basiertes Map-Matching von TILDA-Wegen auf das REN+.
 //!
-//! Ablauf: RVN-Graph (strikte Topologie) -> TILDA-Traces -> HMM/Viterbi je Trace
+//! Ablauf: Zielnetz als Graph (strikte Topologie) -> TILDA-Traces -> HMM/Viterbi je Trace
 //! (parallel) -> Intervalle je gerichteter Kante -> Regel-Engine & Aufteilung ->
 //! segmentierte Ausgabe (Ersatz für `snapping_network_enriched.fgb`).
 

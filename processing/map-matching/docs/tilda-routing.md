@@ -72,7 +72,7 @@ Danach: Übersetzung in RVN-Attribute mit `translate_tilda_attributes` (in `prep
 # 1. Exporte laden (aus dem Projekt-Root)
 data/download_tilda.sh processing
 # 2. Join, Topologie, Hauptnetz, Übersetzung (~7 min)
-cd processing && ../.venv/bin/python scripts/prepare_tilda_routing.py --netz ren
+cd processing && ../.venv/bin/python scripts/prepare_tilda_routing.py
 ```
 
 Ausgabe in `output/TILDA-routing-ren/`: `TILDA Routing {Bikelanes,Streets,Paths} Translated.fgb`, `ausserhalb_hauptnetz.fgb`, `report.json`.

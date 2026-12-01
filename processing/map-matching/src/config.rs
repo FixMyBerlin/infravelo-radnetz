@@ -55,7 +55,7 @@ pub struct NetworkConfig {
     #[serde(default)]
     pub respect_direction: bool,
     /// Topologie-Report des Referenznetzes beim Laden (Lücken, freie Enden, Komponenten). Für große Netze, die
-    /// nicht das RVN sind (z. B. ein Radnetz-Graph als Referenz), ohne Nutzen: dann `false`.
+    /// nicht das REN+ sind (z. B. ein Radnetz-Graph als Referenz), ohne Nutzen: dann `false`.
     #[serde(default = "default_true")]
     pub topology_report: bool,
 }
@@ -231,17 +231,17 @@ pub struct EvalConfig {
 }
 
 impl Config {
-    /// Lädt die TOML-Datei, übernimmt die Pfade des Netzes `[netze.<netz>]` (falls angegeben)
-    /// und wendet danach die Overrides (`a.b=wert`) an.
-    pub fn load(path: &Path, netz: Option<&str>, overrides: &[String]) -> Result<Config> {
+    /// Lädt die TOML-Datei, wendet die Overrides (`a.b=wert`) an und danach das Ausgabeschema
+    /// `assemble.schema` (siehe `apply_schema`).
+    pub fn load(path: &Path, overrides: &[String]) -> Result<Config> {
         let text = std::fs::read_to_string(path)
             .with_context(|| format!("Konfiguration nicht lesbar: {}", path.display()))?;
         let mut value: toml::Value = toml::from_str(&text)
             .with_context(|| format!("Konfiguration fehlerhaft: {}", path.display()))?;
-        apply_netz(&mut value, netz)?;
         for ov in overrides {
             apply_override(&mut value, ov)?;
         }
+        apply_schema(&mut value)?;
         let mut cfg: Config = value
             .try_into()
             .context("Konfiguration passt nicht zum erwarteten Schema")?;
@@ -297,68 +297,39 @@ impl Config {
 /// Schlüssel aus `[assemble]`, die ein Ausgabeschema `[schemas.*]` setzen darf.
 const SCHEMA_KEYS: [&str; 2] = ["transfer_attributes", "merge_attributes"];
 
-/// Ersetzt Werte in `[paths]` durch die des gewählten Netzes `[netze.<netz>]` und entfernt
-/// `[netze]` und `[schemas]` aus dem Baum. Ohne Netz bleibt `[paths]` unverändert.
-///
-/// Der optionale Schlüssel `schema` eines Netzes wählt ein Ausgabeschema `[schemas.<name>]`: dessen Werte
-/// ersetzen die gleichnamigen in `[assemble]` (z. B. `transfer_attributes`). Ohne `schema` gilt `[assemble]`.
-fn apply_netz(root: &mut toml::Value, netz: Option<&str>) -> Result<()> {
+/// Wählt das Ausgabeschema `[schemas.<assemble.schema>]`: dessen Werte ersetzen die gleichnamigen in `[assemble]`
+/// (nur `SCHEMA_KEYS`). Entfernt `assemble.schema` und `[schemas]` aus dem Baum. Ohne `assemble.schema` gilt
+/// `[assemble]`. Jedes Schema wird geprüft, auch wenn ein anderes gewählt ist. Weil das Schema nach den Overrides
+/// wirkt, ersetzt es auch ein `--set assemble.transfer_attributes=…`.
+fn apply_schema(root: &mut toml::Value) -> Result<()> {
     let table = root.as_table_mut().ok_or_else(|| anyhow!("Konfiguration ist keine Tabelle"))?;
-    let netze = match table.remove("netze") {
-        Some(toml::Value::Table(t)) => t,
-        Some(_) => bail!("[netze] muss eine Tabelle sein"),
-        None => toml::Table::new(),
-    };
+    if table.contains_key("netze") {
+        bail!("[netze.*] gibt es nicht mehr (Zielnetz ist immer das REN+); das Ausgabeschema wählt assemble.schema");
+    }
     let schemas = match table.remove("schemas") {
         Some(toml::Value::Table(t)) => t,
         Some(_) => bail!("[schemas] muss eine Tabelle sein"),
         None => toml::Table::new(),
     };
-    for (name, v) in &netze {
-        if let Some(schema) = v.get("schema") {
-            let known = schema.as_str().is_some_and(|s| schemas.contains_key(s));
-            if !known {
-                bail!("[netze.{name}]: unbekanntes Schema {schema} (verfügbar: {})", schemas.keys().cloned().collect::<Vec<_>>().join(", "));
-            }
+    for (name, values) in &schemas {
+        let values = values.as_table().ok_or_else(|| anyhow!("[schemas.{name}] muss eine Tabelle sein"))?;
+        if let Some(key) = values.keys().find(|k| !SCHEMA_KEYS.contains(&k.as_str())) {
+            bail!("[schemas.{name}]: unbekannter Schlüssel '{key}' (erlaubt: {})", SCHEMA_KEYS.join(", "));
         }
     }
-    let Some(netz) = netz else {
-        return Ok(());
-    };
-    let mut selected = netze
-        .get(netz)
-        .and_then(|v| v.as_table())
-        .cloned()
-        .ok_or_else(|| anyhow!("Unbekanntes Netz '{netz}' (verfügbar: {})", netze.keys().cloned().collect::<Vec<_>>().join(", ")))?;
-    let schema = match selected.remove("schema") {
-        Some(toml::Value::String(s)) => Some(s),
-        Some(_) => bail!("[netze.{netz}]: schema muss ein Text sein"),
-        None => None,
-    };
-    let paths = table
-        .get_mut("paths")
-        .and_then(|v| v.as_table_mut())
-        .ok_or_else(|| anyhow!("Abschnitt [paths] fehlt"))?;
-    for (key, v) in selected {
-        if !paths.contains_key(&key) {
-            bail!("[netze.{netz}]: unbekannter Schlüssel '{key}' (erlaubt sind Schlüssel aus [paths] und schema)");
-        }
-        paths.insert(key, v);
-    }
-    let Some(schema) = schema else {
-        return Ok(());
-    };
-    let values = schemas.get(&schema).and_then(|v| v.as_table()).ok_or_else(|| {
-        anyhow!("[netze.{netz}]: unbekanntes Schema '{schema}' (verfügbar: {})", schemas.keys().cloned().collect::<Vec<_>>().join(", "))
-    })?;
     let assemble = table
         .get_mut("assemble")
         .and_then(|v| v.as_table_mut())
         .ok_or_else(|| anyhow!("Abschnitt [assemble] fehlt"))?;
+    let schema = match assemble.remove("schema") {
+        Some(toml::Value::String(s)) => s,
+        Some(_) => bail!("assemble.schema muss ein Text sein"),
+        None => return Ok(()),
+    };
+    let values = schemas.get(&schema).and_then(|v| v.as_table()).ok_or_else(|| {
+        anyhow!("assemble.schema: unbekanntes Schema '{schema}' (verfügbar: {})", schemas.keys().cloned().collect::<Vec<_>>().join(", "))
+    })?;
     for (key, v) in values {
-        if !SCHEMA_KEYS.contains(&key.as_str()) {
-            bail!("[schemas.{schema}]: unbekannter Schlüssel '{key}' (erlaubt: {})", SCHEMA_KEYS.join(", "));
-        }
         assemble.insert(key.clone(), v.clone());
     }
     Ok(())
@@ -408,66 +379,45 @@ mod tests {
     }
 
     #[test]
-    fn netz_replaces_paths_and_rejects_unknown() {
-        let text = "[paths]\nnetwork = \"rvn.fgb\"\noutput_dir = \"out\"\n[netze.rvn]\n[netze.ren]\nnetwork = \"ren.fgb\"\n";
+    fn schema_replaces_assemble_values() {
+        let text = "[paths]\nnetwork = \"a\"\n[assemble]\nschema = \"infravelo\"\ntransfer_attributes = [\"fuehr\"]\ngap_fill_m = 6.0\n\
+                    [schemas.infravelo]\n[schemas.tilda]\ntransfer_attributes = [\"tilda_category\"]\n";
         let mut v: toml::Value = toml::from_str(text).unwrap();
-        apply_netz(&mut v, Some("ren")).unwrap();
-        assert_eq!(v["paths"]["network"].as_str(), Some("ren.fgb"));
-        assert_eq!(v["paths"]["output_dir"].as_str(), Some("out"));
-        assert!(v.get("netze").is_none());
+        apply_schema(&mut v).unwrap();
+        assert_eq!(v["assemble"]["transfer_attributes"][0].as_str(), Some("fuehr"));
+        assert!(v["assemble"].get("schema").is_none());
+        assert!(v.get("schemas").is_none());
 
         let mut v: toml::Value = toml::from_str(text).unwrap();
-        apply_netz(&mut v, Some("rvn")).unwrap();
-        assert_eq!(v["paths"]["network"].as_str(), Some("rvn.fgb"));
-
-        let mut v: toml::Value = toml::from_str(text).unwrap();
-        assert!(apply_netz(&mut v, Some("unbekannt")).is_err());
-        let mut v: toml::Value = toml::from_str("[paths]\nnetwork = \"a\"\n[netze.x]\nfalsch = 1\n").unwrap();
-        assert!(apply_netz(&mut v, Some("x")).is_err());
-    }
-
-    #[test]
-    fn netz_schema_replaces_assemble_values() {
-        let text = "[paths]\nnetwork = \"a\"\n[assemble]\ntransfer_attributes = [\"fuehr\"]\ngap_fill_m = 6.0\n\
-                    [schemas.infravelo]\n[schemas.tilda]\ntransfer_attributes = [\"tilda_category\"]\n\
-                    [netze.berlin]\n[netze.b]\nschema = \"infravelo\"\n[netze.x]\nschema = \"tilda\"\nnetwork = \"x\"\n\
-                    ";
-        let mut v: toml::Value = toml::from_str(text).unwrap();
-        apply_netz(&mut v, Some("x")).unwrap();
-        assert_eq!(v["paths"]["network"].as_str(), Some("x"));
+        apply_override(&mut v, "assemble.schema=\"tilda\"").unwrap();
+        apply_schema(&mut v).unwrap();
         assert_eq!(v["assemble"]["transfer_attributes"][0].as_str(), Some("tilda_category"));
         assert_eq!(v["assemble"]["gap_fill_m"].as_float(), Some(6.0));
-        assert!(v.get("schemas").is_none());
-        for netz in [None, Some("berlin"), Some("b")] {
-            let mut v: toml::Value = toml::from_str(text).unwrap();
-            apply_netz(&mut v, netz).unwrap();
-            assert_eq!(v["assemble"]["transfer_attributes"][0].as_str(), Some("fuehr"));
-            assert!(v.get("schemas").is_none());
-        }
-        // Ein unbekanntes Schema fällt auf, auch wenn ein anderes Netz gewählt ist
-        let falsch = format!("{text}[netze.falsch]\nschema = \"gibt-es-nicht\"\n");
-        for netz in [None, Some("x"), Some("falsch")] {
-            let mut v: toml::Value = toml::from_str(&falsch).unwrap();
-            assert!(apply_netz(&mut v, netz).is_err());
-        }
-        // Ein Schema setzt nur die Attributlisten
-        let mut v: toml::Value =
-            toml::from_str("[paths]\n[assemble]\ngap_fill_m = 6.0\n[schemas.s]\ngap_fill_m = 1.0\n[netze.x]\nschema = \"s\"\n").unwrap();
-        assert!(apply_netz(&mut v, Some("x")).is_err());
-        let mut v: toml::Value =
-            toml::from_str("[paths]\n[assemble]\n[schemas.s]\nfalsch = 1\n[netze.x]\nschema = \"s\"\n").unwrap();
-        assert!(apply_netz(&mut v, Some("x")).is_err());
+
+        // Ohne assemble.schema gilt [assemble]
+        let mut v: toml::Value = toml::from_str("[assemble]\ntransfer_attributes = [\"fuehr\"]\n").unwrap();
+        apply_schema(&mut v).unwrap();
+        assert_eq!(v["assemble"]["transfer_attributes"][0].as_str(), Some("fuehr"));
+
+        // Alte Konfiguration mit [netze.*]
+        let mut v: toml::Value = toml::from_str(&format!("{text}[netze.ren]\n")).unwrap();
+        assert!(apply_schema(&mut v).is_err());
+
+        // Unbekanntes Schema, falscher Schlüssel in irgendeinem Schema
+        let mut v: toml::Value = toml::from_str(text).unwrap();
+        apply_override(&mut v, "assemble.schema=\"gibt-es-nicht\"").unwrap();
+        assert!(apply_schema(&mut v).is_err());
+        let falsch = format!("{text}[schemas.s]\ngap_fill_m = 1.0\n");
+        let mut v: toml::Value = toml::from_str(&falsch).unwrap();
+        assert!(apply_schema(&mut v).is_err());
     }
 
     #[test]
     fn default_config_tilda_schema_keeps_matching_rules() {
         let path = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/config/default.toml"));
-        let ren = Config::load(path, Some("ren"), &[]).unwrap();
+        let ren = Config::load(path, &[]).unwrap();
         assert!(ren.assemble.transfer_attributes.iter().any(|a| a == "fuehr"));
-        let mut v: toml::Value = toml::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
-        v["netze"]["ren"].as_table_mut().unwrap().insert("schema".into(), "tilda".into());
-        apply_netz(&mut v, Some("ren")).unwrap();
-        let cfg: Config = v.try_into().unwrap();
+        let cfg = Config::load(path, &["assemble.schema=\"tilda\"".into()]).unwrap();
         assert!(!cfg.assemble.transfer_attributes.iter().any(|a| a == "fuehr"));
         assert!(cfg.assemble.transfer_attributes.iter().any(|a| a == "routing_category"));
         assert_eq!(cfg.rules.tiers.len(), ren.rules.tiers.len());
@@ -476,18 +426,11 @@ mod tests {
     #[test]
     fn default_config_is_ren() {
         let path = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/config/default.toml"));
-        let standard = Config::load(path, None, &[]).unwrap();
-        let ren = Config::load(path, Some("ren"), &[]).unwrap();
-        assert!(Config::load(path, Some("rvn"), &[]).is_err());
-        assert_eq!(standard.paths.network, ren.paths.network);
-        assert_eq!(standard.paths.output_dir, ren.paths.output_dir);
-        assert!(standard.paths.tilda.iter().all(|t| t.path.starts_with("output/TILDA-routing-ren")));
-        assert_eq!(ren.paths.network, PathBuf::from("output/ren/ren_netz_details_combined.fgb"));
-        assert_eq!(ren.paths.output_dir, PathBuf::from("output/map-matching-ren"));
-        assert_eq!(ren.paths.tilda.len(), standard.paths.tilda.len());
-        assert!(ren.paths.tilda.iter().all(|t| t.path.starts_with("output/TILDA-routing-ren")));
-        // --set wirkt nach der Netzauswahl
-        let set = Config::load(path, Some("ren"), &["paths.output_dir=\"x\"".into()]).unwrap();
+        let cfg = Config::load(path, &[]).unwrap();
+        assert_eq!(cfg.paths.network, PathBuf::from("output/ren/ren_netz_details_combined.fgb"));
+        assert_eq!(cfg.paths.output_dir, PathBuf::from("output/map-matching-ren"));
+        assert!(cfg.paths.tilda.iter().all(|t| t.path.starts_with("output/TILDA-routing-ren")));
+        let set = Config::load(path, &["paths.output_dir=\"x\"".into()]).unwrap();
         assert_eq!(set.paths.output_dir, PathBuf::from("x"));
     }
 }

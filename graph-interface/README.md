@@ -6,7 +6,7 @@ Lädt Referenznetz und Eingangsnetz des Map-Matchings als Kantentabellen im [pgR
 MATCHING_PG="host=127.0.0.1 port=5432 dbname=… user=…" ./graph-interface/load.sh            # REN+
 ```
 
-Passwort über `PGPASSWORD` oder `~/.pgpass`. Voraussetzung: `processing/process_radnetz.sh` und `processing/scripts/prepare_tilda_routing.py --netz ren` sind gelaufen. Am Ende laufen die Prüfungen aus `sql/03_checks.sql`.
+Passwort über `PGPASSWORD` oder `~/.pgpass`. Voraussetzung: `processing/process_radnetz.sh` und `processing/scripts/prepare_tilda_routing.py` sind gelaufen. Am Ende laufen die Prüfungen aus `sql/03_checks.sql`.
 
 ## Tabellen (Schema `matching`, EPSG:25833, Meter)
 
@@ -46,7 +46,7 @@ Stand 2026-11-10, Radvorrangnetz, ganz Berlin:
 | Eingang: Kanten | 130.734 | 130.734 |
 | Eingang: Einrichtungswege | – | 60.307 (= Summe `Einrichtungsverkehr` der drei Dateien) |
 
-Das Eingangsnetz zerfiel beim Radvorrangnetz in viele Komponenten (2026-11-10: 1.349, größte mit 89.960 von 95.317 Knoten), weil `prepare_tilda_routing.py` nach der Komponentenwahl auf den RVN-Puffer zuschnitt. Seit 2026-12 gibt es nur noch das REN+ (ganz Berlin, ohne Zuschnitt); `load.sh` lädt es ohne `--netz`.
+Das Eingangsnetz zerfiel beim Radvorrangnetz in viele Komponenten (2026-11-10: 1.349, größte mit 89.960 von 95.317 Knoten), weil `prepare_tilda_routing.py` nach der Komponentenwahl auf den RVN-Puffer zuschnitt. Seit 2026-12 gibt es nur noch das REN+ (ganz Berlin, ohne Zuschnitt).
 
 ## Noch offen
 

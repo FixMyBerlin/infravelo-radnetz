@@ -20,6 +20,7 @@ from shapely.geometry import LineString, Point
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 import export_rvn_teilnetz as ex  # noqa: E402
+from helpers.netz import datensaetze  # noqa: E402
 import convert_to_geojson as cg  # noqa: E402
 
 KLASSEN = ["Radvorrangnetz", "Ergänzungsnetz", "Radschnellverbindung", None]
@@ -46,22 +47,24 @@ def kanten(spalten_zusatz=None):
 
 class TestDateien(unittest.TestCase):
     def test_pfade(self):
-        self.assertEqual(ex.dateien("ren"), {
+        self.assertEqual(datensaetze("ren"), {
             "A": "output/map-matching-ren/matched_tilda_ways.fgb",
             "B": "output/snapping_converted_bikelanes_ren.fgb",
             "C": "output/aggregated_rvn_final_ren.gpkg"})
-        self.assertEqual(ex.dateien("rvn"), {
+        self.assertEqual(datensaetze("rvn"), {
             "A": "output/map-matching/matched_tilda_ways.fgb",
             "B": "output/snapping_converted_bikelanes.fgb",
             "C": "output/aggregated_rvn_final.gpkg"})
-        self.assertEqual(ex.dateien("ren", "neukoelln"), {
+        self.assertEqual(datensaetze("ren", "neukoelln"), {
             "A": "output/map-matching-ren/matched_tilda_ways_neukoelln.fgb",
             "B": "output/snapping_converted_bikelanes_ren_neukoelln.fgb",
             "C": "output/aggregated_rvn_final_ren_neukoelln.gpkg"})
-        self.assertEqual(ex.dateien("rvn", "neukoelln"), {
+        self.assertEqual(datensaetze("rvn", "neukoelln"), {
             "A": "output/map-matching/matched_tilda_ways_neukoelln.fgb",
             "B": "output/snapping_converted_bikelanes_neukoelln.fgb",
             "C": "output/aggregated_rvn_final_neukoelln.gpkg"})
+        with self.assertRaises(ValueError):
+            datensaetze("rvn-2025")
 
 
 class TestFilter(unittest.TestCase):
@@ -130,7 +133,7 @@ class TestRoundtrip(unittest.TestCase):
             gesamt, anzahl, b_rvn = ex.exportiere_fgb(ren, rvn, lambda g: ex.nur_vorrang(g, "B"))
             self.assertEqual((gesamt, anzahl), (4, 1))
             self.assertEqual(list(pyogrio.read_info(rvn)["fields"]), list(pyogrio.read_info(ren)["fields"]))
-            self.assertEqual(pyogrio.read_info(rvn)["layer_name"], rvn.stem)  # wie beim alten Zweig --netz rvn
+            self.assertEqual(pyogrio.read_info(rvn)["layer_name"], rvn.stem)  # wie die bisherigen RVN-Dateien
             self.assertEqual(ex.tilda_ids(b_rvn), {"way/1", "way/7"})
 
 

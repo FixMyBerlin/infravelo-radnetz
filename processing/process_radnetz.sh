@@ -7,11 +7,10 @@ set -euo pipefail
 # Ein Schritt, scripts/prepare_ren_netz.py. Übernimmt das REN+ mit Geometrie und element_nr aus der Quelle, dreht
 # die G-Kanten, prüft gegen die aktiven virtuellen Knoten (geteilt wird dort nicht, nur in
 # netzanpassungen/apply_app_result.py) und gegen den Netzvertrag (helpers/netz_vertrag.py).
-# Das Radvorrangnetz entsteht als Teilnetz des REN+ am Ende von execute_processing.sh (scripts/export_rvn_teilnetz.py);
-# den alten Zweig --netz rvn (Radvorrangnetz 2025 mit eigener Vorbereitung) gibt es seit 2026-12 nicht mehr.
+# Ausgabe: output/ren/ren_netz_details_combined.fgb. Das Radvorrangnetz entsteht als Teilnetz des REN+ am Ende von
+# execute_processing.sh (scripts/export_rvn_teilnetz.py).
 #
-# Verwendung: ./process_radnetz.sh [--netz ren] [--quelle auto|korrigiert|original] [--knoten-warnung]
-#   --netz ren  REN+ (einziger Wert, nur für bestehende Aufrufe), Ausgabe in output/ren/
+# Verwendung: ./process_radnetz.sh [--quelle auto|korrigiert|original] [--knoten-warnung]
 #   --quelle    Eingangsnetz. auto (Standard) nimmt ren_netz_korrigiert.gpkg
 #               (App Netzanpassungen, netzanpassungen/apply_app_result.py), wenn die Datei existiert,
 #               sonst das Original. korrigiert bricht ohne die Datei ab, original ignoriert sie.
@@ -23,15 +22,10 @@ cd "$(dirname "$0")"
 PYTHON="$(cd .. && pwd)/.venv/bin/python"
 export PYTHONWARNINGS=ignore  # Python-Warnungen nicht anzeigen
 
-NETZ="ren"
 QUELLE="auto"
 KNOTEN_WARNUNG=0
 while [[ $# -gt 0 ]]; do
     case $1 in
-        --netz)
-            NETZ="$2"
-            shift 2
-            ;;
         --quelle)
             QUELLE="$2"
             shift 2
@@ -41,21 +35,17 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         *)
-            echo "❌ Unbekanntes Argument: $1 (erlaubt: --netz ren, --quelle auto|korrigiert|original, --knoten-warnung)"
+            echo "❌ Unbekanntes Argument: $1 (erlaubt: --quelle auto|korrigiert|original, --knoten-warnung)"
             exit 1
             ;;
     esac
 done
-if [[ "$NETZ" != "ren" ]]; then
-    echo "❌ Ungültiges Netz: $NETZ. Erlaubt ist nur ren; das RVN entsteht in execute_processing.sh als Teilnetz des REN+"
-    exit 1
-fi
 if [[ ! "$QUELLE" =~ ^(auto|korrigiert|original)$ ]]; then
     echo "❌ Ungültige Quelle: $QUELLE. Erlaubt sind: auto, korrigiert, original"
     exit 1
 fi
 
-echo "🛤️  Netz-Verarbeitung gestartet (Netz: $NETZ)..."
+echo "🛤️  Netz-Verarbeitung gestartet (REN+)..."
 echo ""
 
 # Farben für die Ausgabe
@@ -75,4 +65,4 @@ echo ""
 
 echo "🎉 Netz-Verarbeitung abgeschlossen!"
 echo ""
-echo "Nächster Schritt: ./execute_processing.sh --netz $NETZ"
+echo "Nächster Schritt: ./execute_processing.sh"

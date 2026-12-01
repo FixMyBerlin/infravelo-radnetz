@@ -26,7 +26,7 @@ Das [`prepare_tilda_routing.py`](./prepare_tilda_routing.py) verknüpft `routing
 
 `./process_radnetz.sh` bereitet das Zielnetz für das Map-Matching vor.
 
-### REN+ (`--netz ren`, Standard)
+### REN+
 Ein Schritt: [`prepare_ren_netz.py`](./prepare_ren_netz.py) übernimmt das REN+ direkt aus der Quelle. Geometrie (inkl. der Lagekorrekturen aus der App Netzanpassungen) und `element_nr` bleiben, wie sie sind; es gibt keine Neuvergabe und keine Detailnetz-Anreicherung. Kanten mit `verkehrsrichtung = G` werden gedreht (der Wert bleibt, `ri = 0` ist die Fahrtrichtung), im korrigierten Netz entfallen Kanten mit `ausgeschlossen = ja`, leere Werte der Netzattribute füllt `fuelle_leer`.
 
 An virtuellen Knotenpunkten wird hier **nicht geteilt**: Das macht allein `netzanpassungen/apply_app_result.py`. Das Skript prüft nur, dass kein aktiver Knoten mitten auf einer Kante liegt, die dort nicht endet, und bricht sonst mit der Knotenliste ab (`--knoten-warnung` an `process_radnetz.sh` meldet nur, zum Testen). Danach prüft es das Ergebnis gegen den Netzvertrag [`helpers/netz_vertrag.py`](../helpers/netz_vertrag.py) (Spalten, eindeutige `element_nr`, `verkehrsrichtung`, Netzattribute, Geometrie, EPSG:25833; Tests: `test_prepare_ren_netz.py`).
@@ -35,7 +35,7 @@ An virtuellen Knotenpunkten wird hier **nicht geteilt**: Das macht allein `netza
 - **Output**: `output/ren/ren_netz_details_combined.fgb`
 
 ### RVN
-Das Radvorrangnetz wird nicht separat vorbereitet: Es ist ein Teilnetz des REN+-Ergebnisses, das [`export_rvn_teilnetz.py`](./export_rvn_teilnetz.py) am Ende von `execute_processing.sh` filtert (`radverkehrsnetz = Radvorrangnetz`). Den alten Zweig `--netz rvn` mit eigener Vorbereitung des Radvorrangnetzes 2025 (`assign_node_ids.py`, `split_rvn_at_virtual_nodes.py`, `assign_element_nr_to_rvn.py`, `enrich_rvn_with_detailnetz.py`) gibt es seit 2026-12 nicht mehr. Die Funktionen `assign_node_ids_to_points` und `assign_element_numbers`, die `ren-network/merge_networks.py` und `knotenpunkte/build_knotenpunkte.py` brauchen, liegen in [`helpers/knoten_ids.py`](../helpers/knoten_ids.py).
+Das Radvorrangnetz wird nicht separat vorbereitet: Es ist ein Teilnetz des REN+-Ergebnisses, das [`export_rvn_teilnetz.py`](./export_rvn_teilnetz.py) am Ende von `execute_processing.sh` filtert (`radverkehrsnetz = Radvorrangnetz`). Eine eigene Vorbereitung des Radvorrangnetzes 2025 (Zweig `--netz rvn` mit `assign_node_ids.py`, `split_rvn_at_virtual_nodes.py`, `assign_element_nr_to_rvn.py`, `enrich_rvn_with_detailnetz.py`) gibt es seit 2026-12 nicht mehr. Die Funktionen `assign_node_ids_to_points` und `assign_element_numbers`, die `ren-network/merge_networks.py` und `knotenpunkte/build_knotenpunkte.py` brauchen, liegen in [`helpers/knoten_ids.py`](../helpers/knoten_ids.py).
 
 ## 🚍 OSM-Daten Integration
 
@@ -57,7 +57,7 @@ Für die vollständige Verarbeitung sollten die Scripts in dieser Reihenfolge au
 ```bash
 # 1. Datenvorverarbeitung
 ../data/download_tilda.sh processing
-../.venv/bin/python scripts/prepare_tilda_routing.py --netz ren
+../.venv/bin/python scripts/prepare_tilda_routing.py
 
 # 2. Netz vorbereiten (REN+, ein Schritt)
 ./process_radnetz.sh
@@ -65,9 +65,6 @@ Für die vollständige Verarbeitung sollten die Scripts in dieser Reihenfolge au
 # 3. Hauptverarbeitung
 ./execute_processing.sh
 
-# 4. Nachgelagerte Analysen (optional)
-python scripts/prepare_bus_stops.py --netz ren
-
-# 5. Export (optional)
-python scripts/convert_to_geojson.py
+# 4. Export (REN+ und RVN-Teilnetz)
+../.venv/bin/python scripts/convert_to_geojson.py
 ```

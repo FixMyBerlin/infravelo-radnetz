@@ -9,8 +9,8 @@ Die Validierung liest nur die fertigen Dateien und läuft unabhängig von der Pr
 Aus `processing/`:
 
 ```bash
-./run_validation.sh --netz ren                      # alle Prüfungen, Lauf speichern
-./run_validation.sh --netz rvn --clip neukoelln
+./run_validation.sh                                 # alle Prüfungen auf dem REN+, Lauf speichern
+./run_validation.sh --teilnetz rvn --clip neukoelln  # nur das Radvorrangnetz
 ./run_validation.sh --output-dir output-last-run    # anderen Ordner mit Abgabedateien prüfen
 ./run_validation.sh --nur B- VK-                    # nur Prüfungen, deren ID so beginnt
 ```
@@ -55,7 +55,7 @@ validation/runs/20261118-143012_ren/
 | K | Knotenpunkte, Abgabestand | `knotenpunkte/output/knotenpunkte_abgabe.gpkg` (Projekt-Root, unabhängig von `--output-dir`) | `Knotenpunkt‐ID` |
 | VK | Virtuelle Knotenpunkte | `netzanpassungen/output/virtuelle_knoten.gpkg` (Projekt-Root, Schritt 3; dazu das Archiv der 53 von 2025 in `netzanpassungen/one_time_import/2025/`) | Nummer |
 
-`--netz` wählt keine anderen Dateien, sondern filtert: B und C kommen immer aus dem REN+, mit `--netz rvn` bleiben die Zeilen mit `radverkehrsnetz = Radvorrangnetz` (wie `filterRvn.ts` in tilda-static-data), K ebenso, VK über die Knotenpunkt-ID in K. Die Ausgaben der RVN-Pipeline von 2025 werden nicht mehr geprüft. Je Netzattribut (`helpers/netzattribut.py`) gibt es eine Prüfung: `RADVERKEHRSNETZ` stellt sicher, dass jede Zeile von B und C eine gültige Netzklasse trägt, `ROUTEN_FERNRADWEG` ebenso für `routen_fernradweg` (bekannte Routennamen oder „Kein Radfernweg vorhanden“, bei mehreren Routen mit „; “ wird jeder Teil geprüft), `HAUPTVERKEHRSSTRASSE` für `hauptverkehrsstrasse` (ja/nein). Die Prüfung `DATENSTANDARD` stellt sicher, dass `fuehr_nr` und `ofm_nr` in B und C vorhanden sind und zur Zuordnung in `helpers/datenstandard.py` passen.
+`--teilnetz` wählt keine anderen Dateien, sondern filtert: B und C kommen immer aus den REN+-Dateien, mit `--teilnetz rvn` bleiben die Zeilen mit `radverkehrsnetz = Radvorrangnetz` (wie `filterRvn.ts` in tilda-static-data), K ebenso, VK über die Knotenpunkt-ID in K. Läufe vor 2026-12 hießen `--netz ren|rvn`; `list` und `history` zeigen sie mit. Je Netzattribut (`helpers/netzattribut.py`) gibt es eine Prüfung: `RADVERKEHRSNETZ` stellt sicher, dass jede Zeile von B und C eine gültige Netzklasse trägt, `ROUTEN_FERNRADWEG` ebenso für `routen_fernradweg` (bekannte Routennamen oder „Kein Radfernweg vorhanden“, bei mehreren Routen mit „; “ wird jeder Teil geprüft), `HAUPTVERKEHRSSTRASSE` für `hauptverkehrsstrasse` (ja/nein). Die Prüfung `DATENSTANDARD` stellt sicher, dass `fuehr_nr` und `ofm_nr` in B und C vorhanden sind und zur Zuordnung in `helpers/datenstandard.py` passen.
 
 Der Diff braucht Schlüssel, die über Läufe gleich bleiben. Zeilennummern wie `afid`, `sfid` oder der Index ändern sich bei jeder Prozessierung und taugen deshalb nicht. Kommt ein Schlüssel mehrfach vor, wird er nach Lage mit `#2`, `#3` … ergänzt. In B ist das üblich: Ein TILDA-Weg kann auf derselben Kante in mehreren getrennten Stücken liegen, z. B. wenn ein Teil an einer Kreuzung zu „Kreuzungsweg (Konvertiert)“ wird.
 

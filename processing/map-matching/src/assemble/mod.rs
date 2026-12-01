@@ -1,4 +1,4 @@
-//! Aufteilung der RVN-Kanten nach den gematchten Intervallen und Übernahme der
+//! Aufteilung der Kanten des Zielnetzes nach den gematchten Intervallen und Übernahme der
 //! TILDA-Attribute. Ergebnis: je (element_nr, ri) eine lückenlose Folge von Teilsegmenten.
 
 pub mod district;

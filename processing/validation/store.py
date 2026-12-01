@@ -48,9 +48,14 @@ class Lauf:
         return datetime.fromisoformat(self.meta["zeit"])
 
     @property
+    def teilnetz(self):
+        """ren oder rvn; Läufe vor 2026-12 speicherten es als netz."""
+        return self.meta.get("teilnetz") or self.meta["netz"]
+
+    @property
     def variante(self):
-        """Netz und Zuschnitt; nur Läufe derselben Variante sind direkt vergleichbar."""
-        return (self.meta["netz"], self.meta.get("clip"))
+        """Teilnetz und Zuschnitt; nur Läufe derselben Variante sind direkt vergleichbar."""
+        return (self.teilnetz, self.meta.get("clip"))
 
     def verstoesse(self, check_id):
         """Menge der (objekt, detail)-Paare einer Prüfung."""
@@ -64,7 +69,7 @@ class Lauf:
 def speichern(meta, ergebnisse):
     """Legt einen neuen Lauf an und gibt ihn zurück."""
     stempel = datetime.fromisoformat(meta["zeit"]).strftime("%Y%m%d-%H%M%S")
-    name = "_".join(x for x in [stempel, meta["netz"], meta.get("clip")] if x)
+    name = "_".join(x for x in [stempel, meta["teilnetz"], meta.get("clip")] if x)
     ordner = RUNS_DIR / name
     ordner.mkdir(parents=True, exist_ok=False)
     (ordner / "verstoesse").mkdir()

@@ -6,7 +6,7 @@ analyse_verteilung_ren.py
 Verteilung der Radverkehrsführungsformen auf dem REN+ ohne Radvorrangnetz.
 
 Das HMM-Map-Matching (processing/map-matching) läuft dafür nicht auf dem RVN, sondern auf den
-Kanten des REN+ (ren-network/output/ren_netz.gpkg). Welche Kanten zählen, wählt `--netz`:
+Kanten des REN+ (ren-network/output/ren_netz.gpkg). Welche Kanten zählen, wählt `--auswahl`:
 - `kartierung` (Standard): Kartierungs-Netz, also ohne die 2025 gelieferten Kanten
   (`bearbeitet_2025` ≠ ja)
 - `ohne-vorrangnetz`: alle Kanten mit `radverkehrsnetz` ≠ Radvorrangnetz
@@ -31,14 +31,14 @@ INPUT (relativ zu processing/):
 - output/ren-verteilung/TILDA-routing/TILDA Routing {Bikelanes,Streets,Paths} Translated.fgb
 
 OUTPUT (output/ren-verteilung/):
-- netz_<netz>.fgb                      (Eingangsnetz des Matchings)
+- netz_<auswahl>.fgb                      (Eingangsnetz des Matchings)
 - network_enriched_hmm.fgb             (Ergebnis des Matchings, für QGIS)
 - verteilung_fuehrungsform.csv
 - verteilung_tilda_wegeart.csv
 
 Aufruf (aus processing/):
     ../.venv/bin/python analysis/analyse_verteilung_ren.py
-    ../.venv/bin/python analysis/analyse_verteilung_ren.py --netz ohne-vorrangnetz
+    ../.venv/bin/python analysis/analyse_verteilung_ren.py --auswahl ohne-vorrangnetz
     ../.venv/bin/python analysis/analyse_verteilung_ren.py --nur-auswertung
 """
 
@@ -60,7 +60,7 @@ REN = PROCESSING.parent / "ren-network/output/ren_netz.gpkg"
 OUT_DIR = "output/ren-verteilung"
 TILDA_DIR = f"{OUT_DIR}/TILDA-routing"
 TILDA_SOURCES = ["bikelanes", "streets", "paths"]
-NETZE = {
+AUSWAHL = {
     "kartierung": ("Kartierungs-Netz (REN+ ohne die 2025 gelieferten Kanten)", lambda g: g["bearbeitet_2025"] != "ja"),
     "ohne-vorrangnetz": ("REN+ ohne Kanten des Radvorrangnetzes", lambda g: g[RVN_ATTRIBUT] != RVN_VORRANG),
 }
@@ -72,16 +72,16 @@ def tilda_path(source: str) -> Path:
     return PROCESSING / TILDA_DIR / f"TILDA Routing {source.title()} Translated.fgb"
 
 
-def write_network(netz: str) -> Path:
+def write_network(auswahl: str) -> Path:
     """Schreibt die ausgewählten REN+-Kanten als Eingangsnetz für das Matching."""
     ren = gpd.read_file(REN, layer="ren_netz")
-    ren = ren[NETZE[netz][1](ren)].copy()
+    ren = ren[AUSWAHL[auswahl][1](ren)].copy()
     ren["element_nr"] = ren["element_nr"].fillna("lfd_" + ren["lfd_nr"].astype(str))
-    path = PROCESSING / OUT_DIR / f"netz_{netz}.fgb"
+    path = PROCESSING / OUT_DIR / f"netz_{auswahl}.fgb"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.unlink(missing_ok=True)
     ren[["element_nr", "lfd_nr", "strassenname", "radverkehrsnetz", "bearbeitet_2025", "geometry"]].to_file(path, driver="FlatGeobuf")
-    logging.info(f"Netz '{netz}': {len(ren)} Kanten, {ren.length.sum() / 1000:,.1f} km -> {path}")
+    logging.info(f"Auswahl '{auswahl}': {len(ren)} Kanten, {ren.length.sum() / 1000:,.1f} km -> {path}")
     return path
 
 
@@ -132,15 +132,15 @@ def verteilung(segments: gpd.GeoDataFrame, key: str, achse_km: float) -> pd.Data
 
 def main():
     parser = argparse.ArgumentParser(description="Verteilung der Führungsformen auf dem REN+ ohne RVN (HMM-Map-Matching)")
-    parser.add_argument("--netz", choices=NETZE, default="kartierung", help="Abgrenzung des Netzes (Standard: kartierung)")
+    parser.add_argument("--auswahl", choices=AUSWAHL, default="kartierung", help="Welche Kanten zählen (Standard: kartierung)")
     parser.add_argument("--nur-auswertung", action="store_true", help="Matching nicht neu rechnen, vorhandenes Ergebnis auswerten")
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     out_dir = PROCESSING / OUT_DIR
 
-    network = out_dir / f"netz_{args.netz}.fgb"
+    network = out_dir / f"netz_{args.auswahl}.fgb"
     if not args.nur_auswertung:
-        network = write_network(args.netz)
+        network = write_network(args.auswahl)
         run_matching(network)
 
     achse_km = pyogrio.read_dataframe(network, columns=[]).length.sum() / 1000
@@ -153,7 +153,7 @@ def main():
     fuehr.to_csv(out_dir / "verteilung_fuehrungsform.csv")
     kategorie.to_csv(out_dir / "verteilung_tilda_wegeart.csv")
 
-    logging.info(f"{NETZE[args.netz][0]}: {achse_km:,.1f} km Achslänge, {2 * achse_km:,.1f} km Seitenlänge")
+    logging.info(f"{AUSWAHL[args.auswahl][0]}: {achse_km:,.1f} km Achslänge, {2 * achse_km:,.1f} km Seitenlänge")
     with pd.option_context("display.max_rows", None, "display.max_columns", None, "display.width", 250, "display.max_colwidth", 70):
         print(fuehr, kategorie, sep="\n\n")
     logging.info(f"✔ {out_dir}/verteilung_fuehrungsform.csv, verteilung_tilda_wegeart.csv")

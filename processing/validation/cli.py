@@ -4,11 +4,11 @@ Validierung der Abgabedatensätze – Kommandozeile.
 
 Aufruf aus processing/ (oder über ./run_validation.sh, das dasselbe tut):
 
-    python -m validation run  [--netz ren|rvn] [--clip REGION] [--output-dir DIR] [--nur B- K-]
-    python -m validation list [--netz …] [--clip …]
+    python -m validation run  [--teilnetz ren|rvn] [--clip REGION] [--output-dir DIR] [--nur B- K-]
+    python -m validation list [--teilnetz …] [--clip …]
     python -m validation show [LAUF] [--vergleich LAUF]
     python -m validation diff [BASIS] [VERGLEICH] [--check ID] [--alle] [--limit N]
-    python -m validation history [-n 10] [--netz …] [--clip …]
+    python -m validation history [-n 10] [--teilnetz …] [--clip …]
 
 LAUF ist eine Nummer aus `list` (7 oder #7), relativ (-1 = neuester, -2 = davor)
 oder ein Ordnername unter validation/runs/. `diff` ohne Läufe fragt interaktiv.
@@ -23,6 +23,8 @@ import sys
 import warnings
 from datetime import datetime
 from pathlib import Path
+
+from helpers.netz import TEILNETZE
 
 from . import report, store
 from .datasets import PROCESSING_DIR, Kontext, git_stand
@@ -44,7 +46,7 @@ def cmd_run(args):
     output_dir = Path(args.output_dir)
     if not output_dir.is_absolute():
         output_dir = (PROCESSING_DIR / output_dir).resolve()
-    ctx = Kontext(netz=args.netz, clip=args.clip, output_dir=output_dir)
+    ctx = Kontext(teilnetz=args.teilnetz, clip=args.clip, output_dir=output_dir)
     start = datetime.now()
 
     tty = sys.stderr.isatty()
@@ -67,7 +69,7 @@ def cmd_run(args):
     meta = {
         "zeit": start.isoformat(timespec="seconds"),
         "dauer_s": round((datetime.now() - start).total_seconds(), 1),
-        "netz": args.netz,
+        "teilnetz": args.teilnetz,
         "clip": args.clip,
         "output_dir": output_rel,
         "auswahl": args.nur,
@@ -82,8 +84,8 @@ def cmd_run(args):
 
 def _gefiltert(args):
     laeufe = store.alle_laeufe()
-    if getattr(args, "netz", None):
-        laeufe = [l for l in laeufe if l.meta["netz"] == args.netz]
+    if getattr(args, "teilnetz", None):
+        laeufe = [l for l in laeufe if l.teilnetz == args.teilnetz]
     if getattr(args, "clip", None):
         laeufe = [l for l in laeufe if l.meta.get("clip") == (None if args.clip == "-" else args.clip)]
     return laeufe
@@ -172,10 +174,10 @@ def cmd_history(args):
     if not laeufe:
         print("Keine gespeicherten Läufe.")
         return 0
-    if not args.netz and not args.clip:
+    if not args.teilnetz and not args.clip:
         variante = laeufe[-1].variante  # Standard: Variante des neuesten Laufs
         laeufe = [l for l in laeufe if l.variante == variante]
-        print(report.grau(f"netz={variante[0]} clip={variante[1] or '–'} (andere mit --netz/--clip)"))
+        print(report.grau(f"teilnetz={variante[0]} clip={variante[1] or '–'} (andere mit --teilnetz/--clip)"))
     else:
         laeufe = _gefiltert(args)
     report.verlauf(laeufe[-args.n:])
@@ -188,7 +190,8 @@ def parser():
     sub = p.add_subparsers(dest="kommando", required=True)
 
     r = sub.add_parser("run", help="alle Prüfungen ausführen und den Lauf speichern")
-    r.add_argument("--netz", choices=("ren", "rvn"), default="ren", help="Zielnetz (Standard: ren)")
+    r.add_argument("--teilnetz", choices=TEILNETZE, default="ren",
+                   help="ren: das ganze REN+ (Standard), rvn: nur die Kanten und Knoten des Radvorrangnetzes")
     r.add_argument("--clip", choices=REGIONEN, help="regionaler Zuschnitt")
     r.add_argument("--output-dir", default="output",
                    help="Ordner mit den Abgabedateien, relativ zu processing/ (Standard: output)")
@@ -199,7 +202,7 @@ def parser():
     for name, fn, hilfe in [("list", cmd_list, "gespeicherte Läufe auflisten"),
                             ("history", cmd_history, "Anzahl Verstöße je Prüfung über die letzten Läufe")]:
         s = sub.add_parser(name, help=hilfe)
-        s.add_argument("--netz", choices=("ren", "rvn"))
+        s.add_argument("--teilnetz", choices=TEILNETZE)
         s.add_argument("--clip", choices=REGIONEN + ("-",), help="Zuschnitt; - = vollständiger Datensatz")
         s.add_argument("-n", type=int, default=0 if name == "list" else 10, help="nur die letzten n Läufe")
         s.set_defaults(fn=fn)

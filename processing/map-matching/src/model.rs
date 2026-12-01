@@ -8,7 +8,7 @@ use serde::Serialize;
 
 use crate::geom::Polyline;
 
-/// Gerichtete RVN-Kante: `ri = 0` Digitalisierungsrichtung, `ri = 1` Gegenrichtung.
+/// Gerichtete Kante des Zielnetzes: `ri = 0` Digitalisierungsrichtung, `ri = 1` Gegenrichtung.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
 pub struct DirEdge {
     pub edge: u32,

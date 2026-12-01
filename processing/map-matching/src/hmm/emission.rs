@@ -1,4 +1,4 @@
-//! Emissionsmodell: Wie gut passt eine Beobachtung zu einer gerichteten RVN-Kante?
+//! Emissionsmodell: Wie gut passt eine Beobachtung zu einer gerichteten Kante des Zielnetzes?
 
 use crate::config::HmmConfig;
 use crate::geom::{angle_diff, reverse_heading};

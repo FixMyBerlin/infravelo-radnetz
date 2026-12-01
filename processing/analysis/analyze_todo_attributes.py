@@ -12,7 +12,6 @@ Prüft:
 """
 
 import sys
-from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 
@@ -37,7 +36,7 @@ def contains_todo(value):
 
 def main():
     args = argumente("Segmente mit TODO-Werten in Attributen").parse_args()
-    SNAPPING_FILE = Pfade(args.netz, args.clip).snapping_enriched
+    SNAPPING_FILE = Pfade(args.clip).snapping_enriched
 
     print("=" * 80)
     print("ANALYSE: Segmente mit TODO-Werten in Attributen")

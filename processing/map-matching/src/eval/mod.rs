@@ -1,6 +1,6 @@
 //! Längengewichteter Vergleich eines Ergebnisses mit einem Referenzdatensatz.
 //!
-//! Beide Datensätze werden über lineare Referenzierung auf die RVN-Kante
+//! Beide Datensätze werden über lineare Referenzierung auf die Kante des Zielnetzes
 //! `(element_nr, ri)` abgebildet (Digitalisierungsrichtung) und stückweise verglichen.
 
 pub mod report;

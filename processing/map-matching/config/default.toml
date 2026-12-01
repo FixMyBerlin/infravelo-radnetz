@@ -38,20 +38,8 @@ norden = "data/Berlin_Gebiet_Norden.gpkg"
 sueden = "data/Berlin_Gebiet_Süden.gpkg"
 
 # -----------------------------------------------------------------------------
-# Zielnetz, gewählt mit --netz <name>. Die Werte ersetzen die gleichnamigen in
-# [paths]; ohne --netz gilt [paths]. --set wirkt danach.
-# Das Netz erzeugt ../process_radnetz.sh, das TILDA-Routing ../scripts/prepare_tilda_routing.py --netz ren.
-# Den alten Zweig rvn (Radvorrangnetz 2025, eigenes Netz und TILDA-Routing auf dem RVN-Puffer) gibt es seit
-# 2026-12 nicht mehr; das RVN ist ein Teilnetz des REN+-Ergebnisses (../scripts/export_rvn_teilnetz.py).
-
-# Optional je Netz: `schema = "<name>"` wählt das Ausgabeschema aus [schemas.*] (Standard: infravelo).
-
-# REN+: alle Netzquellen gemeinsam (ren-network/output/ren_netz.gpkg), wie [paths]
-[netze.ren]
-
-# -----------------------------------------------------------------------------
-# Ausgabeschema, gewählt mit `schema = "<name>"` in [netze.*]. Die Werte ersetzen die gleichnamigen in
-# [assemble]. Das Matching und die Auswahlregeln ([rules], prüfen auf `fuehr`) bleiben gleich: die Übersetzung
+# Ausgabeschema, gewählt mit `schema` in [assemble] (z. B. --set assemble.schema="tilda"). Die Werte ersetzen
+# die gleichnamigen in [assemble]. Das Matching und die Auswahlregeln ([rules], prüfen auf `fuehr`) bleiben gleich: die Übersetzung
 # ins Infravelo-Schema (scripts/prepare_tilda_routing.py) läuft immer, sie ist der Eingang der Regeln.
 # Das Schema bestimmt nur, welche Attribute in die Ausgabe gehen; ../start_aggregation.py erkennt es an der
 # Ausgabe (mit `fuehr` infravelo, sonst tilda) und wendet die passenden Regeln für Datensatz C an.
@@ -167,6 +155,8 @@ route_limit_extra_m = 40.0
 
 # -----------------------------------------------------------------------------
 [assemble]
+# Ausgabeschema aus [schemas.*]: infravelo (Berlin) oder tilda (Namen und Werte wie in TILDA)
+schema = "infravelo"
 # Teilsegmente kürzer als dieser Wert werden dem längeren Nachbarn zugeschlagen.
 min_segment_length_m = 3.0
 # Unbelegte Lücken zwischen zwei Intervallen bis zu dieser Länge werden geschlossen.

@@ -3,14 +3,14 @@
 pfade.py
 Gemeinsame Pfade und Argumente der Analyse-Skripte.
 
-Die Dateinamen folgen execute_processing.sh: Suffix = Netz (`_ren`, beim RVN leer) + Zuschnitt (`_<clip>`).
-Wie die Pipeline gilt ohne `--netz` das REN+. Ordner je Netz kommen aus helpers/netz.py.
+Die Dateinamen folgen execute_processing.sh: das REN+ mit dem Suffix `_ren`, dazu der Zuschnitt (`_<clip>`).
+Ordner kommen aus helpers/netz.py.
 
 Verwendung in einem Analyse-Skript:
 
     from pfade import argumente, Pfade
     args = argumente("Was das Skript auswertet").parse_args()
-    p = Pfade(args.netz, args.clip)
+    p = Pfade(args.clip)
     gdf = gpd.read_file(p.snapping_enriched)
 """
 
@@ -22,7 +22,7 @@ PROCESSING = Path(__file__).resolve().parents[1]
 if str(PROCESSING) not in sys.path:
     sys.path.insert(0, str(PROCESSING))
 
-from helpers.netz import DEFAULT_NETZ, MATCHING_DIR, NETZE, TILDA_ROUTING_DIR  # noqa: E402
+from helpers.netz import MATCHING_DIR, TILDA_ROUTING_DIR, datei_zusatz  # noqa: E402
 
 OUTPUT = PROCESSING / "output"
 ANALYSIS_DIR = OUTPUT / "analysis"
@@ -30,21 +30,19 @@ CLIPS = ("neukoelln", "norden", "sueden")
 
 
 def argumente(beschreibung: str) -> argparse.ArgumentParser:
-    """Parser mit --netz und --clip; das Skript kann weitere Argumente ergänzen."""
+    """Parser mit --clip; das Skript kann weitere Argumente ergänzen."""
     parser = argparse.ArgumentParser(description=beschreibung)
-    parser.add_argument("--netz", choices=NETZE, default=DEFAULT_NETZ, help=f"Zielnetz (Standard: {DEFAULT_NETZ})")
     parser.add_argument("--clip", choices=CLIPS, default=None, help="Zuschnitt (Standard: ganz Berlin)")
     return parser
 
 
 class Pfade:
-    """Ein- und Ausgabedateien der Prozessierung für ein Netz und einen Zuschnitt."""
+    """Ein- und Ausgabedateien der Prozessierung (REN+) für einen Zuschnitt."""
 
-    def __init__(self, netz: str = DEFAULT_NETZ, clip: str | None = None):
-        self.netz = netz
+    def __init__(self, clip: str | None = None):
         self.clip = clip
         self.clip_suffix = f"_{clip}" if clip else ""
-        self.suffix = ("_ren" if netz == "ren" else "") + self.clip_suffix
+        self.suffix = datei_zusatz("ren", clip)
 
     def _out(self, name: str, endung: str = "fgb") -> Path:
         return OUTPUT / f"{name}{self.suffix}.{endung}"
@@ -67,11 +65,11 @@ class Pfade:
     @property
     def matched_tilda_ways(self) -> Path:
         """TILDA-Wege mit gematchter Länge (Rust-Matching)."""
-        return PROCESSING / MATCHING_DIR[self.netz] / f"matched_tilda_ways{self.clip_suffix}.fgb"
+        return PROCESSING / MATCHING_DIR / f"matched_tilda_ways{self.clip_suffix}.fgb"
 
     def tilda_routing(self, quelle: str) -> Path:
         """Übersetzte TILDA-Routing-Wege, quelle = bikelanes | streets | paths."""
-        return PROCESSING / TILDA_ROUTING_DIR[self.netz] / f"TILDA Routing {quelle.title()} Translated.fgb"
+        return PROCESSING / TILDA_ROUTING_DIR / f"TILDA Routing {quelle.title()} Translated.fgb"
 
     @property
     def knotenpunkte(self) -> Path:

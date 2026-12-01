@@ -6,13 +6,8 @@ debug_segment_conversion.py
 Debug-Tool zur Analyse warum ein spezifisches Segment nicht konvertiert wurde.
 """
 
-import os
-import sys
 import logging
 import geopandas as gpd
-import pandas as pd
-import numpy as np
-from shapely.geometry import Point
 
 from pfade import Pfade, argumente
 
@@ -220,7 +215,7 @@ def main():
     parser = argumente("Konvertierung eines Segments an Knotenpunkten nachvollziehen")
     parser.add_argument("sfid", nargs="?", type=int, help="Segment (Standard: erster Schutzstreifen < 50 m)")
     args = parser.parse_args()
-    p = Pfade(args.netz, args.clip)
+    p = Pfade(args.clip)
     input_file = p.snapping_enriched
     knotenpunkte_file = p.knotenpunkte
     
