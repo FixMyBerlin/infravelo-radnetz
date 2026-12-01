@@ -15,7 +15,7 @@ Mit --netz ren für das REN+ (Pfade je Netz in helpers/netz.py).
 
 INPUT:
 - output/rvn/Berlin Radvorrangsnetz_mit_virtuellen-knotenpunkten.fgb
-- output/knotenpunkte/knotenpunkte_mit_id.gpkg
+- output/knotenpunkte/knotenpunkte_mit_id.gpkg (scripts/assign_node_ids.py)
 - virtuelle Knotenpunkte über read_active() aus data/virtuelle_knotenpunkte.py (nur status = aktiv)
 
 Virtuelle Knotenpunkte erkennt das Skript an ist_virtuell = 1, nicht an der Form der ID
@@ -644,6 +644,10 @@ def create_element_numbers_for_rvn(netz=DEFAULT_NETZ):
     knotenpunkte_path = 'output/knotenpunkte/knotenpunkte_mit_id.gpkg'
     virtuelle_knotenpunkte_path = vk.OUTPUT_PATH
     output_path = PFADE[netz]['mit_element_nr']
+    if not os.path.exists(knotenpunkte_path):
+        logging.error(f"Fehlt: {knotenpunkte_path}. Zuerst ../.venv/bin/python scripts/assign_node_ids.py "
+                      "(Schritt 1 von ./process_radnetz.sh --netz rvn)")
+        sys.exit(1)
     
     # Stelle sicher, dass das Ausgabeverzeichnis existiert
     os.makedirs(os.path.dirname(output_path), exist_ok=True)

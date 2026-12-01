@@ -83,9 +83,8 @@ flowchart TD
   - 1. `data/download_tilda.sh processing` (entfällt mit `--ohne-download`)
   - 2. `processing/scripts/prepare_tilda_routing.py --netz ren` (entfällt, wenn Ausgaben aktuell)
   - 3. `processing/process_radnetz.sh --netz ren`
-    - `processing/scripts/split_rvn_at_virtual_nodes.py`
-    - `processing/scripts/assign_element_nr_to_rvn.py`
-    - `processing/scripts/enrich_rvn_with_detailnetz.py`
+    - `processing/scripts/prepare_ren_netz.py`
+    - nur mit `--netz rvn` (alter Zweig, nicht mehr genutzt): `processing/scripts/assign_node_ids.py`, `split_rvn_at_virtual_nodes.py`, `assign_element_nr_to_rvn.py`, `enrich_rvn_with_detailnetz.py`
   - 4. `processing/execute_processing.sh --netz ren`
     - `cargo run --release` in `processing/map-matching/` (Rust, HMM-Map-Matching)
     - `processing/scripts/prepare_bus_stops.py`

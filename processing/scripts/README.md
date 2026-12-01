@@ -18,9 +18,6 @@ Das [`prepare_tilda_routing.py`](./prepare_tilda_routing.py) verknüpft `routing
 - **Input**: `data/TILDA Routing Berlin.gpkg`, `data-raw-tilda/*.fgb`
 - **Output**: `output/TILDA-routing/`, mit `--netz ren` ohne RVN-Zuschnitt nach `output/TILDA-routing-ren/`
 
-### Bezirke zu Punkten zuweisen
-Das [`assign_node_ids.py`](./assign_node_ids.py) fügt zwei Attribute zu den *Verbindungspunkten* aus dem Detailnetz hinzu: `Knotenpunkt-ID` und `Bezirksnummer`.
-
 ## 🛤️ Netz-Verarbeitung (REN+ und RVN)
 
 ```bash
@@ -37,9 +34,17 @@ An virtuellen Knotenpunkten wird hier **nicht geteilt**: Das macht allein `netza
 - **Input**: `../ren-network/output/ren_netz_korrigiert.gpkg` (Layer `ren_netz`; `--quelle original`: `ren_netz.gpkg`), virtuelle Knotenpunkte über `read_active()` aus [`data/virtuelle_knotenpunkte.py`](../../data/virtuelle_knotenpunkte.py)
 - **Output**: `output/ren/ren_netz_details_combined.fgb`
 
-### RVN (`--netz rvn`): drei Schritte
+### RVN (`--netz rvn`): vier Schritte
 
-### 1. Virtuelle Knotenpunkte verarbeiten
+Diese vier Skripte gehören zum alten Weg und laufen nur noch für `--netz rvn` (Ausgabe in `output/rvn/`); das REN+ geht allein über `prepare_ren_netz.py`. Der Zweig wird nicht mehr genutzt (siehe [processing/README.md](../README.md)). Die Pfade stehen in [`helpers/netz.py`](../helpers/netz.py).
+
+### 1. Knotenpunkt-IDs zuweisen
+Das [`assign_node_ids.py`](./assign_node_ids.py) gibt den *Verbindungspunkten* aus dem Detailnetz die `Knotenpunkt‐ID` aus `beginnt_bei_vp`/`endet_bei_vp` der Straßenabschnitte. Die Funktion `assign_node_ids_to_points` nutzen auch `ren-network/merge_networks.py` und `knotenpunkte/build_knotenpunkte.py` (per Import, ohne die Ausgabedatei).
+
+- **Input**: `data/Verbindungspunkte im RVN.gpkg`, `data/Berlin Straßenabschnitte.gpkg`
+- **Output**: `output/knotenpunkte/knotenpunkte_mit_id.gpkg`
+
+### 2. Virtuelle Knotenpunkte verarbeiten
 Die virtuellen Knotenpunkte kommen aus der App Netzanpassungen: `netzanpassungen/apply_app_result.py` schreibt `netzanpassungen/output/virtuelle_knoten.gpkg` (Pfad und Abbruch bei fehlender Datei zentral in [`helpers/virtuelle_knoten.py`](../helpers/virtuelle_knoten.py)); auch die Validierung (`validation/checks/virtuelle_knotenpunkte.py`) lesen sie von dort.
 
 Das [`split_rvn_at_virtual_nodes.py`](./split_rvn_at_virtual_nodes.py) teilt das Berliner Radvorrangsnetz an virtuellen Knotenpunkten auf. Virtuelle Knotenpunkte liegen mitten auf Linien und erfordern eine Aufteilung der betroffenen Linien.
@@ -47,15 +52,13 @@ Das [`split_rvn_at_virtual_nodes.py`](./split_rvn_at_virtual_nodes.py) teilt das
 - **Input**: `data/Berlin Radvorrangsnetz.fgb`, virtuelle Knotenpunkte über `read_active()` aus [`data/virtuelle_knotenpunkte.py`](../../data/virtuelle_knotenpunkte.py) (nur `status = aktiv`, Regeln: [VIRTUELLE-KNOTENPUNKTE.md](../../data/VIRTUELLE-KNOTENPUNKTE.md))
 - **Output**: `output/rvn/Berlin Radvorrangsnetz_mit_virtuellen-knotenpunkten.fgb`
 
-Diese drei Skripte gehören zum alten Weg und laufen nur noch für `--netz rvn` (Ausgabe in `output/rvn/`); das REN+ geht allein über `prepare_ren_netz.py`. Die Pfade stehen in [`helpers/netz.py`](../helpers/netz.py).
-
-### 2. Element-Nummern zuweisen
-Das [`assign_element_nr_to_rvn.py`](./assign_element_nr_to_rvn.py) fügt jedem Segment im Radvorrangsnetz eine `element_nr` hinzu, die auf den Verbindungspunkten basiert. Das Script berücksichtigt sowohl normale als auch virtuelle Knotenpunkte für die Zuweisung.
+### 3. Element-Nummern zuweisen
+Das [`assign_element_nr_to_rvn.py`](./assign_element_nr_to_rvn.py) fügt jedem Segment im Radvorrangsnetz eine `element_nr` hinzu, die auf den Verbindungspunkten basiert. Das Script berücksichtigt sowohl normale als auch virtuelle Knotenpunkte für die Zuweisung. Die Funktion `assign_element_numbers` nutzt auch `ren-network/merge_networks.py` (per Import).
 
 - **Input**: `output/rvn/Berlin Radvorrangsnetz_mit_virtuellen-knotenpunkten.fgb`, `output/knotenpunkte/knotenpunkte_mit_id.gpkg`, `netzanpassungen/output/virtuelle_knoten.gpkg`
 - **Output**: `output/rvn/Berlin Vorrangnetz_with_element_nr.fgb`
 
-### 3. RVN mit Detailnetz anreichern
+### 4. RVN mit Detailnetz anreichern
 Das [`enrich_rvn_with_detailnetz.py`](./enrich_rvn_with_detailnetz.py) fügt fehlende Kanten im Detailnetz aus dem RVN hinzu, sodass für jeden Teil des RVN eine Kante im Knoten-Kanten-Modell existiert. Hat das Zielnetz eine Spalte `verkehrsrichtung` (nur das korrigierte REN+ aus der App Netzanpassungen), gilt sie statt der des Detailnetzes.
 
 - **Input**: `output/rvn/Berlin Vorrangnetz_with_element_nr.fgb`, `data/Berlin Straßenabschnitte Detailnetz.fgb`
@@ -82,9 +85,8 @@ Für die vollständige Verarbeitung sollten die Scripts in dieser Reihenfolge au
 # 1. Datenvorverarbeitung
 ../data/download_tilda.sh processing
 ../.venv/bin/python scripts/prepare_tilda_routing.py --netz ren
-python scripts/assign_node_ids.py
 
-# 2. Netz vorbereiten (REN+: ein Schritt, RVN: --netz rvn mit dem Dreischritt)
+# 2. Netz vorbereiten (REN+: ein Schritt, RVN: --netz rvn mit vier Schritten)
 ./process_radnetz.sh
 
 # 3. Hauptverarbeitung

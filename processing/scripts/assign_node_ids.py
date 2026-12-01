@@ -3,26 +3,24 @@
 """
 assign_node_ids.py
 --------------------------------------------------------------------
-Weist den Verbindungspunkten aus dem Detailnetz Knotenpunkt-IDs und
-Bezirksnummern zu.
+Weist den Verbindungspunkten aus dem Detailnetz Knotenpunkt-IDs zu.
 
 Die Knotenpunkt-IDs werden aus den beginnt_bei_vp und endet_bei_vp
 Attributen der Straßenabschnitte extrahiert und den geometrischen
-Verbindungspunkten zugeordnet. Anschließend wird jedem Knotenpunkt
-eine zweistellige Bezirksnummer basierend auf seiner räumlichen Lage
-zugewiesen.
+Verbindungspunkten zugeordnet.
 
-Diese IDs werden später im Radvorrangsnetz verwendet, um Kanten mit
-beginnt_bei_vp und endet_bei_vp zu versehen.
+Als Skript nur für den alten Zweig --netz rvn: Schritt 1 von
+process_radnetz.sh --netz rvn, assign_element_nr_to_rvn.py liest die
+Ausgabe. Das REN+ braucht die Datei nicht; ren-network/merge_networks.py
+und knotenpunkte/build_knotenpunkte.py importieren nur
+assign_node_ids_to_points.
 
 INPUT:
 - data/Verbindungspunkte im RVN.gpkg
 - data/Berlin Straßenabschnitte.gpkg
-- data/Berlin Bezirke.gpkg
 
 OUTPUT:
 - output/knotenpunkte/knotenpunkte_mit_id.gpkg
-- output/knotenpunkte/knotenpunkte_mit_id_und_bezirken.gpkg
 """
 
 import geopandas as gpd
@@ -100,48 +98,6 @@ def remove_duplicate_nodes(nodes_gdf):
         nodes_gdf = nodes_gdf.drop(columns=['geom_wkt'])
     
     return nodes_gdf
-
-
-def assign_district_to_nodes(nodes_path, districts_path, output_path):
-    """
-    Weist den Verbindungspunkten den Bezirk basierend auf ihrem Standort zu.
-
-    Args:
-        nodes_path (str): Pfad zur Knotenpunkt-Datei.
-        districts_path (str): Pfad zur Bezirks-Datei.
-        output_path (str): Pfad zum Speichern der aktualisierten Knotenpunkt-Datei.
-    """
-    print(f"Lade Knotenpunkte von {nodes_path}")
-    nodes_gdf = gpd.read_file(nodes_path)
-    print(f"Lade Bezirke von {districts_path}")
-    districts_gdf = gpd.read_file(districts_path)
-
-    # Sicherstellen, dass die CRS übereinstimmen
-    if nodes_gdf.crs != districts_gdf.crs:
-        print("CRS stimmen nicht überein. Projiziere Bezirke auf das CRS der Knotenpunkte.")
-        districts_gdf = districts_gdf.to_crs(nodes_gdf.crs)
-
-    # Räumlicher Join, um den Bezirk für jeden Knotenpunkt zu finden
-    joined_gdf = gpd.sjoin(nodes_gdf, districts_gdf[['gem', 'geometry']], how="left", predicate="within")
-
-    # Erstellen der zweistelligen Bezirks-ID aus der 'gem'-Spalte
-    # Füllt NaN-Werte, wendet die String-Operation an und behält NaNs bei
-    joined_gdf['Bezirksnummer'] = joined_gdf['gem'].dropna().astype(str).str[-2:]
-
-    # Duplikate entfernen, die durch den Join entstehen könnten, falls ein Punkt auf einer Grenze liegt
-    joined_gdf = joined_gdf[~joined_gdf.index.duplicated(keep='first')]
-
-    # Nur die ursprünglichen Spalten und die neue 'Bezirksnummer' behalten
-    final_columns = list(nodes_gdf.columns) + ['Bezirksnummer']
-    # Stellen Sie sicher, dass die Spalte 'Bezirksnummer' im DataFrame vorhanden ist, bevor Sie sie auswählen
-    if 'Bezirksnummer' not in joined_gdf.columns:
-        nodes_gdf['Bezirksnummer'] = None
-    else:
-        nodes_gdf['Bezirksnummer'] = joined_gdf['Bezirksnummer']
-
-    print(f"Speichere aktualisierte Knotenpunkte nach {output_path}")
-    nodes_gdf.to_file(output_path, driver='GPKG')
-    print(f"{nodes_gdf['Bezirksnummer'].notna().sum()} Knotenpunkte haben eine Bezirks-ID erhalten.")
 
 
 def assign_node_ids(nodes_path, segments_path, output_path):
@@ -251,17 +207,7 @@ def assign_node_ids_to_points(nodes_gdf, segments_gdf):
 
 
 if __name__ == '__main__':
-    # Pfade zu den Eingabe- und Ausgabedateien
-    nodes_input_path = 'data/Verbindungspunkte im RVN.gpkg'
-    segments_input_path = 'data/Berlin Straßenabschnitte.gpkg'
-    nodes_with_vp_id_path = 'output/knotenpunkte/knotenpunkte_mit_id.gpkg'
-
-    # Aufruf der Funktion zur Zuweisung der Knotenpunkt‐ID
-    assign_node_ids(nodes_input_path, segments_input_path, nodes_with_vp_id_path)
-
-    # Pfade für die Bezirkszuweisung
-    districts_input_path = 'data/Berlin Bezirke.gpkg'
-    final_output_path = 'output/knotenpunkte/knotenpunkte_mit_id_und_bezirken.gpkg'
-
-    # Aufruf der Funktion zur Zuweisung der Bezirks-ID
-    assign_district_to_nodes(nodes_with_vp_id_path, districts_input_path, final_output_path)
+    import os
+    os.makedirs('output/knotenpunkte', exist_ok=True)
+    assign_node_ids('data/Verbindungspunkte im RVN.gpkg', 'data/Berlin Straßenabschnitte.gpkg',
+                    'output/knotenpunkte/knotenpunkte_mit_id.gpkg')

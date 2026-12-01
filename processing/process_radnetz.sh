@@ -8,10 +8,11 @@ set -euo pipefail
 #   element_nr aus der Quelle, dreht die G-Kanten, prüft gegen die aktiven virtuellen Knoten (geteilt
 #   wird dort nicht, nur in netzanpassungen/apply_app_result.py) und gegen den Netzvertrag
 #   (helpers/netz_vertrag.py).
-# rvn: die drei Schritte des Radvorrangnetzes:
-#   1. Virtuelle Knotenpunkte verarbeiten
-#   2. Element-Nummern zuweisen
-#   3. Zielnetz mit Detailnetz anreichern
+# rvn: die vier Schritte des Radvorrangnetzes (alter Zweig, nicht mehr genutzt):
+#   1. Knotenpunkt-IDs der Verbindungspunkte (output/knotenpunkte/knotenpunkte_mit_id.gpkg)
+#   2. Virtuelle Knotenpunkte verarbeiten
+#   3. Element-Nummern zuweisen
+#   4. Zielnetz mit Detailnetz anreichern
 #
 # Verwendung: ./process_radnetz.sh [--netz rvn|ren] [--quelle auto|korrigiert|original] [--knoten-warnung]
 #   --netz ren  REN+ (Standard), alle Netzquellen gemeinsam (ren-network/output/ren_netz.gpkg),
@@ -84,20 +85,26 @@ if [[ "$NETZ" == "ren" ]]; then
     echo -e "${GREEN}✓${NC} REN+ übernommen und geprüft"
     echo ""
 else
-    # 1. Virtuelle Knotenpunkte verarbeiten
-    echo -e "${BLUE}[1/3]${NC} Virtuelle Knotenpunkte verarbeiten..."
+    # 1. Knotenpunkt-IDs der Verbindungspunkte, Eingang von Schritt 3
+    echo -e "${BLUE}[1/4]${NC} Knotenpunkt-IDs zuweisen..."
+    "$PYTHON" scripts/assign_node_ids.py
+    echo -e "${GREEN}✓${NC} Knotenpunkt-IDs zugewiesen"
+    echo ""
+
+    # 2. Virtuelle Knotenpunkte verarbeiten
+    echo -e "${BLUE}[2/4]${NC} Virtuelle Knotenpunkte verarbeiten..."
     "$PYTHON" scripts/split_rvn_at_virtual_nodes.py --netz "$NETZ" --quelle "$QUELLE"
     echo -e "${GREEN}✓${NC} Virtuelle Knotenpunkte verarbeitet"
     echo ""
 
-    # 2. Element-Nummern zuweisen
-    echo -e "${BLUE}[2/3]${NC} Element-Nummern zuweisen..."
+    # 3. Element-Nummern zuweisen
+    echo -e "${BLUE}[3/4]${NC} Element-Nummern zuweisen..."
     "$PYTHON" scripts/assign_element_nr_to_rvn.py --netz "$NETZ"
     echo -e "${GREEN}✓${NC} Element-Nummern zugewiesen"
     echo ""
 
-    # 3. Zielnetz mit Detailnetz anreichern
-    echo -e "${BLUE}[3/3]${NC} Zielnetz mit Detailnetz anreichern..."
+    # 4. Zielnetz mit Detailnetz anreichern
+    echo -e "${BLUE}[4/4]${NC} Zielnetz mit Detailnetz anreichern..."
     "$PYTHON" scripts/enrich_rvn_with_detailnetz.py --netz "$NETZ"
     echo -e "${GREEN}✓${NC} Zielnetz mit Detailnetz angereichert"
     echo ""

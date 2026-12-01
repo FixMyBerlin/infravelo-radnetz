@@ -304,7 +304,7 @@ def virtual_nodes(network):
 
 
 def add_district(nodes, districts_path=ren.DISTRICTS_PATH):
-    """Bezirksnummer (01-12) from gem as in assign_node_ids.assign_district_to_nodes. A node outside the official
+    """Bezirksnummer (01-12): the last two digits of gem of the district. A node outside the official
     boundary takes the district of data/Berlin Bezirke Zusatzflächen.gpkg and gets Bezirksnummer_hinweis with its
     distance to the boundary (processing/helpers/district_assignment.py)."""
     return assign_district_to_points(nodes, str(districts_path))
