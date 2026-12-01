@@ -748,7 +748,10 @@ def app_references(entries):
         data = entry.get("data") or {}
         # An OK of the route check depends on nothing: it lapses by itself when the edges of its section change.
         # The same holds for the check of a node at a bridge or tunnel (bridge_check): it joins nothing at a proposal.
-        if not data.get("geloescht") and data.get("kind") not in IGNORED_APP_KINDS and not is_noop_correction(data):
+        # A pair to merge (parallel_check, zusammenlegen) names the element_nr step 1 must keep for it.
+        ignored = data.get("kind") in IGNORED_APP_KINDS and not (
+            data.get("kind") == "parallel_check" and data.get("ergebnis") == "zusammenlegen")
+        if not data.get("geloescht") and not ignored and not is_noop_correction(data):
             text = json.dumps(data, ensure_ascii=False)
             found |= set(PROPOSAL_ID_IN_TEXT.findall(text)) | set(ELEMENT_NR_IN_TEXT.findall(text))
     return found

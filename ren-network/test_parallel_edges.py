@@ -291,5 +291,37 @@ class OverlapTest(unittest.TestCase):
         self.assertEqual(report["overlap_skipped_app"], ["45640033_45650003.01"])
 
 
+class DecidedMergeTest(unittest.TestCase):
+    """Modelled on Berlin near 0174/0176 (Moabit): Radverkehrsnetz P388340-5822964_43570029.01 and
+    Radschnellverbindung P388340-5822964_P388449-5822825.01 end 3 m apart, at a proposal the app accepted. The rule for
+    parallel lines needs the same end nodes; a person decides „zusammenlegen“ in the app."""
+
+    def pair(self):
+        net = network([
+            ("P388340-5822964_43570029.01", RVN, None, line((0, 0), (0, 174))),
+            ("P388340-5822964_P388449-5822825.01", RSV, None, line((0, 0), (1, 100), (3, 177))),
+        ])
+        net["in_detailnetz"] = "nein"
+        return net
+
+    def entry(self, ergebnis="zusammenlegen", geloescht=False):
+        return {"data": {"kind": "parallel_check", "ergebnis": ergebnis, "geloescht": geloescht,
+                         "kanten": ["ren:P388340-5822964_43570029.01", "ren:P388340-5822964_P388449-5822825.01"]}}
+
+    def test_a_decided_pair_becomes_one_edge(self):
+        result = mn.merge_decided_pairs(self.pair(), mn.decided_merges([self.entry()]))
+        self.assertEqual(list(result["element_nr"]), ["P388340-5822964_43570029.01"])
+        self.assertEqual(result.iloc[0]["netz_quellen"], "radschnellverbindungen;radverkehrsnetz")
+
+    def test_valid_taken_back_or_missing_pairs_change_nothing(self):
+        for entry in (self.entry("gueltig"), self.entry(geloescht=True)):
+            self.assertEqual(len(mn.merge_decided_pairs(self.pair(), mn.decided_merges([entry]))), 2)
+        self.assertEqual(len(mn.merge_decided_pairs(self.pair(), [("gibt_es.01", "nicht_da.01")])), 2)
+
+    def test_a_pair_to_merge_keeps_its_element_nr(self):
+        self.assertIn("P388340-5822964_43570029.01", an.app_references([self.entry()]))
+        self.assertNotIn("P388340-5822964_43570029.01", an.app_references([self.entry("gueltig")]))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -575,6 +575,56 @@ def number_edges(network, detail, nodes, nodes_2025, app_refs=frozenset(), corre
     return result, proposals
 
 
+def decided_merges(entries):
+    """Pairs of REN+ element_nr that a person decided to merge in the queue „Parallele Kanten“ of the app
+    (`parallel_check` with `ergebnis = zusammenlegen`, not taken back). App keys are `ren:<element_nr>`, a line of an
+    edge with several lines `ren:<element_nr>#<n>`."""
+    pairs = []
+    for entry in entries or []:
+        data = entry.get("data") or {}
+        if data.get("kind") != "parallel_check" or data.get("ergebnis") != "zusammenlegen" or data.get("geloescht"):
+            continue
+        refs = [key.split(":", 1)[1].split("#")[0] for key in data.get("kanten") or [] if key.startswith("ren:")]
+        if len(refs) == 2 and refs[0] != refs[1]:
+            pairs.append(tuple(refs))
+    return pairs
+
+
+def merge_decided_pairs(network, pairs):
+    """One edge of each pair decided in the app (decided_merges), on every run: geometry and attributes from
+    combine_parallel, all sources in netz_quellen. The edge keeps the element_nr and end nodes of the member that is
+    in the Detailnetz, else of the one from the higher-ranked source, else of the longer one. A pair whose edges
+    step 1 no longer has (another cut, an edge merged already) is logged and skipped."""
+    if not pairs:
+        return network
+    network = network.reset_index(drop=True)
+    index = {nr: i for i, nr in enumerate(network["element_nr"])}
+    prio = {name: i for i, name in enumerate(SOURCE_PRIORITY)}
+    records = network.to_dict("records")
+    dropped, merged, missing = set(), [], []
+    for a, b in pairs:
+        members = [index.get(a), index.get(b)]
+        if None in members or set(members) & dropped:
+            missing.append(f"{a} + {b}")
+            continue
+        rows = [records[i] for i in members]
+
+        def rank(position):
+            row = rows[position]
+            source = min((prio.get(s, len(prio)) for s in _sources(row["netz_quellen"])), default=len(prio))
+            return (row.get("in_detailnetz") != "ja", source, -row["geometry"].length)
+
+        owner = min(range(2), key=rank)
+        records[members[owner]] = combine_parallel(rows, owner)
+        dropped.add(members[1 - owner])
+        merged.append(f"{rows[owner]['element_nr']} <- {rows[1 - owner]['element_nr']}")
+    logging.info(f"Edges merged as decided in the app (Parallele Kanten, zusammenlegen): {len(merged)} {merged}")
+    if missing:
+        logging.warning(f"Decisions „zusammenlegen“ of the app whose edges step 1 does not have (skipped): {missing}")
+    return gpd.GeoDataFrame([r for i, r in enumerate(records) if i not in dropped], geometry="geometry",
+                            crs=network.crs)
+
+
 def add_district(network, districts_path=DISTRICTS_PATH):
     """bezirksnummer (1-12) by the largest share of the edge in the official districts, as in the aggregation.
     An edge entirely outside them gets the district of data/Berlin Bezirke Zusatzflächen.gpkg (largest share there).
@@ -729,6 +779,7 @@ def main():
     network = add_detailnetz_attributes(network, detail)
     network, proposals = number_edges(network, detail, nodes, nodes_2025, app_refs,
                                       auto_nodes.corrected_edges(entries))
+    network = merge_decided_pairs(network, decided_merges(entries))
     network = add_district(network)
     network = add_bearbeitet_2025(network)
     network = finalize(network)
