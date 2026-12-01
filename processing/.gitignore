@@ -56,12 +56,17 @@
 /output/aggregated_rvn_final_ren.gpkg
 /output/rueckmatching_ren.json
 /output/rueckmatching_ren_ohne_wert.csv
+/output/snapping_network_enriched.fgb
 /output/snapping_converted_bikelanes.fgb
 /output/aggregated_rvn_final.gpkg
 /output-last-run/snapping_converted_bikelanes_ren.fgb
 /output-last-run/aggregated_rvn_final_ren.gpkg
 /output-last-run/snapping_converted_bikelanes.fgb
 /output-last-run/aggregated_rvn_final.gpkg
+/output-last-run/snapping_converted_bikelanes_ren.geojson.gz
+/output-last-run/aggregated_rvn_final_ren.geojson.gz
+/output-last-run/snapping_converted_bikelanes.geojson.gz
+/output-last-run/aggregated_rvn_final.geojson.gz
 
 # convert_to_geojson.py
 /output/matched_tilda_ways_ren.geojson.gz
