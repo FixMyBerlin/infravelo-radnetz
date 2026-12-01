@@ -27,6 +27,7 @@ python ren-network/test_parallel_edges.py   # Selbsttest parallele Linien und Ka
 | `data/Berlin Straßenabschnitte Detailnetz.fgb` | Straßenname, Straßenklasse, Autobahn-Kennung, Knotenpunkt-IDs |
 | `data/Berlin Verbindungspunkte Detailnetz.fgb` | Knotenpunkte für die Berechnung fehlender `element_nr` |
 | `data/Berlin Bezirke.gpkg` | Bezirksnummer |
+| `data/Berlin Bezirke Zusatzflächen.gpkg` | Bezirksnummer für Kanten außerhalb der Bezirksgrenzen (siehe [data/README.md](../data/README.md#zusatzflächen-der-bezirke)) |
 | KV-Datenbank der App Netzanpassungen (Gebiet `berlin`, `VITE_KV_*` in `.env`) | die 53 virtuellen Knoten von 2025 (Einträge `virtual_node` mit `herkunft: rvn_2025`); nur die aktiven teilen das Netz. Die Lieferung selbst (`netzanpassungen/one_time_import/2025/Virtuelle-Knotenpunkte.gpkg`) ist Archiv und wird nicht gelesen. Sind nicht alle 53 in der App, bricht der Schritt mit einem Hinweis ab (Gebiet `berlin` einmal angemeldet in der App öffnen) |
 | `../tilda-static-data/geojson/region-infravelo/infravelo-datensatz-c-fortlaufend/aggregated_rvn_final.geojson.gz` | Ergebnis der Bearbeitung 2025 (Radvorrangnetz). Lebt nur in `tilda-static-data`, das als Schwesterordner ausgecheckt sein muss |
 
@@ -55,7 +56,7 @@ Das Touristische Radnetz (Radfernwege) hat weder `element_nr` noch Netzknoten un
    - **junction**: edge ends that meet with no official node and no edge passing through share one proposal.
    - **dead end** (`dead_end`): an end that touches nothing gets a proposal.
    Step 1 gives no node names or numbers of its own; numbers are given only in the Netzanpassungen app ([rules](../data/VIRTUELLE-KNOTENPUNKTE.md)). A proposal is named by its position: `P<x>-<y>`, the coordinates in EPSG:25833 rounded to whole metres (e.g. `P391234-5818765`), stable as long as the network does not change there. Its edges carry that id in `von_knoten`/`bis_knoten`/`element_nr` until the app accepts it; step 3 then replaces it by the number. Berlin, 2026-11-19: 286 proposals (112 on an edge, 162 junctions, 12 dead ends), 148 lines split, 17,313 edges, none without `element_nr` (before the two rules of point 5: 340 proposals, 17,518 edges; 57 of those proposals lay at an edge end up to 15 m off the node its `element_nr` names, 2 such remain: 10 m stubs whose both ends are nearest the same named node). An existing `element_nr` is never changed unless it has to be: an edge keeps it if it was not split (even if an end is off its node) and it is the longest line with that number. New numbers only for edges without one, the pieces of split edges (old number in `ursprung_element_nr`) and the extra lines of a duplicated number. Multi-part edges are split into separate edges (one LineString each). The step fails loudly if an `element_nr` is missing or occurs twice. `von_knoten`/`bis_knoten` are text (numbers with leading zeros, proposal ids).
-8. **Bezirk** nach größtem räumlichen Anteil.
+8. **Bezirk** nach größtem räumlichen Anteil in den amtlichen Bezirken. Eine Kante ganz außerhalb davon (z. B. eine in der App gezeichnete Kante am Mauerradweg) bekommt den Bezirk aus `data/Berlin Bezirke Zusatzflächen.gpkg`. Liegen mindestens 10 % der Kante außerhalb der amtlichen Bezirksgrenze, nennt `bezirksnummer_hinweis` Länge und Anteil, z. B. „außerhalb der Bezirksgrenze (5,1 km, 99 %)“; sonst bleibt das Feld leer. Neue Kanten aus Schritt 2 und 3 bekommen den Bezirk auf dieselbe Weise.
 9. **Abgleich mit der Lieferung 2025** über die Geometrie (siehe [Lieferung 2025](#lieferung-2025)).
 10. **Abschluss**: Länge, Hauptverkehrsstraße (nur Hauptstraßennetz mit Klasse I–III), `lfd_nr`.
 
@@ -220,7 +221,7 @@ Nummern nach Anhang "Attribut mit Ausprägungen".
 | 4 | bis Netzknoten | `bis_knoten` | ✓ |
 | 5 | Länge | `laenge_m` | ✓ |
 | 6 | Richtung | – | offen |
-| 7 | Bezirksnummer | `bezirksnummer` | ✓ |
+| 7 | Bezirksnummer | `bezirksnummer` | ✓ (Hinweis in `bezirksnummer_hinweis`) |
 | 8 | Straßenname | `strassenname` | ✓ |
 | 9 | Radverkehrsnetz | `radverkehrsnetz` | ✓ |
 | 10 | Routen Fernradweg | `routen_fernradweg` | leer |

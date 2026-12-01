@@ -43,7 +43,7 @@ Nummern als Text: In GeoPackage und FlatGeobuf als Textspalte, in GeoJSON und CS
 | `quelle` | `RVN 2025` bei den 53, `Netzanpassungen-App` sonst |
 | `kommentar` | frei |
 
-Nur in `virtuelle_knoten.gpkg`: `herkunft` (`2025` bei den 53; aus der App `gezeichnet`, `luecke`, `teilung` oder `vorschlag`), `app_eintrag` (KV-Id des Eintrags), `vorschlag_id` (bei `herkunft = vorschlag`), `traeger_netz`, `traeger_element_nr`, `station_m` (Kante, auf der der Knoten liegt).
+Nur in `virtuelle_knoten.gpkg`: `herkunft` (`2025` bei den 53; aus der App `gezeichnet`, `luecke`, `teilung` oder `vorschlag`), `app_eintrag` (KV-Id des Eintrags), `vorschlag_id` (bei `herkunft = vorschlag`), `traeger_netz`, `traeger_element_nr`, `station_m` (Kante, auf der der Knoten liegt). `Bezirksnummer` und `Bezirksnummer_hinweis` wie in den Knotenpunkten (außerhalb der Bezirksgrenze mit Abstand, siehe [data/README.md](./README.md#zusatzflächen-der-bezirke)).
 
 `ist_virtuell` (1/0) steht außerdem in jedem Knotendatensatz (`knotenpunkte_gesamt`, `knotenpunkte_bewerten`, Abgabe, Eingabedatei der Netzanpassungen-App).
 

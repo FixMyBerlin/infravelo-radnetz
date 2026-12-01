@@ -38,7 +38,7 @@ Schritt 1 und 4 zusammen mit tilda-static-data (Datenstand in den `meta.ts`, Pr�
 | `ren-network/output/ren_netz.gpkg` | REN+-Kanten mit `von_knoten`, `bis_knoten`, `radverkehrsnetz`, `hauptverkehrsstrasse` |
 | `data/Berlin Verbindungspunkte Detailnetz.fgb`, `data/Berlin Straßenabschnitte Detailnetz*.fgb` | Lage und `okstra_id` der Knoten |
 | `netzanpassungen/output/virtuelle_knoten.gpkg` | Virtuelle Knoten, nur `status = aktiv`: alle Knoten der App Netzanpassungen, darunter die 53 von 2025, die die App einmalig als Einträge übernommen hat (`netzanpassungen/apply_app_result.py` schreibt die Datei, `read_active()` aus `data/virtuelle_knotenpunkte.py` liest sie; ohne die Datei bricht das Skript ab). Regeln: [VIRTUELLE-KNOTENPUNKTE.md](../data/VIRTUELLE-KNOTENPUNKTE.md) |
-| `data/Berlin Bezirke.gpkg` | Bezirksnummer |
+| `data/Berlin Bezirke.gpkg`, `data/Berlin Bezirke Zusatzflächen.gpkg` | Bezirksnummer |
 | `data/netzquellen/knotenpunkte_2025.geojson.gz` | Lieferung 2025, gzip von `knotenpunkte_mit_id_und_bezirken.geojson` aus `tilda-static-data` (`region-infravelo/infravelo-datensatz-knoten-fortlaufend`) |
 | `data/netzquellen/lsa.gpkg`, `osm_ampeln.gpkg` | Ampeln aus Open Data (WFS `lsa`) und OSM, von `download_lsa.py` |
 
@@ -47,7 +47,7 @@ Schritt 1 und 4 zusammen mit tilda-static-data (Datenstand in den `meta.ts`, Pr�
 1. **Knoten**: alle `von_knoten`/`bis_knoten` des REN+. Die Lage kommt vom Verbindungspunkt, sonst vom Kantenende im Detailnetz und zuletzt vom Kantenende im REN+.
 2. **Virtuelle Knoten** aus `netzanpassungen/output/virtuelle_knoten.gpkg` (nur aktive). Anliegende Kanten werden im Umkreis von 3 m gesucht.
 3. **Netzattribute** der anliegenden Kanten: `radverkehrsnetz` nach höchstem Rang (Vorrang > Ergänzung > keins). `KP_HVS` ist 1, wenn eine Kante Hauptverkehrsstraße ist.
-4. **Bezirk** aus den Bezirksgrenzen. Liegt ein Punkt außerhalb, gilt der nächste Bezirk.
+4. **Bezirk** aus den Bezirksgrenzen. Liegt ein Punkt außerhalb, gilt der Bezirk aus `data/Berlin Bezirke Zusatzflächen.gpkg` (Ring von 10 km um Berlin, aufgeteilt nach der nächsten Bezirksgrenze), und `Bezirksnummer_hinweis` nennt den Abstand zur Grenze, z. B. „außerhalb der Bezirksgrenze (120 m)“.
 5. **LSA**: Ampel aus Open Data und OSM im Umkreis von 25 m. Melden beide eine Ampel, ist `LSA_KP` 1, meldet keine, ist es 0. Melden die Quellen Widersprüchliches, bleibt es leer, und der Grund steht in `LSA_Konflikt`. Der Radius ist gegen die Lieferung 2025 kalibriert.
 6. **Lieferung 2025**: Abgleich über die ID, sonst über die Lage (5 m). Für gelieferte Knoten werden die Bewertungen übernommen. `KP_HVS` und `LSA_KP` von 2025 ersetzen dabei die abgeleiteten Werte.
 
@@ -71,6 +71,7 @@ In `knotenpunkte/output/`:
 | `Knotenpunkt‐ID` | Detailnetz-Knotennummer (8 Ziffern), bei virtuellen Knoten 4-stellige Nummer wie `0012`, immer Text (Bindestrich U+2010 wie 2025) | Detailnetz / `virtuelle_knoten.gpkg` |
 | `okstra_id` | Referenz im Detailnetz | Verbindungspunkt |
 | `Bezirksnummer` | `01`–`12` | abgeleitet |
+| `Bezirksnummer_hinweis` | „außerhalb der Bezirksgrenze (120 m)“ für Knoten außerhalb der amtlichen Bezirksgrenze, sonst leer | abgeleitet |
 | `radverkehrsnetz` | Radvorrangnetz, Radergänzungsnetz oder Kein Radverkehrsnetz vorhanden | REN+ |
 | `KP_HVS` | 0/1, Knotenpunkt an Hauptverkehrsstraße | 2025 / App, sonst REN+ |
 | `LSA_KP`, `LSA_Konflikt` | 0/1, Lichtsignalanlage; Konflikt `nur_OSM` oder `nur_OpenData` | 2025 / App, sonst Open Data und OSM |

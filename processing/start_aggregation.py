@@ -26,7 +26,8 @@ Aggregationsregeln:
 
 INPUT:
 - output/snapping_converted_bikelanes.fgb (konvertierte Radverkehrsanlagen mit element_nr und ri)
-- data/Berlin Bezirke.gpkg (Berliner Bezirksgrenzen für Bezirkszuweisung)
+- data/Berlin Bezirke.gpkg (Berliner Bezirksgrenzen für Bezirkszuweisung), data/Berlin Bezirke Zusatzflächen.gpkg
+  (Kanten außerhalb der Bezirksgrenzen, Bezirksnummer_hinweis; data/build_district_extensions.py)
 
 OUTPUT:
 - output/aggregated_rvn_final.gpkg (finale aggregierte Netzwerkdaten als GeoPackage, ein Layer
@@ -53,7 +54,7 @@ import geopandas as gpd
 from shapely.ops import linemerge
 from shapely.geometry import LineString, MultiLineString
 from helpers.progressbar import print_progressbar
-from helpers.district_assignment import assign_district_to_edges
+from helpers.district_assignment import assign_district_with_note
 from helpers.globals import DEFAULT_CRS
 from helpers import netzattribut
 from helpers import datenstandard
@@ -154,7 +155,8 @@ TILDA_SHARE_ATTRIBUTES = TILDA_ATTRIBUTES
 # Kreuzungen in TILDA wie „Kreuzungsweg“ in Berlin: `category` crossing
 TILDA_CROSSING_CATEGORY = "crossing"
 TILDA_COLUMN_ORDER = [
-    "afid", "element_nr", "beginnt_bei_vp", "endet_bei_vp", "Länge", "ri", "Bezirksnummer", "strassenname",
+    "afid", "element_nr", "beginnt_bei_vp", "endet_bei_vp", "Länge", "ri", "Bezirksnummer", "Bezirksnummer_hinweis",
+    "strassenname",
 ] + NETZATTRIBUT_COLUMNS
 TILDA_COLUMN_ORDER += [c for attr in TILDA_ATTRIBUTES for c in (attr, attr + SHARE_SUFFIX)]
 
@@ -178,6 +180,7 @@ AGGREGATED_COLUMN_ORDER = [
     "ri",                     # 6. ri
     "verkehrsri",             # 7. verkehrsri
     "Bezirksnummer",          # 8. Bezirksnummer
+    "Bezirksnummer_hinweis",  # 8a. "außerhalb der Bezirksgrenze (…)" when part of the edge lies outside Berlin
     "strassenname",           # 9. Straßenname
     *NETZATTRIBUT_COLUMNS,    # 9a. Netzattribute mit _anteile (radverkehrsnetz, hauptverkehrsstrasse)
     "fuehr",                  # 10. fuehr
@@ -1333,7 +1336,7 @@ def process(input_path, output_path, crs, clip_region=None, data_dir="./data", a
         districts_path = os.path.join(data_dir, "Berlin Bezirke.gpkg")
         if os.path.exists(districts_path):
             logging.info("Starte Bezirkszuweisung...")
-            result_gdf = assign_district_to_edges(result_gdf, districts_path, crs)
+            result_gdf = assign_district_with_note(result_gdf, districts_path, crs)
         else:
             logging.warning(f"Bezirksdatei nicht gefunden: {districts_path}. Überspringe Bezirkszuweisung.")
 

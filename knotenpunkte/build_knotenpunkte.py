@@ -24,7 +24,7 @@ INPUT:
 - data/Berlin Verbindungspunkte Detailnetz.fgb
 - data/Berlin Straßenabschnitte Detailnetz.fgb (jüngster Stand)
 - netzanpassungen/output/virtuelle_knoten.gpkg (apply_app_result.py, aus der App Netzanpassungen)
-- data/Berlin Bezirke.gpkg
+- data/Berlin Bezirke.gpkg, data/Berlin Bezirke Zusatzflächen.gpkg (nodes outside Berlin)
 - data/netzquellen/knotenpunkte_2025.geojson.gz
   (tilda-static-data: region-infravelo/infravelo-datensatz-knoten-fortlaufend)
 - data/netzquellen/lsa.gpkg, data/netzquellen/osm_ampeln.gpkg (download_lsa.py)
@@ -54,8 +54,10 @@ import merge_networks as ren  # noqa: E402
 from auto_nodes import is_proposal  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
 from assign_node_ids import assign_node_ids_to_points  # noqa: E402
+from helpers.district_assignment import assign_district_to_points  # noqa: E402
 
 CRS = f"EPSG:{ren.DEFAULT_CRS}"
+DISTRICT_NOTE_COLUMN = "Bezirksnummer" + ren.NOTE_SUFFIX
 NODE_ID = ren.NODE_ID_COLUMN  # "Knotenpunkt‐ID" mit U+2010 wie in der Lieferung 2025
 
 NETWORK_PATH = ren.OUTPUT_DIR / "ren_netz.gpkg"  # Schritt 3 (netzanpassungen/apply_app_result.py)
@@ -105,6 +107,7 @@ FINAL_COLUMNS = [
     "knotenpunkt_id_2025",
     "netz_quellen",
     "anzahl_kanten",
+    DISTRICT_NOTE_COLUMN,
     "geometry",
 ]
 
@@ -300,18 +303,11 @@ def virtual_nodes(network):
     return virtual
 
 
-def add_district(nodes):
-    """Bezirksnummer (01-12) aus gem wie assign_node_ids.assign_district_to_nodes;
-    Punkte knapp außerhalb bekommen den nächsten Bezirk."""
-    districts = gpd.read_file(ren.DISTRICTS_PATH).to_crs(CRS)[["gem", "geometry"]]
-    inside = gpd.sjoin(nodes[["geometry"]], districts, how="left", predicate="within")
-    gem = inside["gem"].groupby(level=0).first().reindex(nodes.index)
-    outside = gem.isna()
-    if outside.any():
-        nearest = gpd.sjoin_nearest(nodes.loc[outside, ["geometry"]], districts)
-        gem.loc[outside] = nearest["gem"].groupby(level=0).first()
-    nodes["Bezirksnummer"] = gem.map(lambda value: None if pd.isna(value) else str(value)[-2:])
-    return nodes
+def add_district(nodes, districts_path=ren.DISTRICTS_PATH):
+    """Bezirksnummer (01-12) from gem as in assign_node_ids.assign_district_to_nodes. A node outside the official
+    boundary takes the district of data/Berlin Bezirke Zusatzflächen.gpkg and gets Bezirksnummer_hinweis with its
+    distance to the boundary (processing/helpers/district_assignment.py)."""
+    return assign_district_to_points(nodes, str(districts_path))
 
 
 def nearest_distance(nodes, targets):

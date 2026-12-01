@@ -59,7 +59,7 @@ INPUT:
   (liegt ein neuerer Stand als "Berlin Straßenabschnitte Detailnetz <Datum>.fgb"
   daneben, wird der jüngste verwendet)
 - data/Berlin Verbindungspunkte Detailnetz.fgb
-- data/Berlin Bezirke.gpkg
+- data/Berlin Bezirke.gpkg, data/Berlin Bezirke Zusatzflächen.gpkg (edges outside Berlin, data/build_district_extensions.py)
 - KV database of the Netzanpassungen app (VITE_KV_* in .env): the 53 virtual nodes of 2025 as entries
   (data/virtuelle_knotenpunkte.py read_registry; the file in netzanpassungen/one_time_import/2025/ is an archive)
 - ../tilda-static-data/geojson/region-infravelo/infravelo-datensatz-c-fortlaufend/
@@ -96,7 +96,7 @@ sys.path.append(str(ROOT / "ren-network"))
 import auto_nodes  # noqa: E402
 from assign_element_nr_to_rvn import assign_element_numbers  # noqa: E402
 from assign_node_ids import assign_node_ids_to_points  # noqa: E402
-from helpers.district_assignment import assign_district_to_edges  # noqa: E402
+from helpers.district_assignment import NOTE_SUFFIX, assign_district_with_note  # noqa: E402
 from helpers.radverkehrsnetz import RVN_ERGAENZUNG, RVN_KEIN, RVN_VORRANG, best_rvn as _best_rvn  # noqa: E402,F401
 from helpers import hauptverkehrsstrasse as hvs  # noqa: E402
 from download_inputs import download as download_inputs  # noqa: E402
@@ -115,6 +115,7 @@ VERBINDUNGSPUNKTE_PATH = ROOT / "data" / "Berlin Verbindungspunkte Detailnetz.fg
 # Spaltenname aus assign_node_ids / assign_element_nr_to_rvn (mit U+2010 als Bindestrich)
 NODE_ID_COLUMN = "Knotenpunkt‐ID"
 DISTRICTS_PATH = ROOT / "data" / "Berlin Bezirke.gpkg"
+DISTRICT_NOTE_COLUMN = "bezirksnummer" + NOTE_SUFFIX
 OUTPUT_DIR = ROOT / "ren-network" / "output"
 OUTPUT_PATH = OUTPUT_DIR / "ren_netz_roh.gpkg"
 OUTPUT_LAYER = "ren_netz"
@@ -169,6 +170,7 @@ FINAL_COLUMNS = [
     "knoten_ende",
     "laenge_m",
     "bezirksnummer",
+    DISTRICT_NOTE_COLUMN,
     "strassenname",
     "radverkehrsnetz",
     "routen_fernradweg",
@@ -573,10 +575,13 @@ def number_edges(network, detail, nodes, nodes_2025, app_refs=frozenset(), corre
     return result, proposals
 
 
-def add_district(network):
-    """Bezirksnummer (01-12) nach größtem räumlichen Anteil, wie in der Aggregation."""
-    network = assign_district_to_edges(network.copy(), str(DISTRICTS_PATH), f"EPSG:{DEFAULT_CRS}")
-    network["bezirksnummer"] = pd.to_numeric(network["Bezirksnummer"]).astype("Int64")
+def add_district(network, districts_path=DISTRICTS_PATH):
+    """bezirksnummer (1-12) by the largest share of the edge in the official districts, as in the aggregation.
+    An edge entirely outside them gets the district of data/Berlin Bezirke Zusatzflächen.gpkg (largest share there).
+    bezirksnummer_hinweis gives length and share outside the official boundary when at least 10 % lie outside, e.g.
+    "außerhalb der Bezirksgrenze (5,1 km, 99 %)", else it stays empty (processing/helpers/district_assignment.py)."""
+    network = assign_district_with_note(network.copy(), str(districts_path), f"EPSG:{DEFAULT_CRS}", "bezirksnummer")
+    network["bezirksnummer"] = pd.to_numeric(network["bezirksnummer"]).astype("Int64")
     return network
 
 

@@ -88,7 +88,8 @@ OUTPUT:
 - ren-network/output/ren_netz_korrigiert.gpkg / .geojson, ren_netz_kartierung_korrigiert.gpkg / .geojson
 - ren-network/output/korrekturen_konflikte.csv, radfernweg_zuordnungen.csv
 - netzanpassungen/output/virtuelle_knoten.gpkg (Layer Virtuelle-Knotenpunkte: die Spalten des Verzeichnisses
-  plus herkunft, app_eintrag, vorschlag_id, traeger_netz, traeger_element_nr, station_m)
+  plus herkunft, app_eintrag, vorschlag_id, traeger_netz, traeger_element_nr, station_m, Bezirksnummer,
+  Bezirksnummer_hinweis wie in knotenpunkte/build_knotenpunkte.py)
 - netzanpassungen/output/touristische_kanten.gpkg (Layer touristische_kanten)
 - netzanpassungen/output/bauwerk_knoten.gpkg (Layer bauwerk_knoten: die Knoten `<Knoten>-unten` der Prüfung Brücken und Tunnel)
 
@@ -129,6 +130,7 @@ import virtuelle_knotenpunkte as vk  # noqa: E402
 from write_app_input import (  # noqa: E402
     AUTO_PATH, SECTIONS_LAYER, SECTIONS_PATH, detailnetz_path, line_refs, load_detailnetz)
 from match_cycle_routes import append_detail_rows, routes_text  # noqa: E402
+from helpers.district_assignment import assign_district_to_points  # noqa: E402
 
 CRS = f"EPSG:{ren.DEFAULT_CRS}"
 
@@ -712,6 +714,7 @@ def write_virtual_nodes(path, nodes):
     errors = vk.check(nodes)
     if errors:
         raise RuntimeError("virtuelle_knoten.gpkg would break the rules:\n- " + "\n- ".join(errors))
+    nodes = assign_district_to_points(nodes.copy(), str(ren.DISTRICTS_PATH))
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         path.unlink()
