@@ -193,7 +193,8 @@ def build_entries():
             "10000004_10000005.01", "10000004_10000005.01", d0, d0, {"ausgeschlossen": True}, [
                 change("ausgeschlossen", von_wert=False, nach_wert=True)], comment="Tunnel")),
         stored("e5", correction(
-            "10000005_10000006.01", "10000005_10000006.01", e_wrong, e_wrong,
+            # A geometry correction: an attribute-only one would not depend on the line (see AttributeOnlyCorrectionTest)
+            "10000005_10000006.01", "10000005_10000006.01", e_wrong, e_wrong[:-1] + [lnglat(100, 81)],
             {"verkehrsrichtung": "G"}, [change("attribut", feld="verkehrsrichtung", von_wert="B", nach_wert="G")])),
         # Das Protokoll ergibt nicht den gespeicherten Stand (Stützpunkt 1 steht woanders)
         stored("e6", correction(
@@ -851,9 +852,10 @@ class ImportTest(unittest.TestCase):
         c0 = coords((0, 40), (100, 40))
         entries.append(stored("x2", correction("10000003_10000004.01", "10000003_10000004.01", c0, c0,
                                                {"verkehrsrichtung": "G"}, [change("attribut", feld="verkehrsrichtung", von_wert="B", nach_wert="G")])))
-        # andere Stützpunktzahl als im Netz (3 statt 2) zählt als Abweichung
+        # andere Stützpunktzahl als im Netz (3 statt 2) zählt bei einer Korrektur der Lage als Abweichung
         d3 = coords((0, 120), (50, 120), (100, 120))
-        entries.append(stored("x3", correction("10000007_10000008.01", "10000007_10000008.01", d3, d3, {"verkehrsrichtung": "R"}, [])))
+        entries.append(stored("x3", correction("10000007_10000008.01", "10000007_10000008.01", d3,
+                                               coords((0, 120), (50, 122), (100, 120)), {"verkehrsrichtung": "R"}, [])))
         self.export.write_text(json.dumps({"gebiet": "test", "exported_at": "x", "entries": entries}), encoding="utf-8")
         _, conflicts = self.run_import()
         reasons = {c["eintrag_id"]: c["grund"] for c in conflicts}
@@ -1399,6 +1401,7 @@ class BridgeCheckTest(unittest.TestCase):
         self.assertEqual(pieces[pieces["bis_knoten"] == "20000005"]["bauwerk_lage"].isna().all(), True)
 
 
+
 def dead_end_check(node, result="sackgasse", **fields):
     data = {"kind": "dead_end_check", "knoten": node, "kante": "ren:20000009_20000010.01",
             "neben": "ren:20000001_20000002.01", "ergebnis": result, **fields}
@@ -1446,6 +1449,51 @@ class DeadEndTest(BridgeCheckTest):
         _, _, networks = self.run_import([dead_end_check("k:20000010", geloescht=True)])
         self.assertEqual(networks["ren_netz.gpkg"].loc["20000009_20000010.01", "sackgasse_quelle"], "detailnetz")
 
+
+
+class AttributeOnlyCorrectionTest(BridgeCheckTest):
+    """A correction that changes only attributes survives a new input file with another line."""
+
+    def test_an_exclusion_stays_when_the_line_has_other_points(self):
+        # Stored on an older input file: one more point than the line has now
+        original = [lnglat(500, 3000), lnglat(500.01, 3000), lnglat(600, 3000)]
+        data = {"kind": "edge_correction",
+                "kante": {"art": "ren", "ref": "20000009_20000010.01", "element_nr": "20000009_20000010.01"},
+                "original_coordinates": original, "coordinates": original,
+                "original_attribute": {"verkehrsrichtung": "B"}, "attribute": {"ausgeschlossen": True},
+                "aenderungen": [{"art": "ausgeschlossen", "von_wert": False, "nach_wert": True,
+                                 "beschreibung": "Kante ausgeschlossen", "vorgang_id": "v1", "von_nutzer": "test",
+                                 "am": "2026-12-01T13:37:01Z"}]}
+        _, conflicts, networks = self.run_import([stored("test:korrektur:x", data)])
+        self.assertEqual([c for c in conflicts if c["art"] == "edge_correction"], [])
+        for name, network in networks.items():
+            self.assertEqual(network.loc["20000009_20000010.01", "ausgeschlossen"], "ja", name)
+            self.assertEqual(len(network.loc["20000009_20000010.01", "geometry"].geoms[0].coords), 2, name)
+
+    def exclusion(self, original, changes=()):
+        data = {"kind": "edge_correction",
+                "kante": {"art": "ren", "ref": "20000009_20000010.01", "element_nr": "20000009_20000010.01"},
+                "original_coordinates": original, "coordinates": original,
+                "original_attribute": {"verkehrsrichtung": "B"}, "attribute": {"ausgeschlossen": True},
+                "aenderungen": [*changes, {"art": "ausgeschlossen", "von_wert": False, "nach_wert": True,
+                                           "beschreibung": "Kante ausgeschlossen", "vorgang_id": "v1",
+                                           "von_nutzer": "test", "am": "2026-12-01T13:37:01Z"}]}
+        return stored("test:korrektur:x", data)
+
+    def test_not_on_a_line_whose_end_moved_far(self):
+        _, conflicts, networks = self.run_import([self.exclusion([lnglat(500, 3000), lnglat(620, 3000)])])
+        reasons = [c["grund"] for c in conflicts if c["art"] == "edge_correction"]
+        self.assertEqual(len(reasons), 1, reasons)
+        self.assertIn("weiter weg", reasons[0])
+        self.assertEqual(networks["ren_netz.gpkg"].loc["20000009_20000010.01", "ausgeschlossen"], "nein")
+
+    def test_not_when_the_log_moved_a_point_and_back(self):
+        a, b, moved = lnglat(500, 3000), lnglat(600, 3000), lnglat(500, 3010)
+        rows = [{"art": "verschoben", "index": 0, "von": a, "nach": moved, "vorgang_id": "v0", "von_nutzer": "test",
+                 "am": "2026-12-01T13:00:00Z", "beschreibung": "x"},
+                {"art": "verschoben", "index": 0, "von": moved, "nach": a, "vorgang_id": "v0", "von_nutzer": "test",
+                 "am": "2026-12-01T13:01:00Z", "beschreibung": "x"}]
+        self.assertFalse(imp.is_attribute_only(self.exclusion([a, lnglat(500.01, 3000), b], rows)["data"]))
 
 
 if __name__ == "__main__":

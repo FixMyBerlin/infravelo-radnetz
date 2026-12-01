@@ -60,7 +60,10 @@ Eine Korrektur wird nur angewendet, wenn die Kante im Eingangsnetz liegt (Schlü
 kante.ref wie in der App: element_nr, ab der zweiten Linie derselben Nummer `#2`, ...), ihre
 original_coordinates höchstens 5 cm von der Geometrie dort abweichen (nach Umprojektion
 EPSG:4326 -> EPSG:25833) und original_coordinates + aenderungen den gespeicherten Stand
-ergeben. Sonst bleibt die Kante unverändert und steht in korrekturen_konflikte.csv.
+ergeben. Sonst bleibt die Kante unverändert und steht in korrekturen_konflikte.csv. Eine Korrektur, die nur Attribute
+ändert (coordinates = original_coordinates, z. B. ein Ausschluss), braucht nur die Kante: Ändert eine neue Eingabedatei
+deren Linie (andere Stützpunkte, die Enden höchstens 5 m verschoben, dieselbe element_nr), gilt sie weiter; seit dem
+letzten `zurueckgesetzt` darf das Protokoll dafür keinen Stützpunkt verschoben, eingefügt oder entfernt haben.
 
 Zwei Ergebnisnetze mit denselben Kanten und denselben Spalten; alles, was aus der App kommt, ist
 markiert:
@@ -396,6 +399,36 @@ def conflict(entry, data, reason, deviation=None):
     }
 
 
+GEOMETRY_ARTEN = {"verschoben", "eingefuegt", "entfernt"}
+# An attribute-only correction still fits a changed line when its ends moved at most this far (ATTRIBUTE_ONLY_END_M)
+ATTRIBUTE_ONLY_END_M = 5.0
+
+
+def is_attribute_only(data):
+    """Like isAttributeOnly in the app: the line is the original and no row since the last `zurueckgesetzt` moved,
+    inserted or removed a point (a point moved and back would replay old positions onto a new line)."""
+    if not same_coordinates(data["original_coordinates"], data["coordinates"]):
+        return False
+    changes = data.get("aenderungen", [])
+    resets = [i for i, change in enumerate(changes) if change.get("art") == "zurueckgesetzt"]
+    return all(change.get("art") not in GEOMETRY_ARTEN for change in changes[(resets[-1] + 1 if resets else 0):])
+
+
+def attribute_only_problem(data, item):
+    """Like attributeOnlyProblem in the app: another element_nr under the ref, or an end moved more than
+    ATTRIBUTE_ONLY_END_M. None when the line is the line of the correction."""
+    element_nr = data["kante"].get("element_nr")
+    if element_nr and item["element_nr"] != element_nr:
+        return f"ref gehört im Eingangsnetz zur element_nr {item['element_nr']} statt {element_nr}"
+    original = to_utm(data["original_coordinates"])
+    line = item["line"]
+    worst = max(Point(original.coords[0]).distance(Point(line.coords[0])),
+                Point(original.coords[-1]).distance(Point(line.coords[-1])))
+    if worst > ATTRIBUTE_ONLY_END_M:
+        return f"ein Ende der Kante liegt {worst:.0f} m weiter weg als beim Speichern (erlaubt {ATTRIBUTE_ONLY_END_M:.0f} m)"
+    return None
+
+
 def apply_corrections(network, entries):
     """Spielt die edge_correction-Einträge auf das Netz ab. Gibt (korrigiertes Netz, Konflikte, Zähler) zurück."""
     network = blank_correction_columns(network)
@@ -437,7 +470,12 @@ def apply_corrections(network, entries):
             item = next((c for c in candidates if deviation_m(as_exported(c["line"]), original) <= CONFLICT_TOLERANCE_M), None)
             if item is None:
                 reason = "ref gehört im Eingangsnetz zu einer anderen element_nr, Geometrie keiner Linie der element_nr gleich"
-        if item is not None:
+        # A correction that changes only attributes (ausgeschlossen, verkehrsrichtung, fahrbahn) does not depend on the
+        # exact geometry: it stays valid when a new input file moves or thins the line (like checkCorrection in the app)
+        attribute_only = is_attribute_only(data)
+        if item is not None and attribute_only and not reason:
+            reason = attribute_only_problem(data, item)
+        if item is not None and not attribute_only:
             distance = deviation_m(as_exported(item["line"]), original)
             if distance == float("inf"):
                 distance = None
