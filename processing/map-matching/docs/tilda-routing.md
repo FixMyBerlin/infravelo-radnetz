@@ -64,7 +64,7 @@ Außerhalb liegen fast nur Fußwege (822 km `footway`, dazu Treppen, Feldwege, Z
 
 **`--alle-komponenten`** schaltet diesen Schritt ab: Alle Kanten bleiben, jede Komponente zählt als Hauptnetz, und die 95-%-Prüfung greift damit nie. Das ist für Eingänge gedacht, die vorher auf einen schmalen Korridor um ein Netz zugeschnitten wurden (etwa 100 m beiderseits jeder Netzkante). Dort zerfällt das Routing an jeder Stelle, an der eine Straße den Korridor verlässt, in viele Teile, die alle zum Netz gehören. Die größte Komponente wäre nur ein Bruchteil davon, und der Rest würde verworfen. Für Berlin (ganze Stadt, ohne die Option) ändert sich nichts.
 
-Danach: Zuschnitt auf den RVN-Puffer (33 m, ganze Kanten) und Übersetzung in RVN-Attribute mit `translate_tilda_attributes` (in `prepare_tilda_routing.py`).
+Danach: Übersetzung in RVN-Attribute mit `translate_tilda_attributes` (in `prepare_tilda_routing.py`). Den Zuschnitt auf einen 33-m-Puffer um das Radvorrangnetz 2025 gibt es seit 2026-12 nicht mehr.
 
 ## 4. Reproduzieren
 
@@ -75,7 +75,7 @@ data/download_tilda.sh processing
 cd processing && ../.venv/bin/python scripts/prepare_tilda_routing.py --netz ren
 ```
 
-Ausgabe in `output/TILDA-routing-ren/` (ohne `--netz ren`: `output/TILDA-routing/`, auf den RVN-Puffer zugeschnitten): `TILDA Routing {Bikelanes,Streets,Paths} Translated.fgb`, `ausserhalb_hauptnetz.fgb`, `report.json`.
+Ausgabe in `output/TILDA-routing-ren/`: `TILDA Routing {Bikelanes,Streets,Paths} Translated.fgb`, `ausserhalb_hauptnetz.fgb`, `report.json`.
 
 ## 5. Map-Matching mit Topologie-Traces
 

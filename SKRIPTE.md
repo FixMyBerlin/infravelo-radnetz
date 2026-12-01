@@ -53,8 +53,7 @@ flowchart TD
   - `tools/status_line.sh` (per `source`)
   - `ren-network/merge_networks.py`
     - importiert `ren-network/auto_nodes.py`
-    - importiert `processing/scripts/assign_element_nr_to_rvn.py`
-    - importiert `processing/scripts/assign_node_ids.py`
+    - importiert `processing/helpers/knoten_ids.py`
     - importiert `processing/helpers/district_assignment.py`
     - importiert `data/download_inputs.py`
     - importiert `data/virtuelle_knotenpunkte.py`
@@ -84,7 +83,6 @@ flowchart TD
   - 2. `processing/scripts/prepare_tilda_routing.py --netz ren` (entfällt, wenn Ausgaben aktuell)
   - 3. `processing/process_radnetz.sh --netz ren`
     - `processing/scripts/prepare_ren_netz.py`
-    - nur mit `--netz rvn` (alter Zweig, nicht mehr genutzt): `processing/scripts/assign_node_ids.py`, `split_rvn_at_virtual_nodes.py`, `assign_element_nr_to_rvn.py`, `enrich_rvn_with_detailnetz.py`
   - 4. `processing/execute_processing.sh --netz ren`
     - `cargo run --release` in `processing/map-matching/` (Rust, HMM-Map-Matching)
     - `processing/scripts/prepare_bus_stops.py`
@@ -118,7 +116,7 @@ flowchart TD
     - importiert `ren-network/merge_networks.py`
     - importiert `ren-network/auto_nodes.py`
     - importiert `data/virtuelle_knotenpunkte.py`
-    - importiert `processing/scripts/assign_node_ids.py`
+    - importiert `processing/helpers/knoten_ids.py`
   - `knotenpunkte/merge_bewertungen.py`
   - `tilda-pseudo-tags/build_csv.py`
 - `bearbeitungsstand/4_publish_bearbeitungsstand.sh`

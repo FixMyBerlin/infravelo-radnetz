@@ -10,7 +10,7 @@
 --   4 Rang      beide plausibel (Richtung passt, Lage >= 50 %) -> die mit dem besseren Rang
 --   sonst unklar
 -- Verglichen werden nur Richtungen, die das RVN vorsieht (verkehrsrichtung in matching.reference_edges): B und leer
--- beide, R und G nur ri 0 (die Vorverarbeitung dreht G-Geometrien um, enrich_rvn_with_detailnetz.py).
+-- beide, R und G nur ri 0 (die Vorverarbeitung dreht G-Geometrien um, processing/scripts/prepare_ren_netz.py).
 -- psql-Variablen: base, cand (Tabellen mit element_nr, ri, fuehr, tilda_id, tilda_link, geom in EPSG:25833), out, lage_m
 DROP TABLE IF EXISTS :out;
 CREATE TEMP TABLE rvn_einrichtung AS

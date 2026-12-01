@@ -20,7 +20,7 @@ Logik:
 
 OUTPUT: output/analysis/potential_missing_dual_carriageway{_ren}{_clip}.fgb
 
-Aufruf aus processing/: ../.venv/bin/python analysis/analyse_dual_carriageway.py [--netz ren|rvn] [--clip ...]
+Aufruf aus processing/: ../.venv/bin/python analysis/analyse_dual_carriageway.py [--netz ren] [--clip ...]
 """
 
 import geopandas as gpd

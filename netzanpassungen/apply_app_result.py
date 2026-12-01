@@ -52,9 +52,7 @@ Einträge des Exports (Einträge mit geloescht = true werden übersprungen):
 - Virtuelle Knoten teilen ihre Trägerkante (REN+-Kante oder gezeichnete Kante) in beiden Ergebnisnetzen: Jede Teilkante
   bekommt eine neue element_nr und `ursprung_element_nr`, wie splitEdges in der App. REN+-Kanten teilt auch jedes
   REN+-Ende, das im Inneren einer anderen REN+-Kante liegt (T-Kreuzung der Quelle, 1,5 m, mehr als 2 m von den Enden), an seinem
-  vorhandenen Knoten. Die Teilung an Detailnetz und
-  Radvorrangsnetz bleibt Sache von processing/scripts/split_rvn_at_virtual_nodes.py; sie arbeitet nur geometrisch,
-  nummeriert nicht und teilt an Knoten am Kantenende (unter 1 m) nicht noch einmal, kann also nicht wiederverwendet werden.
+  vorhandenen Knoten. Die Prozessierung teilt nicht noch einmal (processing/scripts/prepare_ren_netz.py prüft nur).
 
 Eine Korrektur wird nur angewendet, wenn die Kante im Eingangsnetz liegt (Schlüssel
 kante.ref wie in der App: element_nr, ab der zweiten Linie derselben Nummer `#2`, ...), ihre
@@ -76,7 +74,7 @@ routen_fernradweg, routen_quelle (auto | manuell | auto; manuell), verkehrsricht
 verkehrsrichtung_original, verkehrsrichtung_korrigiert (ja/nein), fahrbahn_typ, fahrbahn_gruppe,
 ausgeschlossen (ja/nein), ausschluss_grund, eintrag_ids, anzahl_vorgaenge, letzte_aenderung_am,
 letzte_aenderung_von, korrektur_kommentar. Ausgeschlossene Kanten bleiben in beiden Netzen, sind aber
-markiert; die Kartierung und processing/scripts/split_rvn_at_virtual_nodes.py lassen sie weg.
+markiert; die Kartierung und processing/scripts/prepare_ren_netz.py lassen sie weg.
 
 Zu beiden Netzen gibt es die Kartierung (ohne bearbeitet_2025 = ja und ohne ausgeschlossene Kanten).
 

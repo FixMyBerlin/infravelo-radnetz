@@ -19,7 +19,7 @@ Offizielle Referenzen:
 * **Lizenz:** ODbL
 * **Urheber:** © OpenStreetMap
 
-## traffic_signals/\*.gpkg + bus_stops_on_rvn.fgb Dateien
+## traffic_signals/\*.gpkg + bus_stops_on_ren.fgb Dateien
 
 * **Lizenz:** ODbL
 * **Urheber:** © OpenStreetMap

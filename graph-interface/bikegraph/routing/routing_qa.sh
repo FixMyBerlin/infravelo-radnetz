@@ -12,7 +12,7 @@
 #                  processing/output/mm-datensatz-c-a/post/aggregated.gpkg; fehlt die Datei, bleibt eine schon geladene
 #                  Tabelle bikegraph.c_v7, sonst entfällt der Vergleich
 #   BASE_C         Baseline (Datensatz C, z. B. processing/output/post-baseline/aggregated.gpkg), wahlweise -> bikegraph.c_base
-#   HALTESTELLEN   Bushaltestellen (Standard processing/output/bus_stops_on_rvn.fgb, aus processing/scripts/prepare_bus_stops.py)
+#   HALTESTELLEN   Bushaltestellen (Standard processing/output/bus_stops_on_ren.fgb, aus processing/scripts/prepare_bus_stops.py)
 #   AUSGABE        Ordner des Berichts (Standard processing/output/routing-qa)
 #   OHNE_GRAPH     1 = Routing-Graph nicht neu bauen
 #   LANG_M         lange Kreuzungsstücke ab so vielen Metern (Standard 50)
@@ -23,7 +23,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../../.." && pwd)"
 : "${MATCHING_PG:?MATCHING_PG fehlt}"
 V7_C="${V7_C:-$REPO/processing/output/mm-datensatz-c-a/post/aggregated.gpkg}"
-HALTESTELLEN="${HALTESTELLEN:-$REPO/processing/output/bus_stops_on_rvn.fgb}"
+HALTESTELLEN="${HALTESTELLEN:-$REPO/processing/output/bus_stops_on_ren.fgb}"
 AUSGABE="${AUSGABE:-$REPO/processing/output/routing-qa}"
 P=(psql "$MATCHING_PG" -v ON_ERROR_STOP=1 -q -P pager=off)
 start=$(date +%s)

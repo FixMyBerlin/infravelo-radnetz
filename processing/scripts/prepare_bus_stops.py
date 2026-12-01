@@ -22,10 +22,10 @@ INPUT:
 
 OUTPUT (EPSG:25833):
 - data/netzquellen/osm_bushaltestellen.gpkg   (alle Haltestellen in Berlin, nicht versioniert)
-- output/bus_stops_on_ren.fgb | output/bus_stops_on_rvn.fgb   (Haltestellen am Zielnetz)
+- output/bus_stops_on_ren.fgb   (Haltestellen am Zielnetz)
 
 USAGE (aus processing/):
-- python scripts/prepare_bus_stops.py [--netz ren|rvn] [--neu] [--puffer 15]
+- python scripts/prepare_bus_stops.py [--netz ren] [--neu] [--puffer 15]
   --neu      OSM-Daten erneut laden (sonst Cache verwenden)
   --puffer   Abstand der Haltestelle zum Netz in Metern (Standard 15)
 """

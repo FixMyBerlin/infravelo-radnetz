@@ -17,7 +17,7 @@ from ..framework import WARNUNG, Ergebnis, pruefung
 
 REN_PATH = REPO_DIR / "ren-network" / "output" / "ren_netz.gpkg"
 REN_LAYER = "ren_netz"
-AUF_KANTE_TOLERANZ_M = 3.0  # wie VIRTUAL_NODE_TOLERANCE in split_rvn_at_virtual_nodes.py
+AUF_KANTE_TOLERANZ_M = 3.0  # wie NODE_SEARCH_TOLERANCE in helpers/knoten_ids.py
 
 
 def _archiv(ctx):

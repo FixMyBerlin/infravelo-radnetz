@@ -474,13 +474,14 @@ mod tests {
     }
 
     #[test]
-    fn default_config_has_both_netze() {
+    fn default_config_is_ren() {
         let path = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/config/default.toml"));
         let standard = Config::load(path, None, &[]).unwrap();
-        let rvn = Config::load(path, Some("rvn"), &[]).unwrap();
         let ren = Config::load(path, Some("ren"), &[]).unwrap();
-        assert_eq!(rvn.paths.network, standard.paths.network);
-        assert_eq!(rvn.paths.output_dir, standard.paths.output_dir);
+        assert!(Config::load(path, Some("rvn"), &[]).is_err());
+        assert_eq!(standard.paths.network, ren.paths.network);
+        assert_eq!(standard.paths.output_dir, ren.paths.output_dir);
+        assert!(standard.paths.tilda.iter().all(|t| t.path.starts_with("output/TILDA-routing-ren")));
         assert_eq!(ren.paths.network, PathBuf::from("output/ren/ren_netz_details_combined.fgb"));
         assert_eq!(ren.paths.output_dir, PathBuf::from("output/map-matching-ren"));
         assert_eq!(ren.paths.tilda.len(), standard.paths.tilda.len());

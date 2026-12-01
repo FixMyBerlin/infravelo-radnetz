@@ -26,7 +26,7 @@ OUTPUT:
 - Übersicht im Terminal
 
 Aufruf aus processing/:
-    ../.venv/bin/python analysis/analyse_kreuzungswege_auf_strecke.py [--netz ren|rvn] [--clip ...] [--abstand 25]
+    ../.venv/bin/python analysis/analyse_kreuzungswege_auf_strecke.py [--netz ren] [--clip ...] [--abstand 25]
 """
 
 import geopandas as gpd

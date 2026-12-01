@@ -20,7 +20,7 @@ Berlin dauert etwa 15 Minuten (Graph rund 4, Routing rund 10, Bericht 1). Voraus
   `bl_input`, `bl_faltung`, `dc_input`, `input_edges` und das RVN in `matching.reference_edges` (dasselbe RVN wie für v7).
 - `V7_C`: Datensatz C des v7-Laufs (`aggregated.gpkg`, noch mit den Ebenen `hinrichtung`, `gegenrichtung`) → `bikegraph.c_v7`.
   Wahlweise `BASE_C` (Baseline) → `bikegraph.c_base`.
-- `processing/output/bus_stops_on_rvn.fgb` (`processing/scripts/prepare_bus_stops.py`) → `bikegraph.bus_stops`; ohne die
+- `processing/output/bus_stops_on_ren.fgb` (`processing/scripts/prepare_bus_stops.py`) → `bikegraph.bus_stops`; ohne die
   Datei entfällt die Umwandlung der Schutzstreifen an Haltestellen.
 - `psql`, `ogr2ogr`, pgRouting, Python mit `scipy` und `psycopg2` (`requirements.txt`).
 

@@ -13,9 +13,10 @@ Schritte:
    einem Knoten. Es wird nichts geometrisch repariert.
 3. Zusammenhang: Nur die größte zusammenhängende Komponente wird behalten. Bricht ab, wenn
    sie zu wenig Radinfrastruktur enthält. Ausgeschlossene Kanten landen im Report.
-4. Zuschnitt auf den RVN-Puffer (entfällt mit `--netz ren` oder `--ohne-rvn-zuschnitt`)
-   und Übersetzung der TILDA-Attribute in RVN-Attribute (`translate_tilda_attributes`,
-   Mapping-Regeln im Abschnitt „Übersetzung TILDA -> RVN“ unten).
+4. Übersetzung der TILDA-Attribute in RVN-Attribute (`translate_tilda_attributes`,
+   Mapping-Regeln im Abschnitt „Übersetzung TILDA -> RVN“ unten). Es bleibt ganz Berlin; den
+   Zuschnitt auf einen Puffer um das Radvorrangnetz 2025 (alter Zweig --netz rvn) gibt es seit
+   2026-12 nicht mehr.
 
 INPUT:
 - data/TILDA Routing Berlin.gpkg           (Export `routing`)
@@ -23,20 +24,18 @@ INPUT:
 - data-raw-tilda/roads.fgb                 (Export `roads`, gleicher Verarbeitungsstand)
 - data-raw-tilda/roadsPathClasses.fgb      (Export `roadsPathClasses`, gleicher Verarbeitungsstand)
 
-OUTPUT (output/TILDA-routing/, mit --netz ren output/TILDA-routing-ren/):
+OUTPUT (output/TILDA-routing-ren/, mit --output-dir woanders):
 - TILDA Routing {Bikelanes,Streets,Paths} Translated.fgb
 - ausserhalb_hauptnetz.fgb                 (Kanten außerhalb der größten Komponente; fehlt, wenn es keine gibt)
 - report.json                              (Kennzahlen zu Join und Topologie)
 
 Aufruf (aus processing/):
-    python scripts/prepare_tilda_routing.py
     python scripts/prepare_tilda_routing.py --netz ren
 """
 
 import argparse
 import json
 import logging
-import os
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -50,7 +49,7 @@ from shapely import LineString
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from helpers.construction_comments import collect_todo_attributes  # noqa: E402
-from helpers.globals import DEFAULT_CRS, RVN_BUFFER_METERS  # noqa: E402
+from helpers.globals import DEFAULT_CRS  # noqa: E402
 from helpers.netz import TILDA_ROUTING_DIR, add_netz_argument  # noqa: E402
 from helpers.progressbar import print_progressbar  # noqa: E402
 from helpers.traffic_signs import has_traffic_sign  # noqa: E402
@@ -80,8 +79,6 @@ CONFIG_ATTRIBUTES_TODO_CHECK = ["pflicht", "breite", "ofm", "farbe", "protek", "
 # Liste der neuen RVN-Attribute, die nicht umbenannt werden sollen
 CONFIG_ATTRIBUTES_NOT_RENAMING = ["pflicht", "breite", "ofm", "farbe", "protek", "trennstreifen", "nutz_beschr", "fuehr", "verkehrsri", "Länge", "Kommentar"]
 
-# Radvorrangsnetz-Datei für Buffer-Clipping
-INPUT_RVN_FILE = "Berlin Radvorrangsnetz.fgb"
 
 # Mappings für Oberflächenmaterial (OFM)
 MAPPING_OFM_SURFACE = {
@@ -138,85 +135,6 @@ CONFIG_REMOVE_TILDA_ATTRIBUTES = [
     "osm_maxspeed:forward", "osm_maxspeed:backward", "osm_maxspeed:conditional",
     "parent_maxspeed", "adjoining_maxspeed",
 ]
-
-# RVN-Buffer Cache (wird einmal geladen und wiederverwendet)
-_rvn_buffer_cache = None
-
-
-def load_rvn_buffer(data_dir: str, crs: int, buffer_distance: float = RVN_BUFFER_METERS) -> gpd.GeoDataFrame:
-    """
-    Lädt das Radvorrangsnetz und erstellt einen Buffer um alle Linien.
-    Das Ergebnis wird gecached um mehrfaches Laden zu vermeiden.
-    
-    Args:
-        data_dir: Verzeichnis mit den Eingabedateien
-        crs: Ziel-Koordinatensystem
-        buffer_distance: Puffergröße in Metern (default: RVN_BUFFER_METERS)
-    
-    Returns:
-        GeoDataFrame mit gepuffertem RVN als einzelnes Polygon
-    """
-    global _rvn_buffer_cache
-    
-    if _rvn_buffer_cache is not None:
-        return _rvn_buffer_cache
-    
-    rvn_path = os.path.join(data_dir, INPUT_RVN_FILE)
-    
-    if not os.path.exists(rvn_path):
-        logging.warning(f"RVN-Datei nicht gefunden: {rvn_path}. Kein Buffer-Clipping möglich.")
-        return None
-    
-    logging.info(f"Lade RVN für Buffer-Berechnung: {rvn_path}")
-    rvn_gdf = gpd.read_file(rvn_path).to_crs(crs)
-    
-    # Erstelle Buffer um alle RVN-Linien und vereinige zu einem Polygon
-    logging.info(f"Erstelle {buffer_distance}m Buffer um RVN ({len(rvn_gdf)} Features)")
-    rvn_buffered = rvn_gdf.geometry.buffer(buffer_distance)
-    rvn_union = rvn_buffered.unary_union
-    
-    # Erstelle GeoDataFrame mit dem vereinigten Buffer
-    _rvn_buffer_cache = gpd.GeoDataFrame(geometry=[rvn_union], crs=crs)
-    
-    return _rvn_buffer_cache
-
-
-def clip_to_rvn_buffer(gdf: gpd.GeoDataFrame, data_dir: str, crs: int) -> gpd.GeoDataFrame:
-    """
-    Filtert alle Features, die den RVN-Buffer berühren (intersect).
-    Behält vollständige Linien - kein geometrisches Zuschneiden.
-    
-    Args:
-        gdf: GeoDataFrame mit TILDA-Daten
-        data_dir: Verzeichnis mit den Eingabedateien
-        crs: Ziel-Koordinatensystem
-    
-    Returns:
-        GeoDataFrame nur mit Features die den RVN-Buffer berühren
-    """
-    rvn_buffer = load_rvn_buffer(data_dir, crs)
-    
-    if rvn_buffer is None:
-        logging.warning("Kein RVN-Buffer verfügbar. Verwende alle Features.")
-        return gdf
-    
-    original_count = len(gdf)
-    
-    # Spatial Index für effiziente Abfrage
-    # Finde alle Features die den Buffer intersecten (berühren)
-    buffer_geom = rvn_buffer.geometry.iloc[0]
-    intersects_mask = gdf.geometry.intersects(buffer_geom)
-    
-    filtered_gdf = gdf[intersects_mask].copy()
-    
-    filtered_count = len(filtered_gdf)
-    removed_count = original_count - filtered_count
-    percentage = (filtered_count / original_count * 100) if original_count > 0 else 0
-    
-    logging.info(f"RVN-Buffer Clipping: {filtered_count} von {original_count} Features behalten ({percentage:.1f}%), {removed_count} entfernt")
-    
-    return filtered_gdf
-
 
 # --------------------------------------------------------- Hilfsfunktionen --
 def determine_verkehrsri(row, data_source: str) -> str:
@@ -932,11 +850,9 @@ def main():
     parser = argparse.ArgumentParser(description="Bereitet den TILDA-Routing-Datensatz für das Map-Matching vor")
     parser.add_argument("--routing", default="data/TILDA Routing Berlin.gpkg")
     parser.add_argument("--raw-dir", default="data-raw-tilda", help="Exporte bikelanes/roads/roadsPathClasses")
-    parser.add_argument("--data-dir", default="data", help="enthält das RVN für den Puffer-Zuschnitt")
-    parser.add_argument("--output-dir", help="Standard: output/TILDA-routing bzw. output/TILDA-routing-ren (--netz ren)")
+    parser.add_argument("--output-dir", help="Standard: output/TILDA-routing-ren")
     parser.add_argument("--max-missing-share", type=float, default=0.01, help="max. Anteil Kanten ohne Quellobjekt je Tabelle")
     parser.add_argument("--min-bikelane-share", type=float, default=0.95, help="min. Anteil Radinfrastruktur (km) im Hauptnetz")
-    parser.add_argument("--ohne-rvn-zuschnitt", action="store_true", help="ganz Berlin behalten (bei --netz ren immer)")
     parser.add_argument("--alle-komponenten", action="store_true",
                         help="alle zusammenhängenden Teile behalten, nicht nur den größten (für Eingänge, die schon auf "
                              "einen schmalen Korridor um das Netz zugeschnitten sind und dadurch zerfallen)")
@@ -970,8 +886,6 @@ def main():
         raise SystemExit(f"Nur {bike_share:.1%} der Radinfrastruktur im Hauptnetz (min. {args.min_bikelane_share:.0%}). Abbruch.")
 
     segments = segments[in_main].to_crs(DEFAULT_CRS)
-    if args.netz == "rvn" and not args.ohne_rvn_zuschnitt:
-        segments = clip_to_rvn_buffer(segments, args.data_dir, DEFAULT_CRS)
     segments = segments.drop(columns="_len_m")
     for source_table, (_, data_source) in SOURCES.items():
         part = segments[segments["routing_source_table"] == source_table].reset_index(drop=True)

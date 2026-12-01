@@ -40,11 +40,11 @@ OUT = PROCESSING / "output"
 PROJECT = Path(__file__).resolve().parent / "Map-Matching Vergleich.qgz"
 
 SOURCES = {
-    "neu": OUT / "map-matching/network_enriched_hmm.fgb",
+    "neu": OUT / "map-matching-ren/network_enriched_hmm.fgb",
     "referenz": OUT / "reference-legacy/snapping_network_enriched.fgb",
-    "abweichungen": OUT / "map-matching/evaluation/primaer_snapping/disagreements.fgb",
-    "tilda": OUT / "map-matching/matched_tilda_ways.fgb",
-    "rvn": OUT / "rvn/vorrangnetz_details_combined_rvn.fgb",
+    "abweichungen": OUT / "map-matching-ren/evaluation/primaer_snapping/disagreements.fgb",
+    "tilda": OUT / "map-matching-ren/matched_tilda_ways.fgb",
+    "rvn": OUT / "ren/ren_netz_details_combined.fgb",
 }
 
 # fuehr -> Farbe (gleiche Palette in allen Ebenen)
@@ -117,7 +117,7 @@ def main():
     abw.setRenderer(QgsSingleSymbolRenderer(line_symbol("#ff0000", 2.6, OFFSET_RI, opacity=0.5)))
     tilda = vector("tilda", "TILDA gematcht (tatsächliche Lage)")
     tilda.setRenderer(fuehr_renderer(0.5, dashed=True, opacity=0.85))
-    rvn = vector("rvn", "RVN-Kanten")
+    rvn = vector("rvn", "REN+-Kanten")
     rvn.setRenderer(QgsSingleSymbolRenderer(line_symbol("#9e9e9e", 0.25)))
     basemap = QgsRasterLayer(
         "type=xyz&url=https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png&zmax=19&zmin=0",

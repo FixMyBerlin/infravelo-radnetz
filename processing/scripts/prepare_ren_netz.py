@@ -16,9 +16,6 @@ Bereitet das REN+ für das Map-Matching vor, in einem Schritt direkt aus der REN
 Mit --quelle wählt man das Eingangsnetz: die korrigierte Fassung (ren_netz_korrigiert.gpkg, Standard, wenn die
 Datei existiert) oder das Original. Im korrigierten Netz entfallen die Kanten mit ausgeschlossen = ja.
 
-Für --netz rvn gilt weiter der Dreischritt split_rvn_at_virtual_nodes.py, assign_element_nr_to_rvn.py,
-enrich_rvn_with_detailnetz.py.
-
 INPUT:
 - ../ren-network/output/ren_netz_korrigiert.gpkg bzw. ren_netz.gpkg (Layer ren_netz, siehe --quelle)
 - virtuelle Knotenpunkte über read_active() aus data/virtuelle_knotenpunkte.py
@@ -51,7 +48,6 @@ import virtuelle_knotenpunkte as vk  # noqa: E402
 # (wie NODE_ON_EDGE_TOLERANCE_M in netzanpassungen/apply_app_result.py)
 ABSTAND_KANTE_M = 1.0
 # Liegt er näher als das am Ende eines Kantenteils, zählt er als dort endend
-# (wie ENDPOINT_SNAP_TOLERANCE in split_rvn_at_virtual_nodes.py)
 ABSTAND_ENDE_M = 1.0
 CRS = netz_vertrag.CRS_EPSG
 MODI = ("fehler", "warnung")

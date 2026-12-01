@@ -83,7 +83,7 @@ from shapely.ops import substring
 
 # An edge end this close to another edge counts as touching it (also the margin to the host's ends)
 SNAP_TOL_M = 2.0
-# An edge end this close to an official node sits on it (same as assign_element_nr_to_rvn.py)
+# An edge end this close to an official node sits on it (same as processing/helpers/knoten_ids.py)
 OFFICIAL_TOL_M = 3.0
 # A 2025 node this close to a snap point is that node; it also splits edges passing within this distance
 NODE_2025_TOL_M = 2.0

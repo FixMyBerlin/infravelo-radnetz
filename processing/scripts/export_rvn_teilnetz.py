@@ -4,8 +4,8 @@
 export_rvn_teilnetz.py
 --------------------------------------------------------------------
 Das Radvorrangnetz (RVN) wird nicht mehr separat prozessiert, sondern ist ein Teilnetz des REN+-Ergebnisses.
-Dieses Skript schreibt die RVN-Dateien unter den bisherigen RVN-Namen (wie sie `execute_processing.sh --netz rvn`
-schrieb, ohne den Zusatz _ren) aus den REN+-Dateien. Spalten, Reihenfolge, Werte und Layer-Aufbau bleiben wie in der
+Dieses Skript schreibt die RVN-Dateien unter den bisherigen RVN-Namen (wie sie der 2026-12 entfernte Zweig
+`execute_processing.sh --netz rvn` schrieb, ohne den Zusatz _ren) aus den REN+-Dateien. Spalten, Reihenfolge, Werte und Layer-Aufbau bleiben wie in der
 REN+-Datei; afid, sfid und lfd_nr werden nicht neu nummeriert.
 
 REGEL
@@ -107,7 +107,7 @@ def exportiere_fgb(ren_pfad, rvn_pfad, filter_funktion):
     """Liest eine FlatGeobuf, filtert und schreibt sie. Gibt (Zeilen REN, Zeilen RVN, gdf) zurück.
 
     Der Layername bleibt, außer er ist der Dateistamm der REN-Datei (z. B. snapping_converted_bikelanes_ren):
-    dann heißt er wie der Stamm der RVN-Datei, wie beim alten Zweig --netz rvn.
+    dann heißt er wie der Stamm der RVN-Datei, wie beim früheren Zweig --netz rvn.
     """
     layer = pyogrio.read_info(ren_pfad)["layer_name"]
     if not layer or layer == Path(ren_pfad).stem:

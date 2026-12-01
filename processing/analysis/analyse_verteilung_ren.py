@@ -22,8 +22,8 @@ Seiten, die die Einbahn-Regel des Matchings streicht, stehen in der Zeile
 
 Kanten ohne `element_nr` bekommen für das Matching die Ersatz-ID `lfd_<lfd_nr>`.
 
-Voraussetzung: TILDA-Routing ohne RVN-Zuschnitt (Rohdaten aus demselben Lauf wie das Routing):
-    ../.venv/bin/python scripts/prepare_tilda_routing.py --ohne-rvn-zuschnitt \
+Voraussetzung: TILDA-Routing in eigenem Ordner (Rohdaten aus demselben Lauf wie das Routing):
+    ../.venv/bin/python scripts/prepare_tilda_routing.py \
         --output-dir output/ren-verteilung/TILDA-routing
 
 INPUT (relativ zu processing/):

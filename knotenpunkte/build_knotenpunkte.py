@@ -53,7 +53,7 @@ sys.path.append(str(ROOT / "data"))
 import merge_networks as ren  # noqa: E402
 from auto_nodes import is_proposal  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
-from assign_node_ids import assign_node_ids_to_points  # noqa: E402
+from helpers.knoten_ids import assign_node_ids_to_points  # noqa: E402
 from helpers.district_assignment import assign_district_to_points  # noqa: E402
 
 CRS = f"EPSG:{ren.DEFAULT_CRS}"

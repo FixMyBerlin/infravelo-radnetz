@@ -16,8 +16,8 @@ struct Cli {
     /// Konfigurationswert überschreiben, z. B. --set hmm.beta_m=6
     #[arg(long = "set", global = true)]
     set: Vec<String>,
-    /// Zielnetz aus [netze.*] der Konfiguration: rvn (Radvorrangnetz) oder ren (REN+, alle
-    /// Netzquellen gemeinsam). Ohne Angabe gilt [paths].
+    /// Zielnetz aus [netze.*] der Konfiguration: ren (REN+, alle Netzquellen gemeinsam).
+    /// Ohne Angabe gilt [paths], ebenfalls das REN+.
     #[arg(long, global = true)]
     netz: Option<String>,
     /// Eingang aus PostGIS (pgRouting-Tabellen aus graph-interface/, Verbindung aus MATCHING_PG)

@@ -12,7 +12,7 @@ Radnetz (Radfernwege) ordnet Schritt 2 zu (netzanpassungen/match_cycle_routes.py
 schreibt Schritt 3 (netzanpassungen/apply_app_result.py) für beide Ergebnisnetze.
 
 Fehlende element_nr werden aus den Knotenpunkten an den Kantenenden berechnet
-(processing/scripts/assign_element_nr_to_rvn.py): Liegt an einem Ende kein Knotenpunkt,
+(processing/helpers/knoten_ids.py): Liegt an einem Ende kein Knotenpunkt,
 wird entlang verbundener Kanten derselben Quelle weitergesucht. Verbindet das
 Detailnetz dieselben zwei Knotenpunkte, wird dessen element_nr übernommen,
 sonst entsteht von_bis.01. Kanten, an deren Enden kein Knotenpunkt gefunden
@@ -88,14 +88,12 @@ from shapely.geometry import LineString, MultiLineString
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT / "processing"))
-sys.path.append(str(ROOT / "processing" / "scripts"))
 sys.path.append(str(ROOT / "data"))
 
 sys.path.append(str(ROOT / "ren-network"))
 
 import auto_nodes  # noqa: E402
-from assign_element_nr_to_rvn import assign_element_numbers  # noqa: E402
-from assign_node_ids import assign_node_ids_to_points  # noqa: E402
+from helpers.knoten_ids import assign_element_numbers, assign_node_ids_to_points  # noqa: E402
 from helpers.district_assignment import NOTE_SUFFIX, assign_district_with_note  # noqa: E402
 from helpers.radverkehrsnetz import RVN_ERGAENZUNG, RVN_KEIN, RVN_VORRANG, best_rvn as _best_rvn  # noqa: E402,F401
 from helpers import hauptverkehrsstrasse as hvs  # noqa: E402
@@ -112,7 +110,7 @@ DETAILNETZ_PATH = ROOT / "data" / "Berlin Straßenabschnitte Detailnetz.fgb"
 # Lokale, nicht versionierte Stände mit Datum im Namen haben Vorrang
 DETAILNETZ_DATED_GLOB = "Berlin Straßenabschnitte Detailnetz *.fgb"
 VERBINDUNGSPUNKTE_PATH = ROOT / "data" / "Berlin Verbindungspunkte Detailnetz.fgb"
-# Spaltenname aus assign_node_ids / assign_element_nr_to_rvn (mit U+2010 als Bindestrich)
+# Spaltenname aus processing/helpers/knoten_ids.py (mit U+2010 als Bindestrich)
 NODE_ID_COLUMN = "Knotenpunkt‐ID"
 DISTRICTS_PATH = ROOT / "data" / "Berlin Bezirke.gpkg"
 DISTRICT_NOTE_COLUMN = "bezirksnummer" + NOTE_SUFFIX

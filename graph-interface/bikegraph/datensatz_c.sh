@@ -73,7 +73,7 @@ TOML
     --set postgres.reference_edges=matching.reference_edges --set postgres.intervals=bikegraph.intervals_dc \
     --set paths.output_dir="$OUT_DIR" > "$LOG/assemble.log" 2>&1)
 sed 's/\x1b\[[0-9;]*m//g' "$LOG/assemble.log" | grep -E "Intervalle|Fertig" | sed 's/^.*INFO /   /'
-(cd "$PROCESSING" && "$PY" start_bikelane_conversion.py --netz rvn --input "$OUT_DIR/network_enriched_hmm.fgb" \
+(cd "$PROCESSING" && "$PY" start_bikelane_conversion.py --netz ren --input "$OUT_DIR/network_enriched_hmm.fgb" \
     --output "$OUT_DIR/post/converted.fgb" > "$LOG/conv.log" 2>&1)
 (cd "$PROCESSING" && "$PY" "$HERE/aggregate_parallel.py" --input "$OUT_DIR/post/converted.fgb" \
     --output "$OUT_DIR/post/aggregated.gpkg" --jobs "$JOBS" > "$LOG/agg.log" 2>&1)

@@ -72,10 +72,8 @@ Die 53 von 2025 sind nach der Übernahme gewöhnliche Einträge der App: Verschi
 
 - Format `<von>_<bis>.<NN>`, z. B. `50430004_0027.01` oder `0028_51450012.01`. An einem offenen Knotenvorschlag steht die Vorschlags-Id: `P391234-5818765_51450012.01`.
 - Schritt 1 teilt das REN+ an den aktiven der 53 (aus der App) und an den Knotenvorschlägen und nummeriert; Schritt 3 teilt an den Knoten der App und ersetzt übernommene Vorschlags-Ids durch die Nummer (die `element_nr` der App-Eingabe bleibt dann in `element_nr_eingabe`).
-- In der Prozessierung (`processing/process_radnetz.sh`):
-  1. `split_rvn_at_virtual_nodes.py` teilt Zielnetz und Detailnetz an allen aktiven virtuellen Knoten aus `virtuelle_knoten.gpkg`. Toleranz: 3 m.
-  2. `assign_element_nr_to_rvn.py` vergibt die `element_nr` neu. An virtuellen Knoten wird nicht über die Kante hinaus zusammengefasst, und die `elem_nr` der Quelle gilt dort nicht.
-- **Neues Detailnetz:** Die Pipeline einfach neu laufen lassen. Liegt ein Knoten danach mehr als 3 m von jeder Kante, teilt er nichts mehr; `split_rvn_at_virtual_nodes.py` und die Validierung listen ihn auf. Dann den Knoten in der App auf die neue Kante schieben (Nummer bleibt) oder ihn löschen (Nummer bleibt gesperrt).
+- In der Prozessierung (`processing/process_radnetz.sh`) wird nicht mehr geteilt und nicht neu nummeriert: `scripts/prepare_ren_netz.py` prüft nur, dass jeder aktive Knoten an einem Kantenende liegt, und bricht sonst ab.
+- **Neues Detailnetz:** Die Pipeline einfach neu laufen lassen. Liegt ein Knoten danach mehr als 3 m von jeder Kante, teilt er nichts mehr; die Validierung listet ihn auf. Dann den Knoten in der App auf die neue Kante schieben (Nummer bleibt) oder ihn löschen (Nummer bleibt gesperrt).
 - Gelöschte Knoten teilen nichts. Kanten an ihnen bekommen beim nächsten Lauf wieder die `element_nr` ohne Teilung.
 
 ## 6. Umnummerierung 2026-11 und alte Daten

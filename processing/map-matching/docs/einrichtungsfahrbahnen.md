@@ -22,7 +22,7 @@ Im Altverfahren hat die manuelle Liste `data/opposite_edge_overwrite_element_nr.
 
 ### 2.1 `verkehrsrichtung` im Detailnetz erklärt die Liste weitgehend
 
-Das Detailnetz führt `verkehrsrichtung` (`B` = beide Richtungen, `R` = nur in Digitalisierungsrichtung, `G` = nur gegen Digitalisierungsrichtung). Beim REN+ dreht `scripts/prepare_ren_netz.py` die Geometrie aller G-Kanten um (aus der REN+-Quelle, ohne Detailnetz). Beim RVN macht das `scripts/enrich_rvn_with_detailnetz.py` (geprüft: 38 von 38 gedreht, alle 183 R-Kanten unverändert). **Im Matching-Netz (`output/ren/ren_netz_details_combined.fgb`, beim RVN `output/rvn/vorrangnetz_details_combined_rvn.fgb`) ist die Fahrtrichtung damit bei R und G immer `ri=0`.** Das Netz lädt das Feld bereits (`Edge::verkehrsrichtung` in `src/network/mod.rs`).
+Das Detailnetz führt `verkehrsrichtung` (`B` = beide Richtungen, `R` = nur in Digitalisierungsrichtung, `G` = nur gegen Digitalisierungsrichtung). Beim REN+ dreht `scripts/prepare_ren_netz.py` die Geometrie aller G-Kanten um (aus der REN+-Quelle, ohne Detailnetz). Beim früheren Zweig RVN (bis 2026-12) machte das `scripts/enrich_rvn_with_detailnetz.py` (geprüft: 38 von 38 gedreht, alle 183 R-Kanten unverändert). **Im Matching-Netz (`output/ren/ren_netz_details_combined.fgb`) ist die Fahrtrichtung damit bei R und G immer `ri=0`.** Das Netz lädt das Feld bereits (`Edge::verkehrsrichtung` in `src/network/mod.rs`).
 
 > `PROBLEME_REGELN.md` (Abschnitt 1.1) wertete „bei G-Kanten behält die Referenz immer `ri=0`“ als Zeichen, dass das Attribut unzuverlässig sei. Wegen des Drehens ist es umgekehrt: Das Verhalten ist konsistent.
 
@@ -178,9 +178,9 @@ Alles, was danach übrig bleibt, ist ein Fehler im RVN-Netz und wird dort korrig
 ## 6. Entscheidungen und offene Fragen
 
 1. **Einfache Einbahnstraße (entschieden 16.10.2026):** `ri=1` entfällt. „Keine Radinfrastruktur vorhanden“ wird nicht ausgegeben.
-2. **B-Fälle (umgesetzt 16.10.2026; seit 2026-11-10 in der App Netzanpassungen):** Die Liste `data/rvn_korrekturen.csv` und die alte Liste `opposite_edge_overwrite_element_nr.txt` gibt es nicht mehr. Ihre Einträge sind als Korrekturen `verkehrsrichtung` in `netzanpassungen/one_time_import/altlisten_korrekturen.json` übertragen; `enrich_rvn_with_detailnetz.py` übernimmt die Richtung aus dem korrigierten REN+ (`apply_verkehrsrichtung_korrekturen`). Die folgenden Punkte beschreiben den Stand vom 16.10.:
+2. **B-Fälle (umgesetzt 16.10.2026; seit 2026-11-10 in der App Netzanpassungen):** Die Liste `data/rvn_korrekturen.csv` und die alte Liste `opposite_edge_overwrite_element_nr.txt` gibt es nicht mehr. Ihre Einträge sind als Korrekturen `verkehrsrichtung` in `netzanpassungen/one_time_import/altlisten_korrekturen.json` übertragen; die Richtung steht im korrigierten REN+. Die folgenden Punkte beschreiben den Stand vom 16.10.:
    - **Liste (Stand 16.10., gelöscht):** Die 17 B-Kanten und eine RVN-Kante ohne Detailnetz (`55560007_56560038.02`) standen in `data/rvn_korrekturen.csv`.
-   - **Anwendung heute:** `scripts/enrich_rvn_with_detailnetz.py` übernimmt die Richtung aus der Spalte `verkehrsrichtung` des korrigierten REN+ (`apply_verkehrsrichtung_korrekturen`) und dreht dabei die Geometrie, wenn eine Kante von oder nach G wechselt. Für `--netz rvn` gibt es diese Korrekturen nicht mehr: Das Radvorrangnetz hat keine Spalte `verkehrsrichtung`, die Korrekturen leben im korrigierten REN+.
+   - **Anwendung heute:** Die Richtung steht in der Spalte `verkehrsrichtung` des korrigierten REN+; `scripts/prepare_ren_netz.py` dreht die G-Kanten. Der Zweig `--netz rvn` ist seit 2026-12 entfernt.
    - **Richtung:** Sie folgt der OSM-Einbahnrichtung. Zwei Kanten am Müggelbergplatz (`59430029_59430035.02`, `59430034_59430029.02`) laufen gegen die Digitalisierung und bekommen G. Die alte Liste hatte dort die falsche Richtung behalten.
    - **Erweiterbar:** Weitere Sonderfälle werden in der App Netzanpassungen erfasst (Korrektur `verkehrsrichtung`).
 3. **C-Fälle (offen, Prüfung durch den Nutzer):**

@@ -15,17 +15,17 @@
 #    den bisherigen RVN-Namen (scripts/export_rvn_teilnetz.py)
 #
 # Dateiverwaltung:
-# - Finale Dateien (snapping_converted_bikelanes*, aggregated_rvn_final*, bei ren auch die RVN-Namen ohne _ren) werden in output-last-run/ gesichert
+# - Finale Dateien (snapping_converted_bikelanes*, aggregated_rvn_final*, auch die RVN-Namen ohne _ren) werden in output-last-run/ gesichert
 # - Temporäre Dateien werden vor dem entsprechenden Verarbeitungsschritt gelöscht
 # - Zwischendateien bleiben zwischen Schritten erhalten (für --start-step Funktionalität)
 #
-# Verwendung: ./execute_processing.sh [--netz rvn|ren] [--clip <region>] [--start-step <1-5>] [--clean-cache]
+# Verwendung: ./execute_processing.sh [--netz ren] [--clip <region>] [--start-step <1-5>] [--clean-cache]
 # 
 # Argumente:
-#   --netz rvn|ren      Zielnetz: ren = REN+ (Standard, alle Netzquellen gemeinsam),
-#                       rvn = Radvorrangnetz 2025. Bei ren tragen alle Ausgaben den Zusatz _ren, das Matching
-#                       schreibt nach output/map-matching-ren/. Schritt 5 schreibt dann auch das RVN-Teilnetz unter den
-#                       bisherigen RVN-Namen (ohne _ren). rvn = alter, nicht mehr genutzter Zweig (separate Prozessierung).
+#   --netz ren          Zielnetz: das REN+ (alle Netzquellen gemeinsam), einziger Wert, nur für bestehende Aufrufe.
+#                       Alle Ausgaben tragen den Zusatz _ren, das Matching schreibt nach output/map-matching-ren/.
+#                       Schritt 5 schreibt das RVN-Teilnetz unter den bisherigen RVN-Namen (ohne _ren). Den alten Zweig
+#                       --netz rvn (Radvorrangnetz 2025 separat prozessiert) gibt es seit 2026-12 nicht mehr.
 #                       Vorher ./process_radnetz.sh --netz ren
 #                       und scripts/prepare_tilda_routing.py --netz ren.
 #   --clip <region>     Regionaler Zuschnitt: neukoelln, norden oder sueden
@@ -33,7 +33,7 @@
 #                       1-2: HMM-Map-Matching
 #                       3: Schutzstreifen-Konvertierung
 #                       4: Finale Aggregation
-#                       5: nur ren: Rückmatching auf ren_netz.gpkg und RVN-Teilnetz
+#                       5: Rückmatching auf ren_netz.gpkg und RVN-Teilnetz
 #   --clean-cache       Vollständige Bereinigung aller Cache-Dateien vor der Verarbeitung
 # 
 # Voraussetzung: Python venv ist bereits erstellt und requirements.txt wurde installiert
@@ -92,22 +92,20 @@ Verwendung: $0 [OPTIONEN]
 Führt den infraVelo Radnetz Verarbeitungsprozess aus.
 
 OPTIONEN:
-  --netz rvn|ren       Zielnetz: ren = REN+ (Standard, alle Netzquellen gemeinsam), rvn = alter, nicht mehr genutzter Zweig (Radvorrangnetz 2025
-                       separat prozessiert); bei ren entsteht das RVN als Teilnetz in Schritt 5
+  --netz ren           Zielnetz REN+ (einziger Wert); das RVN entsteht als Teilnetz in Schritt 5
   --clip <region>      Regionale Verarbeitung: neukoelln, norden oder sueden
   --start-step <1-5>   Startet ab angegebenem Schritt:
                        1 = OSM-Wege Matching
                        2 = Snapping und Attribut-Übernahme
                        3 = Schutzstreifen-Konvertierung
                        4 = Finale Aggregation
-                       5 = nur ren: Rückmatching auf ren_netz.gpkg und RVN-Teilnetz
+                       5 = Rückmatching auf ren_netz.gpkg und RVN-Teilnetz
   --clean-cache        Vollständige Cache-Bereinigung vor Verarbeitung
   --help, -h           Zeigt diese Hilfe an
 
 BEISPIELE:
   $0 --clip neukoelln                   # Nur Bezirk Neukölln
   $0 --clip norden --start-step 2       # Norden ab Schritt 2
-  $0 --netz rvn                         # Radvorrangnetz 2025 statt REN+
 
 EOF
     exit 0
@@ -193,8 +191,8 @@ if [[ ! "$START_STEP" =~ ^[1-5]$ ]]; then
 fi
 
 # Validiere NETZ
-if [[ ! "$NETZ" =~ ^(rvn|ren)$ ]]; then
-    echo "❌ Ungültiges Netz: $NETZ. Erlaubt sind: rvn, ren"
+if [[ "$NETZ" != "ren" ]]; then
+    echo "❌ Ungültiges Netz: $NETZ. Erlaubt ist nur ren; das RVN entsteht in Schritt 5 als Teilnetz des REN+"
     exit 1
 fi
 
@@ -242,14 +240,9 @@ echo "🚀 Starte infraVelo Radnetz Verarbeitungsprozess ab Schritt $START_STEP.
 
 # Sichere finale Ausgabedateien von vorherigem Lauf in output-last-run
 echo "💾 Sichere finale Dateien von vorherigem Lauf..."
-# Dateizusatz: _ren für das REN+ (das Radvorrangnetz behält die bisherigen Namen), dann die Region
-if [[ "$NETZ" == "ren" ]]; then
-    NETZ_SUFFIX="_ren"
-    MM_OUT_DIR="output/map-matching-ren"
-else
-    NETZ_SUFFIX=""
-    MM_OUT_DIR="output/map-matching"
-fi
+# Dateizusatz: _ren für das REN+ (das RVN-Teilnetz aus Schritt 5 behält die bisherigen Namen), dann die Region
+NETZ_SUFFIX="_ren"
+MM_OUT_DIR="output/map-matching-ren"
 if [[ -n "$CLIP_REGION" ]]; then
     CLIP_SUFFIX="_${CLIP_REGION}"
 else
@@ -257,16 +250,8 @@ else
 fi
 SUFFIX="${NETZ_SUFFIX}${CLIP_SUFFIX}"
 # Zusatz der Arbeitsdateien von Schritt 3 und 4 (B und C auf dem Netz des Matchings). Beim REN+ legt Schritt 5 sie
-# auf ren_netz.gpkg und schreibt die gelieferten Namen (${SUFFIX}); beim RVN sind sie schon die gelieferten.
-if [[ "$NETZ" == "ren" ]]; then
-    WORK_NETZ_SUFFIX="${NETZ_SUFFIX}_korrigiert"
-else
-    WORK_NETZ_SUFFIX="$NETZ_SUFFIX"
-    if [[ $START_STEP -eq 5 ]]; then
-        echo "❌ Schritt 5 (Rückmatching) gibt es nur mit --netz ren"
-        exit 1
-    fi
-fi
+# auf ren_netz.gpkg und schreibt die gelieferten Namen (${SUFFIX}).
+WORK_NETZ_SUFFIX="${NETZ_SUFFIX}_korrigiert"
 WORK_SUFFIX="${WORK_NETZ_SUFFIX}${CLIP_SUFFIX}"
 
 BASE_OUT_DIR="output"
@@ -303,28 +288,20 @@ for f in "snapping_converted_bikelanes${SUFFIX}.fgb" \
                  "aggregated_rvn_final${SUFFIX}.geojson" \
                  "aggregated_rvn_final${SUFFIX}.geojson.gz"; do
     if [ -f "${BASE_OUT_DIR}/$f" ]; then
-        # Eingabe eines späteren Schritts (beim RVN die B-Datei für Schritt 4) bleibt liegen: kopieren statt verschieben
-        if [[ $START_STEP -ge 4 && "$f" == "snapping_converted_bikelanes${WORK_SUFFIX}.fgb" ]]; then
-            echo "  - Sichere $f (Kopie, Eingabe von Schritt 4)"
-            cp "${BASE_OUT_DIR}/$f" output-last-run/ || true
-        else
-            echo "  - Sichere $f"
-            mv "${BASE_OUT_DIR}/$f" output-last-run/ || true
-        fi
+        echo "  - Sichere $f"
+        mv "${BASE_OUT_DIR}/$f" output-last-run/ || true
     fi
 done
 
-# Bei ren zusätzlich das RVN-Teilnetz unter den bisherigen RVN-Namen (ohne _ren)
-if [[ "$NETZ" == "ren" ]]; then
-    for f in "snapping_converted_bikelanes${CLIP_SUFFIX}.fgb" \
-                     "aggregated_rvn_final${CLIP_SUFFIX}.gpkg" \
-                     "aggregated_rvn_final${CLIP_SUFFIX}.geojson"; do
-        if [ -f "${BASE_OUT_DIR}/$f" ]; then
-            echo "  - Sichere $f"
-            mv "${BASE_OUT_DIR}/$f" output-last-run/ || true
-        fi
-    done
-fi
+# Dazu das RVN-Teilnetz unter den bisherigen RVN-Namen (ohne _ren)
+for f in "snapping_converted_bikelanes${CLIP_SUFFIX}.fgb" \
+                 "aggregated_rvn_final${CLIP_SUFFIX}.gpkg" \
+                 "aggregated_rvn_final${CLIP_SUFFIX}.geojson"; do
+    if [ -f "${BASE_OUT_DIR}/$f" ]; then
+        echo "  - Sichere $f"
+        mv "${BASE_OUT_DIR}/$f" output-last-run/ || true
+    fi
+done
 
 echo "✅ Finale Dateien erfolgreich gesichert."
 echo ""
@@ -428,33 +405,31 @@ else
     echo ""
 fi
 
-# Schritt 5 (nur REN+): Rückmatching auf ren_netz.gpkg, danach das RVN-Teilnetz
-if [[ "$NETZ" == "ren" ]]; then
-    echo "↩️  Schritt 5: Rückmatching von B und C auf ren_netz.gpkg (Lage wie beim Kunden)..."
-    STEP5_START=$(date +%s)
+# Schritt 5: Rückmatching auf ren_netz.gpkg, danach das RVN-Teilnetz
+echo "↩️  Schritt 5: Rückmatching von B und C auf ren_netz.gpkg (Lage wie beim Kunden)..."
+STEP5_START=$(date +%s)
 
-    create_backup "${BASE_OUT_DIR}/snapping_converted_bikelanes${SUFFIX}.fgb"
-    create_backup "${BASE_OUT_DIR}/aggregated_rvn_final${SUFFIX}.gpkg"
+create_backup "${BASE_OUT_DIR}/snapping_converted_bikelanes${SUFFIX}.fgb"
+create_backup "${BASE_OUT_DIR}/aggregated_rvn_final${SUFFIX}.gpkg"
 
-    "$VENV/bin/python" ../ren-network/map_back_to_original.py ${CLIP_REGION:+--clip "$CLIP_REGION"}
-    if [ $? -ne 0 ]; then
-        echo "❌ Fehler in Schritt 5: map_back_to_original.py (Bericht: output/rueckmatching${SUFFIX}.json)"
-        exit 1
-    fi
-
-    # Das RVN ist ein Teilnetz des REN+, unter den bisherigen RVN-Namen (ohne _ren), aus den gelieferten B und C
-    echo "  🧩 RVN-Teilnetz (radverkehrsnetz = Radvorrangnetz) unter den bisherigen RVN-Namen ..."
-    "$VENV/bin/python" scripts/export_rvn_teilnetz.py ${CLIP_REGION:+--clip "$CLIP_REGION"}
-    if [ $? -ne 0 ]; then
-        echo "❌ Fehler in Schritt 5: export_rvn_teilnetz.py"
-        exit 1
-    fi
-
-    cleanup_backups
-    show_elapsed_time $STEP5_START "Schritt 5"
-    echo "✅ Schritt 5 abgeschlossen."
-    echo ""
+"$VENV/bin/python" ../ren-network/map_back_to_original.py ${CLIP_REGION:+--clip "$CLIP_REGION"}
+if [ $? -ne 0 ]; then
+    echo "❌ Fehler in Schritt 5: map_back_to_original.py (Bericht: output/rueckmatching${SUFFIX}.json)"
+    exit 1
 fi
+
+# Das RVN ist ein Teilnetz des REN+, unter den bisherigen RVN-Namen (ohne _ren), aus den gelieferten B und C
+echo "  🧩 RVN-Teilnetz (radverkehrsnetz = Radvorrangnetz) unter den bisherigen RVN-Namen ..."
+"$VENV/bin/python" scripts/export_rvn_teilnetz.py ${CLIP_REGION:+--clip "$CLIP_REGION"}
+if [ $? -ne 0 ]; then
+    echo "❌ Fehler in Schritt 5: export_rvn_teilnetz.py"
+    exit 1
+fi
+
+cleanup_backups
+show_elapsed_time $STEP5_START "Schritt 5"
+echo "✅ Schritt 5 abgeschlossen."
+echo ""
 
 # Deaktiviere Fehler-Trap bei erfolgreichem Abschluss
 trap - ERR EXIT
@@ -474,10 +449,8 @@ echo ""
 echo "🔍 Für QA-Zwecke:"
 echo "   - Öffne das QGIS Projekt: QGIS QA Processing.qgz"
 echo "   - Führe die Validierung durch: ./run_validation.sh --netz ${NETZ}${CLIP_REGION:+ --clip $CLIP_REGION} (Vergleich: ./run_validation.sh diff)"
-if [[ "$NETZ" == "ren" ]]; then
-    echo "   - Rückmatching: output/rueckmatching${SUFFIX}.json, output/rueckmatching${SUFFIX}_ohne_wert.csv"
-    echo "   - auf dem Netz des Matchings: output/aggregated_rvn_final${WORK_SUFFIX}.gpkg, output/snapping_converted_bikelanes${WORK_SUFFIX}.fgb"
-    echo "   - RVN-Teilnetz: output/aggregated_rvn_final${CLIP_SUFFIX}.gpkg"
-    echo "   - RVN-Teilnetz: output/snapping_converted_bikelanes${CLIP_SUFFIX}.fgb"
-    echo "   - RVN-Teilnetz: output/map-matching/matched_tilda_ways${CLIP_SUFFIX}.fgb"
-fi
+echo "   - Rückmatching: output/rueckmatching${SUFFIX}.json, output/rueckmatching${SUFFIX}_ohne_wert.csv"
+echo "   - auf dem Netz des Matchings: output/aggregated_rvn_final${WORK_SUFFIX}.gpkg, output/snapping_converted_bikelanes${WORK_SUFFIX}.fgb"
+echo "   - RVN-Teilnetz: output/aggregated_rvn_final${CLIP_SUFFIX}.gpkg"
+echo "   - RVN-Teilnetz: output/snapping_converted_bikelanes${CLIP_SUFFIX}.fgb"
+echo "   - RVN-Teilnetz: output/map-matching/matched_tilda_ways${CLIP_SUFFIX}.fgb"

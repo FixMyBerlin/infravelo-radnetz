@@ -173,7 +173,7 @@ Script and file names (renamed with this rebuild):
 
 Last, step 3 applies the check „Brücken und Tunnel“ (`bridge_check`, tag `bauwerk`): where a person split the levels at a bridge or tunnel node (`ergebnis = getrennt`), the ends of the edges of the lower level (`unten`) at that node move to a new node `<node id>-unten` at the same place (written to `netzanpassungen/output/bauwerk_knoten.gpkg`), and all edges at the node get `bauwerk` and `bauwerk_lage` (`oben` / `unten`), so routing cannot jump from the level under a bridge to the one on it. `ok` changes nothing. Details: `netzanpassungen/README.md`.
 
-**Old override lists.** `rvn_korrekturen.csv`, `opposite_edge_overwrite_element_nr.txt` and `ausschluss_element_nr.csv` are the lists of 2025. They were converted into `netzanpassungen/one_time_import/altlisten_korrekturen.json` (loaded once into the app) and are kept as archive in `netzanpassungen/one_time_import/2025/`. Until the customer delivery on the Radvorrangnetz (RVN) the RVN processing still reads `rvn_korrekturen.csv` from there (`enrich_rvn_with_detailnetz.py --netz rvn`), and the map-matching evaluation marks the entries of the opposite-edge list.
+**Old override lists.** `rvn_korrekturen.csv`, `opposite_edge_overwrite_element_nr.txt` and `ausschluss_element_nr.csv` are the lists of 2025. They were converted into `netzanpassungen/one_time_import/altlisten_korrekturen.json` (loaded once into the app) and are kept as archive in `netzanpassungen/one_time_import/2025/`. The map-matching evaluation still marks the entries of the opposite-edge list; the separate RVN processing that read `rvn_korrekturen.csv` was removed in 2026-12 (the RVN is a subnetwork of the REN+ result).
 
 ## Assignment rule Radfernweg → edge
 

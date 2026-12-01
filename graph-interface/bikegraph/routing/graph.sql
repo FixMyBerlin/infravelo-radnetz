@@ -165,7 +165,7 @@ WHERE x.id = g.id AND (x.fuehr0 = 'Radweg' OR x.fuehr1 = 'Radweg') AND (z0.input
 -- Schutzstreifen-Objekt (je Kantenrichtung, objekt0/objekt1) wird Radfahrstreifen, wenn eine Haltestelle bis :halt_m (20 m)
 -- rechts in Fahrtrichtung neben einer seiner Kanten liegt und es in Fahrtrichtung an einen Radfahrstreifen grenzt (an seinem
 -- Ende geht ein Radfahrstreifen weiter oder an seinem Anfang endet einer). Der Faktor bleibt (beide streifen_faktor).
--- Haltestellen aus bikegraph.bus_stops (processing/output/bus_stops_on_rvn.fgb, geladen mit ogr2ogr -nln bikegraph.bus_stops
+-- Haltestellen aus bikegraph.bus_stops (processing/output/bus_stops_on_ren.fgb, geladen mit ogr2ogr -nln bikegraph.bus_stops
 -- -t_srs EPSG:25833 -lco GEOMETRY_NAME=geom); fehlt die Tabelle, entfällt der Schritt.
 \if :{?halt_m} \else \set halt_m 20 \endif
 SELECT to_regclass('bikegraph.bus_stops') IS NOT NULL AS mit_halt \gset

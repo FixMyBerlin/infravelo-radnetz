@@ -5,17 +5,18 @@
 # (Schema `matching`, siehe README.md).
 #
 # Verwendung:
-#   MATCHING_PG="host=127.0.0.1 port=5432 dbname=… user=…" ./graph-interface/load.sh [--netz rvn|ren]
+#   MATCHING_PG="host=127.0.0.1 port=5432 dbname=… user=…" ./graph-interface/load.sh [--netz ren]
 # Passwort über PGPASSWORD oder ~/.pgpass.
 #
-# Voraussetzung: processing/process_radnetz.sh und processing/scripts/prepare_tilda_routing.py
-# sind für dasselbe Netz gelaufen.
+# Referenznetz ist das REN+ (den alten Zweig rvn, Radvorrangnetz 2025, gibt es seit 2026-12 nicht mehr).
+# Voraussetzung: processing/process_radnetz.sh und processing/scripts/prepare_tilda_routing.py --netz ren
+# sind gelaufen.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROCESSING_DIR="$SCRIPT_DIR/../processing"
-NETZ="rvn"
+NETZ="ren"
 NODE_TOLERANCE_M="0.01"  # wie network.node_tolerance_m in map-matching/config/default.toml
 
 while [[ $# -gt 0 ]]; do
@@ -25,13 +26,11 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-case "$NETZ" in
-    rvn) REFERENCE="$PROCESSING_DIR/output/rvn/vorrangnetz_details_combined_rvn.fgb"
-         ROUTING_DIR="$PROCESSING_DIR/output/TILDA-routing" ;;
-    ren) REFERENCE="$PROCESSING_DIR/output/ren/ren_netz_details_combined.fgb"
-         ROUTING_DIR="$PROCESSING_DIR/output/TILDA-routing-ren" ;;
-    *) echo "--netz muss rvn oder ren sein" >&2; exit 1 ;;
-esac
+if [[ "$NETZ" != "ren" ]]; then
+    echo "--netz muss ren sein (das Radvorrangnetz 2025 gibt es als eigenes Netz nicht mehr)" >&2; exit 1
+fi
+REFERENCE="$PROCESSING_DIR/output/ren/ren_netz_details_combined.fgb"
+ROUTING_DIR="$PROCESSING_DIR/output/TILDA-routing-ren"
 
 if [ -z "${MATCHING_PG:-}" ]; then
     echo "MATCHING_PG fehlt (libpq-Verbindung, z.B. \"host=127.0.0.1 port=5432 dbname=tilda user=postgres\")" >&2

@@ -12,7 +12,7 @@ in den Schemas `bikegraph`, `radweg_faltung` und `datensatz_c`.
 | `public.routing` | tilda-geo (`routing_infra`), mit `tunnel`, `dual_carriageway`, `roundabout`, `_oneway_flip` | welche Stücke Straßen, Wege, Radwege sind; Richtungen; Straßennetz |
 | `public.bikelanes`, `public.roads`, `public."roadsPathClasses"` | tilda-geo | Attribute je Kandidat (übersetzt wie `translate_tilda_attributes` in `processing/scripts/prepare_tilda_routing.py`) |
 | OSM-Auszug (`PBF`) | Geofabrik, Datenstand wie tilda-geo | nur die Knotenlisten: welche Wege sich berühren |
-| `matching.reference_edges` | `../load.sh` (RVN aus `processing/`, mit `data/rvn_korrekturen.csv`) | Referenznetz |
+| `matching.reference_edges` | `../load.sh` (REN+ aus `processing/`; bis 2026-12 das Radvorrangnetz 2025) | Referenznetz |
 | Baseline | `processing/output/…/aggregated.gpkg` eines früheren Laufs | nur der Vergleich |
 
 Straßen kommen nur aus `public.routing`; die OSM-Topologie verbindet nur die Stücke.
@@ -22,7 +22,7 @@ Straßen kommen nur aus `public.routing`; die OSM-Topologie verbindet nur die St
 ```sh
 export MATCHING_PG="host=… port=… dbname=… user=…" PGPASSWORD=…
 (cd processing/map-matching && cargo build --release)
-./graph-interface/load.sh                               # matching.reference_edges (einmal je RVN-Stand)
+./graph-interface/load.sh                               # matching.reference_edges (einmal je REN+-Stand)
 ./graph-interface/bikegraph/graph.sh                    # Eingang und Topologie
 ./graph-interface/bikegraph/radweg_faltung.sh           # Radwege auf Straßen falten
 OUT_DIR=output/mm-datensatz-c ./graph-interface/bikegraph/datensatz_c.sh   # Datensatz B und C, Vergleich, Martin
@@ -61,7 +61,7 @@ OUT_DIR=output/mm-datensatz-c ./graph-interface/bikegraph/datensatz_c.sh   # Dat
      (`VERGLEICH=auto`); `VERGLEICH=0` überspringt sie, `VERGLEICH=1` erzwingt sie. Der Datensatz C ist nach Schritt 4
      fertig.
 
-Die Konvertierung braucht `processing/output/bus_stops_on_rvn.fgb` (aus `processing/process_radnetz.sh`); fehlt die
+Die Konvertierung braucht `processing/output/bus_stops_on_ren.fgb` (aus `processing/scripts/prepare_bus_stops.py`); fehlt die
 Datei, entfallen die Schutzstreifen-Umwandlungen an Bushaltestellen.
 
 ## Routing-Matcher (Qualitätssicherung)

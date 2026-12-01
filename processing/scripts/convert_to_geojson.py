@@ -14,13 +14,13 @@ Das Ergebnis wird immer als GeoJSON in WGS84 (EPSG:4326) exportiert, um der
 GeoJSON-Spezifikation zu entsprechen.
 
 AUTOMATISCHE KONVERTIERUNG:
-Standardmäßig werden die drei Datensätze des gewählten Netzes (--netz rvn|ren) konvertiert:
-- Datensatz A: output/map-matching/matched_tilda_ways.fgb (REN+: output/map-matching-ren/)
-- Datensatz B: output/snapping_converted_bikelanes.fgb (REN+: …_ren.fgb)
-- Datensatz C: output/aggregated_rvn_final.gpkg (REN+: …_ren.gpkg)
-Die Ausgaben heißen wie die Eingaben, beim REN+ mit dem Zusatz _ren.
-Bei --netz ren (ohne --input) kommen die RVN-Teilnetz-Dateien dazu (scripts/export_rvn_teilnetz.py, Namen wie bei
---netz rvn, ohne _ren): matched_tilda_ways, snapping_converted_bikelanes und aggregated_rvn_final als .geojson.gz.
+Standardmäßig werden die drei Datensätze des REN+ (--netz ren) konvertiert:
+- Datensatz A: output/map-matching-ren/matched_tilda_ways.fgb
+- Datensatz B: output/snapping_converted_bikelanes_ren.fgb
+- Datensatz C: output/aggregated_rvn_final_ren.gpkg
+Die Ausgaben heißen wie die Eingaben.
+Ohne --input kommen die RVN-Teilnetz-Dateien dazu (scripts/export_rvn_teilnetz.py, bisherige RVN-Namen ohne _ren):
+matched_tilda_ways, snapping_converted_bikelanes und aggregated_rvn_final als .geojson.gz.
 Sie werden nur konvertiert, wenn sie existieren und nicht älter sind als ihr REN+-Gegenstück; sonst gibt es eine
 Warnung und sie werden übersprungen. Die Netzattribut-Prüfung gilt für sie wie für das REN+.
 

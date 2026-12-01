@@ -8,10 +8,10 @@ Aus `processing/`:
 
 ```bash
 ../.venv/bin/python analysis/analyze_null_width.py                 # REN+, ganz Berlin
-../.venv/bin/python analysis/analyze_null_width.py --netz rvn --clip neukoelln
+../.venv/bin/python analysis/analyze_null_width.py --clip neukoelln
 ```
 
-Alle Skripte außer `analyse_verteilung_ren.py` nehmen `--netz ren|rvn` (Standard `ren`, wie die Pipeline) und `--clip neukoelln|norden|sueden`. Sie lesen dann die Dateien mit demselben Suffix, die `execute_processing.sh` schreibt, z. B. `output/snapping_network_enriched_ren.fgb`. Dateiausgaben landen in `output/analysis/`, ebenfalls mit Suffix.
+Alle Skripte außer `analyse_verteilung_ren.py` nehmen `--netz ren` (einziger Wert, wie die Pipeline) und `--clip neukoelln|norden|sueden`. Sie lesen dann die Dateien mit demselben Suffix, die `execute_processing.sh` schreibt, z. B. `output/snapping_network_enriched_ren.fgb`. Dateiausgaben landen in `output/analysis/`, ebenfalls mit Suffix.
 
 ## Skripte
 
