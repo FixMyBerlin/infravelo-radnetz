@@ -1553,5 +1553,45 @@ class EndsFromStepOneTest(unittest.TestCase):
         self.assertAlmostEqual(start[0], X0 - 2, places=1)
 
 
+
+class KeptEndsTest(unittest.TestCase):
+    """A dead end connected by hand (an end laid onto the edge beside it) stays connected when the rest of the
+    correction no longer fits a new input (Neukölln, 51440032_51440031.01: step 1 handed it over with 10 instead of 9
+    points, the correction fell out and the dead end 51440032 was back). The conflict stays: a person looks."""
+
+    POINTS = ((0, 0), (40, 10), (80, 10), (120, 30))
+
+    def run_on(self, input_points):
+        network = gpd.GeoDataFrame({"element_nr": ["A_B.01"]},
+                                   geometry=[MultiLineString([line(*input_points)])], crs=imp.CRS)
+        original = coords(*self.POINTS)
+        moved = lnglat(-2.5, 1)
+        data = correction("A_B.01", "A_B.01", original, [moved] + original[1:], {},
+                          [change("verschoben", index=0, von=original[0], nach=moved,
+                                  beschreibung="Knoten verschoben")])
+        return imp.apply_corrections(network, [stored("c", data)])
+
+    def test_moved_end_holds_when_the_middle_changed(self):
+        changed = ((0, 0), (40, 14), (60, 12), (80, 10), (120, 30))
+        corrected, conflicts, stats, _ = self.run_on(changed)
+        self.assertEqual((len(conflicts), stats["angewendet"], stats["nur_enden"]), (1, 0, 1))
+        self.assertIn("Anschluss bleibt", conflicts[0]["grund"])
+        result = list(corrected.geometry.iloc[0].geoms[0].coords)
+        self.assertEqual(len(result), 5)  # the line of the input ...
+        self.assertAlmostEqual(result[0][0], X0 - 2.5, places=1)  # ... with the end where the person put it
+        self.assertAlmostEqual(result[1][1], Y0 + 14, places=3)
+        self.assertEqual(corrected["lage_korrigiert"].iloc[0], "ja")
+
+    def test_nothing_kept_without_a_moved_end(self):
+        network = gpd.GeoDataFrame({"element_nr": ["A_B.01"]},
+                                   geometry=[MultiLineString([line((0, 0), (40, 14), (120, 30))])], crs=imp.CRS)
+        original = coords(*self.POINTS)
+        middle = lnglat(40, 12)
+        data = correction("A_B.01", "A_B.01", original, [original[0], middle] + original[2:], {},
+                          [change("verschoben", index=1, von=original[1], nach=middle, beschreibung="verschoben")])
+        corrected, conflicts, stats, _ = imp.apply_corrections(network, [stored("c", data)])
+        self.assertEqual((len(conflicts), stats["nur_enden"]), (1, 0))
+        self.assertEqual(len(corrected.geometry.iloc[0].geoms[0].coords), 3)
+
 if __name__ == "__main__":
     unittest.main()

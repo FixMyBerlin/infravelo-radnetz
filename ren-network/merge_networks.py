@@ -593,12 +593,13 @@ def decided_merges(entries):
     return pairs
 
 
-def merge_decided_pairs(network, pairs):
+def merge_decided_pairs(network, pairs, log=None):
     """One edge of each pair decided in the app (decided_merges), on every run: attributes from combine_parallel,
     all sources in netz_quellen. The edge keeps the element_nr, end nodes and geometry of the member that is in the
     Detailnetz, else of the one from the higher-ranked source, else of the longer one, so number, nodes and line fit
     together. Pairs that share an edge are applied in a chain: an edge merged away stands for the one that took it.
-    A pair whose edges step 1 no longer has (another cut) is logged and skipped."""
+    A pair whose edges step 1 no longer has (another cut) is logged and skipped. Edges that ended at a node of the
+    merged-away edge are laid onto the edge that took it (reattach_at_merged_nodes); `log` gets those moves."""
     if not pairs:
         return network
     network = network.reset_index(drop=True)
@@ -636,8 +637,80 @@ def merge_decided_pairs(network, pairs):
     logging.info(f"Edges merged as decided in the app (Parallele Kanten, zusammenlegen): {len(merged)} {merged}")
     if missing:
         logging.warning(f"Decisions „zusammenlegen“ of the app whose edges step 1 does not have (skipped): {missing}")
+    reattached = reattach_at_merged_nodes(records, dropped, survivor, log)
+    if reattached:
+        logging.info(f"Edge ends laid onto the edge that took a merged one (they ended at its node): {reattached}")
     return gpd.GeoDataFrame([r for i, r in enumerate(records) if i not in dropped], geometry="geometry",
                             crs=network.crs)
+
+
+# An edge that ended at a node of an edge merged away (merge_decided_pairs) is laid onto the edge that took it when its
+# end lies at most this far from that edge. Step 3 and the app cut a REN+ edge where a REN+ end lies on it.
+REATTACH_MAX_M = 10.0
+# Closer than this the end is on the edge already
+REATTACH_MIN_M = 0.01
+# An edge is not laid onto the merged edge when it would get shorter than this between its ends
+REATTACH_MIN_LENGTH_M = 1.0
+
+
+def _end_nodes(element_nr):
+    match = auto_nodes.ELEMENT_NR_PATTERN.match(element_nr) if isinstance(element_nr, str) else None
+    return (match.group(1), match.group(2)) if match else (None, None)
+
+
+def reattach_at_merged_nodes(records, dropped, survivor, log=None):
+    """Keeps the edges at a node of a merged-away edge connected. Example Hellersdorf, node 58550028: the pair
+    58550016_58550039.01 + 58550028_58550039.01 became one edge with the line of the first, which passes 1.8 m beside
+    58550028; 58550029_58550028.01 ended there and was a dead end. Where exactly one end is left at such a node (not an
+    end node of the edge that took it), it moves onto the nearest point of that edge, at most REATTACH_MAX_M and only
+    when the line keeps REATTACH_MIN_LENGTH_M between its ends (else a warning). Two ends or more still meet each other
+    there (Moabit P388449-5822825) and stay. `records` is
+    changed in place; `log` gets one record per moved end (automatik.py, rule `anschluss_nach_zusammenlegen`)."""
+    moved, far = [], []
+    for gone in sorted(dropped):
+        owner = records[survivor(gone)]
+        owner_nodes = set(_end_nodes(owner["element_nr"]))
+        line = owner["geometry"]
+        for node in set(_end_nodes(records[gone]["element_nr"])) - owner_nodes - {None}:
+            ends = [(position, side) for position, record in enumerate(records) if position not in dropped
+                    for side, name in enumerate(_end_nodes(record["element_nr"])) if name == node]
+            # Two or more ends there still meet each other: no dead end, nothing to do
+            for position, side in (ends if len(ends) == 1 else []):
+                record = records[position]
+                parts = auto_nodes._parts(record["geometry"])
+                part = parts[0] if side == 0 else parts[-1]
+                coords = list(part.coords)
+                end = shapely.Point(coords[0] if side == 0 else coords[-1])
+                target = line.interpolate(line.project(end))
+                distance = end.distance(target)
+                if distance < REATTACH_MIN_M:
+                    continue
+                other_end = shapely.Point(coords[-1] if side == 0 else coords[0])
+                if distance > REATTACH_MAX_M or target.distance(other_end) < REATTACH_MIN_LENGTH_M:
+                    far.append(f"{record['element_nr']} at {node} ({distance:.1f} m)")
+                    continue
+                neighbour = coords[1] if side == 0 else coords[-2]
+                if side == 0:
+                    coords[0] = (target.x, target.y)
+                else:
+                    coords[-1] = (target.x, target.y)
+                new_part = LineString(coords)
+                parts = [new_part] + parts[1:] if side == 0 else parts[:-1] + [new_part]
+                geometry = record["geometry"]
+                record["geometry"] = (MultiLineString(parts) if geometry.geom_type == "MultiLineString"
+                                      else parts[0])
+                moved.append(f"{record['element_nr']} at {node} ({distance:.1f} m)")
+                if log is not None:
+                    log.append({"regel": automatik.RULE_REATTACH_AFTER_MERGE, "element_nr": record["element_nr"],
+                                "knoten": node, "quellen": record.get("netz_quellen"), "mitgezogen": False,
+                                "abstand_m": distance, "von": (end.x, end.y), "nach": (target.x, target.y),
+                                "entfernt": [], "eingefuegt": None, "begradigt": False,
+                                "vorher": [(end.x, end.y), neighbour], "nachher": [(target.x, target.y), neighbour],
+                                "zusammengelegt_mit": owner["element_nr"]})
+    if far:
+        logging.warning(f"Dead ends at a node of a merged edge, left as they are (more than {REATTACH_MAX_M:g} m from "
+                        f"the edge that took it, or the line would shrink to nothing): {far}")
+    return moved
 
 
 def add_district(network, districts_path=DISTRICTS_PATH):
@@ -794,7 +867,7 @@ def main():
     network = merge_parallel_edges(network, frozenset(detail["element_nr"].dropna()))
     network = add_detailnetz_attributes(network, detail)
     network, proposals = number_edges(network, detail, nodes, nodes_2025, app_refs, log=moved_ends)
-    network = merge_decided_pairs(network, decided_merges(entries))
+    network = merge_decided_pairs(network, decided_merges(entries), log=moved_ends)
     network = add_district(network)
     network = add_bearbeitet_2025(network)
     network = finalize(network)

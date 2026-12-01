@@ -468,13 +468,34 @@ def rebase_at_ends(original, coordinates, line, tolerance=CONFLICT_TOLERANCE_M):
     return LineString(deduped if len(deduped) >= 2 else [b[0], b[-1]])
 
 
+def kept_ends(data, line, tolerance=CONFLICT_TOLERANCE_M):
+    """`line` of the input (LineString in metres) with the ends a correction moved, for a correction that no longer
+    fits: its moved ends still hold (they mostly connect the edge: a dead end laid onto the edge beside it, a moved node),
+    the rest of it does not. None when the log does not lead to the stored state, the correction changes only
+    attributes, or it moved no end. Same rule as keptEnds in the app."""
+    if is_attribute_only(data):
+        return None
+    replayed, _ = replay(data["original_coordinates"], data.get("aenderungen", []))
+    if not same_coordinates(replayed, data["coordinates"]):
+        return None
+    original, corrected = to_utm(data["original_coordinates"]), to_utm(data["coordinates"])
+    a, c, coords = list(original.coords), list(corrected.coords), list(line.coords)
+    moved = False
+    if Point(c[0]).distance(Point(a[0])) > tolerance:
+        coords[0], moved = c[0], True
+    if Point(c[-1]).distance(Point(a[-1])) > tolerance:
+        coords[-1], moved = c[-1], True
+    return LineString(coords) if moved else None
+
+
 def apply_corrections(network, entries):
     """Spielt die edge_correction-Einträge auf das Netz ab. Gibt (korrigiertes Netz, Konflikte, Zähler) zurück."""
     network = blank_correction_columns(network)
     parts = Parts(network)
     lines = {}  # (row, part) -> neue Linie
     conflicts = []
-    stats = {"edge_correction": 0, "angewendet": 0, "geometrie": 0, "attribute": 0, "konflikte": 0, "enden_neu": 0}
+    stats = {"edge_correction": 0, "angewendet": 0, "geometrie": 0, "attribute": 0, "konflikte": 0, "enden_neu": 0,
+             "nur_enden": 0}
     ref_count = {}
     for entry in entries:
         data = entry["data"]
@@ -530,6 +551,17 @@ def apply_corrections(network, entries):
                     significant_attributes(attribute) != significant_attributes(data.get("attribute", {})):
                 reason = "original_coordinates + aenderungen ergeben nicht den gespeicherten Stand"
         if reason is not None:
+            kept = kept_ends(data, item["line"]) if item is not None else None
+            if kept is not None:
+                # The connection the correction made holds; the rest of it waits for a person (conflict)
+                reason += "; die verschobenen Enden gelten weiter (der Anschluss bleibt), der Rest der Korrektur nicht"
+                lines[(item["row"], item["part"])] = kept
+                index = network.index[item["row"]]
+                network.at[index, "lage_korrigiert"] = "ja"
+                add_entry_id(network, index, entry["id"])
+                add_change(network, index, "Nur die verschobenen Enden der Korrektur übernommen (sie passt nicht mehr "
+                                           "zur Kante)", "aenderung_lage")
+                stats["nur_enden"] += 1
             conflicts.append(conflict(entry, data, reason, distance))
             stats["konflikte"] += 1
             continue
@@ -2004,7 +2036,8 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
     labels = list(corrected.index)  # Indexmarke je Zeile des Eingangsnetzes (Parts.items[...]["row"] ist die Position)
     logging.info(f"Korrekturen: {stats['angewendet']} von {stats['edge_correction']} angewendet "
                  f"({stats['geometrie']} mit Geometrie, {stats['attribute']} mit Attributen), "
-                 f"{stats['konflikte']} Konflikte, {stats['enden_neu']} mit Enden nach dem Eingangsnetz (END_REBASE_M)")
+                 f"{stats['konflikte']} Konflikte (davon {stats['nur_enden']} mit übernommenen Enden), "
+                 f"{stats['enden_neu']} mit Enden nach dem Eingangsnetz (END_REBASE_M)")
 
     # The 53 of 2025 are app entries; a file only in tests
     registry = vk.read_registry(registry_path) if registry_path else vk.read_registry(entries=entries)

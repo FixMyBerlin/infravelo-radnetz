@@ -9,6 +9,8 @@ Step 1 (merge_networks.py) moves edge ends onto nodes by two rules and straighte
 (auto_nodes.end_at_straight):
 - `ende_auf_knoten`: an end up to 15 m (20 m at junctions) beside the node its element_nr names
   (auto_nodes.snap_ends_to_named_nodes)
+- `anschluss_nach_zusammenlegen`: an edge that ended at a node of an edge merged away as decided in the app
+  (merge_networks.reattach_at_merged_nodes) is laid onto the edge that took it
 - `ende_genau_auf_knoten`: an end that counts as on a node (up to OFFICIAL_TOL_M beside it, or at a node proposal) is
   put exactly on it after the edges are numbered (auto_nodes.snap_piece_ends)
 Each moved end becomes one feature of
@@ -40,6 +42,9 @@ import auto_nodes
 
 RULE_END_ON_NODE = "ende_auf_knoten"
 RULE_END_EXACTLY_ON_NODE = "ende_genau_auf_knoten"
+RULE_REATTACH_AFTER_MERGE = "anschluss_nach_zusammenlegen"
+# REATTACH_MAX_M of merge_networks.py, for the text (merge_networks imports this module)
+REATTACH_MAX_TEXT = "10"
 # Moves shorter than this are rounding (an end a few cm off its node) and are not documented
 MIN_RECORD_M = 0.1
 # A moved end matches the edge of the final network whose end is on the node and whose line passes the join
@@ -53,6 +58,12 @@ def _metres(value):
 def reason(record):
     """Why the end moved, in plain German (shown in the app)."""
     quellen = (record.get("quellen") or "").replace(";", ", ")
+    if record.get("regel") == RULE_REATTACH_AFTER_MERGE:
+        return (f"Diese Kante endete an Knoten {record['knoten']}, an einer Kante, die in der App mit "
+                f"{record.get('zusammengelegt_mit')} zusammengelegt wurde („Parallele Kanten“). Die Linie der "
+                f"zusammengelegten Kante läuft {_metres(record['abstand_m'])} m neben dem Knoten vorbei. Damit diese "
+                f"Kante angeschlossen bleibt, hat Schritt 1 ihr Ende auf die zusammengelegte Kante gelegt (Regel "
+                f"„Anschluss nach Zusammenlegen“, bis {REATTACH_MAX_TEXT} m); Schritt 3 teilt sie dort.")
     if record.get("regel") == RULE_END_EXACTLY_ON_NODE:
         what = "Knotenvorschlag" if str(record["knoten"]).startswith("P") else "Knoten"
         text = (f"Das Ende dieser Linie{f' ({quellen})' if quellen else ''} lag {_metres(record['abstand_m'])} m neben "
@@ -86,7 +97,9 @@ def _change_rows(record, to_lnglat, vorgang_id, am):
     base = {"vorgang_id": vorgang_id, "von_nutzer": "automatik", "am": am}
     rows = [{**base, "art": "verschoben", "von": to_lnglat(record["von"]), "nach": to_lnglat(record["nach"]),
              "abstand_m": round(record["abstand_m"], 2),
-             "beschreibung": f"Ende {_metres(record['abstand_m'])} m auf Knoten {record['knoten']} gelegt"}]
+             "beschreibung": (f"Ende {_metres(record['abstand_m'])} m auf die zusammengelegte Kante gelegt"
+                              if record.get("regel") == RULE_REATTACH_AFTER_MERGE
+                              else f"Ende {_metres(record['abstand_m'])} m auf Knoten {record['knoten']} gelegt")}]
     for point in record["entfernt"]:
         rows.append({**base, "art": "entfernt", "von": to_lnglat(point),
                      "beschreibung": "Stützpunkt entfernt (sonst Haken am Knoten)"})

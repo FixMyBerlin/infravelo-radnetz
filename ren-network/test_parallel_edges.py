@@ -345,5 +345,46 @@ class DecidedMergeTest(unittest.TestCase):
         self.assertNotIn("P388340-5822964_43570029.01", an.app_references([self.entry("gueltig")]))
 
 
+
+class ReattachAfterMergeTest(unittest.TestCase):
+    """Hellersdorf, node 58550028 (2026-12-01): „zusammenlegen“ of 58550016_58550039.01 and 58550028_58550039.01 kept
+    the line of the first, 1.8 m beside node 58550028. 58550029_58550028.01 ended there and became a dead end in the
+    app. Its end is laid onto the merged edge, so it stays connected."""
+
+    def net(self, offset=1.8):
+        net = network([
+            ("58550016_58550039.01", RVN, None, line((0, 0), (0, 200))),
+            ("58550028_58550039.01", HSN, None, line((offset, 80), (offset, 200))),
+            ("58550029_58550028.01", HSN, None, line((60, 80), (offset, 80))),
+        ])
+        net["in_detailnetz"] = "nein"
+        return net
+
+    def test_the_third_edge_ends_on_the_merged_edge(self):
+        log = []
+        result = mn.merge_decided_pairs(self.net(), [("58550016_58550039.01", "58550028_58550039.01")], log=log)
+        self.assertEqual(sorted(result["element_nr"]), ["58550016_58550039.01", "58550029_58550028.01"])
+        third = result[result["element_nr"] == "58550029_58550028.01"].geometry.iloc[0].geoms[-1]
+        owner = result[result["element_nr"] == "58550016_58550039.01"].geometry.iloc[0]
+        self.assertLess(Point(third.coords[-1]).distance(owner), 1e-6)
+        self.assertEqual([(r["regel"], r["knoten"]) for r in log], [("anschluss_nach_zusammenlegen", "58550028")])
+        self.assertAlmostEqual(log[0]["abstand_m"], 1.8, places=6)
+
+    def test_two_ends_at_the_node_stay(self):
+        # Moabit P388449-5822825: two edges end at the node of the merged-away edge; they still meet each other
+        net = self.net()
+        net.loc[len(net)] = {**net.iloc[2].to_dict(), "element_nr": "58550028_58550099.01",
+                             "geometry": MultiLineString([line((1.8, 80), (1.8, 40))])}
+        log = []
+        result = mn.merge_decided_pairs(net, [("58550016_58550039.01", "58550028_58550039.01")], log=log)
+        self.assertEqual(log, [])
+        third = result[result["element_nr"] == "58550029_58550028.01"].geometry.iloc[0].geoms[-1]
+        self.assertAlmostEqual(third.coords[-1][0], X0 + 1.8)
+
+    def test_too_far_stays(self):
+        result = mn.merge_decided_pairs(self.net(offset=15), [("58550016_58550039.01", "58550028_58550039.01")])
+        third = result[result["element_nr"] == "58550029_58550028.01"].geometry.iloc[0].geoms[-1]
+        self.assertAlmostEqual(third.coords[-1][0], X0 + 15)
+
 if __name__ == "__main__":
     unittest.main()
