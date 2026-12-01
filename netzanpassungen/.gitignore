@@ -6,3 +6,5 @@
 /output/ren_netz_auto.gpkg
 /output/touristische_kanten.gpkg
 /output/virtuelle_knoten.gpkg
+/output/released/
+/output/vergleich_eingabedatei.md

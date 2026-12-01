@@ -2,7 +2,9 @@
 set -euo pipefail
 
 # REN+ network pipeline in one command (docs/network-pipeline.md):
-#   1. ren-network/merge_networks.py         step 1: raw network, node proposals
+#   1. ren-network/merge_networks.py         step 1: raw network, node proposals;
+#      ren-network/check_regression_spots.py the places where step 1 broke hand work before
+#                                            (ren-network/regression_spots.json); stops on a failure
 #   2. netzanpassungen/match_cycle_routes.py step 2: Radfernwege assigned automatically
 #   3. netzanpassungen/write_app_input.py    input file of the Netzanpassungen app
 #   4. netzanpassungen/apply_app_result.py   step 3: app entries from the KV database (read-only),
@@ -11,6 +13,11 @@ set -euo pipefail
 #   5. data/virtuelle_knotenpunkte.py pruefen  check the virtual nodes
 #   6. netzanpassungen/check_parallel_edges.py warns about edges lying on each other
 #                                            (ren-network/output/parallele_kanten.csv), never stops the run
+#   7. netzanpassungen/compare_app_input.py --freigeben  release gate: compares the new app input file with
+#                                            the released one (queues of the app against the KV entries);
+#                                            only without errors it is copied to
+#                                            netzanpassungen/output/released/ („freigegeben“). The app imports
+#                                            only that copy. Report: netzanpassungen/output/vergleich_eingabedatei.md
 # The outputs for TILDA and the Mapper (mask, Zuteilung, Befahrungsbedarf, MapRoulette tracks) are not part
 # of it: they run only by hand with ./build_mapper_outputs.sh, after this script.
 # Stops at the first error. In a terminal the bottom line shows the running step with a spinner, its time and
@@ -20,6 +27,8 @@ set -euo pipefail
 #   ./1_build_ren_netz.sh                       # steps 1 to 3, app entries of area berlin from the KV database
 #   ./1_build_ren_netz.sh --gebiet neukoelln    # another area of the app
 #   ./1_build_ren_netz.sh --export <file>.json  # app export „Alle Einträge“ instead of the KV database
+#   ./1_build_ren_netz.sh --akzeptieren sackgassen:k:58550028   # accept one error of the release gate
+#                                               # (repeatable; written to the manifest of the release)
 #
 # Needs .env with INPUTS_DRIVE_FOLDER_URL (input data) and VITE_KV_BASE_URL, VITE_KV_PROJECT,
 # VITE_KV_API_KEY (app entries), see .env.example. Uploading to TILDA stays a separate step
@@ -29,6 +38,7 @@ REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 PYTHON="${PYTHON:-$REPO_DIR/.venv/bin/python}"
 GEBIET="berlin"
 EXPORT=""
+ACCEPT=()
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -40,16 +50,20 @@ while [[ $# -gt 0 ]]; do
             EXPORT="$2"
             shift 2
             ;;
+        --akzeptieren)
+            ACCEPT+=(--akzeptieren "$2")
+            shift 2
+            ;;
         --ohne-tilda)
             # Earlier option; the TILDA outputs are now ./build_mapper_outputs.sh and never part of this script.
             shift
             ;;
         -h|--help)
-            sed -n '4,26p' "$0"
+            sed -n '4,35p' "$0"
             exit 0
             ;;
         *)
-            echo "Unknown argument: $1 (allowed: --gebiet <area>, --export <file>)" >&2
+            echo "Unknown argument: $1 (allowed: --gebiet <area>, --export <file>, --akzeptieren <queue>:<id>)" >&2
             exit 1
             ;;
     esac
@@ -66,7 +80,7 @@ cd "$REPO_DIR"
 # from the last run. It goes to /dev/tty only, so a log of this script (> file, | tee) stays free of it.
 source "$REPO_DIR/tools/status_line.sh"
 STEP_NO=0
-status_init 1_build_ren_netz 6
+status_init 1_build_ren_netz 8
 
 run() {
     local label=$1 rc=0
@@ -86,6 +100,7 @@ run() {
 }
 
 run "Step 1: merge the network" "$PYTHON" ren-network/merge_networks.py
+run "Step 1: regression spots" "$PYTHON" ren-network/check_regression_spots.py
 run "Step 2: assign Radfernwege" "$PYTHON" netzanpassungen/match_cycle_routes.py
 run "App input" "$PYTHON" netzanpassungen/write_app_input.py
 if [[ -n "$EXPORT" ]]; then
@@ -95,6 +110,11 @@ else
 fi
 run "Check the virtual nodes" "$PYTHON" data/virtuelle_knotenpunkte.py pruefen
 run "Check for parallel edges (warning only)" "$PYTHON" netzanpassungen/check_parallel_edges.py
+GATE=(--gebiet "$GEBIET" --freigeben)
+if [[ -n "$EXPORT" ]]; then
+    GATE+=(--export "$EXPORT")
+fi
+run "Release gate of the app input file" "$PYTHON" netzanpassungen/compare_app_input.py "${GATE[@]}" ${ACCEPT[@]+"${ACCEPT[@]}"}
 
 echo ""
 echo "Done in $(status_fmt "$(status_elapsed)"). Outputs for TILDA and the Mapper only by hand: ./build_mapper_outputs.sh"

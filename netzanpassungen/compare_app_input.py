@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""
+compare_app_input.py
+--------------------------------------------------------------------
+Release gate for the input file of the Netzanpassungen app. A new input file
+(netzanpassungen/output/netzanpassungen_<gebiet>.json) goes to the app only after this check; then it is copied to
+netzanpassungen/output/released/ ("freigegeben") with a manifest. The app imports only that copy.
+
+The check reads the entries of the area from the KV database (read-only, kv_entries.py) or from an export, and runs
+the queue logic of the app itself (infravelo-apps/netzanpassungen/scripts/queue-report.ts, needs `bun`) on the new
+and on the released file, with the same entries. So every difference comes from the file, not from the entries.
+
+Reported per queue of the Aufgaben tab (Lücken, Knotenvorschläge Netz, Brücken und Tunnel, Parallele Kanten,
+Sackgassen, Automatische Änderungen, Prüfliste, Korrekturen mit Problemen): what is new and what is gone, with ids.
+Also the REN+ edges (element_nr) that appeared or vanished, and the edges with a correction whose number of points
+changed.
+
+Errors (the file is not released):
+- a new open dead end (Sackgassen);
+- a correction that no longer fits (Korrekturen mit Problemen), and a correction whose edge is missing in the file;
+- a new error of the Prüfliste (a virtual node beside or without its edge, a drawn edge without its node).
+Any error can be accepted for this release with --akzeptieren <queue>:<id> (e.g. `sackgassen:k:58550028`); accepted
+items are written to the manifest. Without a released file (first run) only the absolute errors count (corrections,
+Prüfliste); open dead ends are listed.
+
+    .venv/bin/python netzanpassungen/compare_app_input.py                 # compare, write the report, no release
+    .venv/bin/python netzanpassungen/compare_app_input.py --freigeben     # release when there is no error
+    .venv/bin/python netzanpassungen/compare_app_input.py --freigeben --akzeptieren sackgassen:k:58550028
+
+Output: netzanpassungen/output/vergleich_eingabedatei.md (the report) and, on release,
+netzanpassungen/output/released/netzanpassungen_<gebiet>.json, manifest.json and queues.json.
+Exit code 0: no error (released with --freigeben); 1: errors, nothing released.
+"""
+
+import argparse
+import hashlib
+import json
+import logging
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parent))
+import kv_entries  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent.parent
+OUTPUT_DIR = Path(__file__).resolve().parent / "output"
+RELEASED_DIR = OUTPUT_DIR / "released"
+REPORT_PATH = OUTPUT_DIR / "vergleich_eingabedatei.md"
+APPS_DIR = Path(os.environ.get("INFRAVELO_APPS_DIR", ROOT.parent / "infravelo-apps"))
+QUEUE_SCRIPT = Path("netzanpassungen") / "scripts" / "queue-report.ts"
+
+QUEUES = {
+    "luecken": "Lücken",
+    "netz": "Knotenvorschläge Netz",
+    "bruecken": "Brücken und Tunnel",
+    "parallel": "Parallele Kanten",
+    "sackgassen": "Sackgassen",
+    "automatik": "Automatische Änderungen",
+    "pruefliste": "Prüfliste (Fehler)",
+    "korrekturen": "Korrekturen mit Problemen",
+}
+# New items in these queues stop the release
+BLOCKING_NEW = ("sackgassen", "pruefliste", "korrekturen")
+# Items in these queues stop the release even without a released file to compare with
+BLOCKING_ALWAYS = ("pruefliste", "korrekturen")
+
+
+def input_path(gebiet):
+    return OUTPUT_DIR / f"netzanpassungen_{gebiet}.json"
+
+
+def released_path(gebiet):
+    return RELEASED_DIR / f"netzanpassungen_{gebiet}.json"
+
+
+def sha256(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def run_queue_report(input_file, entries_file, apps_dir=APPS_DIR):
+    """The queues of the app for one input file and the entries (queue-report.ts of infravelo-apps)."""
+    script = Path(apps_dir) / QUEUE_SCRIPT
+    if not script.exists():
+        raise SystemExit(f"{script} missing: the gate needs infravelo-apps next to this repo "
+                         f"(or INFRAVELO_APPS_DIR)")
+    result = subprocess.run(["bun", str(QUEUE_SCRIPT), str(Path(input_file).resolve()), str(Path(entries_file).resolve())],
+                            cwd=apps_dir, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise SystemExit(f"queue-report.ts failed for {input_file}:\n{result.stderr[-2000:]}")
+    return json.loads(result.stdout)
+
+
+def ren_edges(input_data):
+    """element_nr → number of points of every REN+ edge of an input file."""
+    return {feature["properties"]["element_nr"]: len(feature["geometry"]["coordinates"])
+            for feature in input_data["ren_netz"]["features"]}
+
+
+def active_corrections(entries):
+    """The edge corrections that change something (not deleted): ref → data."""
+    found = {}
+    for entry in entries:
+        data = entry.get("data") or {}
+        if data.get("kind") == "edge_correction" and not data.get("geloescht"):
+            found[data["kante"]["ref"]] = data
+    return found
+
+
+def queue_ids(report, queue):
+    return {item["id"]: item for item in report["queues"].get(queue, [])}
+
+
+def compare(new_report, old_report, new_edges, old_edges, corrections, accepted=()):
+    """Differences between the released and the new file. Returns a dict with per-queue `neu`/`weg`, edges,
+    corrections and `fehler` (errors not accepted) / `akzeptiert` (errors accepted). `old_report`/`old_edges` None:
+    no released file yet."""
+    accepted = set(accepted)
+    result = {"queues": {}, "fehler": [], "akzeptiert": []}
+    for queue in QUEUES:
+        new = queue_ids(new_report, queue)
+        old = queue_ids(old_report, queue) if old_report else {}
+        added = sorted(set(new) - set(old)) if old_report else sorted(new)
+        gone = sorted(set(old) - set(new))
+        result["queues"][queue] = {"offen": len(new), "vorher": len(old) if old_report else None,
+                                   "neu": [new[key] for key in added], "weg": [old[key] for key in gone]}
+        blocking = queue in BLOCKING_ALWAYS or (queue in BLOCKING_NEW and old_report is not None)
+        if not blocking:
+            continue
+        candidates = sorted(new) if queue in BLOCKING_ALWAYS else added
+        for key in candidates:
+            item = {"queue": queue, "id": key, "text": describe(queue, new[key])}
+            (result["akzeptiert"] if f"{queue}:{key}" in accepted else result["fehler"]).append(item)
+
+    if old_edges is not None:
+        result["kanten_neu"] = sorted(set(new_edges) - set(old_edges))
+        result["kanten_weg"] = sorted(set(old_edges) - set(new_edges))
+    else:
+        result["kanten_neu"], result["kanten_weg"] = [], []
+
+    changed = []
+    for ref, data in sorted(corrections.items()):
+        count = len(data["original_coordinates"])
+        now = new_edges.get(ref)
+        before = old_edges.get(ref) if old_edges is not None else None
+        if now is None:
+            item = {"queue": "korrekturen", "id": ref,
+                    "text": f"Kante {ref} mit Korrektur fehlt in der neuen Datei"}
+            target = result["akzeptiert"] if f"korrekturen:{ref}" in accepted else result["fehler"]
+            if not any(existing["id"] == ref for existing in target):
+                target.append(item)
+            continue
+        if now != count or (before is not None and before != now):
+            changed.append({"ref": ref, "korrektur": count, "vorher": before, "jetzt": now})
+    result["korrektur_stuetzpunkte"] = changed
+    return result
+
+
+def describe(queue, item):
+    if queue == "sackgassen":
+        return (f"Sackgasse {item['id']}: {item['edge']} endet {item['distance_m']} m neben {item['other']} "
+                f"({item['lngLat'][1]:.5f}/{item['lngLat'][0]:.5f})")
+    if queue == "korrekturen":
+        return f"Korrektur {item['ref']}: {item['reason']}"
+    if queue == "pruefliste":
+        return f"{item['id']}: {item['message']}"
+    return json.dumps(item, ensure_ascii=False)
+
+
+def report_markdown(result, new_meta, old_meta):
+    lines = ["# Vergleich der Eingabedatei", "",
+             f"- neu: `{new_meta['path']}` (erzeugt {new_meta.get('erzeugt_am')}, sha256 {new_meta['sha256'][:12]})",
+             f"- freigegeben: " + (f"`{old_meta['path']}` (erzeugt {old_meta.get('erzeugt_am')}, sha256 "
+                                   f"{old_meta['sha256'][:12]})" if old_meta else "noch keine"), "",
+             "| Aufgabe | vorher | jetzt | neu | weg |", "|---|---|---|---|---|"]
+    for queue, label in QUEUES.items():
+        q = result["queues"][queue]
+        lines.append(f"| {label} | {'' if q['vorher'] is None else q['vorher']} | {q['offen']} | {len(q['neu'])} | "
+                     f"{len(q['weg'])} |")
+    for queue, label in QUEUES.items():
+        q = result["queues"][queue]
+        if q["neu"] or q["weg"]:
+            lines += ["", f"## {label}"]
+            lines += [f"- neu: {describe(queue, item)}" for item in q["neu"]]
+            lines += [f"- weg: {describe(queue, item)}" for item in q["weg"]]
+    lines += ["", f"## REN+-Kanten: {len(result['kanten_neu'])} neu, {len(result['kanten_weg'])} weg"]
+    lines += [f"- neu: {ref}" for ref in result["kanten_neu"]]
+    lines += [f"- weg: {ref}" for ref in result["kanten_weg"]]
+    lines += ["", f"## Kanten mit Korrektur, deren Stützpunkte sich geändert haben: {len(result['korrektur_stuetzpunkte'])}"]
+    lines += [f"- {item['ref']}: Korrektur {item['korrektur']}, freigegeben {item['vorher']}, neu {item['jetzt']}"
+              for item in result["korrektur_stuetzpunkte"]]
+    lines += ["", f"## Fehler: {len(result['fehler'])}"] + [f"- {item['text']}" for item in result["fehler"]]
+    if result["akzeptiert"]:
+        lines += ["", f"## Akzeptiert: {len(result['akzeptiert'])}"] + [f"- {item['text']}"
+                                                                        for item in result["akzeptiert"]]
+    return "\n".join(lines) + "\n"
+
+
+def git_head(path):
+    """Short commit of the checkout at `path`, with `-dirty` when tracked files are changed."""
+    head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=path, capture_output=True, text=True)
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=path, capture_output=True,
+                           text=True)
+    return (head.stdout.strip() + ("-dirty" if dirty.stdout.strip() else "")) or None
+
+
+def release(new_path, gebiet, new_report, result, accepted, entries_meta):
+    RELEASED_DIR.mkdir(parents=True, exist_ok=True)
+    target = released_path(gebiet)
+    manifest_path = RELEASED_DIR / "manifest.json"
+    previous = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else None
+    shutil.copyfile(new_path, target)
+    with open(new_path, encoding="utf-8") as handle:
+        erzeugt_am = json.load(handle).get("erzeugt_am")
+    manifest = {
+        "gebiet": gebiet,
+        "datei": target.name,
+        "erzeugt_am": erzeugt_am,
+        "sha256": sha256(target),
+        "freigegeben_am": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "infravelo_radnetz": git_head(ROOT),
+        "infravelo_apps": git_head(APPS_DIR),
+        "eintraege": entries_meta,
+        "offen": {queue: len(items) for queue, items in new_report["queues"].items()},
+        "akzeptiert": [item["text"] for item in result["akzeptiert"]],
+        "vorher": ({key: previous.get(key) for key in ("erzeugt_am", "sha256", "freigegeben_am")}
+                   if previous else None),
+    }
+    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    (RELEASED_DIR / "queues.json").write_text(json.dumps(new_report, ensure_ascii=False, indent=1), encoding="utf-8")
+    return target
+
+
+def main(argv=None):
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--gebiet", default="berlin")
+    parser.add_argument("--neu", type=Path, help="new input file (default: output/netzanpassungen_<gebiet>.json)")
+    parser.add_argument("--freigegeben", type=Path, help="released file (default: output/released/…)")
+    parser.add_argument("--export", type=Path, help="entries from an export „Alle Einträge“ instead of the KV database")
+    parser.add_argument("--akzeptieren", action="append", default=[], metavar="QUEUE:ID",
+                        help="accept one error for this release, e.g. sackgassen:k:58550028 (repeatable)")
+    parser.add_argument("--freigeben", action="store_true", help="copy the new file to output/released/ when OK")
+    args = parser.parse_args(argv)
+
+    new_path = args.neu or input_path(args.gebiet)
+    old_path = args.freigegeben or released_path(args.gebiet)
+    if not new_path.exists():
+        raise SystemExit(f"{new_path} missing (run write_app_input.py)")
+
+    with tempfile.TemporaryDirectory() as tmp:
+        entries_file = Path(tmp) / "entries.json"
+        if args.export:
+            export = json.loads(args.export.read_text(encoding="utf-8"))
+        else:
+            export = kv_entries.fetch_entries(args.gebiet)
+        entries_file.write_text(json.dumps(export, ensure_ascii=False), encoding="utf-8")
+        new_report = run_queue_report(new_path, entries_file)
+        old_report = run_queue_report(old_path, entries_file) if old_path.exists() else None
+
+    new_data = json.loads(new_path.read_text(encoding="utf-8"))
+    old_data = json.loads(old_path.read_text(encoding="utf-8")) if old_path.exists() else None
+    result = compare(new_report, old_report, ren_edges(new_data), ren_edges(old_data) if old_data else None,
+                     active_corrections(export["entries"]), args.akzeptieren)
+    new_meta = {"path": str(new_path), "erzeugt_am": new_data.get("erzeugt_am"), "sha256": sha256(new_path)}
+    old_meta = ({"path": str(old_path), "erzeugt_am": old_data.get("erzeugt_am"), "sha256": sha256(old_path)}
+                if old_data else None)
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_PATH.write_text(report_markdown(result, new_meta, old_meta), encoding="utf-8")
+
+    for queue, label in QUEUES.items():
+        q = result["queues"][queue]
+        logging.info(f"{label}: {q['offen']} offen (vorher {q['vorher']}), {len(q['neu'])} neu, {len(q['weg'])} weg")
+    logging.info(f"REN+-Kanten: {len(result['kanten_neu'])} neu, {len(result['kanten_weg'])} weg; Kanten mit Korrektur "
+                 f"und anderen Stützpunkten: {len(result['korrektur_stuetzpunkte'])}")
+    logging.info(f"Bericht: {REPORT_PATH}")
+    if result["fehler"]:
+        for item in result["fehler"]:
+            logging.error(item["text"])
+        logging.error(f"{len(result['fehler'])} Fehler: die Eingabedatei ist NICHT freigegeben. Ursache beheben oder "
+                      f"einzeln annehmen mit --akzeptieren <aufgabe>:<id>.")
+        return 1
+    if args.freigeben:
+        entries_meta = {"quelle": str(args.export) if args.export else "KV", "anzahl": len(export["entries"]),
+                        "gelesen_am": export.get("exported_at")}
+        target = release(new_path, args.gebiet, new_report, result, args.akzeptieren, entries_meta)
+        logging.info(f"Freigegeben: {target} (in der App importieren)")
+    else:
+        logging.info("Keine Fehler; freigeben mit --freigeben")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

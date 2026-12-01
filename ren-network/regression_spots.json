@@ -1,0 +1,581 @@
+{
+ "beschreibung": "Regressionsfälle für Schritt 1 (check_regression_spots.py). korrekturen: die Linie, auf der eine Person die Kante korrigiert hat, muss zur Ausgabe von Schritt 1 passen (gleiche Stützpunkte bis 5 cm, oder nur an den Enden anders). ohne_haken: diese Kanten haben keinen Haken am Ende und keine Spitze. angeschlossen: das Ende liegt auf der anderen Kante. knicke_schritt1_max: höchstens so viele Knicke, die keine Quelle hat.",
+ "korrekturen": [
+  {
+   "gruppe": "zehlendorf_0396",
+   "ort": "Zehlendorf, virtueller Knoten 0396 / Vorschlag P382051-5813293 (52.45708/13.26435): Kante kam mit und ohne Haken-Stützpunkt, die Korrektur passte jeden zweiten Lauf nicht",
+   "ref": "36480002_P382051-5813293.01",
+   "eintrag_id": "berlin:korrektur:36480002_5fP382051-5813293.01",
+   "stand": "2026-12-01T16:53:25.960Z",
+   "original_coordinates": [
+    [
+     13.2569365,
+     52.4550769
+    ],
+    [
+     13.2568953,
+     52.4552985
+    ],
+    [
+     13.2588797,
+     52.4557503
+    ],
+    [
+     13.2616352,
+     52.4564092
+    ],
+    [
+     13.2635816,
+     52.4569048
+    ],
+    [
+     13.2640931,
+     52.4570678
+    ]
+   ]
+  },
+  {
+   "gruppe": "zehlendorf_0396",
+   "ort": "Zehlendorf, virtueller Knoten 0396 / Vorschlag P382051-5813293 (52.45708/13.26435): Kante kam mit und ohne Haken-Stützpunkt, die Korrektur passte jeden zweiten Lauf nicht",
+   "ref": "P382051-5813293_37480010.01",
+   "eintrag_id": "berlin:korrektur:P382051-5813293_5f37480010.01",
+   "stand": "2026-11-22T22:08:45.798Z",
+   "original_coordinates": [
+    [
+     13.2640962,
+     52.457066
+    ],
+    [
+     13.2640993,
+     52.4570642
+    ],
+    [
+     13.2644114,
+     52.4571894
+    ],
+    [
+     13.2655464,
+     52.4576776
+    ],
+    [
+     13.2687601,
+     52.4587255
+    ],
+    [
+     13.2720725,
+     52.4598592
+    ],
+    [
+     13.2736978,
+     52.4603812
+    ],
+    [
+     13.2738593,
+     52.4605348
+    ],
+    [
+     13.2741405,
+     52.4606056
+    ],
+    [
+     13.2748712,
+     52.4604382
+    ]
+   ]
+  },
+  {
+   "gruppe": "stuetzpunkte",
+   "ort": "Kanten mit „hat 3 statt 4 Stützpunkte“ (2026-12-01)",
+   "ref": "43540012_43540019.02",
+   "eintrag_id": "berlin:korrektur:43540012_5f43540019.02",
+   "stand": "2026-12-01T13:36:24.598Z",
+   "original_coordinates": [
+    [
+     13.356653,
+     52.511741
+    ],
+    [
+     13.3608361,
+     52.5099563
+    ],
+    [
+     13.3609387,
+     52.5098554
+    ],
+    [
+     13.3609583,
+     52.5098153
+    ]
+   ]
+  },
+  {
+   "gruppe": "stuetzpunkte",
+   "ort": "Kanten mit „hat 3 statt 4 Stützpunkte“ (2026-12-01)",
+   "ref": "29430006_28430050.01",
+   "eintrag_id": "berlin:korrektur:29430006_5f28430050.01",
+   "stand": "2026-12-01T13:36:27.494Z",
+   "original_coordinates": [
+    [
+     13.1591697,
+     52.4136322
+    ],
+    [
+     13.1589891,
+     52.4136153
+    ],
+    [
+     13.1586648,
+     52.413703
+    ],
+    [
+     13.1578348,
+     52.4139459
+    ],
+    [
+     13.1577678,
+     52.4138908
+    ],
+    [
+     13.1574558,
+     52.4137943
+    ],
+    [
+     13.1571888,
+     52.4137448
+    ],
+    [
+     13.1567879,
+     52.4135796
+    ],
+    [
+     13.1563649,
+     52.4134135
+    ],
+    [
+     13.1560973,
+     52.413283
+    ],
+    [
+     13.1559874,
+     52.4131181
+    ],
+    [
+     13.1557694,
+     52.412605
+    ],
+    [
+     13.1554599,
+     52.4122757
+    ],
+    [
+     13.1552944,
+     52.4120837
+    ],
+    [
+     13.1551284,
+     52.4119455
+    ],
+    [
+     13.1548193,
+     52.4115758
+    ],
+    [
+     13.154521,
+     52.4111576
+    ],
+    [
+     13.1545007,
+     52.4109931
+    ],
+    [
+     13.1540027,
+     52.4105606
+    ],
+    [
+     13.1530543,
+     52.4103376
+    ],
+    [
+     13.1521302,
+     52.41004
+    ],
+    [
+     13.151616,
+     52.4100244
+    ],
+    [
+     13.1515609,
+     52.4099487
+    ],
+    [
+     13.1512583,
+     52.4099412
+    ],
+    [
+     13.1486901,
+     52.4097458
+    ],
+    [
+     13.1482876,
+     52.4097378
+    ],
+    [
+     13.1480091,
+     52.4096684
+    ],
+    [
+     13.1474377,
+     52.4097748
+    ],
+    [
+     13.1465185,
+     52.4099832
+    ],
+    [
+     13.1456681,
+     52.4100687
+    ],
+    [
+     13.1441687,
+     52.4102478
+    ],
+    [
+     13.1439739,
+     52.4103221
+    ],
+    [
+     13.1439178,
+     52.4103438
+    ]
+   ]
+  },
+  {
+   "gruppe": "zeppelinpark",
+   "ort": "Zeppelinpark, Knoten 27570001 / 28560007: Enden von Hand auf die Knoten gelegt (2026-12-01)",
+   "ref": "27560014_28560007.03",
+   "eintrag_id": "berlin:korrektur:27560014_5f28560007.03",
+   "stand": "2026-12-01T17:00:51.462Z",
+   "original_coordinates": [
+    [
+     13.1225387,
+     52.5288674
+    ],
+    [
+     13.1226721,
+     52.5289121
+    ],
+    [
+     13.1228611,
+     52.528927
+    ],
+    [
+     13.1281148,
+     52.5287892
+    ],
+    [
+     13.1284725,
+     52.5287798
+    ]
+   ]
+  },
+  {
+   "gruppe": "zeppelinpark",
+   "ort": "Zeppelinpark, Knoten 27570001 / 28560007: Enden von Hand auf die Knoten gelegt (2026-12-01)",
+   "ref": "28560007_28560008.03",
+   "eintrag_id": "berlin:korrektur:28560007_5f28560008.03",
+   "stand": "2026-12-01T17:00:51.880Z",
+   "original_coordinates": [
+    [
+     13.1284725,
+     52.5287798
+    ],
+    [
+     13.1286513,
+     52.5287751
+    ],
+    [
+     13.1287628,
+     52.528768
+    ],
+    [
+     13.1301569,
+     52.5287311
+    ],
+    [
+     13.1310767,
+     52.5287028
+    ],
+    [
+     13.1330666,
+     52.5286495
+    ]
+   ]
+  },
+  {
+   "gruppe": "zeppelinpark",
+   "ort": "Zeppelinpark, Knoten 27570001 / 28560007: Enden von Hand auf die Knoten gelegt (2026-12-01)",
+   "ref": "27570001_28560007.02",
+   "eintrag_id": "berlin:korrektur:27570001_5f28560007.02",
+   "stand": "2026-12-01T17:02:12.430Z",
+   "original_coordinates": [
+    [
+     13.1267756,
+     52.5356915
+    ],
+    [
+     13.1267068,
+     52.5355242
+    ],
+    [
+     13.1270947,
+     52.5345436
+    ],
+    [
+     13.1274492,
+     52.5336392
+    ],
+    [
+     13.1278226,
+     52.5327013
+    ],
+    [
+     13.1280095,
+     52.5322278
+    ],
+    [
+     13.1280736,
+     52.532029
+    ],
+    [
+     13.1281526,
+     52.5315761
+    ],
+    [
+     13.1282881,
+     52.530837
+    ],
+    [
+     13.1284711,
+     52.5298371
+    ],
+    [
+     13.1285878,
+     52.5289504
+    ],
+    [
+     13.1284725,
+     52.5287798
+    ]
+   ]
+  },
+  {
+   "gruppe": "zeppelinpark",
+   "ort": "Zeppelinpark, Knoten 27570001 / 28560007: Enden von Hand auf die Knoten gelegt (2026-12-01)",
+   "ref": "27570001_28570001.02",
+   "eintrag_id": "berlin:korrektur:27570001_5f28570001.02",
+   "stand": "2026-12-01T17:02:12.619Z",
+   "original_coordinates": [
+    [
+     13.1267756,
+     52.5356915
+    ],
+    [
+     13.1270629,
+     52.5357389
+    ],
+    [
+     13.1272523,
+     52.5357701
+    ],
+    [
+     13.1287377,
+     52.5360006
+    ],
+    [
+     13.130546,
+     52.5362852
+    ]
+   ]
+  },
+  {
+   "gruppe": "zeppelinpark",
+   "ort": "Zeppelinpark, Knoten 27570001 / 28560007: Enden von Hand auf die Knoten gelegt (2026-12-01)",
+   "ref": "27570002_27570001.03",
+   "eintrag_id": "berlin:korrektur:27570002_5f27570001.03",
+   "stand": "2026-12-01T17:02:12.840Z",
+   "original_coordinates": [
+    [
+     13.121977,
+     52.5349517
+    ],
+    [
+     13.1265074,
+     52.5356611
+    ],
+    [
+     13.1267756,
+     52.5356915
+    ]
+   ]
+  },
+  {
+   "gruppe": "sackgassen_angeschlossen",
+   "ort": "Sackgassen, von Hand angeschlossen (Ende auf die Kante daneben gelegt)",
+   "ref": "32540036_32540037.01",
+   "eintrag_id": "berlin:korrektur:32540036_5f32540037.01",
+   "stand": "2026-12-01T13:36:34.431Z",
+   "original_coordinates": [
+    [
+     13.1919427,
+     52.5143941
+    ],
+    [
+     13.1919464,
+     52.514022
+    ]
+   ]
+  },
+  {
+   "gruppe": "sackgassen_angeschlossen",
+   "ort": "Sackgassen, von Hand angeschlossen (Ende auf die Kante daneben gelegt)",
+   "ref": "54440024_54440014.01",
+   "eintrag_id": "berlin:korrektur:54440024_5f54440014.01",
+   "stand": "2026-12-01T13:37:15.300Z",
+   "original_coordinates": [
+    [
+     13.5247061,
+     52.4231602
+    ],
+    [
+     13.5247177,
+     52.4231793
+    ],
+    [
+     13.5248527,
+     52.4235421
+    ],
+    [
+     13.5249582,
+     52.4237403
+    ],
+    [
+     13.5249909,
+     52.4238778
+    ],
+    [
+     13.5250774,
+     52.4243641
+    ],
+    [
+     13.5251603,
+     52.4246505
+    ]
+   ]
+  },
+  {
+   "gruppe": "sackgassen_angeschlossen",
+   "ort": "Sackgassen, von Hand angeschlossen (Ende auf die Kante daneben gelegt)",
+   "ref": "51440032_51440031.01",
+   "eintrag_id": "berlin:korrektur:51440032_5f51440031.01",
+   "stand": "2026-12-01T13:37:17.334Z",
+   "original_coordinates": [
+    [
+     13.4733722,
+     52.4234097
+    ],
+    [
+     13.4735016,
+     52.4233928
+    ],
+    [
+     13.4743189,
+     52.4234118
+    ],
+    [
+     13.4755421,
+     52.4233568
+    ],
+    [
+     13.4755661,
+     52.4236336
+    ],
+    [
+     13.479085,
+     52.4237072
+    ],
+    [
+     13.4791142,
+     52.423772
+    ],
+    [
+     13.4811027,
+     52.4239092
+    ],
+    [
+     13.4812129,
+     52.4239201
+    ]
+   ]
+  },
+  {
+   "gruppe": "sackgassen_angeschlossen",
+   "ort": "Sackgassen, von Hand angeschlossen (Ende auf die Kante daneben gelegt)",
+   "ref": "P384911-5825704_P385169-5825568.01",
+   "eintrag_id": "berlin:korrektur:P384911-5825704_5fP385169-5825568.01",
+   "stand": "2026-11-19T20:56:57.132Z",
+   "original_coordinates": [
+    [
+     13.3018631,
+     52.5691979
+    ],
+    [
+     13.3018919,
+     52.5690711
+    ],
+    [
+     13.3022835,
+     52.5689262
+    ],
+    [
+     13.303446,
+     52.5685101
+    ],
+    [
+     13.3041895,
+     52.568293
+    ],
+    [
+     13.3051368,
+     52.5681243
+    ],
+    [
+     13.3057197,
+     52.5680339
+    ],
+    [
+     13.3057204,
+     52.5680334
+    ]
+   ]
+  }
+ ],
+ "ohne_haken": [
+  {
+   "ort": "Berlin-Buch, Alt-Buch / Wiltbergstraße, Knoten 53670001 (52.6347/13.4966): 9,5 m Haken bei 90° durch Ende auf Knoten",
+   "element_nr": [
+    "53670001_53670002.02",
+    "53670001_53670025.02"
+   ]
+  }
+ ],
+ "angeschlossen": [
+  {
+   "ort": "Hellersdorf, Knoten 58550028: nach „Zusammenlegen“ von 58550016_58550039.01 und 58550028_58550039.01 hing 58550029_58550028.01 1,8 m daneben",
+   "kante": "58550029_58550028.01",
+   "knoten": "58550028",
+   "an": "58550016_58550039.01",
+   "oder_vorhanden": "58550028_58550039.01"
+  }
+ ],
+ "knicke_schritt1_max": 3
+}

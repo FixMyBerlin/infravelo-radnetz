@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Tests for compare_app_input.py (the release gate), without bun and without the KV database."""
+
+import sys
+import unittest
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parent))
+import compare_app_input as gate  # noqa: E402
+
+
+def report(**queues):
+    return {"queues": {queue: queues.get(queue, []) for queue in gate.QUEUES}}
+
+
+def dead_end(node, edge="ren:a_b.01", other="ren:c_d.01"):
+    return {"id": node, "edge": edge, "other": other, "distance_m": 1.8, "lngLat": [13.5, 52.5]}
+
+
+def correction(ref, points):
+    return {ref: {"kind": "edge_correction", "kante": {"ref": ref}, "original_coordinates": [[0, 0]] * points}}
+
+
+class CompareTest(unittest.TestCase):
+    def test_a_new_dead_end_is_an_error(self):
+        result = gate.compare(report(sackgassen=[dead_end("k:1"), dead_end("k:2")]), report(sackgassen=[dead_end("k:1")]),
+                              {}, {}, {})
+        self.assertEqual([item["id"] for item in result["fehler"]], ["k:2"])
+        self.assertEqual([item["id"] for item in result["queues"]["sackgassen"]["neu"]], ["k:2"])
+
+    def test_an_accepted_dead_end_is_no_error(self):
+        result = gate.compare(report(sackgassen=[dead_end("k:2")]), report(), {}, {}, {},
+                              accepted=["sackgassen:k:2"])
+        self.assertEqual((result["fehler"], [item["id"] for item in result["akzeptiert"]]), ([], ["k:2"]))
+
+    def test_gone_items_are_listed_not_errors(self):
+        result = gate.compare(report(), report(sackgassen=[dead_end("k:1")], netz=[{"id": "P1"}]), {}, {}, {})
+        self.assertEqual(result["fehler"], [])
+        self.assertEqual(len(result["queues"]["netz"]["weg"]), 1)
+
+    def test_a_correction_problem_is_always_an_error(self):
+        problem = {"id": "c1", "ref": "a_b.01", "element_nr": "a_b.01", "reason": "hat 3 statt 4 Stützpunkte"}
+        for old in (report(korrekturen=[problem]), None):
+            result = gate.compare(report(korrekturen=[problem]), old, {"a_b.01": 3}, None, {})
+            self.assertEqual([item["id"] for item in result["fehler"]], ["c1"])
+
+    def test_first_release_lists_dead_ends_without_error(self):
+        result = gate.compare(report(sackgassen=[dead_end("k:1")]), None, {}, None, {})
+        self.assertEqual(result["fehler"], [])
+        self.assertEqual(result["queues"]["sackgassen"]["vorher"], None)
+
+    def test_edges_and_point_counts_of_corrected_edges(self):
+        result = gate.compare(report(), report(), {"a_b.01": 4, "n_e.01": 2}, {"a_b.01": 3, "o_ld.01": 2},
+                              {**correction("a_b.01", 3), **correction("weg_x.01", 2)})
+        self.assertEqual((result["kanten_neu"], result["kanten_weg"]), (["n_e.01"], ["o_ld.01"]))
+        self.assertEqual(result["korrektur_stuetzpunkte"],
+                         [{"ref": "a_b.01", "korrektur": 3, "vorher": 3, "jetzt": 4}])
+        # A corrected edge missing in the new file is an error
+        self.assertEqual([item["id"] for item in result["fehler"]], ["weg_x.01"])
+
+    def test_report_names_every_queue(self):
+        result = gate.compare(report(sackgassen=[dead_end("k:2")]), report(), {}, {}, {})
+        text = gate.report_markdown(result, {"path": "neu.json", "sha256": "0" * 64}, None)
+        for label in gate.QUEUES.values():
+            self.assertIn(label, text)
+        self.assertIn("Sackgasse k:2", text)
+
+
+if __name__ == "__main__":
+    unittest.main()
