@@ -60,7 +60,9 @@ Zusammenhang (größte Komponente nach Länge):
 | roads | 7.228 km | 68 km |
 | roadsPathClasses | 5.548 km | 887 km |
 
-Außerhalb liegen fast nur Fußwege (822 km `footway`, dazu Treppen, Feldwege, Zufahrten): Gehweg-Inseln in Parks, auf Friedhöfen und Plätzen, deren Anschluss über Gehwege läuft, die tilda-geo nicht im Routing führt. Diese Kanten werden **ausgeschlossen** (`ausserhalb_hauptnetz.fgb` zum Prüfen). Abbruch, wenn weniger als 95 % der Radinfrastruktur im Hauptnetz liegen.
+Außerhalb liegen fast nur Fußwege (822 km `footway`, dazu Treppen, Feldwege, Zufahrten): Gehweg-Inseln in Parks, auf Friedhöfen und Plätzen, deren Anschluss über Gehwege läuft, die tilda-geo nicht im Routing führt. Diese Kanten werden **ausgeschlossen** (`ausserhalb_hauptnetz.fgb` zum Prüfen, nur geschrieben, wenn es solche Kanten gibt). Abbruch, wenn weniger als 95 % der Radinfrastruktur im Hauptnetz liegen.
+
+**`--alle-komponenten`** schaltet diesen Schritt ab: Alle Kanten bleiben, jede Komponente zählt als Hauptnetz, und die 95-%-Prüfung greift damit nie. Das ist für Eingänge gedacht, die vorher auf einen schmalen Korridor um ein Netz zugeschnitten wurden (etwa 100 m beiderseits jeder Netzkante). Dort zerfällt das Routing an jeder Stelle, an der eine Straße den Korridor verlässt, in viele Teile, die alle zum Netz gehören. Die größte Komponente wäre nur ein Bruchteil davon, und der Rest würde verworfen. Für Berlin (ganze Stadt, ohne die Option) ändert sich nichts.
 
 Danach: Zuschnitt auf den RVN-Puffer (33 m, ganze Kanten) und Übersetzung in RVN-Attribute mit `translate_tilda_attributes` (in `prepare_tilda_routing.py`).
 
