@@ -17,8 +17,9 @@ Danach werden die Teilsegmente je Seite (ri=0 und ri=1) aufsummiert:
   keinen Wert, dann gilt die Kategorie aus dem Routing-Netz, z. B. `mixedTrafficMotor`)
 
 Bezugsgröße ist die Seitenlänge: jede Kante zählt zweimal (ri=0 und ri=1), also 2 × Achslänge.
-Seiten, die die Einbahn-Regel des Matchings streicht, stehen in der Zeile
-„Gegenrichtung entfällt (Einbahnstraße)“. So ergeben die Zeilen zusammen 100 %.
+Jede Kante hat im Matching beide Seiten; die Gegenrichtung von Einbahnstraßen steht in „Keine Radinfrastruktur
+vorhanden“. Was je Seite trotzdem fehlt, steht in „(Seite fehlt im Matching)“; die Zeile sollte 0 km haben. So
+ergeben die Zeilen zusammen 100 %.
 
 Kanten ohne `element_nr` bekommen für das Matching die Ersatz-ID `lfd_<lfd_nr>`.
 
@@ -64,7 +65,7 @@ AUSWAHL = {
     "kartierung": ("Kartierungs-Netz (REN+ ohne die 2025 gelieferten Kanten)", lambda g: g["bearbeitet_2025"] != "ja"),
     "ohne-vorrangnetz": ("REN+ ohne Kanten des Radvorrangnetzes", lambda g: g[RVN_ATTRIBUT] != RVN_VORRANG),
 }
-ENTFAELLT = "Gegenrichtung entfällt (Einbahnstraße)"
+FEHLT = "(Seite fehlt im Matching)"
 OHNE_ZUORDNUNG = "(keine TILDA-Zuordnung)"
 
 
@@ -114,8 +115,8 @@ def verteilung(segments: gpd.GeoDataFrame, key: str, achse_km: float) -> pd.Data
     """km und Anteil je Wert von `key`, getrennt nach ri und gesamt."""
     km = segments.pivot_table(index=key, columns="ri", values="km", aggfunc="sum", fill_value=0.0)
     km = km.reindex(columns=[0, 1], fill_value=0.0)
-    # Was je Seite nicht als Teilsegment vorkommt, hat die Einbahn-Regel gestrichen.
-    km.loc[ENTFAELLT] = [max(achse_km - km[ri].sum(), 0.0) for ri in (0, 1)]
+    # Was je Seite nicht als Teilsegment vorkommt, fehlt im Matching (sollte 0 km sein)
+    km.loc[FEHLT] = [max(achse_km - km[ri].sum(), 0.0) for ri in (0, 1)]
     df = pd.DataFrame({
         "km_ri0": km[0],
         "anteil_ri0_prozent": km[0] / achse_km * 100,
