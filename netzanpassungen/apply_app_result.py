@@ -427,13 +427,54 @@ def attribute_only_problem(data, item):
     return None
 
 
+# Step 1 does not always hand an edge over with the same ends: an end moved onto its node, a point added or cut there.
+# A correction that changes the line stays valid when its original and the edge of the input differ only there: both
+# ends at most END_REBASE_M apart, and the middle of each line (farther than 2 * END_REBASE_M along it from its ends)
+# on the other line within CONFLICT_TOLERANCE_M, checked every END_REBASE_SAMPLE_M and at every point. The corrected
+# line then keeps its middle and takes the ends of the input where it left them at the original (rebase_at_ends).
+# Same rule as differsOnlyAtEnds / rebaseAtEnds in the app.
+END_REBASE_M = 3.0
+END_REBASE_SAMPLE_M = 1.0
+
+
+def _middle_samples(line, reach):
+    """Points of `line` farther than 2 * `reach` along it from both ends: every END_REBASE_SAMPLE_M and its vertices."""
+    start, end = 2 * reach, line.length - 2 * reach
+    if end <= start:
+        return []
+    stations = [start + i * END_REBASE_SAMPLE_M for i in range(int((end - start) / END_REBASE_SAMPLE_M) + 1)]
+    stations += [s for s in (line.project(Point(c)) for c in line.coords) if start <= s <= end]
+    return [line.interpolate(s) for s in stations]
+
+
+def differs_only_at_ends(original, line, tolerance=CONFLICT_TOLERANCE_M, reach=END_REBASE_M):
+    """Whether `original` and `line` (LineStrings in metres) differ only near their ends (see END_REBASE_M)."""
+    a, b = list(original.coords), list(line.coords)
+    if Point(a[0]).distance(Point(b[0])) > reach or Point(a[-1]).distance(Point(b[-1])) > reach:
+        return False
+    return all(point.distance(other) <= tolerance
+               for this, other in ((original, line), (line, original)) for point in _middle_samples(this, reach))
+
+
+def rebase_at_ends(original, coordinates, line, tolerance=CONFLICT_TOLERANCE_M):
+    """The corrected line `coordinates` on `line` of the input: an end the correction left at the original's end
+    takes the end of `line`; an end the correction moved stays. LineStrings in metres."""
+    a, c, b = list(original.coords), list(coordinates.coords), list(line.coords)
+    if Point(c[0]).distance(Point(a[0])) <= tolerance:
+        c[0] = b[0]
+    if Point(c[-1]).distance(Point(a[-1])) <= tolerance:
+        c[-1] = b[-1]
+    deduped = [c[0]] + [point for prev, point in zip(c, c[1:]) if point != prev]
+    return LineString(deduped if len(deduped) >= 2 else [b[0], b[-1]])
+
+
 def apply_corrections(network, entries):
     """Spielt die edge_correction-Einträge auf das Netz ab. Gibt (korrigiertes Netz, Konflikte, Zähler) zurück."""
     network = blank_correction_columns(network)
     parts = Parts(network)
     lines = {}  # (row, part) -> neue Linie
     conflicts = []
-    stats = {"edge_correction": 0, "angewendet": 0, "geometrie": 0, "attribute": 0, "konflikte": 0}
+    stats = {"edge_correction": 0, "angewendet": 0, "geometrie": 0, "attribute": 0, "konflikte": 0, "enden_neu": 0}
     ref_count = {}
     for entry in entries:
         data = entry["data"]
@@ -473,9 +514,12 @@ def apply_corrections(network, entries):
         attribute_only = is_attribute_only(data)
         if item is not None and attribute_only and not reason:
             reason = attribute_only_problem(data, item)
+        rebased = False
         if item is not None and not attribute_only:
             distance = deviation_m(as_exported(item["line"]), original)
-            if distance == float("inf"):
+            if distance > CONFLICT_TOLERANCE_M and differs_only_at_ends(original, as_exported(item["line"])):
+                distance, rebased = None, True
+            elif distance == float("inf"):
                 distance = None
                 reason = "original_coordinates haben eine andere Stützpunktzahl als die Kante im Eingangsnetz"
             elif distance > CONFLICT_TOLERANCE_M:
@@ -494,7 +538,11 @@ def apply_corrections(network, entries):
         index = network.index[row]
         changed_geometry = not same_coordinates(data["original_coordinates"], data["coordinates"])
         if changed_geometry:
-            lines[(row, item["part"])] = to_utm(data["coordinates"])
+            corrected = to_utm(data["coordinates"])
+            if rebased:
+                corrected = rebase_at_ends(original, corrected, item["line"])
+                stats["enden_neu"] += 1
+            lines[(row, item["part"])] = corrected
             network.at[index, "lage_korrigiert"] = "ja"
             stats["geometrie"] += 1
         attribute = data.get("attribute", {})
@@ -1955,7 +2003,8 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
     corrected, conflicts, stats, parts = apply_corrections(network, entries)
     labels = list(corrected.index)  # Indexmarke je Zeile des Eingangsnetzes (Parts.items[...]["row"] ist die Position)
     logging.info(f"Korrekturen: {stats['angewendet']} von {stats['edge_correction']} angewendet "
-                 f"({stats['geometrie']} mit Geometrie, {stats['attribute']} mit Attributen), {stats['konflikte']} Konflikte")
+                 f"({stats['geometrie']} mit Geometrie, {stats['attribute']} mit Attributen), "
+                 f"{stats['konflikte']} Konflikte, {stats['enden_neu']} mit Enden nach dem Eingangsnetz (END_REBASE_M)")
 
     # The 53 of 2025 are app entries; a file only in tests
     registry = vk.read_registry(registry_path) if registry_path else vk.read_registry(entries=entries)

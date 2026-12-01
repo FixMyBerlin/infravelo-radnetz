@@ -41,8 +41,9 @@ two end nodes. For that, every edge end must sit on a node:
     an official or 2025 node is no dead end: it ends on that node (unless the app names its proposal id).
 
   Every edge end ends exactly on the point of its node (official, 2025 or proposal; snap_piece_ends: an overshoot is
-  cut, else the line is extended), except on edges an edge correction of the app changes (corrected_edges: the app
-  holds their geometry; logged). Other references of the app to a proposal do not stop the move.
+  cut, else the line is extended), also on edges the app corrected: the geometry of step 1 never depends on the entries
+  of the app, so it is the same from run to run. A correction of the app stays valid when step 1 hands its edge over
+  with other ends (apply_app_result.differs_only_at_ends).
 
 Step 1 gives no node names or numbers of its own (numbers are given only in the Netzanpassungen app). A
 proposal is named by its position: `P<x>-<y>` with the coordinates in EPSG:25833 rounded to whole metres
@@ -811,22 +812,6 @@ def is_noop_correction(data):
     return data.get("coordinates") is not None and data.get("coordinates") == data.get("original_coordinates")
 
 
-def corrected_edges(entries):
-    """element_nr of the edges that non-deleted edge corrections of the app change (kante.ref without `#n`, and
-    kante.element_nr); corrections back at the original (is_noop_correction) do not count. Only these edges keep their
-    ends where they are (snap_piece_ends): the app holds their geometry."""
-    found = set()
-    for entry in entries or []:
-        data = entry.get("data") or {}
-        if data.get("kind") != "edge_correction" or data.get("geloescht") or is_noop_correction(data):
-            continue
-        kante = data.get("kante") or {}
-        for value in (str(kante.get("ref") or "").split("#")[0], kante.get("element_nr")):
-            if value:
-                found.add(value)
-    return found
-
-
 # Kinds of app entries that depend on no proposal and no element_nr of step 1
 IGNORED_APP_KINDS = ("route_check", "bridge_check", "dead_end_check", "auto_check", "parallel_check")
 
@@ -997,24 +982,18 @@ def proposal_arms(nodes, proposal_keys, pieces, detail=None):
             for key in proposal_keys}
 
 
-def snap_piece_ends(pieces, nodes, element_nrs, lines, corrected=frozenset(), log=None):
+def snap_piece_ends(pieces, nodes, element_nrs, lines, log=None):
     """Moves every piece end onto the point of its node (end_at_straight: an overshoot is cut, else the line is
-    extended, without a hook; with a list as `log`, one record per moved end as in snap_ends_to_named_nodes), except
-    for pieces whose element_nr, or the element_nr of their line before this step, is in `corrected` (edges an edge
-    correction of the app changes, corrected_edges: the app holds their geometry). Other references of the app (a
-    proposal id named by a virtual node, a drawn edge, a section assignment) do not stop the move. Returns (number of ends moved, [(element_nr, node name, distance m)] left off their node)."""
-    moved, left = 0, []
+    extended, without a hook; with a list as `log`, one record per moved end as in snap_ends_to_named_nodes). Entries
+    of the app never stop the move: an edge the app corrected must come out of every run the same, else its correction
+    fits one run and not the next. Returns the number of ends moved."""
+    moved = 0
     for index, piece in enumerate(pieces):
-        original = lines["element_nr"].iloc[piece["parent"]]
-        protected = element_nrs[index] in corrected or (isinstance(original, str) and original in corrected)
         part = piece["geometry"]
         for side, key in ((0, piece["a"]), (1, piece["b"])):
             point = nodes[key]["point"]
             distance = shapely.get_point(part, -side).distance(point)
             if distance == 0:
-                continue
-            if protected:
-                left.append((element_nrs[index], nodes[key]["name"], round(distance, 2)))
                 continue
             part, change = end_at_straight(part, side, point, max_cut_m=END_SNAP_MAX_CUT_M)
             moved += 1
@@ -1023,7 +1002,7 @@ def snap_piece_ends(pieces, nodes, element_nrs, lines, corrected=frozenset(), lo
                 log.append({"regel": "ende_genau_auf_knoten", "element_nr": element_nrs[index],
                             "knoten": nodes[key]["name"], "quellen": quellen, "mitgezogen": False, **change})
         piece["geometry"], piece["length"] = part, part.length
-    return moved, left
+    return moved
 
 
 def proposal_frame(nodes, proposal_keys, pieces, element_nrs, lines, crs, arms=None):
@@ -1053,8 +1032,7 @@ def proposal_frame(nodes, proposal_keys, pieces, element_nrs, lines, crs, arms=N
 
 
 def snap_and_number(network, official, nodes_2025, detail_element_nrs, official_column, combine=None,
-                    parallel_tolerance=PARALLEL_TOL_M, app_refs=frozenset(), detail_lines=None, corrected=frozenset(),
-                    log=None):
+                    parallel_tolerance=PARALLEL_TOL_M, app_refs=frozenset(), detail_lines=None, log=None):
     """The whole sub-step: `network` (one LineString per row, `element_nr` possibly empty) ->
     (network with unique element_nr, von_knoten, bis_knoten, ursprung_element_nr; node proposals; report).
 
@@ -1072,8 +1050,7 @@ def snap_and_number(network, official, nodes_2025, detail_element_nrs, official_
     report["joined"], report["join_refused"], report["join_skipped_app"] = joined, refused, skipped
     report["join_detail_arm"] = crossed
     element_nrs, kept = number_pieces(lines, pieces, nodes, list(detail_element_nrs) + dropped_numbers)
-    report["ends_moved"], report["ends_left_app"] = snap_piece_ends(pieces, nodes, element_nrs, lines, corrected,
-                                                                           log=log)
+    report["ends_moved"] = snap_piece_ends(pieces, nodes, element_nrs, lines, log=log)
 
     rows = []
     for index, piece in enumerate(pieces):
@@ -1153,9 +1130,7 @@ def log_report(report):
     crossed = report.get("join_detail_arm", [])
     logging.info(f"Not joined because a Detailnetz line outside the network is a third arm (proposal kept): "
                  f"{len(crossed)} {sorted(crossed)}")
-    left = report.get("ends_left_app", [])
-    logging.info(f"Edge ends moved exactly onto their node: {report.get('ends_moved', 0)}; left off their node because "
-                 f"the app corrected the edge: {len(left)} {left}")
+    logging.info(f"Edge ends moved exactly onto their node: {report.get('ends_moved', 0)}")
     logging.info(f"Dead ends within {DEAD_END_NODE_TOL_M:g} m of a node end on it: {report.get('dead_ends_on_node', [])}; "
                  f"proposals by art and arms: {report.get('proposals_by_arms', {})}")
     logging.info(f"Edges split at an official node where an edge of another source network runs along them: "

@@ -852,8 +852,9 @@ class ImportTest(unittest.TestCase):
         c0 = coords((0, 40), (100, 40))
         entries.append(stored("x2", correction("10000003_10000004.01", "10000003_10000004.01", c0, c0,
                                                {"verkehrsrichtung": "G"}, [change("attribut", feld="verkehrsrichtung", von_wert="B", nach_wert="G")])))
-        # andere Stützpunktzahl als im Netz (3 statt 2) zählt bei einer Korrektur der Lage als Abweichung
-        d3 = coords((0, 120), (50, 120), (100, 120))
+        # andere Stützpunktzahl als im Netz (3 statt 2), die Linie weicht in der Mitte ab: bei einer Korrektur der Lage
+        # eine Abweichung (nur an den Enden wäre es erlaubt, see EndsFromStepOneTest)
+        d3 = coords((0, 120), (50, 121), (100, 120))
         entries.append(stored("x3", correction("10000007_10000008.01", "10000007_10000008.01", d3,
                                                coords((0, 120), (50, 122), (100, 120)), {"verkehrsrichtung": "R"}, [])))
         self.export.write_text(json.dumps({"gebiet": "test", "exported_at": "x", "entries": entries}), encoding="utf-8")
@@ -1494,6 +1495,62 @@ class AttributeOnlyCorrectionTest(BridgeCheckTest):
                 {"art": "verschoben", "index": 0, "von": moved, "nach": a, "vorgang_id": "v0", "von_nutzer": "test",
                  "am": "2026-12-01T13:01:00Z", "beschreibung": "x"}]
         self.assertFalse(imp.is_attribute_only(self.exclusion([a, lnglat(500.01, 3000), b], rows)["data"]))
+
+
+
+class EndsFromStepOneTest(unittest.TestCase):
+    """Zehlendorf, node 0396 (proposal P382051-5813293): step 1 handed the edge over once with its end on the proposal
+    point plus a 0.3 m hook point, once without them. A correction made on one run did not fit the next (other number
+    of points), so it fell out as a conflict on every second run. A correction stays valid when the lines differ only
+    at their ends, and the corrected line takes the ends of the input."""
+
+    # The edge as step 1 hands it over: with the end on the node and the hook point, or without both
+    WITH_HOOK = ((0, 0), (0.3, -0.2), (40, 10), (80, 10), (120, 30))
+    WITHOUT_HOOK = WITH_HOOK[1:]
+
+    def run_on(self, input_points, original_points, removed_index):
+        network = gpd.GeoDataFrame({"element_nr": ["P1_2.01"]},
+                                   geometry=[MultiLineString([line(*input_points)])], crs=imp.CRS)
+        original = coords(*original_points)
+        current = original[:removed_index] + original[removed_index + 1:]
+        data = correction("P1_2.01", "P1_2.01", original, current, {},
+                          [change("entfernt", index=removed_index, von=original[removed_index],
+                                  beschreibung="Stützpunkt entfernt")])
+        return imp.apply_corrections(network, [stored("c", data)])
+
+    def test_made_with_the_hook_applied_without_it(self):
+        corrected, conflicts, stats, _ = self.run_on(self.WITHOUT_HOOK, self.WITH_HOOK, removed_index=1)
+        self.assertEqual((conflicts, stats["angewendet"], stats["enden_neu"]), ([], 1, 1))
+        result = list(corrected.geometry.iloc[0].geoms[0].coords)
+        # the start is where the input has it now; the middle is the corrected one
+        self.assertAlmostEqual(result[0][0], X0 + 0.3, places=6)
+        self.assertEqual(len(result), 4)
+
+    def test_made_without_the_hook_applied_with_it(self):
+        corrected, conflicts, stats, _ = self.run_on(self.WITH_HOOK, self.WITHOUT_HOOK, removed_index=1)
+        self.assertEqual((conflicts, stats["angewendet"]), ([], 1))
+        result = list(corrected.geometry.iloc[0].geoms[0].coords)
+        self.assertEqual(result[0], (X0, Y0))
+        self.assertNotIn((X0 + 40, Y0 + 10), [(round(x, 3), round(y, 3)) for x, y in result])
+
+    def test_a_change_in_the_middle_is_still_a_conflict(self):
+        moved_middle = ((0, 0), (0.3, -0.2), (40, 14), (80, 10), (120, 30))
+        _, conflicts, stats, _ = self.run_on(moved_middle, self.WITH_HOOK, removed_index=1)
+        self.assertEqual((len(conflicts), stats["angewendet"]), (1, 0))
+
+    def test_an_end_moved_by_hand_stays(self):
+        network = gpd.GeoDataFrame({"element_nr": ["P1_2.01"]},
+                                   geometry=[MultiLineString([line(*self.WITHOUT_HOOK)])], crs=imp.CRS)
+        original = coords(*self.WITH_HOOK)
+        moved = lnglat(-2, 1)
+        current = [moved] + original[1:]
+        data = correction("P1_2.01", "P1_2.01", original, current, {},
+                          [change("verschoben", index=0, von=original[0], nach=moved,
+                                  beschreibung="Knoten verschoben")])
+        corrected, conflicts, _, _ = imp.apply_corrections(network, [stored("c", data)])
+        self.assertEqual(conflicts, [])
+        start = corrected.geometry.iloc[0].geoms[0].coords[0]
+        self.assertAlmostEqual(start[0], X0 - 2, places=1)
 
 
 if __name__ == "__main__":
