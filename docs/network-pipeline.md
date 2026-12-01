@@ -1,6 +1,6 @@
 # Network pipeline: from the raw network to the customer network and the working network
 
-As of 2026-11-22. Two repos take part: this repo `infravelo-radnetz` (Python, all network files) and [`infravelo-apps`](https://github.com/FixMyBerlin/infravelo-apps) with the **Netzanpassungen app** (`netzanpassungen/` there, all handwork, stored in the app's KV database). The app itself is described in its [README](https://github.com/FixMyBerlin/infravelo-apps/blob/main/netzanpassungen/README.md). The state before this pipeline is tagged `old-pipeline-2026-11`.
+As of 2026-12-01. Two repos take part: this repo `infravelo-radnetz` (Python, all network files) and [`infravelo-apps`](https://github.com/FixMyBerlin/infravelo-apps) with the **Netzanpassungen app** (`netzanpassungen/` there, all handwork, stored in the app's KV database). The app itself is described in its [README](https://github.com/FixMyBerlin/infravelo-apps/blob/main/netzanpassungen/README.md). The state before this pipeline is tagged `old-pipeline-2026-11`.
 
 **Language rule for both repos:** code, comments, file names, commit messages and our documents are in English. The app UI and the customer's data fields (`element_nr`, `verkehrsrichtung`, `routen_fernradweg`, `fahrbahn_typ`, …) stay German.
 
@@ -42,7 +42,7 @@ flowchart TD
   end
 ```
 
-Steps 1 to 3 run with one command: `./1_build_ren_netz.sh` (options `--gebiet`, `--export`; see the comment at its top). It never builds the outputs for TILDA and the Mapper (mask, Zuteilung of areas and edges, Befahrungsbedarf, MapRoulette tracks): they run only by hand, on request, with `./build_mapper_outputs.sh` on the result of step 3. Neither script writes to tilda-static-data or uploads to TILDA; that is a third step by hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
+Steps 1 to 3 run with one command: `./1_build_ren_netz.sh` (options `--gebiet`, `--export`; see the comment at its top). It never builds the outputs for TILDA and the Mapper (mask, Zuteilung of areas and edges, Befahrungsbedarf, MapRoulette tracks): they run only by hand, on request, with `./build_mapper_outputs.sh` on the corrected network of step 3. The processing of the TILDA data (`processing/2_process_tilda.sh`) matches on the corrected network and maps datasets B and C back onto `ren_netz.gpkg` (see Outputs). Neither script writes to tilda-static-data or uploads to TILDA; that is a third step by hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
 
 ## Virtual nodes
 
@@ -83,36 +83,68 @@ Every virtual node that is an end of a REN+ edge is a Knotenpunkt and is rated l
 
 ```mermaid
 flowchart TD
-  NET["<b>Step 3: REN+ network and virtual nodes</b>"]
+  S3["<b>Step 3</b> apply the app result<br/><i>one table, two geometries: same rows, element_nr, nodes</i>"]
+  ORIG["<b>ren_netz.gpkg</b> (+ Kartierung)<br/>original position; <i>aenderung</i> says what we changed"]
+  KORR["<b>ren_netz_korrigiert.gpkg</b> (+ Kartierung)<br/>+ position corrections, closer to OSM"]
+  S3 --> ORIG
+  S3 --> KORR
+  subgraph PR["processing/execute_processing.sh --netz ren (2_process_tilda.sh)"]
+    P1["prepare_ren_netz.py<br/><i>without excluded edges, G edges turned</i>"]
+    P2["Steps 1–4: matching, Schutzstreifen, aggregation<br/>B and C on the corrected lines<br/><i>*_ren_korrigiert</i>"]
+    P5["<b>Step 5: back-mapping</b><br/>ren-network/map_back_to_original.py<br/><i>key element_nr; only edges with lage_korrigiert move;<br/>checks: rows, on own edge, coverage, edges without value</i>"]
+    P1 --> P2 --> P5
+  end
+  KORR --> P1
+  ORIG --> P5
+  BC["<b>Datensatz B and C</b> on ren_netz.gpkg<br/>snapping_converted_bikelanes_ren, aggregated_rvn_final_ren<br/>+ RVN-Teilnetz, GeoJSON"]
+  REP["rueckmatching_ren.json<br/>rueckmatching_ren_ohne_wert.csv"]
+  P5 --> BC
+  P5 --> REP
   subgraph KU["For the customer"]
-    K1["<b>ren_netz.gpkg</b><br/>original position; column <i>aenderung</i><br/>says in words what we changed"]
-    K2["<b>Knotenpunkte</b><br/>every node with number, ist_virtuell, origin"]
-    K3["Matching result on the original<br/><i>map_back_to_original.py, Datensatz B and C</i>"]
+    K1["ren_netz.gpkg"]
+    K2["Knotenpunkte<br/><i>knotenpunkte/build_knotenpunkte.py on ren_netz.gpkg</i>"]
+    K3["Datensatz B and C"]
   end
-  subgraph WORK["For matching"]
-    W1["<b>ren_netz_korrigiert.gpkg</b><br/>+ position corrections"]
-  end
-  T1["ren_netz_kartierung_korrigiert.geojson<br/><i>from step 3, for TILDA</i>"]
-  subgraph TI["For TILDA and the Mapper: ./build_mapper_outputs.sh, only by hand"]
+  ORIG --> K1
+  ORIG --> K2
+  BC --> K3
+  BC -. "by hand: 3_publish_ergebnisse_tilda.sh" .-> TB["TILDA: Ergebnisse REN+ 2026"]
+  subgraph TI["For the Mapper: ./build_mapper_outputs.sh, only by hand"]
     T2["mask (create_mask.py)"]
     T3["zuteilung_gebiete.geojson, zuteilung_netz.geojson"]
     T4["befahrungsbedarf: strecken.geojson"]
     T5["centerline_tracks_maproulette.json"]
   end
-  NET --> K1
-  NET --> K2
-  NET --> W1 --> K3
-  NET --> T1
-  NET -. "by hand" .-> T2
-  NET -. "by hand" .-> T3
-  NET -. "by hand" .-> T4
-  NET -. "by hand" .-> T5
+  KORR --> T2
+  KORR --> T3
+  KORR --> T4
+  KORR --> T5
+  KORR --> T1["ren_netz_kartierung_korrigiert.geojson<br/><i>TILDA dataset infravelo-ren-netz-kartierung (symlink in tilda-static-data)</i>"]
 ```
 
 - **`ren_netz.gpkg` (customer):** the raw network split at all virtual nodes, plus Radfernwege (assigned automatically and by hand), drawn edges, direction, carriageway, excluded edges, in **original position**. Every change is described in the text column `aenderung` (German, one sentence per change, joined with „; “) and marked in its own columns (`quelle`, `verkehrsrichtung_korrigiert`, `ausgeschlossen`, `element_nr_eingabe`, `eintrag_ids`, …). There are no separate documentation files.
-- **`ren_netz_korrigiert.gpkg` (working):** the same plus the position corrections; matching and mapping use it. `map_back_to_original.py` maps the matching result back onto `ren_netz.gpkg` by `element_nr`.
-- Both also come as the filtered mapping version (`…_kartierung…`); step 3 writes `ren_netz_kartierung_korrigiert.geojson` too.
-- **For TILDA and the Mapper** (mask, Zuteilung, Befahrungsbedarf, MapRoulette tracks): only `./build_mapper_outputs.sh` builds them, by hand and on request, never `./1_build_ren_netz.sh`. Uploading them to tilda-static-data and TILDA is another step by hand.
+- **`ren_netz_korrigiert.gpkg` (working):** the same rows plus the position corrections (`lage_korrigiert = ja`). Matching and everything for the Mapper use it.
+- Both also come as the filtered mapping version (`…_kartierung…`, `.gpkg` and `.geojson`).
+- **Datensatz B and C** are computed on the corrected network and then mapped back onto `ren_netz.gpkg` (below). What is delivered and published (`snapping_converted_bikelanes_ren.*`, `aggregated_rvn_final_ren.*`, the RVN-Teilnetz and the GeoJSON) is on the original geometry; the versions on the corrected lines stay next to them as `*_ren_korrigiert*`.
+- **For the Mapper** (mask, Zuteilung, Befahrungsbedarf, MapRoulette tracks): only `./build_mapper_outputs.sh` builds them, by hand and on request, from `ren_netz_korrigiert.gpkg` / `ren_netz_kartierung_korrigiert.gpkg`. Uploading them to tilda-static-data and TILDA is another step by hand. The TILDA dataset `infravelo-ren-netz-kartierung` is a symlink in tilda-static-data; it has to point to `ren_netz_kartierung_korrigiert.geojson`.
+- **Knotenpunkte** are built on `ren_netz.gpkg` (customer position).
+
+### Back-mapping of B and C (Rückmatching)
+
+Step 5 of `processing/execute_processing.sh --netz ren` runs `ren-network/map_back_to_original.py`. It needs no geometry guessing, because step 3 writes both networks from one table: `ren_netz.gpkg` and `ren_netz_korrigiert.gpkg` have the same rows with the same `element_nr`, `von_knoten` and `bis_knoten`. So the key is `element_nr`:
+
+| Case | In the matching network | Back-mapping |
+| --- | --- | --- |
+| unchanged edge | same line as `ren_netz.gpkg` | geometry and values stay as they are |
+| position correction (`lage_korrigiert = ja`) | corrected line | each row of B and C is projected onto its corrected line; the stretch there, as a share of the line, is laid on the original line in the same share; direction (`ri`, run of the line) stays; `Länge`, `tilda_link`, `tilda_link_mapillary` are computed anew |
+| edge split at a virtual node, accepted node proposal | the pieces, under their own `element_nr` | like any other edge (the pieces are rows of both networks) |
+| drawn edge, Detailnetz edge taken in by hand | own row | like any other edge |
+| excluded edge (`ausgeschlossen = ja`) | missing | no value in B and C; listed with this reason |
+| G edge (turned for the matching) | turned line | found in either direction; the rows keep their direction of travel |
+
+Which line a row lies on comes from the matching network itself (`processing/output/ren/ren_netz_details_combined.fgb`), so a run with `--quelle original` passes through unchanged and a matching network older than step 3 stops the step.
+
+Checks (the step stops and writes no B or C if one fails): the same rows before and after (B by `sfid`, C by `element_nr` and `ri`, no duplicates); every row lies on its own edge of `ren_netz.gpkg` (no vertex more than 1 cm off); per edge and direction B covers the original edge in the same share as the corrected one and the moved pieces do not overlap, C keeps its share as well; every edge of `ren_netz.gpkg` without a value in C is listed with its reason in `processing/output/rueckmatching_ren_ohne_wert.csv`, and an edge of the matching network without a value is an error. Counts go to `processing/output/rueckmatching_ren.json`. Test with small fixtures: `ren-network/test_map_back_to_original.py`.
 
 ## The steps
 

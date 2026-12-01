@@ -22,7 +22,7 @@ EINGABE -> AUSGABE (relativ zu processing/; mit --clip <region> kommt _<region> 
 
 Aufruf (aus processing/):
     python scripts/export_rvn_teilnetz.py [--clip neukoelln|norden|sueden]
-(execute_processing.sh --netz ren ruft es am Ende von Schritt 4 auf.)
+(execute_processing.sh --netz ren ruft es am Ende von Schritt 5 auf, nach dem Rückmatching auf ren_netz.gpkg.)
 Für die Knotenpunkte gibt es hier keine RVN-Fassung, die übernimmt tilda-static-data.
 """
 

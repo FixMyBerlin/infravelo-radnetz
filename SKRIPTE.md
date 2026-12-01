@@ -93,6 +93,9 @@ flowchart TD
       - importiert `processing/helpers/*` (progressbar, district_assignment, globals, tilda_link_generator)
   - 5. `processing/scripts/convert_to_geojson.py --netz ren`
   - 6. `processing/run_validation.sh --netz ren`
+    - `ren-network/map_back_to_original.py` (Schritt 5, Rückmatching von B und C auf `ren_netz.gpkg`)
+      - importiert `processing/helpers/tilda_link_generator.py`
+    - `processing/scripts/export_rvn_teilnetz.py`
     - `python -m validation` (`processing/validation/`)
 
 ## `build_mapper_outputs.sh` (Repo-Root)

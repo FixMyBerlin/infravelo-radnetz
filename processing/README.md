@@ -48,14 +48,14 @@ processing/2_process_tilda.sh --neu-uebersetzen # Schritt 2 auch, wenn seine Aus
 ../data/download_tilda.sh processing                          # 1. TILDA-Exporte laden (data-raw-tilda/, data/TILDA Routing Berlin.gpkg)
 ../.venv/bin/python scripts/prepare_tilda_routing.py --netz ren  # 2. TILDA-Routing verbinden und übersetzen
 ./process_radnetz.sh --netz ren                               # 3. Netz vorbereiten
-./execute_processing.sh --netz ren                            # 4. Hauptverarbeitung
+./execute_processing.sh --netz ren                            # 4. Hauptverarbeitung, am Ende Rückmatching auf ren_netz.gpkg
 ../.venv/bin/python scripts/convert_to_geojson.py --netz ren  # 5. GeoJSON-Export der Datensätze A, B, C
 ./run_validation.sh --netz ren                                # 6. Validierung
 ```
 
 Von Hand danach: `./3_publish_ergebnisse_tilda.sh --ratings <export>.geojson` bringt Datensatz B und C (Kategorie „Ergebnisse REN+ 2026“) und die Knotenpunkte in `../../tilda-static-data/geojson/region-infravelo` auf den neuesten Stand und baut danach die CSV für TILDA in `../tilda-pseudo-tags`. Es committet nichts; beide Repos danach prüfen und einchecken. Details unter [Ergebnisse 2026 in TILDA](#ergebnisse-2026-in-tilda).
 
-`execute_processing.sh` und `run_validation.sh` akzeptieren `--clip neukoelln|norden|sueden`. `execute_processing.sh` außerdem `--start-step 1-4` und `--clean-cache` (über `2_process_tilda.sh --clean-cache` durchgereicht).
+`execute_processing.sh` und `run_validation.sh` akzeptieren `--clip neukoelln|norden|sueden`. `execute_processing.sh` außerdem `--start-step 1-5` und `--clean-cache` (über `2_process_tilda.sh --clean-cache` durchgereicht).
 
 ### Zielnetz (`--netz`)
 
@@ -185,6 +185,10 @@ Für Netze mit `schema = "tilda"` in der Rust-Konfiguration (`map-matching/confi
 **Ausgabe**: `output/aggregated_rvn_final.gpkg`, ein Layer `aggregated_rvn_final` mit beiden Richtungen (`ri`), wie Datensatz B (bis 2026-11 zwei Layer `hinrichtung`, `gegenrichtung`; `helpers/datensatz_c.py` liest beide Formen)
 
 Die `tilda_*`-Spalten (auch die neuen) fasst die Aggregation je Kante und Richtung als sortierte, mit `;` verbundene Liste der verschiedenen Werte zusammen. `tilda_maxspeed` ist ein einzelner Wert ohne Kreuzungswege (außer die Kante besteht nur daraus): höchste numerische Geschwindigkeit, ganze km/h. Ebenso `zustand_nach_osm` (aus `tilda_smoothness`, daher ohne Präfix; Fahrqualität mit dem größten Längenanteil wie in der Bewertung, bei gleicher Länge die schlechtere nach der Reihenfolge der TILDA-Werte `excellent` < `good` < `intermediate` < `bad` < `very_bad`).
+
+#### Schritt 5: Rückmatching (`../ren-network/map_back_to_original.py`, nur `--netz ren`)
+
+Schritt 1 bis 4 rechnen auf dem Netz des Matchings, standardmäßig `ren_netz_korrigiert.gpkg` (näher an OSM), und schreiben `output/snapping_converted_bikelanes_ren_korrigiert.fgb` (B) und `output/aggregated_rvn_final_ren_korrigiert.gpkg` (C). Schritt 5 legt beide über `element_nr` auf `ren_netz.gpkg`, die Lage, die der Kunde bekommt, und schreibt die gelieferten Namen `output/snapping_converted_bikelanes_ren.fgb` und `output/aggregated_rvn_final_ren.gpkg`; daraus entstehen das RVN-Teilnetz, die GeoJSON-Dateien und die Dateien für TILDA. Verschoben werden nur Zeilen auf Kanten mit Lagekorrektur; alle anderen Zeilen und alle Spalten außer `Länge`, `tilda_link` und `tilda_link_mapillary` bleiben gleich. Schlägt eine Prüfung fehl (Zeilen verloren oder doppelt, Zeile nicht auf ihrer Kante, Abdeckung geändert, Kante des Matching-Netzes ohne Wert), bricht der Schritt ab. Bericht: `output/rueckmatching_ren.json` und `output/rueckmatching_ren_ohne_wert.csv` (jede Kante von `ren_netz.gpkg` ohne Wert in C, mit Grund). Details: [docs/network-pipeline.md](../docs/network-pipeline.md#back-mapping-of-b-and-c-rückmatching).
 
 ### 4. Validierung (`run_validation.sh`)
 

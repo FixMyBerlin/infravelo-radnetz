@@ -21,3 +21,5 @@ radweg-faltung/
 TILDA-routing/
 TILDA-routing-ren/
 ren-verteilung/
+# Report of the back-mapping (ren-network/map_back_to_original.py)
+rueckmatching*.json

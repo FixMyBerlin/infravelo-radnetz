@@ -116,11 +116,11 @@ Gezeichnete Kanten stehen in beiden Netzen, virtuelle Knoten der App teilen ihre
 
 **Kartierung in TILDA.** Der Datensatz `infravelo-ren-netz-kartierung` kommt per Symlink aus `tilda-static-data` (außerhalb dieses Repos). Der Symlink muss auf `ren_netz_kartierung_korrigiert.geojson` zeigen, sonst sehen die Mapper keine Lagekorrekturen. Der Symlink wird hier nicht geändert.
 
-**Zurück aufs Original.** `map_back_to_original.py` legt das Matching-Ergebnis (`processing/output/map-matching-ren/network_enriched_hmm.fgb`) auf die Originallinien aus `ren_netz.gpkg`: Jedes Teilsegment wird auf seine korrigierte Kante projiziert, der Abschnitt dort gilt anteilig für die Originalkante (`von_m`, `bis_m`, `von_anteil`, `bis_anteil`). Geteilte Kanten (virtuelle Knoten) finden ihre Ursprungskante über `ursprung_element_nr` in `ren_netz.gpkg` / `ren_netz_korrigiert.gpkg` (Schritt 1 und 3). Segmente auf in der App gezeichneten Kanten gibt es im Original nicht; sie stehen in `<Ausgabe>_ohne_original.csv`.
+**Zurück aufs Original (Rückmatching).** `map_back_to_original.py` ist Schritt 5 von `processing/execute_processing.sh --netz ren`: Es legt Datensatz B und C vom Netz des Matchings (`*_ren_korrigiert*`) auf `ren_netz.gpkg` und schreibt die gelieferten Dateien `snapping_converted_bikelanes_ren.fgb` und `aggregated_rvn_final_ren.gpkg`. Schlüssel ist `element_nr`: Beide Ergebnisnetze haben dieselben Zeilen, `element_nr` und Knoten, deshalb brauchen geteilte, gezeichnete und von Hand aufgenommene Kanten keine eigene Regel. Nur Zeilen auf Kanten mit `lage_korrigiert = ja` werden verschoben (anteilig entlang der Kante, Richtung bleibt); ausgeschlossene Kanten haben keinen Wert. Prüfungen, Bericht (`processing/output/rueckmatching_ren.json`, `rueckmatching_ren_ohne_wert.csv`) und Tabelle der Fälle: [docs/network-pipeline.md](../docs/network-pipeline.md#back-mapping-of-b-and-c-rückmatching).
 
 ```bash
-python ren-network/map_back_to_original.py
-python ren-network/test_map_back_to_original.py   # Selbsttest
+.venv/bin/python ren-network/map_back_to_original.py              # sonst über processing/execute_processing.sh --netz ren
+.venv/bin/python ren-network/test_map_back_to_original.py         # Test mit kleinen Netzen
 ```
 
 ## Lieferung 2025
