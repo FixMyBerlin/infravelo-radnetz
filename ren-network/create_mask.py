@@ -11,9 +11,12 @@ Entspricht der Maskierung des Radvorrangnetzes von 2025 (tilda-static-data,
 region-berlin/radverkehrsnetz-vorrangnetz-mask), dort in QGIS erstellt:
 Puffer 25 m, Differenz zu Berlin, vereinfachen.
 
+The masks are for the Mapper, so they use the corrected networks of step 3 (position corrections of the app
+Netzanpassungen, closer to OSM); the output names stay.
+
 INPUT:
-- ren-network/output/ren_netz.gpkg
-- ren-network/output/ren_netz_kartierung.gpkg
+- ren-network/output/ren_netz_korrigiert.gpkg
+- ren-network/output/ren_netz_kartierung_korrigiert.gpkg
 - data/Berlin Bezirke.gpkg
 
 OUTPUT (WGS84, je ein MultiPolygon):
@@ -29,10 +32,10 @@ import geopandas as gpd
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = ROOT / "ren-network" / "output"
 DISTRICTS_PATH = ROOT / "data" / "Berlin Bezirke.gpkg"
-# Datei des Netzes (ohne Endung) und Name der Maske
+# Name of the mask file (without _maske.geojson) -> network file of step 3 (without extension), name of the mask
 NETWORKS = {
-    "ren_netz": "Berlin ohne REN+-Gesamtnetz",
-    "ren_netz_kartierung": "Berlin ohne REN+-Kartierungsnetz",
+    "ren_netz": ("ren_netz_korrigiert", "Berlin ohne REN+-Gesamtnetz"),
+    "ren_netz_kartierung": ("ren_netz_kartierung_korrigiert", "Berlin ohne REN+-Kartierungsnetz"),
 }
 
 CRS = "EPSG:25833"
@@ -44,9 +47,9 @@ SIMPLIFY_M = 7
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 
 
-def create_mask(network_name, mask_name, berlin):
+def create_mask(output_name, network_name, mask_name, berlin):
     network = gpd.read_file(OUTPUT_DIR / f"{network_name}.gpkg").to_crs(CRS)
-    output_path = OUTPUT_DIR / f"{network_name}_maske.geojson"
+    output_path = OUTPUT_DIR / f"{output_name}_maske.geojson"
 
     corridor = network.buffer(BUFFER_M).union_all()
     mask = berlin.difference(corridor).simplify(SIMPLIFY_M)
@@ -54,7 +57,7 @@ def create_mask(network_name, mask_name, berlin):
     result = gpd.GeoDataFrame({"name": [mask_name]}, geometry=[mask], crs=CRS).to_crs("EPSG:4326")
     result.to_file(output_path, driver="GeoJSON", COORDINATE_PRECISION=6)
 
-    logging.info(f"Netz: {len(network)} Kanten, Puffer {BUFFER_M} m, Vereinfachung {SIMPLIFY_M} m")
+    logging.info(f"Netz {network_name}: {len(network)} Kanten, Puffer {BUFFER_M} m, Vereinfachung {SIMPLIFY_M} m")
     logging.info(f"Maske: {len(mask.geoms)} Flächen, {mask.area / berlin.area:.0%} der Fläche Berlins, "
                  f"{output_path.stat().st_size / 1e6:.1f} MB")
     logging.info(f"Geschrieben: {output_path}")
@@ -62,8 +65,8 @@ def create_mask(network_name, mask_name, berlin):
 
 def main():
     berlin = gpd.read_file(DISTRICTS_PATH).to_crs(CRS).union_all()
-    for network_name, mask_name in NETWORKS.items():
-        create_mask(network_name, mask_name, berlin)
+    for output_name, (network_name, mask_name) in NETWORKS.items():
+        create_mask(output_name, network_name, mask_name, berlin)
 
 
 if __name__ == "__main__":

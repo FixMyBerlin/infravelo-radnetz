@@ -6,8 +6,8 @@
 #   processing        Region infravelo -> processing/data-raw-tilda/{bikelanes,roads,roadsPathClasses}.fgb,
 #                     dazu der Export routing -> data/TILDA Routing Berlin.gpkg (für prepare_tilda_routing.py)
 #   befahrungsbedarf  Region deutschland mit Berlin-Bounding-Box -> befahrungsbedarf/data/,
-#                     dazu die Datenstände des Mapillary-Abgleichs (vizsim) und eine Kopie von
-#                     ren-network/output/ren_netz.gpkg, falls vorhanden
+#                     dazu die Datenstände des Mapillary-Abgleichs (vizsim). Das Netz liest befahrungsbedarf/build.py
+#                     direkt aus ren-network/output/ren_netz_korrigiert.gpkg
 #
 # Alle Dateien werden erst in einen temporären Ordner geladen und erst nach dem letzten erfolgreichen
 # Download an ihren Platz verschoben. Bricht ein Download ab, bleiben die vorhandenen Dateien unverändert.
@@ -117,7 +117,6 @@ download_processing() {
 download_befahrungsbedarf() {
     local data_dir="$REPO_DIR/befahrungsbedarf/data"
     local bbox="minlon=13.08&minlat=52.33&maxlon=13.77&maxlat=52.68"
-    local network="$REPO_DIR/ren-network/output/ren_netz.gpkg"
     echo "=== befahrungsbedarf (Region deutschland, Berlin-Bounding-Box)"
     if loaded_today "$data_dir"; then
         echo "⏭️  Heute schon geladen, übersprungen (--neu lädt trotzdem): $(cat "$data_dir/tilda_export.json")"
@@ -139,13 +138,6 @@ download_befahrungsbedarf() {
         mv -f "$TMP_DIR/$file" "$data_dir/$file"
     done
     rm -rf "$TMP_DIR"; TMP_DIR=""
-
-    if [[ -f "$network" ]]; then
-        cp "$network" "$data_dir/"
-        echo "📋 Netz aus ren-network/output/ kopiert"
-    elif [[ ! -f "$data_dir/ren_netz.gpkg" ]]; then
-        echo "⚠️  $data_dir/ren_netz.gpkg fehlt (siehe ren-network/README.md)" >&2
-    fi
     echo "✅ $data_dir"
 }
 

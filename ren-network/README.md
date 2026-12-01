@@ -70,7 +70,7 @@ In `ren-network/output/` schreibt Schritt 1:
 - `bearbeitet_2025_abweichungen.csv`: Prüfliste zum Abgleich mit der Lieferung 2025
 - `element_nr_nicht_im_detailnetz.csv`: Kanten, deren `element_nr` im Detailnetz fehlt
 
-Schritt 3 schreibt dorthin die Ergebnisnetze (siehe unten): `ren_netz.gpkg` / `.geojson`, `ren_netz_kartierung.gpkg` / `.geojson`, `ren_netz_korrigiert.gpkg` / `.geojson`, `ren_netz_kartierung_korrigiert.gpkg` / `.geojson`, `korrekturen_konflikte.csv`, `radfernweg_zuordnungen.csv`. `befahrungsbedarf/`, `maproulette-centerline-tracks/` und `mapping-zuteilung/` lesen `ren_netz.gpkg` und filtern die Kartierung selbst.
+Schritt 3 schreibt dorthin die Ergebnisnetze (siehe unten): `ren_netz.gpkg` / `.geojson`, `ren_netz_kartierung.gpkg` / `.geojson`, `ren_netz_korrigiert.gpkg` / `.geojson`, `ren_netz_kartierung_korrigiert.gpkg` / `.geojson`, `korrekturen_konflikte.csv`, `radfernweg_zuordnungen.csv`. `create_mask.py`, `befahrungsbedarf/`, `maproulette-centerline-tracks/` und `mapping-zuteilung/` (alle über `./build_mapper_outputs.sh`) lesen das korrigierte Netz `ren_netz_korrigiert.gpkg` bzw. `ren_netz_kartierung_korrigiert.gpkg` und filtern die Kartierung selbst; `knotenpunkte/` liest `ren_netz.gpkg`.
 
 ## Ergebnisnetze (Schritt 3)
 

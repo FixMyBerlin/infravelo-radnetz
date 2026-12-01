@@ -39,7 +39,7 @@ Das Startdatum der Mapillary-Fotos wandert mit jedem Abgleich weiter (siehe [Fot
 
 | Datei | Inhalt | Herkunft |
 |---|---|---|
-| `ren_netz.gpkg` | REN+-Netz; verwendet wird nur das Kartierungs-Netz (`bearbeitet_2025` nicht `ja`) | Ausgabe von [`ren-network/merge_networks.py`](../ren-network/README.md) |
+| `../ren-network/output/ren_netz_korrigiert.gpkg` | REN+-Netz mit den Lagekorrekturen, auf dem die Mapper arbeiten; verwendet wird nur das Kartierungs-Netz (`bearbeitet_2025` nicht `ja`). Wird direkt aus `ren-network/output/` gelesen, nicht aus `data/` | Schritt 3, [`netzanpassungen/apply_app_result.py`](../ren-network/README.md#ergebnisnetze-schritt-3) |
 | `bikelanes.fgb`, `roads.fgb`, `roadsPathClasses.fgb` | TILDA-Wege für die Berlin-Bounding-Box | TILDA-Export, `data/download_tilda.sh befahrungsbedarf` |
 | `tilda_export.json`, `ml_metadata.json`, `osm_metadata.json` | Datenstände | `data/download_tilda.sh befahrungsbedarf` |
 

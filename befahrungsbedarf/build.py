@@ -6,9 +6,10 @@ build.py
 Ermittelt die OSM-Wege (TILDA) entlang des REN+-Netzes, für die neue Fotos
 aufgenommen werden müssen (Befahrungsbedarf).
 
-Eingabe (befahrungsbedarf/data/, siehe data/download_tilda.sh befahrungsbedarf):
-- ren_netz.gpkg  (Ausgabe von ren-network/merge_networks.py)
-- bikelanes.fgb, roads.fgb, roadsPathClasses.fgb  (TILDA-Export)
+Eingabe:
+- ren-network/output/ren_netz_korrigiert.gpkg  (step 3, netzanpassungen/apply_app_result.py; the corrected network
+  the Mapper works on)
+- befahrungsbedarf/data/ (siehe data/download_tilda.sh befahrungsbedarf): bikelanes.fgb, roads.fgb, roadsPathClasses.fgb  (TILDA-Export)
 
 Ausgabe (befahrungsbedarf/output/):
 - strecken.geojson           Ergebnis: Wege mit Befahrungsbedarf, zu Strecken verbunden (merge_lines.py)
@@ -42,6 +43,7 @@ logging.basicConfig(stream=sys.stdout, level=logging.INFO,
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / 'data'
+NETWORK_PATH = BASE_DIR.parent / 'ren-network' / 'output' / 'ren_netz_korrigiert.gpkg'
 OUTPUT_DIR = BASE_DIR / 'output'
 
 CRS = 'EPSG:25833'
@@ -140,7 +142,7 @@ WAY_COLUMNS = ['id', 'osm_id', 'quelle', 'road', 'category', 'name', 'lifecycle'
 
 def load_network() -> gpd.GeoDataFrame:
     """Lädt das Netz und legt die Pufferbreite je Kante fest."""
-    network = gpd.read_file(DATA_DIR / 'ren_netz.gpkg').to_crs(CRS)
+    network = gpd.read_file(NETWORK_PATH).to_crs(CRS)
     # Kartierungs-Netz: Kanten, die 2025 schon bearbeitet wurden, entfallen
     network = network[network['bearbeitet_2025'] != 'ja'].reset_index(drop=True)
     network['puffer_m'] = network['strassenklasse'].map(BUFFER_M_BY_CLASS).fillna(BUFFER_M_DEFAULT)

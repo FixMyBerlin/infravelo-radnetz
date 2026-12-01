@@ -35,7 +35,7 @@ flowchart TD
     end
 
     A -->|"Voraussetzung: ren_netz*.gpkg"| B
-    A -->|"Voraussetzung: ren_netz.gpkg"| C
+    A -->|"Voraussetzung: ren_netz_korrigiert.gpkg"| C
     A -->|"Voraussetzung: virtuelle_knoten.gpkg"| D1
     B -->|"Voraussetzung: GeoJSON B und C"| D1
 ```

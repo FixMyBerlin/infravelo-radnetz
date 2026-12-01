@@ -26,7 +26,8 @@ erhalten. Die Dateien für Netlify in public/ zeigen immer den letzten Lauf.
 
 INPUT:
 - data/bikelanes.fgb (TILDA-Export "bikelanes")
-- data/ren_netz.gpkg (Layer: ren_netz)
+- ../ren-network/output/ren_netz_korrigiert.gpkg (Layer: ren_netz; step 3, netzanpassungen/apply_app_result.py;
+  the corrected network the Mapper works on)
 
 OUTPUT:
 - output/<Datum>/centerline_tracks.geojson
@@ -55,7 +56,7 @@ sys.path.append(str(BASE_DIR.parent / 'bearbeitungsstand'))
 from load_status import STATUS_DONE, add_status  # noqa: E402
 
 BIKELANES_PATH = BASE_DIR / 'data' / 'bikelanes.fgb'
-NETWORK_PATH = BASE_DIR / 'data' / 'ren_netz.gpkg'
+NETWORK_PATH = BASE_DIR.parent / 'ren-network' / 'output' / 'ren_netz_korrigiert.gpkg'
 OUTPUT_DIR = BASE_DIR / 'output'
 PUBLIC_DIR = BASE_DIR / 'public'
 

@@ -12,9 +12,10 @@ set -euo pipefail
 # Usage (repo root):
 #   ./build_mapper_outputs.sh
 #
-# Needs the output of step 3 (ren-network/output/ren_netz.gpkg, ren_netz_kartierung.gpkg) and the inputs
-# of the single scripts: befahrungsbedarf/data/ (data/download_tilda.sh befahrungsbedarf) and
-# maproulette-centerline-tracks/data/ (symlinks, see the READMEs).
+# All four read the corrected network of step 3 (ren-network/output/ren_netz_korrigiert.gpkg,
+# ren_netz_kartierung_korrigiert.gpkg): the Mapper maps on the position corrections, closer to OSM. The customer
+# network ren_netz.gpkg is not used here. Also needs the inputs of the single scripts: befahrungsbedarf/data/
+# (data/download_tilda.sh befahrungsbedarf) and maproulette-centerline-tracks/data/bikelanes.fgb (symlink).
 # Writes only into this repo. Nothing goes to tilda-static-data or TILDA; that stays a separate step
 # (bearbeitungsstand/4_publish_bearbeitungsstand.sh, processing/3_publish_ergebnisse_tilda.sh).
 
@@ -24,7 +25,7 @@ PYTHON="${PYTHON:-$REPO_DIR/.venv/bin/python}"
 case "${1:-}" in
     "") ;;
     -h|--help)
-        sed -n '4,19p' "$0"
+        sed -n '4,20p' "$0"
         exit 0
         ;;
     *)
@@ -40,13 +41,13 @@ fi
 
 cd "$REPO_DIR"
 
-for input in ren-network/output/ren_netz.gpkg ren-network/output/ren_netz_kartierung.gpkg; do
+for input in ren-network/output/ren_netz_korrigiert.gpkg ren-network/output/ren_netz_kartierung_korrigiert.gpkg; do
     if [[ ! -f "$input" ]]; then
         echo "Missing $input: run ./1_build_ren_netz.sh first." >&2
         exit 1
     fi
 done
-echo "Network of step 3 from $(date -r ren-network/output/ren_netz.gpkg '+%Y-%m-%d %H:%M')."
+echo "Corrected network of step 3 from $(date -r ren-network/output/ren_netz_korrigiert.gpkg '+%Y-%m-%d %H:%M')."
 
 run() {
     echo ""

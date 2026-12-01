@@ -47,7 +47,7 @@ Angelegt aus den Datensätzen „Zuteilung Netz“ und „Zuteilung Gebiete“ a
 | Datei | Inhalt |
 |---|---|
 | `assignment.csv`, `assignment_plr.csv` | Zuteilung, siehe oben |
-| `../ren-network/output/ren_netz.gpkg` | Vereinheitlichtes REN+-Netz (Layer `ren_netz`) aus `ren-network/merge_networks.py`; verteilt wird nur das Kartierungs-Netz (`bearbeitet_2025` nicht `ja`) |
+| `../ren-network/output/ren_netz_korrigiert.gpkg` | REN+-Netz mit den Lagekorrekturen (Layer `ren_netz`, Schritt 3 `netzanpassungen/apply_app_result.py`), auf dem die Mapper arbeiten; verteilt wird nur das Kartierungs-Netz (`bearbeitet_2025` nicht `ja`) |
 | `data/lor_plr_2021.geojson` | [LOR-Planungsräume 2021](https://gdi.berlin.de/services/wfs/lor_2021), Layer `a_lor_plr_2021`; im Update für Bezirk, Planungsraum neuer Kanten und Gebiete |
 | `accounts.txt` | Ein Account pro Zeile; nur für die Ersterfassung |
 

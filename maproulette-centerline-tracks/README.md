@@ -15,7 +15,7 @@ Der Ordner ist unabhängig von der restlichen Pipeline. `data/` ist nicht versio
 | Datei | Inhalt |
 |---|---|
 | `data/bikelanes.fgb` | TILDA-Export `bikelanes` für Berlin |
-| `data/ren_netz.gpkg` | Vereinheitlichtes REN+-Netz (Layer `ren_netz`); verwendet wird nur das Kartierungs-Netz (`bearbeitet_2025` nicht `ja`) |
+| `../ren-network/output/ren_netz_korrigiert.gpkg` | REN+-Netz mit den Lagekorrekturen (Layer `ren_netz`, Schritt 3 `netzanpassungen/apply_app_result.py`); verwendet wird nur das Kartierungs-Netz (`bearbeitet_2025` nicht `ja`) |
 
 ## Ablauf
 
