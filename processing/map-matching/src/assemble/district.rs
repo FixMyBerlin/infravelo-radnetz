@@ -12,7 +12,11 @@ pub struct Districts {
 }
 
 impl Districts {
+    /// Ohne Bezirksdatei (`districts = ""` aufgelöst ergibt den Wurzelordner) bleibt `bezirk` leer.
     pub fn load(path: &Path) -> Result<Districts> {
+        if path.is_dir() {
+            return Ok(Districts::empty());
+        }
         let items = io::read_polygons(path, &["gem"])?
             .into_iter()
             .filter_map(|f| {
