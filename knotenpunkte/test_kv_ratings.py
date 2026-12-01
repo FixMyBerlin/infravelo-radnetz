@@ -16,6 +16,8 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent))
 
+import pandas as pd  # noqa: E402
+
 import kv_ratings  # noqa: E402
 import merge_bewertungen as mb  # noqa: E402
 
@@ -108,6 +110,22 @@ class FetchTest(unittest.TestCase):
                        entry("4", dataset="test-gebiet", updated_at="2026-12-01T08:00:00.000Z")])
         self.assertEqual(kv_ratings.changes_since(state, get_json=fake), ["berlin:3"])
         self.assertIn("updated_since=2026-11-30T10", fake.calls[0][0])
+
+
+class MergeStatusTest(unittest.TestCase):
+    def test_bewertungsstand(self):
+        columns = [mb.NODE_ID, "bearbeitet_2025", "KP_HVS", "LSA_KP", "LSA_Konflikt", "ist_virtuell", *mb.RATED_COLUMNS]
+        rows = [["1", "ja", 0, 0, None, 0, *[None] * 5, 0, None, None],      # rated in 2025
+                ["0001", "ja", 0, 0, None, 1, *[None] * 7],                   # delivered 2025, never rated
+                ["2", "nein", 0, 0, None, 0, *[None] * 7],                    # rated in the app
+                ["3", "nein", 0, 0, None, 0, *[None] * 7]]                    # open
+        nodes = pd.DataFrame(rows, columns=columns)
+        nodes["KP_Nichtbetrachten"] = nodes["KP_Nichtbetrachten"].astype("Int64")
+        ratings = pd.DataFrame([{"node_id": "2", "status": "complete", "KP_Nichtbetrachten": 1, "KP_HVS": 1,
+                                 "LSA_KP": 0, "ist_virtuell": 0}]).set_index("node_id")
+        merged = mb.merge(nodes, ratings)
+        self.assertEqual(list(merged[mb.STATUS_COLUMN]), ["2025", "offen", "App", "offen"])
+        self.assertEqual(merged.loc[2, "KP_Nichtbetrachten"], 1)
 
 
 class CheckTest(unittest.TestCase):

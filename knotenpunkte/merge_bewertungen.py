@@ -14,7 +14,9 @@ INPUT:
 - KV database of the Knotenpunkt app
 
 OUTPUT:
-- knotenpunkte/output/knotenpunkte_abgabe.gpkg (layer: knotenpunkte) / .geojson (WGS84)
+- knotenpunkte/output/knotenpunkte_abgabe.gpkg (layer: knotenpunkte) / .geojson (WGS84), the columns of
+  knotenpunkte_gesamt.gpkg plus `bewertungsstand`: 2025 (rated in the delivery 2025), App (rated in the
+  Knotenpunkt app) or offen (not rated yet, also a node of 2025 without rating; its rating fields stay empty)
 - knotenpunkte/output/knotenpunkte_abgabe_kv.json: state of the KV read (dataset, entries, last change), for --pruefen
 
 --pruefen only checks whether knotenpunkte_abgabe.gpkg is current and writes nothing. Exit code 0: current;
@@ -42,6 +44,9 @@ import virtuelle_knotenpunkte as vk  # path set by build_knotenpunkte
 from kv_ratings import DATASET, changes_since, fetch_ratings
 
 OUTPUT_DELIVERY_PATH = OUTPUT_DIR / "knotenpunkte_abgabe.gpkg"
+STATUS_COLUMN = "bewertungsstand"
+DELIVERY_COLUMNS = [*FINAL_COLUMNS[:FINAL_COLUMNS.index("bearbeitet_2025") + 1], STATUS_COLUMN,
+                    *FINAL_COLUMNS[FINAL_COLUMNS.index("bearbeitet_2025") + 1:]]
 STATE_PATH = OUTPUT_DIR / "knotenpunkte_abgabe_kv.json"
 CURRENT, KV_CHANGED, MERGE_NEEDED = 0, 10, 11
 
@@ -118,6 +123,10 @@ def merge(nodes, ratings):
                             f"{sorted(nodes.loc[differs[differs].index, NODE_ID])[:10]}")
 
     open_nodes = (nodes["bearbeitet_2025"] == "nein") & ~rows
+    nodes[STATUS_COLUMN] = "offen"
+    # A node of the delivery 2025 without KP_Nichtbetrachten was never rated (e.g. virtual nodes of 2025)
+    nodes.loc[(nodes["bearbeitet_2025"] == "ja") & nodes["KP_Nichtbetrachten"].notna(), STATUS_COLUMN] = "2025"
+    nodes.loc[rows, STATUS_COLUMN] = "App"
     logging.info(f"Taken over: {rows.sum()} nodes, still open: {open_nodes.sum()}")
     return nodes
 
@@ -143,7 +152,7 @@ def main():
     nodes = nodes.astype({c: "Int64" for c in BINARY_COLUMNS})
     nodes["KP_Nichtbetrachten"] = pd.to_numeric(nodes["KP_Nichtbetrachten"]).astype("Int64")
 
-    nodes = nodes[FINAL_COLUMNS]
+    nodes = nodes[DELIVERY_COLUMNS]
     nodes.to_file(OUTPUT_DELIVERY_PATH, layer=OUTPUT_LAYER, driver="GPKG")
     logging.info(f"Written: {OUTPUT_DELIVERY_PATH}")
     geojson_path = OUTPUT_DELIVERY_PATH.with_suffix(".geojson")

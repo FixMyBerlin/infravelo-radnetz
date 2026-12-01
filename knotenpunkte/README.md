@@ -81,6 +81,7 @@ In `knotenpunkte/output/`:
 | `KP_Nichtbetrachten`, `Mapillary-ID`, `Kommentar` | Bewertung | 2025 / App |
 | `ist_virtuell` | 1 für virtuelle Knoten, sonst 0; nur aus `virtuelle_knoten.gpkg` (die Knoten der App einschließlich der 53 von 2025, Schritt 3) | `virtuelle_knoten.gpkg` |
 | `bearbeitet_2025`, `knotenpunkt_id_2025` | In der Lieferung 2025 enthalten, ID dort | Abgleich |
+| `bewertungsstand` | Nur in `knotenpunkte_abgabe`: `2025` (2025 bewertet), `App` (in der Knotenpunkt-App bewertet) oder `offen` (noch nicht bewertet, die Bewertungsfelder sind leer; auch die 43 virtuellen Knoten von 2025, die 2025 nicht bewertet wurden) | `merge_bewertungen.py` |
 | `netz_quellen`, `anzahl_kanten` | Netzquellen und Zahl der anliegenden REN+-Kanten | REN+ |
 
 ## Virtuelle und fehlende Knoten
