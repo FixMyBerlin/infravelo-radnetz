@@ -14,11 +14,13 @@ python netzanpassungen/apply_app_result.py --gebiet neukoelln
 python netzanpassungen/apply_app_result.py --export <export-alle-eintraege>.json   # Rückfall: Export der App
 python netzanpassungen/apply_app_result.py --ohne-export                  # Schritt 3 ohne Handarbeit
 python netzanpassungen/kv_entries.py berlin --out eintraege.json         # nur lesen, wie der App-Export speichern
+python netzanpassungen/check_parallel_edges.py         # warns about edges lying on each other: ren-network/output/parallele_kanten.csv
 python netzanpassungen/test_match_cycle_routes.py         # Selbsttests
 python netzanpassungen/test_apply_app_result.py
 python netzanpassungen/test_kv_entries.py
 python netzanpassungen/test_bauwerke.py
 python netzanpassungen/test_write_app_input.py
+python netzanpassungen/test_check_parallel_edges.py
 ```
 
 | Skript (bisher) | Aufgabe |
@@ -27,6 +29,7 @@ python netzanpassungen/test_write_app_input.py
 | `write_app_input.py` (`export_app_daten.py`) | schreibt `netzanpassungen_<gebiet>.json` für die App |
 | `bauwerke.py` (neu) | findet die Knoten an Brücken und Tunneln für die Prüfung „Brücken und Tunnel“ (von `write_app_input.py` benutzt) |
 | `apply_app_result.py` (`import_app_export.py`) | Schritt 3: Einträge der App auf `ren_netz_auto.gpkg` anwenden, Ergebnisnetze, Kartierung und `virtuelle_knoten.gpkg` schreiben |
+| `check_parallel_edges.py` (neu) | warns about pairs of edges in `ren_netz.gpkg` that lie on each other, with a likely cause per pair (`parallele_kanten.csv`); last step of `1_build_ren_netz.sh`, never stops it |
 | `kv_entries.py` (neu) | liest alle Einträge eines Gebiets aus der KV-Datenbank der App (nur lesend, Zugang aus `.env`: `VITE_KV_BASE_URL`, `VITE_KV_PROJECT`, `VITE_KV_API_KEY`, siehe `.env.example`) |
 
 ## Schritt 2: Radfernwege zuordnen

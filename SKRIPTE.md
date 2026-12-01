@@ -10,6 +10,7 @@ flowchart TD
         A2 --> A3[netzanpassungen/write_app_input.py]
         A3 --> A4[netzanpassungen/apply_app_result.py]
         A4 --> A5[data/virtuelle_knotenpunkte.py pruefen]
+        A5 --> A6[netzanpassungen/check_parallel_edges.py]
     end
 
     subgraph B["2_process_tilda.sh (processing/): TILDA-Daten auf das REN+-Netz prozessieren"]
@@ -73,6 +74,7 @@ flowchart TD
     - importiert `netzanpassungen/write_app_input.py`
     - importiert `netzanpassungen/match_cycle_routes.py`
   - `data/virtuelle_knotenpunkte.py pruefen`
+  - `netzanpassungen/check_parallel_edges.py`
 
 ## `processing/2_process_tilda.sh`
 

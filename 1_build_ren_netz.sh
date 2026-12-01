@@ -8,6 +8,9 @@ set -euo pipefail
 #   4. netzanpassungen/apply_app_result.py   step 3: app entries from the KV database (read-only),
 #                                            ren_netz.gpkg, ren_netz_korrigiert.gpkg (with Kartierung),
 #                                            netzanpassungen/output/virtuelle_knoten.gpkg
+#   5. data/virtuelle_knotenpunkte.py pruefen  check the virtual nodes
+#   6. netzanpassungen/check_parallel_edges.py warns about edges lying on each other
+#                                            (ren-network/output/parallele_kanten.csv), never stops the run
 # The outputs for TILDA and the Mapper (mask, Zuteilung, Befahrungsbedarf, MapRoulette tracks) are not part
 # of it: they run only by hand with ./build_mapper_outputs.sh, after this script.
 # Stops at the first error. In a terminal the bottom line shows the running step with a spinner, its time and
@@ -42,7 +45,7 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         -h|--help)
-            sed -n '4,23p' "$0"
+            sed -n '4,26p' "$0"
             exit 0
             ;;
         *)
@@ -63,7 +66,7 @@ cd "$REPO_DIR"
 # from the last run. It goes to /dev/tty only, so a log of this script (> file, | tee) stays free of it.
 source "$REPO_DIR/tools/status_line.sh"
 STEP_NO=0
-status_init 1_build_ren_netz 5
+status_init 1_build_ren_netz 6
 
 run() {
     local label=$1 rc=0
@@ -91,6 +94,7 @@ else
     run "Step 3: apply the app result (KV database, area $GEBIET)" "$PYTHON" netzanpassungen/apply_app_result.py --gebiet "$GEBIET"
 fi
 run "Check the virtual nodes" "$PYTHON" data/virtuelle_knotenpunkte.py pruefen
+run "Check for parallel edges (warning only)" "$PYTHON" netzanpassungen/check_parallel_edges.py
 
 echo ""
 echo "Done in $(status_fmt "$(status_elapsed)"). Outputs for TILDA and the Mapper only by hand: ./build_mapper_outputs.sh"
