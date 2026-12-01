@@ -11,11 +11,24 @@ Diese Dateien werden nicht von Skripten generiert und müssen manuell aktualisie
 - `Berlin_Gebiet_Norden.gpkg` – Gebietsgrenze für die Verarbeitung der nördlichen Bezirke von Berlin.
 - `Berlin_Gebiet_Süden.gpkg` – Gebietsgrenze für die Verarbeitung der südlichen Bezirke von Berlin.
 - `Bezirk Neukölln Grenze.fgb` – Bezirksgrenze von Neukölln für gezielte Testverarbeitung.
+- `Berlin Bezirke Zusatzflächen.gpkg` – erzeugt, siehe [Zusatzflächen der Bezirke](#zusatzflächen-der-bezirke).
 - `Verbindungspunkte im RVN.gpkg` – Verbindungspunkte aus dem Radvorrangnetz/Detailnetz zur Netzwerkanalyse.
 - Die 53 virtuellen Knotenpunkte der Lieferung 2025 (Nummern `0001`–`0053`) liegen nicht mehr hier: Die App Netzanpassungen hat sie einmalig als Einträge übernommen, die Pipeline liest sie aus ihrer KV-Datenbank (`read_registry()` in `virtuelle_knotenpunkte.py`). Die Lieferung ist Archiv in [`netzanpassungen/one_time_import/2025/Virtuelle-Knotenpunkte.gpkg`](../netzanpassungen/one_time_import/2025/Virtuelle-Knotenpunkte.gpkg). Neue virtuelle Knoten entstehen nur in der App; Schritt 3 schreibt alle zusammen nach `netzanpassungen/output/virtuelle_knoten.gpkg`. Regeln: [VIRTUELLE-KNOTENPUNKTE.md](./VIRTUELLE-KNOTENPUNKTE.md). Die Zuordnung der alten `V…`-Kennungen (Spalte `id_rvn_2025`) steht in `virtuelle_knotenpunkte_alt_neu.csv`.
 - `Berlin Straßennetz Bauwerke.geojson` – Bauwerke (Brücken, Tunnel) des Detailnetzes, Layer `b_bauwerke` des WFS `https://gdi.berlin.de/services/wfs/detailnetz` (Stand 2026-10-08). Für die Prüfung „Brücken und Tunnel“ der App (`netzanpassungen/bauwerke.py`). Erneuern: `.venv/bin/python data/download_bauwerke.py`.
 - `OSM-highway=bus_stop.geojson` – Bushaltestellen aus OpenStreetMap für Konvertierungen von Schutzstreifen.
 - `Stop-Positions-Bus-OSM.fgb` – Bushaltestellen-Positionen aus OpenStreetMap als FlatGeobuf.
+
+## Zusatzflächen der Bezirke
+
+`Berlin Bezirke Zusatzflächen.gpkg` (eingecheckt) ist der Ring von 10 km um Berlin, aufgeteilt auf die Bezirke: Jeder Punkt des Rings gehört zu dem Bezirk, dessen Stück der Berliner Grenze am nächsten liegt. Die Datei enthält nur diese Flächen außerhalb Berlins (Spalten `gem` und `name`, eine Zeile je Bezirk mit Außengrenze), nicht die Bezirke selbst; innerhalb Berlins gilt `Berlin Bezirke.gpkg`. Zusammen mit den amtlichen Bezirken überlappen sich die Flächen nicht, lassen keine Lücken und bilden je Bezirk eine zusammenhängende Fläche.
+
+Kanten und Knoten außerhalb der amtlichen Bezirksgrenzen (z. B. in der App gezeichnete Kanten am Mauerradweg) bekommen damit trotzdem eine Bezirksnummer. Das Feld `<Bezirksfeld>_hinweis` (`bezirksnummer_hinweis` im REN+, `Bezirksnummer_hinweis` in Knoten, virtuellen Knoten und Datensatz C) sagt dann, wie weit sie außerhalb liegen: bei Kanten ab 10 % Länge und Anteil, z. B. „außerhalb der Bezirksgrenze (5,1 km, 99 %)“, bei Knoten der Abstand, z. B. „außerhalb der Bezirksgrenze (120 m)“. Umgesetzt in `processing/helpers/district_assignment.py`; Nutzer: `ren-network/merge_networks.py` (auch für Schritt 2 und 3), `netzanpassungen/apply_app_result.py` (`virtuelle_knoten.gpkg`), `processing/start_aggregation.py`, `knotenpunkte/build_knotenpunkte.py`.
+
+Neu erzeugen, wenn sich `Berlin Bezirke.gpkg` ändert:
+
+```bash
+.venv/bin/python data/build_district_extensions.py
+```
 
 ## TILDA-Routing-Netz
 
