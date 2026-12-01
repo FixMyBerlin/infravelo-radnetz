@@ -1,0 +1,24 @@
+# Output of steps 1 and 3, create_mask.py, the audits (see README)
+/output/ren_netz_roh.gpkg
+/output/ren_netz_roh.geojson
+/output/ren_netz.gpkg
+/output/ren_netz.geojson
+/output/ren_netz_kartierung.gpkg
+/output/ren_netz_kartierung.geojson
+/output/ren_netz_korrigiert.gpkg
+/output/ren_netz_korrigiert.geojson
+/output/ren_netz_kartierung_korrigiert.gpkg
+/output/ren_netz_kartierung_korrigiert.geojson
+/output/ren_netz_maske.geojson
+/output/ren_netz_kartierung_maske.geojson
+/output/virtuelle_knoten_vorschlaege.gpkg
+/output/automatische_aenderungen.geojson
+/output/bearbeitet_2025_abweichungen.csv
+/output/element_nr_nicht_im_detailnetz.csv
+/output/korrekturen_konflikte.csv
+/output/radfernweg_zuordnungen.csv
+/output/knicke.csv
+/output/knicke.geojson
+/output/parallele_kanten.csv
+/output/doppelte_kanten.csv
+/output/doppelte_kanten.geojson

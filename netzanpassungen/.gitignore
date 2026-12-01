@@ -1,0 +1,8 @@
+# Output of steps 2 and 3 and of the app input (see README)
+/output/bauwerk_knoten.gpkg
+/output/netzanpassungen_berlin.json
+/output/pruefliste_berlin.csv
+/output/radfernweg_abschnitte.gpkg
+/output/ren_netz_auto.gpkg
+/output/touristische_kanten.gpkg
+/output/virtuelle_knoten.gpkg

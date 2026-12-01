@@ -1,4 +1,10 @@
-data/
-output/
-public/
-.netlify/
+# TILDA export (symlink, see README)
+/data/bikelanes.fgb
+
+# One folder per run date
+/output/
+
+# Copy of the last run for Netlify
+/public/centerline_tracks.geojson
+/public/centerline_tracks_maproulette.json
+/public/centerline_tracks_pruefliste.geojson

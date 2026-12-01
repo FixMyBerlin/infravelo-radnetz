@@ -1,2 +1,7 @@
-output/
-input/
+# TILDA export for the reference (see README)
+/input/bikelanes.fgb
+/input/roads.fgb
+/input/roadsPathClasses.fgb
+
+# Cells and references, named by delivery date and district
+/output/

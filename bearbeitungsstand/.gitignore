@@ -1,1 +1,3 @@
-cache/
+# Cache of load_status.py
+/cache/mapping.json
+/cache/track.json

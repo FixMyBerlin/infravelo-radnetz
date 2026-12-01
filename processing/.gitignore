@@ -1,0 +1,72 @@
+# TILDA export (data/download_tilda.sh processing)
+/data-raw-tilda/bikelanes.fgb
+/data-raw-tilda/roads.fgb
+/data-raw-tilda/roadsPathClasses.fgb
+/data-raw-tilda/tilda_export.json
+
+# Rust build
+/map-matching/target/
+
+# Dated or changing content: logs, comparisons, archives, validation runs
+/output/logs/
+/output/diff/
+/output/map-matching-ren/logs/
+/output/mm-datensatz-c/
+/output/mm-datensatz-c-2026-11-23/
+/output/radweg-faltung/
+/output/alte-pipeline-osm-2026-11-22/
+/validation/runs/
+
+# prepare_tilda_routing.py
+/output/TILDA-routing/TILDA Routing Bikelanes Translated.fgb
+/output/TILDA-routing/TILDA Routing Paths Translated.fgb
+/output/TILDA-routing/TILDA Routing Streets Translated.fgb
+/output/TILDA-routing/ausserhalb_hauptnetz.fgb
+/output/TILDA-routing/report.json
+/output/TILDA-routing-ren/TILDA Routing Bikelanes Translated.fgb
+/output/TILDA-routing-ren/TILDA Routing Paths Translated.fgb
+/output/TILDA-routing-ren/TILDA Routing Streets Translated.fgb
+/output/TILDA-routing-ren/ausserhalb_hauptnetz.fgb
+/output/TILDA-routing-ren/report.json
+
+# process_radnetz.sh
+/output/ren/Berlin Detailnetz_mit_virtuellen-knotenpunkten.fgb
+/output/ren/ren_netz_details_combined.fgb
+/output/ren/ren_netz_mit_virtuellen-knotenpunkten.fgb
+/output/ren/ren_netz_with_element_nr.fgb
+/output/rvn/Berlin Detailnetz_mit_virtuellen-knotenpunkten.fgb
+/output/rvn/Berlin Radvorrangsnetz_mit_virtuellen-knotenpunkten.fgb
+/output/rvn/Berlin Vorrangnetz_with_element_nr.fgb
+/output/rvn/vorrangnetz_details_combined_rvn.fgb
+/output/knotenpunkte/betrachtete_knotenpunkt_radius_25m.fgb
+/output/knotenpunkte/knotenpunkte_mit_id.gpkg
+/output/knotenpunkte/knotenpunkte_mit_id_und_bezirken.gpkg
+
+# execute_processing.sh (matching, conversion, aggregation, back-mapping, RVN-Teilnetz)
+/output/map-matching/matched_tilda_ways.fgb
+/output/map-matching-ren/matched_tilda_ways.fgb
+/output/map-matching-ren/network_enriched_hmm.fgb
+/output/map-matching-ren/stats.json
+/output/bus_stops_on_ren.fgb
+/output/bus_stops_on_rvn.fgb
+/output/snapping_network_enriched_ren.fgb
+/output/snapping_converted_bikelanes_ren_korrigiert.fgb
+/output/aggregated_rvn_final_ren_korrigiert.gpkg
+/output/snapping_converted_bikelanes_ren.fgb
+/output/aggregated_rvn_final_ren.gpkg
+/output/rueckmatching_ren.json
+/output/rueckmatching_ren_ohne_wert.csv
+/output/snapping_converted_bikelanes.fgb
+/output/aggregated_rvn_final.gpkg
+/output-last-run/snapping_converted_bikelanes_ren.fgb
+/output-last-run/aggregated_rvn_final_ren.gpkg
+/output-last-run/snapping_converted_bikelanes.fgb
+/output-last-run/aggregated_rvn_final.gpkg
+
+# convert_to_geojson.py
+/output/matched_tilda_ways_ren.geojson.gz
+/output/snapping_converted_bikelanes_ren.geojson.gz
+/output/aggregated_rvn_final_ren.geojson.gz
+/output/matched_tilda_ways.geojson.gz
+/output/snapping_converted_bikelanes.geojson.gz
+/output/aggregated_rvn_final.geojson.gz

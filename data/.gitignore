@@ -1,8 +1,6 @@
-# Eingangsdaten aus dem gemeinsamen Google-Drive-Ordner. Sie kommen aus
-# INPUT_FILES in download_inputs.py (Größe und Prüfsumme in inputs.json).
-# Nur diese Dateien sind hier ignoriert. Jede andere Datei, die lokal in data/
-# liegt, zeigt `git status` an: Sie gehört eingecheckt oder ins Drive, nicht
-# nur auf einen Rechner. Neue Drive-Datei: hier und in INPUT_FILES eintragen.
+# Input data from the shared Google Drive folder (INPUT_FILES in download_inputs.py, size and checksum in
+# inputs.json). Every other local file in data/ shows in `git status`: it belongs in the repo or in the Drive.
+# New Drive file: add it here and in INPUT_FILES.
 /netzquellen/hauptstrassennetz.gpkg
 /netzquellen/radverkehrsnetz.gpkg
 /netzquellen/radschnellverbindungen.gpkg
@@ -11,17 +9,12 @@
 /Berlin Straßenabschnitte Detailnetz 2026-10-06.fgb
 /Berlin Verbindungspunkte Detailnetz.fgb
 
-# Nicht im Drive, sondern per Skript aus TILDA geladen
-# (processing/scripts/prepare_tilda_routing.py)
+# Loaded from TILDA by a script (data/download_tilda.sh processing)
 /TILDA Routing Berlin.gpkg
 
-# Aus dem Routing-Datensatz abgeleitet, lokal erzeugt
-/infravelo_routing.gpkg
-
-# Die 2025er Ergebnisse kommen direkt aus tilda-static-data (ren-network/merge_networks.py)
-/netzquellen/ergebnis_2025_datensatz_c.geojson.gz
+# Delivery 2025 of the nodes, gzip of tilda-static-data region-infravelo/infravelo-datensatz-knoten-fortlaufend
+# (knotenpunkte/build_knotenpunkte.py); not in the Drive yet
 /netzquellen/knotenpunkte_2025.geojson.gz
 
-# Nebendateien geöffneter GeoPackages
-*.gpkg-shm
-*.gpkg-wal
+# Old input kept locally to look things up; no script reads it
+/netzquellen/_unused/260414_Radfernwege_SenMVKU.gpkg

@@ -1,0 +1,8 @@
+# Output of build_knotenpunkte.py and merge_bewertungen.py, ML proposals copied in (see README)
+/output/knotenpunkte_gesamt.gpkg
+/output/knotenpunkte_gesamt.geojson
+/output/knotenpunkte_bewerten.geojson
+/output/knotenpunkte_abgabe.gpkg
+/output/knotenpunkte_abgabe.geojson
+/output/knotenpunkte_vorschlaege.json
+/output/pruefliste.csv

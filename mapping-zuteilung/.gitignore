@@ -1,8 +1,7 @@
-# Eingangsdaten aus dem gemeinsamen Google-Drive-Ordner (data/download_inputs.py).
-# Nur diese Dateien sind in data/ ignoriert; alles andere zeigt `git status` an.
+# Input data from the shared Google Drive folder (data/download_inputs.py)
 /data/lor_plr_2021.geojson
 
-# Lokale Kopie des REN+-Netzes (früher Ausgabe von ren-network/unify_networks.py), nicht im Drive
-/data/ren_netz_gesamt.gpkg
-
-output/
+# Output of update_assignment.py
+/output/zuteilung_gebiete.geojson
+/output/zuteilung_netz.geojson
+/output/zuteilung_statistik.csv

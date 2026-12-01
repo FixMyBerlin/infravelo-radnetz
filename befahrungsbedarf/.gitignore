@@ -1,2 +1,14 @@
-data/
-output/
+# TILDA export and Mapillary data states (data/download_tilda.sh befahrungsbedarf)
+/data/bikelanes.fgb
+/data/roads.fgb
+/data/roadsPathClasses.fgb
+/data/tilda_export.json
+/data/ml_metadata.json
+/data/osm_metadata.json
+
+# Output of build.py
+/output/statistik.json
+/output/strecken.geojson
+/output/strecken_entfernt.geojson
+/output/wege_alle.geojson
+/output/wege_mit_bedarf.geojson

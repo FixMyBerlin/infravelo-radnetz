@@ -1,10 +1,10 @@
 # Rohdaten TILDA Eingabe
 
-In diesem Ordner liegen die originalen TILDA-Exporte. Sie werden nicht in GitHub gespeichert (`.gitignore`).
+In diesem Ordner liegen die originalen TILDA-Exporte. Sie werden nicht in GitHub gespeichert (einzeln in `processing/.gitignore`).
 
 * **bikelanes.fgb**, **roads.fgb**, **roadsPathClasses.fgb**: TILDA-Exporte
 * **tilda_export.json**: Datenstand jedes Exports, geschrieben von `data/download_tilda.sh`
-* README.md, .gitignore
+* README.md
 
 ## Download
 
