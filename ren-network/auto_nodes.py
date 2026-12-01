@@ -512,7 +512,8 @@ def name_proposals(proposal_keys, nodes):
         taken.add(name)
 
 
-def build_nodes_and_pieces(lines, official, nodes_2025, official_column, app_refs=frozenset()):
+def build_nodes_and_pieces(lines, official, nodes_2025, official_column, app_refs=frozenset(),
+                           detail_element_nrs=frozenset()):
     """Nodes and split pieces. Returns (nodes, pieces, proposal keys, report). A dead end whose proposal id is in
     `app_refs` stays a proposal even near a node."""
     geoms = lines.geometry.to_numpy()
@@ -615,7 +616,7 @@ def build_nodes_and_pieces(lines, official, nodes_2025, official_column, app_ref
             else:
                 node["hosts"].append((line, station))
     overlap_splits, overlap_skipped_app = split_at_overlap_nodes(lines, geoms, tree, starts, ends, end_node, nodes,
-                                                                 add_stop, app_refs)
+                                                                 add_stop, app_refs, detail_element_nrs)
     for c, candidate in enumerate(candidates):
         if c in matched_candidate:
             key = f"v:{v_names[matched_candidate[c]]}"
@@ -664,14 +665,19 @@ def build_nodes_and_pieces(lines, official, nodes_2025, official_column, app_ref
     return nodes, pieces, auto_keys, report
 
 
-def split_at_overlap_nodes(lines, geoms, tree, starts, ends, end_node, nodes, add_stop, app_refs=frozenset()):
+def split_at_overlap_nodes(lines, geoms, tree, starts, ends, end_node, nodes, add_stop, app_refs=frozenset(),
+                           detail_element_nrs=frozenset()):
     """Splits an edge at an official node where another edge ends, when that node lies on its interior (within
     OVERLAP_NODE_TOL_M, its own ends farther) and the ending edge runs along it (ALONG_MIN_SHARE of the ending edge
     within ALONG_TOL_M). Two source networks then cut the same street at the same nodes, and merge_parallel_pieces
     makes one edge of each pair of pieces. A crossing edge (a bridge over a street that ends below it) does not run
-    along and stays whole. An edge whose element_nr an app entry names stays whole too (the entry would lose it).
-    Returns (number of splits, element_nr left whole because of the app)."""
+    along and stays whole. Only a line of another digitization is split: the ending edge must come from another
+    combination of source networks, and a line whose element_nr is in the Detailnetz stays whole (it is the reference
+    cut; two Detailnetz lines side by side are a carriageway and a path). An edge whose element_nr an app entry names
+    stays whole too (the entry would lose it). Returns (number of splits, element_nr left whole because of the app)."""
     element_nrs = list(lines["element_nr"]) if "element_nr" in lines.columns else [None] * len(geoms)
+    quellen = list(lines["netz_quellen"]) if "netz_quellen" in lines.columns else [None] * len(geoms)
+    sources = [set(str(value or "").split(";")) - {"", "None", "nan"} for value in quellen]
     ending = defaultdict(set)
     for (line, _side), key in end_node.items():
         if key.startswith("o:"):
@@ -685,8 +691,11 @@ def split_at_overlap_nodes(lines, geoms, tree, starts, ends, end_node, nodes, ad
                 continue
             if starts[host].distance(point) <= OVERLAP_NODE_TOL_M or ends[host].distance(point) <= OVERLAP_NODE_TOL_M:
                 continue
+            if element_nrs[host] in detail_element_nrs:
+                continue
             corridor = shapely.buffer(geoms[host], ALONG_TOL_M)
-            if not any(shapely.length(shapely.intersection(geoms[line], corridor))
+            if not any(sources[line] and sources[host] and sources[line] != sources[host]
+                       and shapely.length(shapely.intersection(geoms[line], corridor))
                        >= ALONG_MIN_SHARE * geoms[line].length for line in ending_lines):
                 continue
             if isinstance(element_nrs[host], str) and element_nrs[host] in app_refs:
@@ -971,7 +980,8 @@ def snap_and_number(network, official, nodes_2025, detail_element_nrs, official_
     lines = network.reset_index(drop=True)
     lines, dropped_numbers, joined, refused, skipped, crossed = join_two_arm_proposals(
         lines, official, nodes_2025, official_column, app_refs, detail)
-    nodes, pieces, proposal_keys, report = build_nodes_and_pieces(lines, official, nodes_2025, official_column, app_refs)
+    nodes, pieces, proposal_keys, report = build_nodes_and_pieces(lines, official, nodes_2025, official_column, app_refs,
+                                                                  frozenset(detail_element_nrs))
     report["joined"], report["join_refused"], report["join_skipped_app"] = joined, refused, skipped
     report["join_detail_arm"] = crossed
     element_nrs, kept = number_pieces(lines, pieces, nodes, list(detail_element_nrs) + dropped_numbers)

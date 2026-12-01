@@ -591,10 +591,11 @@ def decided_merges(entries):
 
 
 def merge_decided_pairs(network, pairs):
-    """One edge of each pair decided in the app (decided_merges), on every run: geometry and attributes from
-    combine_parallel, all sources in netz_quellen. The edge keeps the element_nr and end nodes of the member that is
-    in the Detailnetz, else of the one from the higher-ranked source, else of the longer one. A pair whose edges
-    step 1 no longer has (another cut, an edge merged already) is logged and skipped."""
+    """One edge of each pair decided in the app (decided_merges), on every run: attributes from combine_parallel,
+    all sources in netz_quellen. The edge keeps the element_nr, end nodes and geometry of the member that is in the
+    Detailnetz, else of the one from the higher-ranked source, else of the longer one, so number, nodes and line fit
+    together. Pairs that share an edge are applied in a chain: an edge merged away stands for the one that took it.
+    A pair whose edges step 1 no longer has (another cut) is logged and skipped."""
     if not pairs:
         return network
     network = network.reset_index(drop=True)
@@ -602,10 +603,20 @@ def merge_decided_pairs(network, pairs):
     prio = {name: i for i, name in enumerate(SOURCE_PRIORITY)}
     records = network.to_dict("records")
     dropped, merged, missing = set(), [], []
+    taken_by = {}  # dropped row -> the row that took it
+
+    def survivor(position):
+        while position in taken_by:
+            position = taken_by[position]
+        return position
+
     for a, b in pairs:
         members = [index.get(a), index.get(b)]
-        if None in members or set(members) & dropped:
+        if None in members:
             missing.append(f"{a} + {b}")
+            continue
+        members = [survivor(i) for i in members]
+        if members[0] == members[1]:
             continue
         rows = [records[i] for i in members]
 
@@ -615,8 +626,9 @@ def merge_decided_pairs(network, pairs):
             return (row.get("in_detailnetz") != "ja", source, -row["geometry"].length)
 
         owner = min(range(2), key=rank)
-        records[members[owner]] = combine_parallel(rows, owner)
+        records[members[owner]] = {**combine_parallel(rows, owner), "geometry": rows[owner]["geometry"]}
         dropped.add(members[1 - owner])
+        taken_by[members[1 - owner]] = members[owner]
         merged.append(f"{rows[owner]['element_nr']} <- {rows[1 - owner]['element_nr']}")
     logging.info(f"Edges merged as decided in the app (Parallele Kanten, zusammenlegen): {len(merged)} {merged}")
     if missing:

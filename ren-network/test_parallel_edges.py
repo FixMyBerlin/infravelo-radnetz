@@ -283,6 +283,18 @@ class OverlapTest(unittest.TestCase):
         self.assertEqual(report["overlap_splits"], 0)
         self.assertIn("45640033_45650003.01", set(result["element_nr"]))
 
+    def test_an_edge_of_the_same_source_beside_it_does_not_split(self):
+        nodes = official(**{"45640033": (0, 0), "45650003": (0, 1494), "2": (5, 200), "4": (5, 260)})
+        net = network([("45640033_45650003.01", RVN, None, line((0, 0), (0, 1494))),
+                       ("2_4.01", RVN, None, line((5, 200), (5, 260)))])
+        _, _, report = an.snap_and_number(lines_of(net), nodes, EMPTY_2025, [], ID)
+        self.assertEqual(report["overlap_splits"], 0)
+
+    def test_a_detailnetz_line_is_not_split(self):
+        net, nodes = self.monchmuehler()
+        _, _, report = an.snap_and_number(lines_of(net), nodes, EMPTY_2025, ["45640033_45650003.01"], ID)
+        self.assertEqual(report["overlap_splits"], 0)
+
     def test_an_edge_named_by_the_app_stays_whole(self):
         net, nodes = self.monchmuehler()
         _, _, report = an.snap_and_number(lines_of(net), nodes, EMPTY_2025, [], ID,
@@ -317,6 +329,16 @@ class DecidedMergeTest(unittest.TestCase):
         for entry in (self.entry("gueltig"), self.entry(geloescht=True)):
             self.assertEqual(len(mn.merge_decided_pairs(self.pair(), mn.decided_merges([entry]))), 2)
         self.assertEqual(len(mn.merge_decided_pairs(self.pair(), [("gibt_es.01", "nicht_da.01")])), 2)
+
+    def test_the_owner_keeps_its_geometry_and_chained_pairs_merge(self):
+        net = self.pair()
+        net.loc[len(net)] = {**net.iloc[0].to_dict(), "element_nr": "P388340-5822964_43570029.02",
+                             "netz_quellen": HSN, "geometry": MultiLineString([line((0, 0), (-2, 174))])}
+        owner_line = net.iloc[0].geometry
+        result = mn.merge_decided_pairs(net, [("P388340-5822964_P388449-5822825.01", "P388340-5822964_43570029.02"),
+                                              ("P388340-5822964_43570029.02", "P388340-5822964_43570029.01")])
+        self.assertEqual(list(result["element_nr"]), ["P388340-5822964_43570029.01"])
+        self.assertTrue(result.iloc[0].geometry.equals(owner_line))
 
     def test_a_pair_to_merge_keeps_its_element_nr(self):
         self.assertIn("P388340-5822964_43570029.01", an.app_references([self.entry()]))
