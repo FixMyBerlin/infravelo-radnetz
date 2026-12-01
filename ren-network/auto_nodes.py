@@ -108,6 +108,14 @@ PARALLEL_TOL_M = 15.0
 # tangled spots (57480005/57480022) and make them worse.
 JUNCTION_TOL_M = 20.0
 JUNCTION_MIN_LINES = 3
+# An end moved onto its named node must not make a hook (end_at_straight): where the line would turn by more than
+# this at the join (interior angle, 180° = straight on), the node joins the line STRAIGHTEN_FACTOR times the moved
+# distance further along. Moves shorter than STRAIGHTEN_MIN_M stay as they are (a hook that short cannot be seen).
+# In Berlin (2026-12-01) 71 hooks of 2 to 27.5 m came from this move, 51 of them exactly 90°
+# (ren-network/audit_kinks.py).
+STRAIGHTEN_BELOW_DEG = 150.0
+STRAIGHTEN_FACTOR = 2.0
+STRAIGHTEN_MIN_M = 0.5
 # Lines between the same two nodes within this Hausdorff distance are one edge even if they share a source. Chosen
 # from the data (Berlin, 2026-11-19): after the rules above, 7 node pairs had such lines, 5 of them exactly on top of
 # each other (mostly a Radschnellverbindung line without element_nr lying on an edge that already includes it), the
@@ -191,7 +199,68 @@ def end_at(line, side, point, max_cut_m=JUNCTION_TOL_M):
     return shapely.LineString(deduped)
 
 
-def snap_ends_to_named_nodes(network, official, official_column, nodes_2025=None, tolerance=NAMED_NODE_TOL_M):
+def _interior_angle(a, b, c):
+    """The angle at `b` between `a` and `c` in degrees (180 = straight on)."""
+    u = (a[0] - b[0], a[1] - b[1])
+    v = (c[0] - b[0], c[1] - b[1])
+    norm = math.hypot(*u) * math.hypot(*v)
+    if norm == 0:
+        return 180.0
+    return math.degrees(math.acos(max(-1.0, min(1.0, (u[0] * v[0] + u[1] * v[1]) / norm))))
+
+
+def end_at_straight(line, side, point, max_cut_m=JUNCTION_TOL_M):
+    """Like end_at, without a hook. end_at joins the node to the projection of the node on the line; where the line
+    turns there by more than allowed (interior angle below STRAIGHTEN_BELOW_DEG), the node joins the line
+    STRAIGHTEN_FACTOR times the moved distance further along instead: the points in between are removed, the join is
+    a new point on the old line. Example: Alt-Buch 53670001_53670002.02, the Radverkehrsnetz ends 10 m beside
+    53670001; end_at made a 90° hook of 9.5 m.
+
+    Returns (line, change): `change` describes what moved in the coordinates of `line` (EPSG of the input):
+    von (old end), nach (`point`), abstand_m, begradigt, entfernt (removed points of the old line), eingefuegt (the new
+    join point or None), vorher (the old line from its end to the join) and nachher (the new line from `point` to the
+    join)."""
+    if side == 1:
+        reversed_line, change = end_at_straight(shapely.reverse(line), 0, point, max_cut_m)
+        return shapely.reverse(reversed_line), change
+    old = list(line.coords)
+    plain = end_at(line, 0, point, max_cut_m)
+    coords = list(plain.coords)
+    result, join = plain, coords[1]
+    distance = point.distance(shapely.Point(old[0]))
+    straightened = False
+    if (distance >= STRAIGHTEN_MIN_M and len(coords) >= 3
+            and _interior_angle(coords[0], coords[1], coords[2]) < STRAIGHTEN_BELOW_DEG):
+        rest = shapely.LineString(coords[1:])
+        reach = min(STRAIGHTEN_FACTOR * distance, rest.length / 2)
+        # An old point near the join is the join: the line keeps it, no new point
+        stations = [rest.project(shapely.Point(c)) for c in coords[2:-1]]
+        near = [s for s in stations if reach * 0.5 <= s <= reach * 1.5]
+        if near:
+            reach = min(near, key=lambda s: abs(s - reach))
+        cut = substring(rest, reach, rest.length)
+        candidate = shapely.LineString([(point.x, point.y)] + list(cut.coords))
+        if candidate.is_simple:
+            result, join, straightened = candidate, cut.coords[0], True
+    kept = set(result.coords)
+    join_station = line.project(shapely.Point(join))
+    removed = [c for c in old if c not in kept and line.project(shapely.Point(c)) <= join_station + 1e-6]
+    before = list(substring(line, 0, join_station).coords) if join_station > 0 else [old[0], old[0]]
+    change = {
+        "von": old[0],
+        "nach": (point.x, point.y),
+        "abstand_m": distance,
+        "begradigt": straightened,
+        "entfernt": removed,
+        "eingefuegt": join if join not in set(old) else None,
+        "vorher": before,
+        "nachher": [(point.x, point.y), join],
+    }
+    return result, change
+
+
+def snap_ends_to_named_nodes(network, official, official_column, nodes_2025=None, tolerance=NAMED_NODE_TOL_M,
+                             log=None):
     """Moves every line end that is not on a node (farther than OFFICIAL_TOL_M from every official node and than
     NODE_2025_TOL_M from every 2025 node in `nodes_2025`) but within `tolerance` of
     an official node its element_nr `<von>_<bis>.<nn>` names onto that node. Each named node takes at most one end of
@@ -200,8 +269,12 @@ def snap_ends_to_named_nodes(network, official, official_column, nodes_2025=None
     already at that node. Without this, such an end
     becomes a node proposal (or splits the edge it lies on) although its number says where it belongs.
 
+    The line is moved without a hook (end_at_straight).
+
     `network`: GeoDataFrame with `element_nr` and LineString or MultiLineString geometry. Returns (copy with the
-    geometry changed, list of (element_nr, node id, distance in m) of the moved ends)."""
+    geometry changed, list of (element_nr, node id, distance in m) of the moved ends). With a list as `log`, one
+    record per moved end is appended to it: element_nr, knoten, mitgezogen (the end followed another end that moved)
+    and the change of end_at_straight."""
     positions = dict(zip(official[official_column].astype(str), official.geometry))
     official_tree = shapely.STRtree(official.geometry.to_numpy())
 
@@ -242,6 +315,7 @@ def snap_ends_to_named_nodes(network, official, official_column, nodes_2025=None
         return tolerance
 
     moves = {}  # (row, part, side) -> (node id, point)
+    followers = set()  # moves of ends that followed another end
     moved = []
     for index, element_nr in network["element_nr"].items():
         parsed = parse_element_nr(element_nr)
@@ -283,6 +357,7 @@ def snap_ends_to_named_nodes(network, official, official_column, nodes_2025=None
                                 and moves.get((index, p, 1 - side), (None,))[0] != node
                                 and end_at(part, side, node_point).is_simple):
                             moves[(index, p, side)] = (node, node_point)
+                            followers.add((index, p, side))
                             moved.append((network.at[index, "element_nr"], node, point.distance(node_point)))
 
     network = network.copy()
@@ -291,7 +366,13 @@ def snap_ends_to_named_nodes(network, official, official_column, nodes_2025=None
         for p in range(len(new_parts)):
             for side in (0, 1):
                 if (index, p, side) in moves:
-                    new_parts[p] = end_at(new_parts[p], side, moves[(index, p, side)][1])
+                    node, node_point = moves[(index, p, side)]
+                    new_parts[p], change = end_at_straight(new_parts[p], side, node_point)
+                    if log is not None:
+                        log.append({"regel": "ende_auf_knoten", "element_nr": network.at[index, "element_nr"],
+                                    "knoten": node,
+                                    "quellen": network.at[index, "netz_quellen"] if "netz_quellen" in network else None,
+                                    "mitgezogen": (index, p, side) in followers, **change})
         geometry = network.at[index, "geometry"]
         network.at[index, "geometry"] = (shapely.MultiLineString(new_parts) if geometry.geom_type == "MultiLineString"
                                          else new_parts[0])
@@ -747,7 +828,7 @@ def corrected_edges(entries):
 
 
 # Kinds of app entries that depend on no proposal and no element_nr of step 1
-IGNORED_APP_KINDS = ("route_check", "bridge_check", "dead_end_check", "parallel_check")
+IGNORED_APP_KINDS = ("route_check", "bridge_check", "dead_end_check", "auto_check", "parallel_check")
 
 
 def app_references(entries):
@@ -916,8 +997,9 @@ def proposal_arms(nodes, proposal_keys, pieces, detail=None):
             for key in proposal_keys}
 
 
-def snap_piece_ends(pieces, nodes, element_nrs, lines, corrected=frozenset()):
-    """Moves every piece end onto the point of its node (end_at: an overshoot is cut, else the line is extended), except
+def snap_piece_ends(pieces, nodes, element_nrs, lines, corrected=frozenset(), log=None):
+    """Moves every piece end onto the point of its node (end_at_straight: an overshoot is cut, else the line is
+    extended, without a hook; with a list as `log`, one record per moved end as in snap_ends_to_named_nodes), except
     for pieces whose element_nr, or the element_nr of their line before this step, is in `corrected` (edges an edge
     correction of the app changes, corrected_edges: the app holds their geometry). Other references of the app (a
     proposal id named by a virtual node, a drawn edge, a section assignment) do not stop the move. Returns (number of ends moved, [(element_nr, node name, distance m)] left off their node)."""
@@ -934,8 +1016,12 @@ def snap_piece_ends(pieces, nodes, element_nrs, lines, corrected=frozenset()):
             if protected:
                 left.append((element_nrs[index], nodes[key]["name"], round(distance, 2)))
                 continue
-            part = end_at(part, side, point, max_cut_m=END_SNAP_MAX_CUT_M)
+            part, change = end_at_straight(part, side, point, max_cut_m=END_SNAP_MAX_CUT_M)
             moved += 1
+            if log is not None:
+                quellen = lines["netz_quellen"].iloc[piece["parent"]] if "netz_quellen" in lines else None
+                log.append({"regel": "ende_genau_auf_knoten", "element_nr": element_nrs[index],
+                            "knoten": nodes[key]["name"], "quellen": quellen, "mitgezogen": False, **change})
         piece["geometry"], piece["length"] = part, part.length
     return moved, left
 
@@ -967,7 +1053,8 @@ def proposal_frame(nodes, proposal_keys, pieces, element_nrs, lines, crs, arms=N
 
 
 def snap_and_number(network, official, nodes_2025, detail_element_nrs, official_column, combine=None,
-                    parallel_tolerance=PARALLEL_TOL_M, app_refs=frozenset(), detail_lines=None, corrected=frozenset()):
+                    parallel_tolerance=PARALLEL_TOL_M, app_refs=frozenset(), detail_lines=None, corrected=frozenset(),
+                    log=None):
     """The whole sub-step: `network` (one LineString per row, `element_nr` possibly empty) ->
     (network with unique element_nr, von_knoten, bis_knoten, ursprung_element_nr; node proposals; report).
 
@@ -985,7 +1072,8 @@ def snap_and_number(network, official, nodes_2025, detail_element_nrs, official_
     report["joined"], report["join_refused"], report["join_skipped_app"] = joined, refused, skipped
     report["join_detail_arm"] = crossed
     element_nrs, kept = number_pieces(lines, pieces, nodes, list(detail_element_nrs) + dropped_numbers)
-    report["ends_moved"], report["ends_left_app"] = snap_piece_ends(pieces, nodes, element_nrs, lines, corrected)
+    report["ends_moved"], report["ends_left_app"] = snap_piece_ends(pieces, nodes, element_nrs, lines, corrected,
+                                                                           log=log)
 
     rows = []
     for index, piece in enumerate(pieces):

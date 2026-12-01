@@ -72,6 +72,7 @@ OUTPUT:
   with id, art, host edge and station)
 - ren-network/output/ren_netz_roh.geojson (WGS84, z.B. für play.placemark.io)
 - ren-network/output/element_nr_nicht_im_detailnetz.csv
+- ren-network/output/automatische_aenderungen.geojson (ends moved onto their node, with the reason; automatik.py)
 - ren-network/output/bearbeitet_2025_abweichungen.csv
 """
 
@@ -93,6 +94,7 @@ sys.path.append(str(ROOT / "data"))
 sys.path.append(str(ROOT / "ren-network"))
 
 import auto_nodes  # noqa: E402
+import automatik  # noqa: E402
 from helpers.knoten_ids import assign_element_numbers, assign_node_ids_to_points  # noqa: E402
 from helpers.district_assignment import NOTE_SUFFIX, assign_district_with_note  # noqa: E402
 from helpers.radverkehrsnetz import RVN_ERGAENZUNG, RVN_KEIN, RVN_VORRANG, best_rvn as _best_rvn  # noqa: E402,F401
@@ -120,6 +122,8 @@ OUTPUT_LAYER = "ren_netz"
 # Node proposals of step 1 (where edges meet without a node); the app accepts them and gives numbers
 PROPOSALS_PATH = OUTPUT_DIR / "virtuelle_knoten_vorschlaege.gpkg"
 PROPOSALS_LAYER = "virtuelle_knoten_vorschlaege"
+# What step 1 moved by itself, with the reason (automatik.py); the app Netzanpassungen shows it
+AUTOMATIK_PATH = OUTPUT_DIR / "automatische_aenderungen.geojson"
 MISSING_REPORT_PATH = OUTPUT_DIR / "element_nr_nicht_im_detailnetz.csv"
 # Ergebnis 2025 (Datensatz C): lebt nur in tilda-static-data, das als Schwesterordner
 # ausgecheckt sein muss. processing/3_publish_ergebnisse_tilda.sh schreibt es dorthin.
@@ -473,10 +477,11 @@ def merge_parallel_edges(network, detail_element_nrs=frozenset()):
     return merged
 
 
-def snap_ends_to_named_nodes(network, nodes, nodes_2025):
-    """Kantenenden nahe dem Knoten, den ihre element_nr nennt, enden auf diesem Knoten (auto_nodes)."""
+def snap_ends_to_named_nodes(network, nodes, nodes_2025, log=None):
+    """Kantenenden nahe dem Knoten, den ihre element_nr nennt, enden auf diesem Knoten (auto_nodes); `log` sammelt
+    je verschobenem Ende einen Eintrag (automatik.py)."""
     network, moved = auto_nodes.snap_ends_to_named_nodes(network.reset_index(drop=True), nodes, NODE_ID_COLUMN,
-                                                         nodes_2025)
+                                                         nodes_2025, log=log)
     distances = pd.Series([distance for _, _, distance in moved], dtype=float)
     logging.info(f"{len(moved)} Kantenenden auf den Knoten ihrer element_nr gelegt (bis "
                  f"{auto_nodes.NAMED_NODE_TOL_M:g} m, Median {distances.median():.1f} m)")
@@ -559,14 +564,14 @@ def load_nodes_2025(entries=None):
     return nodes
 
 
-def number_edges(network, detail, nodes, nodes_2025, app_refs=frozenset(), corrected=frozenset()):
+def number_edges(network, detail, nodes, nodes_2025, app_refs=frozenset(), corrected=frozenset(), log=None):
     """Sets virtual nodes by snapping, splits edges at them and gives every edge a unique element_nr from its end
     nodes (ren-network/auto_nodes.py). Returns (network with one LineString edge per row, node proposals)."""
     lines = network.explode(index_parts=False).reset_index(drop=True)
     lines = lines[lines.geometry.geom_type == "LineString"].reset_index(drop=True)
     result, proposals, report = auto_nodes.snap_and_number(
         lines, nodes, nodes_2025, detail["element_nr"].dropna(), NODE_ID_COLUMN, combine=combine_parallel,
-        app_refs=app_refs, detail_lines=detail.geometry, corrected=corrected)
+        app_refs=app_refs, detail_lines=detail.geometry, corrected=corrected, log=log)
     auto_nodes.log_report(report)
     detail_element_nrs = set(detail["element_nr"].dropna())
     result["in_detailnetz"] = result["element_nr"].isin(detail_element_nrs).map({True: "ja", False: "nein"})
@@ -784,11 +789,12 @@ def main():
     nodes_2025 = load_nodes_2025(entries)
     app_refs = auto_nodes.app_references(entries)
     logging.info(f"Proposal ids and element_nr named by entries of the app: {len(app_refs)}")
-    network = snap_ends_to_named_nodes(network, nodes, nodes_2025)
+    moved_ends = []
+    network = snap_ends_to_named_nodes(network, nodes, nodes_2025, moved_ends)
     network = merge_parallel_edges(network, frozenset(detail["element_nr"].dropna()))
     network = add_detailnetz_attributes(network, detail)
     network, proposals = number_edges(network, detail, nodes, nodes_2025, app_refs,
-                                      auto_nodes.corrected_edges(entries))
+                                      auto_nodes.corrected_edges(entries), log=moved_ends)
     network = merge_decided_pairs(network, decided_merges(entries))
     network = add_district(network)
     network = add_bearbeitet_2025(network)
@@ -799,6 +805,7 @@ def main():
     write_network(network, OUTPUT_PATH)
     write_proposals(proposals)
     write_missing_report(network)
+    automatik.write(automatik.features(moved_ends, network), AUTOMATIK_PATH)
 
 
 if __name__ == "__main__":

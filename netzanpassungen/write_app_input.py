@@ -38,11 +38,15 @@ Die Datei enthält FeatureCollections in WGS84:
 - bauwerk_knoten (optional): Knoten an Brücken und Tunneln, an denen eine Kante unter der Brücke (über dem Tunnel)
   mit den Kanten auf dem Bauwerk zusammenläuft (Prüfung „Brücken und Tunnel“ der App, bauwerke.py). Fehlt
   data/Berlin Straßennetz Bauwerke.geojson, entfällt die Ebene mit einer Warnung.
+- automatik: what step 1 moved by itself (edge ends onto their node, straightened), with the reason, as written by
+  ren-network/automatik.py; the app shows them like position corrections and lists them for a check. Missing file:
+  empty layer.
 
 INPUT:
 - data/Berlin Straßenabschnitte Detailnetz.fgb (jüngster Stand)
 - KV-Datenbank der App (VITE_KV_* in .env): die 53 von 2025, nur damit an ihnen kein Knotenvorschlag entsteht
 - ren-network/output/virtuelle_knoten_vorschlaege.gpkg (merge_networks.py, Schritt 1)
+- ren-network/output/automatische_aenderungen.geojson (merge_networks.py, Schritt 1)
 - data/Berlin Straßennetz Bauwerke.geojson (Senat, „Straßennetz Bauwerke“, data/download_bauwerke.py; nur für bauwerk_knoten)
 - netzanpassungen/output/ren_netz_auto.gpkg und radfernweg_abschnitte.gpkg (match_cycle_routes.py)
 - data/netzquellen/touristisches_radnetz.gpkg (aus dem Drive, data/download_inputs.py)
@@ -76,6 +80,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT / "ren-network"))
 sys.path.append(str(ROOT / "data"))
 
+import automatik  # noqa: E402
 import merge_networks as ren  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
 
@@ -379,6 +384,18 @@ def feature_collection(frame):
     return json.loads(gpd.GeoDataFrame(wgs84, geometry="geometry", crs="EPSG:4326").to_json(drop_id=True))
 
 
+def automatic_changes(area):
+    """The automatic changes of step 1 (automatik.py), within `area` if given."""
+    features = automatik.read(ren.AUTOMATIK_PATH)
+    if not ren.AUTOMATIK_PATH.exists():
+        logging.warning(f"No automatic changes: {ren.AUTOMATIK_PATH} is missing (run step 1)")
+    if area is not None and features:
+        points = gpd.GeoSeries([Point(f["geometry"]["coordinates"]) for f in features], crs="EPSG:4326").to_crs(CRS)
+        features = [f for f, point in zip(features, points) if area.contains(point)]
+    logging.info(f"Automatic changes: {len(features)}")
+    return features
+
+
 def file_date(path):
     match = re.search(r"\d{4}-\d{2}-\d{2}", path.name)
     if match:
@@ -467,6 +484,7 @@ def main():
     }
     if bridge_nodes is not None:
         output["bauwerk_knoten"] = feature_collection(bridge_nodes)
+    output["automatik"] = {"type": "FeatureCollection", "features": automatic_changes(area)}
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUTPUT_DIR / f"netzanpassungen_{gebiet}.json"
