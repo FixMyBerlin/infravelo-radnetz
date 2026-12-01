@@ -17,12 +17,13 @@ As of 2026-12-01. Two repos take part: this repo `infravelo-radnetz` (Python, al
 ```mermaid
 flowchart TD
   IN["<b>Input data</b> (data/)<br/>Detailnetz, cycle network sources, Radfernwege"]
-  S1["<b>Step 1</b> merge the network<br/><i>split at the 2025 nodes (from the app) and at node proposals</i>"]
+  S1["<b>Step 1</b> merge the network<br/><i>one edge where source networks overlap;<br/>split at the 2025 nodes (from the app) and at node proposals</i>"]
   S2["<b>Step 2</b> assign Radfernwege automatically"]
   AE["Write the app input"]
   APP["<b>Netzanpassungen app</b><br/>all handwork, incl. every new virtual node<br/><i>KV database</i>"]
   S3["<b>Step 3</b> apply the app result<br/><i>reads the KV database itself</i>"]
   NET["<b>REN+ network and virtual nodes</b><br/>column <i>aenderung</i> on every changed edge"]
+  CHK["Check parallel edges<br/><i>warning only, parallele_kanten.csv</i>"]
   OUT["Customer and matching<br/><i>see Outputs</i>"]
   MM["Matching (Rust)"]
   MAP["<b>build_mapper_outputs.sh</b><br/>mask, Zuteilung, Befahrungsbedarf, MapRoulette<br/><i>only by hand, on request</i>"]
@@ -32,6 +33,7 @@ flowchart TD
   APP == "automatic, no export" ==> S3
   S2 --> S3
   S3 --> NET --> OUT
+  NET --> CHK
   NET --> MM --> OUT
   NET -. "by hand" .-> MAP -. "by hand" .-> UP
   subgraph RP["./1_build_ren_netz.sh"]
@@ -39,6 +41,7 @@ flowchart TD
     S2
     AE
     S3
+    CHK
   end
 ```
 
@@ -160,7 +163,7 @@ Script and file names (renamed with this rebuild):
 | `ren-network/zurueck_aufs_original.py`                             | `ren-network/map_back_to_original.py`   |
 | `netzanpassungen/einmalige_uebernahme/`                            | `netzanpassungen/one_time_import/`      |
 
-**Step 1: merge the network** (`ren-network/merge_networks.py`). Radverkehrsnetz, Radschnellverbindungen and Hauptstraßennetz become one raw network; `element_nr` through the node pairs of the Detailnetz. The REN+ edges are split at the active ones of the 53 nodes of 2025 (read from the app's KV database) and at the node proposals, and every edge gets a unique `element_nr` from its end nodes (`<von>_<bis>.<nn>`; split pieces keep the old number in `ursprung_element_nr`). Result `ren_netz_roh.gpkg` and `ren-network/output/virtuelle_knoten_vorschlaege.gpkg`.
+**Step 1: merge the network** (`ren-network/merge_networks.py`). Radverkehrsnetz, Radschnellverbindungen and Hauptstraßennetz become one raw network; `element_nr` through the node pairs of the Detailnetz. The REN+ edges are split at the active ones of the 53 nodes of 2025 (read from the app's KV database) and at the node proposals, and every edge gets a unique `element_nr` from its end nodes (`<von>_<bis>.<nn>`; split pieces keep the old number in `ursprung_element_nr`). Where source networks cover the same street, step 1 makes one edge of them on every run, with all their sources in `netz_quellen`: lines between the same two nodes, and a line that runs over several edges of another source network (e.g. one Radverkehrsnetz line over two Hauptstraßennetz edges), which is split at their nodes first ([rules](../ren-network/README.md#ablauf)). After step 3, `netzanpassungen/check_parallel_edges.py` warns about edges that still lie on each other; the queue „Parallele Kanten“ of the app lists them for a decision by hand. Result `ren_netz_roh.gpkg` and `ren-network/output/virtuelle_knoten_vorschlaege.gpkg`.
 
 **Step 2: assign Radfernwege automatically** (`netzanpassungen/match_cycle_routes.py`). Every Radfernweg is laid onto REN+ and the Detailnetz (rule below). Clearly matching REN+ edges get `routen_fernradweg`; clearly matching Detailnetz edges not in REN+ yet are taken in (`grund_aufnahme = radfernweg`). What is left becomes a **gap** with a fixed id.
 

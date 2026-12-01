@@ -113,6 +113,11 @@ JUNCTION_MIN_LINES = 3
 # each other (mostly a Radschnellverbindung line without element_nr lying on an edge that already includes it), the
 # farthest 1.6 m apart; the next pair of the same source is more than 15 m apart (a real parallel edge).
 DUPLICATE_TOL_M = 2.0
+# An official node where an edge ends splits another edge whose interior passes within OFFICIAL_TOL_M of it, when
+# the ending edge runs along that edge: at least ALONG_MIN_SHARE of its length within ALONG_TOL_M (two source
+# networks cut the same street differently, e.g. one Radverkehrsnetz line over two Hauptstraßennetz edges)
+ALONG_TOL_M = 5.0
+ALONG_MIN_SHARE = 0.8
 
 # Two lines that meet at a proposal with nothing else there are joined unless they differ in a column the network
 # carries per edge; these columns do not count (numbers, recomputed from the number later, geometry)
@@ -606,6 +611,8 @@ def build_nodes_and_pieces(lines, official, nodes_2025, official_column, app_ref
                 node["station"] = station
             else:
                 node["hosts"].append((line, station))
+    overlap_splits, overlap_skipped_app = split_at_overlap_nodes(lines, geoms, tree, starts, ends, end_node, nodes,
+                                                                 add_stop, app_refs)
     for c, candidate in enumerate(candidates):
         if c in matched_candidate:
             key = f"v:{v_names[matched_candidate[c]]}"
@@ -649,8 +656,42 @@ def build_nodes_and_pieces(lines, official, nodes_2025, official_column, app_ref
         "nodes_2025_unused": [v for v in v_names if not any(key == f"v:{v}" for line in stops for _, key in stops[line])
                               and not any(k == f"v:{v}" for k in end_node.values())],
         "dead_ends_on_node": sorted({nodes[key]["name"] for key in dead_end_node.values()}),
+        "overlap_splits": overlap_splits, "overlap_skipped_app": overlap_skipped_app,
     }
     return nodes, pieces, auto_keys, report
+
+
+def split_at_overlap_nodes(lines, geoms, tree, starts, ends, end_node, nodes, add_stop, app_refs=frozenset()):
+    """Splits an edge at an official node where another edge ends, when that node lies on its interior (within
+    OFFICIAL_TOL_M, its own ends farther) and the ending edge runs along it (ALONG_MIN_SHARE of the ending edge
+    within ALONG_TOL_M). Two source networks then cut the same street at the same nodes, and merge_parallel_pieces
+    makes one edge of each pair of pieces. A crossing edge (a bridge over a street that ends below it) does not run
+    along and stays whole. An edge whose element_nr an app entry names stays whole too (the entry would lose it).
+    Returns (number of splits, element_nr left whole because of the app)."""
+    element_nrs = list(lines["element_nr"]) if "element_nr" in lines.columns else [None] * len(geoms)
+    ending = defaultdict(set)
+    for (line, _side), key in end_node.items():
+        if key.startswith("o:"):
+            ending[key].add(line)
+    splits, skipped = 0, set()
+    for key, ending_lines in ending.items():
+        point = nodes[key]["point"]
+        for host in tree.query(point, predicate="dwithin", distance=OFFICIAL_TOL_M):
+            host = int(host)
+            if host in ending_lines:
+                continue
+            if starts[host].distance(point) <= OFFICIAL_TOL_M or ends[host].distance(point) <= OFFICIAL_TOL_M:
+                continue
+            corridor = shapely.buffer(geoms[host], ALONG_TOL_M)
+            if not any(shapely.length(shapely.intersection(geoms[line], corridor))
+                       >= ALONG_MIN_SHARE * geoms[line].length for line in ending_lines):
+                continue
+            if isinstance(element_nrs[host], str) and element_nrs[host] in app_refs:
+                skipped.add(element_nrs[host])
+                continue
+            add_stop(host, geoms[host].project(point), key)
+            splits += 1
+    return splits, sorted(skipped)
 
 
 def _missing(value):
@@ -694,7 +735,7 @@ def corrected_edges(entries):
 
 
 # Kinds of app entries that depend on no proposal and no element_nr of step 1
-IGNORED_APP_KINDS = ("route_check", "bridge_check")
+IGNORED_APP_KINDS = ("route_check", "bridge_check", "parallel_check")
 
 
 def app_references(entries):
@@ -1013,3 +1054,6 @@ def log_report(report):
                  f"the app corrected the edge: {len(left)} {left}")
     logging.info(f"Dead ends within {DEAD_END_NODE_TOL_M:g} m of a node end on it: {report.get('dead_ends_on_node', [])}; "
                  f"proposals by art and arms: {report.get('proposals_by_arms', {})}")
+    logging.info(f"Edges split at an official node where an edge of another source network runs along them: "
+                 f"{report.get('overlap_splits', 0)}; left whole because entries of the app name them: "
+                 f"{report.get('overlap_skipped_app', [])}")

@@ -82,9 +82,11 @@ class SpandauTest(unittest.TestCase):
     def test_without_the_rules_the_extra_lines_get_02_and_a_proposal_splits_the_street(self):
         net, nodes = spandau()
         result, proposals, _ = an.snap_and_number(lines_of(net), nodes, EMPTY_2025, [], ID)
-        self.assertEqual(len(result), 6)  # 5 lines, Brunsbütteler Damm 27570002_27570001.03 split
+        # 5 lines -> 7: Brunsbütteler Damm 27570002_27570001.03 split at the proposal, and the Radverkehrsnetz line
+        # 27570001_28570001.01 split at 27570001, where the Hauptstraßennetz edge .02 along it ends (overlap rule)
+        self.assertEqual(len(result), 7)
         self.assertEqual(sorted(result["element_nr"])[:4], ["27570001_28560007.01", "27570001_28560007.02",
-                                                             "27570001_28570001.01", "27570001_28570001.02"])
+                                                             "27570001_28570001.02", "27570001_28570001.03"])
         # on_edge where the Radverkehrsnetz starts 10 m before 27570001, dead_end 12.8 m before 28560007
         proposals = proposals.set_index("art")
         self.assertEqual(sorted(proposals.index), ["dead_end", "on_edge"])
@@ -245,6 +247,48 @@ class ParallelTest(unittest.TestCase):
         self.assertEqual(report["merged_parallel"], 1)
         self.assertEqual(len(proposals), 0)
         an.assert_unique(result)
+
+
+class OverlapTest(unittest.TestCase):
+    """Modelled on Berlin, Mönchmühler Straße (Blankenfelde): the Radverkehrsnetz has one line 45640033_45650003.01
+    over the whole street, the Hauptstraßennetz two edges split at 45640175. Before the overlap rule both stayed,
+    lying on each other."""
+
+    def monchmuehler(self, crossing=False):
+        nodes = official(**{"45640033": (0, 0), "45640175": (0, 106), "45650003": (0, 1494)})
+        rows = [
+            ("45640033_45650003.01", RVN, None, line((0, 0), (1, 700), (0, 1494))),
+            ("45640033_45640175.01", HSN, "Mönchmühler Straße", line((0, 0), (0, 106))),
+            ("45640175_45650003.01", HSN, "Mönchmühler Straße", line((0, 106), (0, 1494))),
+        ]
+        if crossing:
+            # A street that ends at 45640175 from the side and does not run along: it must not split anything
+            nodes = official(**{"45640033": (0, 0), "45640175": (0, 106), "45650003": (0, 1494), "1": (300, 106)})
+            rows = [rows[0], ("1_45640175.01", HSN, "Querstraße", line((300, 106), (0, 106)))]
+        return network(rows), nodes
+
+    def test_the_covering_line_is_split_and_each_piece_merged(self):
+        net, nodes = self.monchmuehler()
+        result, _, _ = an.snap_and_number(lines_of(net), nodes, EMPTY_2025, ["45640033_45640175.01",
+                                          "45640175_45650003.01"], ID, combine=mn.combine_parallel)
+        self.assertEqual(sorted(result["element_nr"]), ["45640033_45640175.01", "45640175_45650003.01"])
+        for row in result.itertuples():
+            self.assertEqual(row.netz_quellen, "hauptstrassennetz;radverkehrsnetz")
+            self.assertEqual(row.radverkehrsnetz, "Radergänzungsnetz")
+            self.assertEqual(row.strassenname, "Mönchmühler Straße")
+
+    def test_a_crossing_street_does_not_split(self):
+        net, nodes = self.monchmuehler(crossing=True)
+        result, _, report = an.snap_and_number(lines_of(net), nodes, EMPTY_2025, [], ID)
+        self.assertEqual(report["overlap_splits"], 0)
+        self.assertIn("45640033_45650003.01", set(result["element_nr"]))
+
+    def test_an_edge_named_by_the_app_stays_whole(self):
+        net, nodes = self.monchmuehler()
+        _, _, report = an.snap_and_number(lines_of(net), nodes, EMPTY_2025, [], ID,
+                                          app_refs=frozenset({"45640033_45650003.01"}))
+        self.assertEqual(report["overlap_splits"], 0)
+        self.assertEqual(report["overlap_skipped_app"], ["45640033_45650003.01"])
 
 
 if __name__ == "__main__":
