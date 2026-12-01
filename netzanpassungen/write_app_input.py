@@ -24,8 +24,9 @@ Die Datei enthält FeatureCollections in WGS84:
   Nummern gibt
 - ren_netz: ren_netz_auto.gpkg (Rohnetz mit automatischer Radfernweg-Zuordnung plus automatisch
   aufgenommene Detailnetzkanten) mit element_nr, von_knoten, bis_knoten, verkehrsrichtung (B/R/G
-  aus dem Detailnetz) und den optionalen Feldern routen_fernradweg, routen_quelle (auto) und
-  quelle (radnetz | detailnetz_radfernweg)
+  aus dem Detailnetz) und den optionalen Feldern routen_fernradweg, routen_quelle (auto),
+  quelle (radnetz | detailnetz_radfernweg) und der Herkunft aus Schritt 1: netz_quellen (Quellnetze, mit `; `),
+  in_detailnetz und hauptverkehrsstrasse (ja | nein)
 - radfernwege: touristisches Radnetz
 - radfernweg_abschnitte: jeder Radfernweg lückenlos in Abschnitte zerlegt (id, radfernweg,
   station_von_m, station_bis_m, laenge_m, zustand auf_ren | aufgenommen | luecke, kanten,
@@ -217,7 +218,8 @@ def load_ren_netz():
         raise SystemExit(f"Fehlt: {AUTO_PATH}\nErst netzanpassungen/match_cycle_routes.py ausführen.")
     network = gpd.read_file(AUTO_PATH, layer=ren.OUTPUT_LAYER, columns=[
         "element_nr", "von_knoten", "bis_knoten", "radverkehrsnetz", "strassenname", "verkehrsrichtung",
-        "routen_fernradweg", "routen_quelle", "quelle", "knoten_anfang", "knoten_ende"])
+        "routen_fernradweg", "routen_quelle", "quelle", "netz_quellen", "in_detailnetz", "hauptverkehrsstrasse",
+        "knoten_anfang", "knoten_ende"])
     if network.crs is None or network.crs.to_epsg() != ren.DEFAULT_CRS:
         network = network.to_crs(CRS)
     network["von_knoten"] = network["von_knoten"].map(node_id_text)
