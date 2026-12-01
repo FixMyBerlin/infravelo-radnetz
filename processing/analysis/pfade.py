@@ -76,7 +76,8 @@ class Pfade:
     @property
     def knotenpunkte(self) -> Path:
         """Knotenpunkte, wie sie start_bikelane_conversion.py für die Konvertierung an Kreuzungen liest."""
-        return PROCESSING / "data-raw-tilda" / "knotenpunkte_mit_id_und_bezirken.gpkg"
+        from helpers.knotenpunkte import knotenpunkte_pfad
+        return knotenpunkte_pfad()
 
     @property
     def knotenpunkte_abgabe(self) -> Path:

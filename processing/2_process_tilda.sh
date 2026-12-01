@@ -20,7 +20,8 @@
 # (prepare_tilda_routing.py und die genutzten helpers/), also wenn heute nichts Neues geladen wurde.
 #
 # Voraussetzung: ein Lauf von ../1_build_ren_netz.sh (ren-network/output/ren_netz*.gpkg,
-# netzanpassungen/output/virtuelle_knoten.gpkg). Das Kopieren nach tilda-static-data
+# netzanpassungen/output/virtuelle_knoten.gpkg) und danach ../knotenpunkte/build_knotenpunkte.py (Knoten für die
+# Kreuzungswege in Schritt 4). Das Kopieren nach tilda-static-data
 # (./3_publish_ergebnisse_tilda.sh, Datensatz B und C) bleibt ein eigener Schritt von Hand.
 #
 # Verwendung (von überall):
@@ -46,7 +47,7 @@ while [[ $# -gt 0 ]]; do
         --neu-laden) DOWNLOAD_ARGS+=(--neu); shift ;;
         --neu-uebersetzen) FORCE_TRANSLATE=true; shift ;;
         --clean-cache) EXECUTE_ARGS+=(--clean-cache); shift ;;
-        -h|--help) sed -n '4,31p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '4,32p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "❌ Unbekanntes Argument: $1 (erlaubt: --ohne-download, --neu-laden, --neu-uebersetzen, --clean-cache)" >&2; exit 1 ;;
     esac
 done

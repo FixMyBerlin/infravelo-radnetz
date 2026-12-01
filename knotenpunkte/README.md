@@ -57,11 +57,11 @@ In `knotenpunkte/output/`:
 
 | Datei | Inhalt |
 |---|---|
-| `knotenpunkte_gesamt.gpkg` / `.geojson` | Alle Knoten (GPKG in EPSG:25833, GeoJSON in WGS84) |
+| `knotenpunkte_gesamt.gpkg` / `.geojson` | Alle Knoten (GPKG in EPSG:25833, GeoJSON in WGS84). Die Prozessierung liest sie für die Kreuzungswege in Datensatz B, solange es `knotenpunkte_abgabe.gpkg` nicht gibt (`processing/helpers/knotenpunkte.py`) |
 | `knotenpunkte_bewerten.geojson` | Nur `bearbeitet_2025 = nein`, Eingabe für App und ML |
 | `knotenpunkte_vorschlaege.json` | ML-Vorschläge je Knoten und Attribut aus `infravelo-ml-knotenpunkte`, hier abgelegt für den Upload in die App |
 | `pruefliste.csv` | Auffälligkeiten mit `lon`/`lat`: Lage-Rückfälle, 2025-Knoten ohne Treffer, abweichende Werte 2025, Knoten, die das Netz nicht erreicht, Kanten ohne Knoten |
-| `knotenpunkte_abgabe.gpkg` / `.geojson` | Abgabestand nach `merge_bewertungen.py` |
+| `knotenpunkte_abgabe.gpkg` / `.geojson` | Abgabestand nach `merge_bewertungen.py`; daraus liest die Prozessierung die Knoten für die Kreuzungswege (`KP_Nichtbetrachten = 0`) |
 
 ## Attribute
 

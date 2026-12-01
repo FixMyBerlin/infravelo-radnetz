@@ -353,7 +353,8 @@ def main():
     # Pfade
     base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     input_file = os.path.join(base_dir, 'output', 'snapping_network_enriched.fgb')
-    knotenpunkte_file = os.path.join(base_dir, 'data-raw-tilda', 'knotenpunkte_mit_id_und_bezirken.gpkg')
+    from helpers.knotenpunkte import knotenpunkte_pfad  # Knoten wie in start_bikelane_conversion.py
+    knotenpunkte_file = knotenpunkte_pfad()
     output_file = os.path.join(base_dir, 'output', 'snapping_converted_at_intersections.fgb')
     
     logger.info(f"Lese Segmente von: {input_file}")

@@ -13,7 +13,10 @@ Dies ist ein eigenständiger Verarbeitungsschritt zwischen Snapping und finaler 
 INPUT:
 - output/snapping_network_enriched.fgb (angereicherte Netzwerkdaten nach Snapping)
 - output/bus_stops_on_<netz>.fgb (Bushaltestellen am Zielnetz, scripts/prepare_bus_stops.py)
-- data-raw-tilda/knotenpunkte_mit_id_und_bezirken.gpkg (Knotenpunkte)
+- Knotenpunkte des REN+ (helpers/knotenpunkte.py): knotenpunkte/output/knotenpunkte_abgabe.gpkg (mit den
+  Bewertungen der Knotenpunkt-App, knotenpunkte/merge_bewertungen.py), solange es sie nicht gibt
+  knotenpunkte_gesamt.gpkg (knotenpunkte/build_knotenpunkte.py, nur die Bewertungen von 2025). Konvertiert wird nur an Knoten mit KP_Nichtbetrachten = 0;
+  noch nicht bewertete Knoten (leer) zählen nicht. Fehlen beide Dateien, bricht der Schritt ab.
 
 OUTPUT:
 - output/snapping_converted_bikelanes.fgb (nach allen Konvertierungen)
@@ -37,6 +40,7 @@ from helpers.convert_schutzstreifen_at_bus_stops import (
     load_bus_stops as load_bus_stops_from_path,
 )
 from helpers.convert_segments_near_intersections import convert_segments_near_intersections
+from helpers.knotenpunkte import knotenpunkte_pfad, load_knotenpunkte
 
 # Spalten des Matchings, die in Datensatz B (und damit C) den Namen aus der Leistungsbeschreibung bekommen.
 # `tilda_smoothness` ist Attribut 23 „Zustand nach OSM“; `tilda_smoothness_source` behält seinen Namen.
@@ -58,7 +62,8 @@ def read_input_file(file_path):
         sys.exit(1)
 
 
-def process_bikelane_conversion(input_path, output_path, clip_region=None, data_dir="./data", netz=DEFAULT_NETZ):
+def process_bikelane_conversion(input_path, output_path, clip_region=None, data_dir="./data", netz=DEFAULT_NETZ,
+                                knotenpunkte=None):
     """
     Hauptfunktion: Konvertiert Schutzstreifen zu Radfahrstreifen.
     
@@ -67,6 +72,7 @@ def process_bikelane_conversion(input_path, output_path, clip_region=None, data_
         output_path: Pfad zur Ausgabedatei (snapping_converted_bikelanes.fgb)
         clip_region: Regionaler Zuschnitt ('neukoelln', 'norden', 'sueden')
         data_dir: Verzeichnis mit den Eingabedateien
+        knotenpunkte: Knotenpunkte mit KP_Nichtbetrachten (Pfad); Standard siehe knotenpunkte_pfad()
     """
     # Logging konfigurieren
     log_level = logging.DEBUG if clip_region else logging.INFO
@@ -142,36 +148,22 @@ def process_bikelane_conversion(input_path, output_path, clip_region=None, data_
     # ---------- Führungsformen-Konvertierung 3: An Knotenpunkten -----------
     logging.info("Konvertiere kurze Segmente an Knotenpunkten zu Kreuzungswegen...")
     
-    # Lade Knotenpunkte-Datei
-    knotenpunkte_path = "data-raw-tilda/knotenpunkte_mit_id_und_bezirken.gpkg"
-    try:
-        knotenpunkte_gdf = gpd.read_file(knotenpunkte_path)
-        logging.info(f"Knotenpunkte geladen: {len(knotenpunkte_gdf)} Knotenpunkte")
-        
-        # Zähle relevante Segmente vor Konvertierung
-        segments_before = len(gdf)
-        kreuzungsweg_before = len(gdf[gdf['fuehr'] == 'Kreuzungsweg (Konvertiert)'])
-        
-        gdf = convert_segments_near_intersections(
-            gdf=gdf,
-            knotenpunkte_gdf=knotenpunkte_gdf
-        )
-        
-        segments_after = len(gdf)
-        kreuzungsweg_after = len(gdf[gdf['fuehr'] == 'Kreuzungsweg (Konvertiert)'])
-        converted_knotenpunkte = kreuzungsweg_after - kreuzungsweg_before
-        
-        logging.info(f"✔  Segmente zu 'Kreuzungsweg (Konvertiert)' konvertiert: {converted_knotenpunkte}")
-        
-        if segments_before != segments_after:
-            logging.info(f"   Anzahl Segmente geändert: {segments_before} → {segments_after} (Δ {segments_after - segments_before} durch MultiLineString-Auflösung)")
-        
-    except FileNotFoundError:
-        logging.warning(f"Knotenpunkte-Datei '{knotenpunkte_path}' nicht gefunden; fahre fort ohne Knotenpunkt-Konvertierung")
-    except Exception as e:
-        logging.error(f"Fehler beim Laden der Knotenpunkte: {e}")
-        logging.warning("Fahre fort ohne Knotenpunkt-Konvertierung")
-    
+    knotenpunkte_gdf = load_knotenpunkte(Path(knotenpunkte) if knotenpunkte else knotenpunkte_pfad())
+    segments_before = len(gdf)
+    kreuzungsweg_before = len(gdf[gdf['fuehr'] == 'Kreuzungsweg (Konvertiert)'])
+
+    gdf = convert_segments_near_intersections(
+        gdf=gdf,
+        knotenpunkte_gdf=knotenpunkte_gdf
+    )
+
+    segments_after = len(gdf)
+    kreuzungsweg_after = len(gdf[gdf['fuehr'] == 'Kreuzungsweg (Konvertiert)'])
+    converted_knotenpunkte = kreuzungsweg_after - kreuzungsweg_before
+    logging.info(f"✔  Segmente zu 'Kreuzungsweg (Konvertiert)' konvertiert: {converted_knotenpunkte}")
+    if segments_before != segments_after:
+        logging.info(f"   Anzahl Segmente geändert: {segments_before} → {segments_after} (Δ {segments_after - segments_before} durch MultiLineString-Auflösung)")
+
     # ---------- Finale Statistik --------------------------------------------
     schutzstreifen_final = len(gdf[gdf['fuehr'] == 'Schutzstreifen'])
     total_converted = schutzstreifen_initial - schutzstreifen_final
@@ -232,6 +224,9 @@ if __name__ == "__main__":
                     help="Regionaler Zuschnitt: 'neukoelln', 'norden' oder 'sueden'.")
     ap.add_argument("--data-dir", default="./data", 
                     help="Pfad zum Datenverzeichnis (default: ./data)")
+    ap.add_argument("--knotenpunkte", type=Path,
+                    help="Knotenpunkte mit KP_Nichtbetrachten; Standard: ../knotenpunkte/output/knotenpunkte_abgabe.gpkg, "
+                         "ohne sie knotenpunkte_gesamt.gpkg")
     args = ap.parse_args()
 
     # Anpassung der Pfade für regionales Clipping
@@ -248,5 +243,6 @@ if __name__ == "__main__":
         args.output, 
         args.clip, 
         args.data_dir,
-        args.netz
+        args.netz,
+        args.knotenpunkte,
     )

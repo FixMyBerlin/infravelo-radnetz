@@ -4,7 +4,6 @@ In diesem Ordner liegen die originalen TILDA-Exporte. Sie werden nicht in GitHub
 
 * **bikelanes.fgb**, **roads.fgb**, **roadsPathClasses.fgb**: TILDA-Exporte
 * **tilda_export.json**: Datenstand jedes Exports, geschrieben von `data/download_tilda.sh`
-* **knotenpunkte_mit_id_und_bezirken.gpkg**: Knotenpunkte für die Schutzstreifen-Konvertierung (`start_bikelane_conversion.py`, `scripts/convert_knotenpunkte.py`), kein TILDA-Export
 * README.md, .gitignore
 
 ## Download
