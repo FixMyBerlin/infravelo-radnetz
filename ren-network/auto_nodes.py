@@ -113,11 +113,14 @@ JUNCTION_MIN_LINES = 3
 # each other (mostly a Radschnellverbindung line without element_nr lying on an edge that already includes it), the
 # farthest 1.6 m apart; the next pair of the same source is more than 15 m apart (a real parallel edge).
 DUPLICATE_TOL_M = 2.0
-# An official node where an edge ends splits another edge whose interior passes within OFFICIAL_TOL_M of it, when
+# An official node where an edge ends splits another edge whose interior passes within OVERLAP_NODE_TOL_M of it, when
 # the ending edge runs along that edge: at least ALONG_MIN_SHARE of its length within ALONG_TOL_M (two source
 # networks cut the same street differently, e.g. one Radverkehrsnetz line over two Hauptstraßennetz edges)
 ALONG_TOL_M = 5.0
 ALONG_MIN_SHARE = 0.8
+# How far that node may lie beside the edge it splits: an older digitization of the same street runs 4-8 m beside
+# the Detailnetz (Radverkehrsnetz on Hauptstraße, Rummelsburg, node 51520406 about 4 m away)
+OVERLAP_NODE_TOL_M = 6.0
 
 # Two lines that meet at a proposal with nothing else there are joined unless they differ in a column the network
 # carries per edge; these columns do not count (numbers, recomputed from the number later, geometry)
@@ -663,7 +666,7 @@ def build_nodes_and_pieces(lines, official, nodes_2025, official_column, app_ref
 
 def split_at_overlap_nodes(lines, geoms, tree, starts, ends, end_node, nodes, add_stop, app_refs=frozenset()):
     """Splits an edge at an official node where another edge ends, when that node lies on its interior (within
-    OFFICIAL_TOL_M, its own ends farther) and the ending edge runs along it (ALONG_MIN_SHARE of the ending edge
+    OVERLAP_NODE_TOL_M, its own ends farther) and the ending edge runs along it (ALONG_MIN_SHARE of the ending edge
     within ALONG_TOL_M). Two source networks then cut the same street at the same nodes, and merge_parallel_pieces
     makes one edge of each pair of pieces. A crossing edge (a bridge over a street that ends below it) does not run
     along and stays whole. An edge whose element_nr an app entry names stays whole too (the entry would lose it).
@@ -676,11 +679,11 @@ def split_at_overlap_nodes(lines, geoms, tree, starts, ends, end_node, nodes, ad
     splits, skipped = 0, set()
     for key, ending_lines in ending.items():
         point = nodes[key]["point"]
-        for host in tree.query(point, predicate="dwithin", distance=OFFICIAL_TOL_M):
+        for host in tree.query(point, predicate="dwithin", distance=OVERLAP_NODE_TOL_M):
             host = int(host)
             if host in ending_lines:
                 continue
-            if starts[host].distance(point) <= OFFICIAL_TOL_M or ends[host].distance(point) <= OFFICIAL_TOL_M:
+            if starts[host].distance(point) <= OVERLAP_NODE_TOL_M or ends[host].distance(point) <= OVERLAP_NODE_TOL_M:
                 continue
             corridor = shapely.buffer(geoms[host], ALONG_TOL_M)
             if not any(shapely.length(shapely.intersection(geoms[line], corridor))
