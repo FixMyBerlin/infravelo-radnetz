@@ -66,5 +66,29 @@ class CompareTest(unittest.TestCase):
         self.assertIn("Sackgasse k:2", text)
 
 
+class ReleaseBlockersTest(unittest.TestCase):
+    def test_dirty_code_or_an_old_file_blocks(self):
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            run = lambda *args: subprocess.run(["git", *args], cwd=tmp, check=True, capture_output=True)
+            run("init", "-q")
+            run("config", "user.email", "t@example.org")
+            run("config", "user.name", "t")
+            Path(tmp, "code").mkdir()
+            Path(tmp, "code", "a.py").write_text("x = 1\n")
+            run("add", ".")
+            run("commit", "-q", "-m", "a")
+            checkouts = [("infravelo-radnetz", Path(tmp), ["code"])]
+            self.assertEqual(gate.release_blockers("2999-01-01T00:00:00+00:00", checkouts), [])
+            self.assertIn("älter", gate.release_blockers("2000-01-01T00:00:00+00:00", checkouts)[0])
+            Path(tmp, "code", "a.py").write_text("x = 2\n")
+            Path(tmp, "other.txt").write_text("not code")
+            blockers = gate.release_blockers("2999-01-01T00:00:00+00:00", checkouts)
+            self.assertEqual(len(blockers), 1)
+            self.assertIn("code/a.py", blockers[0])
+            self.assertNotIn("other.txt", blockers[0])
+
+
 if __name__ == "__main__":
     unittest.main()

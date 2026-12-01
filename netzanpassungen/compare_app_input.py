@@ -29,6 +29,8 @@ Prüfliste); open dead ends are listed.
 
 Output: netzanpassungen/output/vergleich_eingabedatei.md (the report) and, on release,
 netzanpassungen/output/released/netzanpassungen_<gebiet>.json, manifest.json and queues.json.
+A release also needs both checkouts clean in the code that builds the file and computes the queues (BUILD_PATHS,
+APP_PATHS) and a file built after the last commit of that code, so the manifest names exactly what built it.
 Exit code 0: no error (released with --freigeben); 1: errors, nothing released.
 """
 
@@ -204,12 +206,46 @@ def report_markdown(result, new_meta, old_meta):
     return "\n".join(lines) + "\n"
 
 
+# The code that builds the input file (infravelo-radnetz) and computes the queues (infravelo-apps). A release
+# needs both clean there, and a file built after their last commit, so the manifest names exactly what built it.
+BUILD_PATHS = ["1_build_ren_netz.sh", "ren-network", "netzanpassungen", "data", "processing/helpers"]
+APP_PATHS = ["netzanpassungen/src/network", "netzanpassungen/scripts", "shared"]
+
+
 def git_head(path):
-    """Short commit of the checkout at `path`, with `-dirty` when tracked files are changed."""
+    """Short commit of the checkout at `path`."""
     head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=path, capture_output=True, text=True)
-    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=path, capture_output=True,
-                           text=True)
-    return (head.stdout.strip() + ("-dirty" if dirty.stdout.strip() else "")) or None
+    return head.stdout.strip() or None
+
+
+def dirty_files(path, paths):
+    """Changed or new (not ignored) files below `paths` of the checkout at `path`."""
+    result = subprocess.run(["git", "status", "--porcelain", "--", *paths], cwd=path, capture_output=True, text=True)
+    return [line[3:] for line in result.stdout.splitlines() if line.strip()]
+
+
+def last_commit_time(path, paths):
+    """Time of the last commit touching `paths` (aware datetime), or None."""
+    result = subprocess.run(["git", "log", "-1", "--format=%cI", "--", *paths], cwd=path, capture_output=True,
+                            text=True)
+    text = result.stdout.strip()
+    return datetime.fromisoformat(text) if text else None
+
+
+def release_blockers(erzeugt_am, checkouts):
+    """Why the file must not be released for traceability: uncommitted code, or a file older than the last commit
+    of the code that builds it. `checkouts`: [(name, path, paths)]. [] when all is clean."""
+    problems = []
+    built = datetime.fromisoformat(erzeugt_am) if erzeugt_am else None
+    for name, path, paths in checkouts:
+        dirty = dirty_files(path, paths)
+        if dirty:
+            problems.append(f"{name}: nicht committet: {', '.join(dirty)}")
+        committed = last_commit_time(path, paths) if name == "infravelo-radnetz" else None
+        if committed and (built is None or built < committed):
+            problems.append(f"{name}: die Datei (erzeugt {erzeugt_am}) ist älter als der letzte Commit des Codes "
+                            f"({committed.isoformat()}): neu bauen")
+    return problems
 
 
 def release(new_path, gebiet, new_report, result, accepted, entries_meta):
@@ -289,6 +325,14 @@ def main(argv=None):
                       f"einzeln annehmen mit --akzeptieren <aufgabe>:<id>.")
         return 1
     if args.freigeben:
+        blockers = release_blockers(new_data.get("erzeugt_am"), [("infravelo-radnetz", ROOT, BUILD_PATHS),
+                                                                 ("infravelo-apps", APPS_DIR, APP_PATHS)])
+        if blockers:
+            for item in blockers:
+                logging.error(item)
+            logging.error("Nicht freigegeben: erst committen, dann bauen und freigeben (der Stand muss nachvollziehbar "
+                          "sein).")
+            return 1
         entries_meta = {"quelle": str(args.export) if args.export else "KV", "anzahl": len(export["entries"]),
                         "gelesen_am": export.get("exported_at")}
         target = release(new_path, args.gebiet, new_report, result, args.akzeptieren, entries_meta)
