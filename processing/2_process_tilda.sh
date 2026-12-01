@@ -6,8 +6,9 @@
 #   2. scripts/prepare_tilda_routing.py --netz ren Routing-Netz mit den TILDA-Attributen verbinden und übersetzen
 #                                                  (Ausgabe nur in output/logs/prepare_tilda_routing_*.log)
 #   3. ./process_radnetz.sh --netz ren             Zielnetz vorbereiten
-#   4. ./execute_processing.sh --netz ren          HMM-Map-Matching, Schutzstreifen, Aggregation; schreibt am Ende auch
-#                                                  die RVN-Teilnetz-Dateien (nur Radvorrangnetz, bisherige RVN-Namen)
+#   4. ./execute_processing.sh --netz ren          HMM-Map-Matching, Schutzstreifen, Aggregation auf dem korrigierten
+#                                                  Netz, dann Rückmatching von B und C auf ren_netz.gpkg und die
+#                                                  RVN-Teilnetz-Dateien (nur Radvorrangnetz, bisherige RVN-Namen)
 #   5. scripts/convert_to_geojson.py --netz ren    GeoJSON der Datensätze A, B, C, auch die .geojson.gz des RVN-Teilnetzes
 #   6. ./run_validation.sh --netz ren              Validierung
 # Bricht beim ersten Fehler ab. Schlägt nur die Validierung fehl, liegen alle Ausgaben trotzdem vor.
@@ -45,7 +46,7 @@ while [[ $# -gt 0 ]]; do
         --neu-laden) DOWNLOAD_ARGS+=(--neu); shift ;;
         --neu-uebersetzen) FORCE_TRANSLATE=true; shift ;;
         --clean-cache) EXECUTE_ARGS+=(--clean-cache); shift ;;
-        -h|--help) sed -n '4,28p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '4,31p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "❌ Unbekanntes Argument: $1 (erlaubt: --ohne-download, --neu-laden, --neu-uebersetzen, --clean-cache)" >&2; exit 1 ;;
     esac
 done
@@ -66,7 +67,10 @@ script_file() {
     local arg
     for arg in "$@"; do
         if [[ "$arg" == *.sh || "$arg" == *.py ]]; then
-            echo "Datei: $(realpath --relative-to="$ROOT" "$arg")"
+            # Pfad relativ zum Projekt ohne realpath --relative-to (das gibt es nur bei GNU, nicht unter macOS)
+            local abs
+            abs="$(cd "$(dirname "$arg")" && pwd)/$(basename "$arg")"
+            echo "Datei: ${abs#"$ROOT"/}"
             return
         fi
     done
@@ -126,7 +130,7 @@ step() {
 }
 
 if [[ "$DOWNLOAD" == true ]]; then
-    step 1 "TILDA-Daten laden" ../data/download_tilda.sh "${DOWNLOAD_ARGS[@]}" processing
+    step 1 "TILDA-Daten laden" ../data/download_tilda.sh ${DOWNLOAD_ARGS[@]+"${DOWNLOAD_ARGS[@]}"} processing
 else
     echo "=== 1. TILDA-Daten laden: übersprungen (--ohne-download)"
     summary_add 1 "TILDA-Daten laden" - "übersprungen (--ohne-download)"
@@ -179,7 +183,7 @@ else
     fi
 fi
 step 3 "Zielnetz vorbereiten" ./process_radnetz.sh --netz ren
-step 4 "Hauptverarbeitung" ./execute_processing.sh --netz ren "${EXECUTE_ARGS[@]}"
+step 4 "Hauptverarbeitung" ./execute_processing.sh --netz ren ${EXECUTE_ARGS[@]+"${EXECUTE_ARGS[@]}"}
 step 5 "GeoJSON-Export" "$PYTHON" scripts/convert_to_geojson.py --netz ren
 
 echo ""

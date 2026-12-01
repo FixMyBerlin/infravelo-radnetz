@@ -47,6 +47,17 @@ YELLOW='\033[0;33m'
 RED='\033[0;31m'
 NC='\033[0m'
 
+# Runs with bash 3.2 (macOS) and GNU/Linux: no associative arrays, no realpath -m, no date -d, no sed -i.
+# Absolute physical path; the file itself does not need to exist, only its folder (else the path is kept as given).
+abs_path() {
+    local dir
+    if dir="$(cd "$(dirname "$1")" 2>/dev/null && pwd -P)"; then
+        echo "$dir/$(basename "$1")"
+    else
+        echo "$1"
+    fi
+}
+
 USE_TILDA_DATE=false
 BUILD_CSV=true
 DO_KNOTEN=true
@@ -65,7 +76,7 @@ while [[ $# -gt 0 ]]; do
                 exit 1
             fi
             # Relativ zum Aufrufort, nicht zu processing/
-            RATINGS="$(cd "$CALL_DIR" && realpath -m "$2")"
+            RATINGS="$(cd "$CALL_DIR" && abs_path "$2")"
             shift 2
             ;;
         --netz)
@@ -86,26 +97,33 @@ if [[ "$DO_KNOTEN" == false && "$DO_BC" == false ]]; then
 fi
 
 PYTHON="${PYTHON:-$(cd .. && pwd)/.venv/bin/python}"
-KNOTEN_OUTPUT="$(realpath -m ../knotenpunkte/output)"
-TILDA_STATIC_BASE="$(realpath -m ../../tilda-static-data/geojson/region-infravelo)"
+KNOTEN_OUTPUT="$(abs_path ../knotenpunkte/output)"
+TILDA_STATIC_BASE="$(abs_path ../../tilda-static-data/geojson/region-infravelo)"
 SHARED_DIR="$TILDA_STATIC_BASE/_infravelo-ren-ergebnisse-2026"
 BUILD_META="$SHARED_DIR/buildMeta.ts"
 
-# Datensatz -> GeoJSON (Name in output/ und in tilda-static-data) und Quelle der Konvertierung
-declare -A GEOJSON=(
-    [b]="snapping_converted_bikelanes_ren.geojson.gz"
-    [c]="aggregated_rvn_final_ren.geojson.gz"
-)
-declare -A QUELLE=(
-    [b]="output/snapping_converted_bikelanes_ren.fgb"
-    [c]="output/aggregated_rvn_final_ren.gpkg"
-)
+# Datensatz (b, c) -> GeoJSON (Name in output/ und in tilda-static-data) und Quelle der Konvertierung
+geojson_file() {
+    case "$1" in
+        b) echo "snapping_converted_bikelanes_ren.geojson.gz" ;;
+        c) echo "aggregated_rvn_final_ren.geojson.gz" ;;
+    esac
+}
+quelle_file() {
+    case "$1" in
+        b) echo "output/snapping_converted_bikelanes_ren.fgb" ;;
+        c) echo "output/aggregated_rvn_final_ren.gpkg" ;;
+    esac
+}
 
 # Knotenpunkt-Ordner in tilda-static-data -> Datei in knotenpunkte/output/, auf die der Symlink zeigt
-declare -A KNOTEN_DATEI=(
-    [infravelo-ren-knotenpunkte-ergebnisse]="knotenpunkte_abgabe.geojson"
-    [infravelo-ren-knotenpunkte-bewerten]="knotenpunkte_bewerten.geojson"
-)
+KNOTEN_ORDNER=(infravelo-ren-knotenpunkte-ergebnisse infravelo-ren-knotenpunkte-bewerten)
+knoten_datei() {
+    case "$1" in
+        infravelo-ren-knotenpunkte-ergebnisse) echo "knotenpunkte_abgabe.geojson" ;;
+        infravelo-ren-knotenpunkte-bewerten) echo "knotenpunkte_bewerten.geojson" ;;
+    esac
+}
 
 # ---- Prüfen, bevor irgendetwas geschrieben wird ----
 if [[ ! -d "$TILDA_STATIC_BASE" ]]; then
@@ -122,16 +140,20 @@ if [[ "$DO_KNOTEN" == true ]]; then
         echo -e "${RED}Nicht gefunden: $RATINGS${NC}" >&2
         exit 1
     fi
-    for dir in "${!KNOTEN_DATEI[@]}"; do
-        link="$TILDA_STATIC_BASE/$dir/${KNOTEN_DATEI[$dir]}"
+    for dir in "${KNOTEN_ORDNER[@]}"; do
+        datei="$(knoten_datei "$dir")"
+        link="$TILDA_STATIC_BASE/$dir/$datei"
         if [[ ! -f "$TILDA_STATIC_BASE/$dir/meta.ts" ]]; then
             echo -e "${RED}Ordner oder meta.ts fehlt: $TILDA_STATIC_BASE/$dir${NC}" >&2
             exit 1
         fi
         # Der Ordner muss per Symlink auf knotenpunkte/output/ zeigen, sonst käme der neue Stand dort nicht an
-        if [[ ! -L "$link" || "$(realpath -m "$link")" != "$KNOTEN_OUTPUT/${KNOTEN_DATEI[$dir]}" ]]; then
-            echo -e "${RED}$link ist kein Symlink auf $KNOTEN_OUTPUT/${KNOTEN_DATEI[$dir]}.${NC}" >&2
-            echo "  Anlegen mit: ln -sfn ../../../../infravelo-radnetz/knotenpunkte/output/${KNOTEN_DATEI[$dir]} \"$link\"" >&2
+        # Ziel des Symlinks auflösen, relativ zu seinem Ordner, wenn es nicht absolut ist (readlink ohne -f gibt es überall)
+        ziel="$(readlink "$link" || true)"
+        [[ "$ziel" == /* ]] || ziel="$(dirname "$link")/$ziel"
+        if [[ ! -L "$link" || "$(abs_path "$ziel")" != "$KNOTEN_OUTPUT/$datei" ]]; then
+            echo -e "${RED}$link ist kein Symlink auf $KNOTEN_OUTPUT/$datei.${NC}" >&2
+            echo "  Anlegen mit: ln -sfn ../../../../infravelo-radnetz/knotenpunkte/output/$datei \"$link\"" >&2
             exit 1
         fi
         if ! grep -q "dataUpdatedNote: '" "$TILDA_STATIC_BASE/$dir/meta.ts"; then
@@ -147,7 +169,8 @@ if [[ "$DO_BC" == true ]]; then
         exit 1
     fi
     for d in b c; do
-        src="output/${GEOJSON[$d]}"
+        src="output/$(geojson_file "$d")"
+        quelle="$(quelle_file "$d")"
         for dir in "infravelo-ren-datensatz-$d-fortlaufend" "infravelo-rvn-2026-datensatz-$d-fortlaufend"; do
             if [[ ! -f "$TILDA_STATIC_BASE/$dir/meta.ts" ]]; then
                 echo -e "${RED}Ordner oder meta.ts fehlt: $TILDA_STATIC_BASE/$dir${NC}" >&2
@@ -159,12 +182,12 @@ if [[ "$DO_BC" == true ]]; then
             exit 1
         fi
         # Ist die Quelle neuer als die GeoJSON, fehlt die Konvertierung des letzten Laufs
-        if [[ -f "${QUELLE[$d]}" && "${QUELLE[$d]}" -nt "$src" ]]; then
-            echo -e "${RED}${QUELLE[$d]} ist neuer als $src.${NC} Zuerst ../.venv/bin/python scripts/convert_to_geojson.py --netz ren" >&2
+        if [[ -f "$quelle" && "$quelle" -nt "$src" ]]; then
+            echo -e "${RED}$quelle ist neuer als $src.${NC} Zuerst ../.venv/bin/python scripts/convert_to_geojson.py --netz ren" >&2
             exit 1
         fi
-        if [[ ! -f "${QUELLE[$d]}" ]]; then
-            echo -e "${YELLOW}Hinweis: ${QUELLE[$d]} fehlt, Aktualität von $src nicht prüfbar (Stand $(date -r "$src" +%d.%m.%Y\ %H:%M)).${NC}"
+        if [[ ! -f "$quelle" ]]; then
+            echo -e "${YELLOW}Hinweis: $quelle fehlt, Aktualität von $src nicht prüfbar (Stand $(date -r "$src" +%d.%m.%Y\ %H:%M)).${NC}"
         fi
     done
 fi
@@ -184,7 +207,7 @@ if [[ "$DO_BC" == true && "$USE_TILDA_DATE" == true ]]; then
         echo -e "${RED}Kein Datenstand in $EXPORT_JSON gefunden.${NC}" >&2
         exit 1
     fi
-    UPDATE_DATE=$(date -d "$LATEST_DATE" +"%d.%m.%Y")
+    UPDATE_DATE="${LATEST_DATE:8:2}.${LATEST_DATE:5:2}.${LATEST_DATE:0:4}"  # YYYY-MM-DD -> DD.MM.YYYY
     echo -e "${GREEN}Datenstand B und C aus dem TILDA-Export: ${UPDATE_DATE}${NC}"
 else
     UPDATE_DATE="$TODAY"
@@ -193,7 +216,8 @@ fi
 # Setzt dataUpdatedNote in einer meta.ts bzw. buildMeta.ts und prüft das Ergebnis
 set_updated_note() {
     local file="$1" value="$2"
-    sed -i -E "s/dataUpdatedNote: '[^']*',/dataUpdatedNote: '${value}',/" "$file"
+    # sed -i verhält sich unter macOS und GNU verschieden: über eine temporäre Datei schreiben
+    sed -E "s/dataUpdatedNote: '[^']*',/dataUpdatedNote: '${value}',/" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
     if ! grep -q "dataUpdatedNote: '${value}'," "$file"; then
         echo -e "${RED}dataUpdatedNote in $file nicht gesetzt.${NC}" >&2
         exit 1
@@ -207,8 +231,9 @@ if [[ "$DO_KNOTEN" == true ]]; then
     "$PYTHON" ../knotenpunkte/build_knotenpunkte.py
     echo -e "${BLUE}Übernehme die Bewertungen aus $(basename "$RATINGS") (merge_bewertungen.py) ...${NC}"
     "$PYTHON" ../knotenpunkte/merge_bewertungen.py "$RATINGS"
-    for dir in "${!KNOTEN_DATEI[@]}"; do
-        echo -e "${GREEN}✓${NC} $dir/${KNOTEN_DATEI[$dir]} -> knotenpunkte/output/${KNOTEN_DATEI[$dir]} (Symlink)"
+    for dir in "${KNOTEN_ORDNER[@]}"; do
+        datei="$(knoten_datei "$dir")"
+        echo -e "${GREEN}✓${NC} $dir/$datei -> knotenpunkte/output/$datei (Symlink)"
         set_updated_note "$TILDA_STATIC_BASE/$dir/meta.ts" "$TODAY"
     done
 fi
@@ -217,7 +242,7 @@ fi
 if [[ "$DO_BC" == true ]]; then
     echo -e "${BLUE}Kopiere Datensatz B und C nach $TILDA_STATIC_BASE ...${NC}"
     for d in b c; do
-        file="${GEOJSON[$d]}"
+        file="$(geojson_file "$d")"
         ren_dir="infravelo-ren-datensatz-$d-fortlaufend"
         rvn_dir="infravelo-rvn-2026-datensatz-$d-fortlaufend"
 
@@ -239,7 +264,7 @@ fi
 # ---- 5. Pseudo-Tag-CSV ----
 if [[ "$BUILD_CSV" == true ]]; then
     echo -e "${BLUE}Baue die CSV für den TILDA-Pseudo-Tag infravelo_netz ...${NC}"
-    "$PYTHON" ../tilda-pseudo-tags/build_csv.py --input "output/${GEOJSON[c]}"
+    "$PYTHON" ../tilda-pseudo-tags/build_csv.py --input "output/$(geojson_file c)"
 fi
 
 echo -e "${GREEN}Fertig.${NC} Nichts committet. Prüfen mit:"
