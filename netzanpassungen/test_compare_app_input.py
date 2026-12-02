@@ -18,7 +18,8 @@ def dead_end(node, edge="ren:a_b.01", other="ren:c_d.01"):
 
 
 def correction(ref, points):
-    return {ref: {"kind": "edge_correction", "kante": {"ref": ref}, "original_coordinates": [[0, 0]] * points}}
+    return {ref: (f"id-{ref}", {"kind": "edge_correction", "kante": {"ref": ref},
+                               "original_coordinates": [[0, 0]] * points})}
 
 
 class CompareTest(unittest.TestCase):
@@ -56,7 +57,8 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(result["korrektur_stuetzpunkte"],
                          [{"ref": "a_b.01", "korrektur": 3, "vorher": 3, "jetzt": 4}])
         # A corrected edge missing in the new file is an error
-        self.assertEqual([item["id"] for item in result["fehler"]], ["weg_x.01"])
+        self.assertEqual([item["id"] for item in result["fehler"]], ["id-weg_x.01"])
+        self.assertTrue(result["fehler"][0]["text"].startswith("[korrekturen:id-weg_x.01]"))
 
     def test_report_names_every_queue(self):
         result = gate.compare(report(sackgassen=[dead_end("k:2")]), report(), {}, {}, {})
@@ -64,6 +66,33 @@ class CompareTest(unittest.TestCase):
         for label in gate.QUEUES.values():
             self.assertIn(label, text)
         self.assertIn("Sackgasse k:2", text)
+
+
+class EntriesAndConflictsTest(unittest.TestCase):
+    def test_empty_short_or_unreadable_entries(self):
+        self.assertEqual([k for k, _ in gate.entry_problems(0, 884, [])], ["eintraege:0"])
+        self.assertEqual([k for k, _ in gate.entry_problems(700, 884, [])], ["eintraege:700"])
+        self.assertEqual(gate.entry_problems(880, 884, []), [])
+        self.assertEqual(gate.entry_problems(5, None, []), [])
+        self.assertEqual([k for k, _ in gate.entry_problems(884, 884, ["berlin:x:1"])], ["eintraege:berlin:x:1"])
+
+    def test_entry_errors_block_unless_accepted(self):
+        extra = gate.entry_problems(0, 884, [])
+        self.assertEqual(len(gate.compare(report(), report(), {}, {}, {}, extra=extra)["fehler"]), 1)
+        self.assertEqual(gate.compare(report(), report(), {}, {}, {}, ["eintraege:0"], extra)["fehler"], [])
+
+    def test_new_conflicts_of_hand_work_block(self):
+        old = [{"art": "virtual_node", "eintrag_id": "", "ref": "0414", "grund": "3.0 m neben dem Knoten"}]
+        new = [{"art": "virtual_node", "eintrag_id": "", "ref": "0414", "grund": "3.1 m neben dem Knoten"},
+               {"art": "knoten", "eintrag_id": "", "ref": "27570001", "grund": "6.5 m"},
+               {"art": "vorschlag", "eintrag_id": "", "ref": "P1", "grund": "noch nicht übernommen"}]
+        problems = gate.conflict_problems(new, old)
+        self.assertEqual([k for k, _ in problems], ["konflikte:knoten||27570001"])
+        self.assertEqual(gate.conflict_problems(new, None), [])
+
+    def test_error_text_names_the_key(self):
+        result = gate.compare(report(sackgassen=[dead_end("k:2")]), report(), {}, {}, {})
+        self.assertTrue(result["fehler"][0]["text"].startswith("[sackgassen:k:2] "))
 
 
 class ReleaseBlockersTest(unittest.TestCase):

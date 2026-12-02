@@ -16,10 +16,14 @@ Also the REN+ edges (element_nr) that appeared or vanished, and the edges with a
 changed.
 
 Errors (the file is not released):
+- no entries read, clearly fewer than at the last release (MIN_ENTRY_SHARE), or entries the app cannot read;
+- a new row in the conflict list of step 3 (ren-network/output/korrekturen_konflikte.csv) of a kind that is hand work
+  (BLOCKING_CONFLICT_KINDS), compared with the list kept with the last release;
 - a new open dead end (Sackgassen);
 - a correction that no longer fits (Korrekturen mit Problemen), and a correction whose edge is missing in the file;
 - a new error of the Prüfliste (a virtual node beside or without its edge, a drawn edge without its node).
-Any error can be accepted for this release with --akzeptieren <queue>:<id> (e.g. `sackgassen:k:58550028`); accepted
+Any error can be accepted for this release with --akzeptieren and the key printed in [brackets] before it (e.g.
+`sackgassen:k:58550028`, `korrekturen:<entry id>`, `konflikte:<art>|<eintrag_id>|<ref>`, `eintraege:<count>`); accepted
 items are written to the manifest. Without a released file (first run) only the absolute errors count (corrections,
 Prüfliste); open dead ends are listed.
 
@@ -35,6 +39,7 @@ Exit code 0: no error (released with --freigeben); 1: errors, nothing released.
 """
 
 import argparse
+import csv
 import hashlib
 import json
 import logging
@@ -53,6 +58,12 @@ ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 RELEASED_DIR = OUTPUT_DIR / "released"
 REPORT_PATH = OUTPUT_DIR / "vergleich_eingabedatei.md"
+CONFLICTS_PATH = ROOT / "ren-network" / "output" / "korrekturen_konflikte.csv"
+RELEASED_CONFLICTS_NAME = "korrekturen_konflikte.csv"
+# Rows of these kinds in the conflict list of step 3 are hand work that did not apply: a new one stops the release
+BLOCKING_CONFLICT_KINDS = ("section_assignment", "virtual_node", "knoten", "edge_correction")
+# Fewer entries than this share of the last release stop the release (a wrong area, an empty KV read or export)
+MIN_ENTRY_SHARE = 0.9
 APPS_DIR = Path(os.environ.get("INFRAVELO_APPS_DIR", ROOT.parent / "infravelo-apps"))
 QUEUE_SCRIPT = Path("netzanpassungen") / "scripts" / "queue-report.ts"
 
@@ -108,25 +119,68 @@ def ren_edges(input_data):
 
 
 def active_corrections(entries):
-    """The edge corrections that change something (not deleted): ref → data."""
+    """The edge corrections (not deleted): ref → (id in the app, data). The id is the last part of the KV id, as
+    in the queue „Korrekturen mit Problemen“, so --akzeptieren korrekturen:<id> names the same item."""
     found = {}
     for entry in entries:
         data = entry.get("data") or {}
         if data.get("kind") == "edge_correction" and not data.get("geloescht"):
-            found[data["kante"]["ref"]] = data
+            found[data["kante"]["ref"]] = (str(entry.get("id", "")).rsplit(":", 1)[-1], data)
     return found
+
+
+def entry_problems(count, previous_count, unreadable):
+    """Errors of the entry read: none at all, clearly fewer than at the last release, or entries the app cannot
+    read. Each is (accept key, text)."""
+    problems = []
+    if count == 0:
+        problems.append(("eintraege:0", "Keine Einträge gelesen (Gebiet falsch, KV-Lesen leer oder Export leer)"))
+    elif previous_count and count < MIN_ENTRY_SHARE * previous_count:
+        problems.append((f"eintraege:{count}", f"Nur {count} Einträge gelesen, bei der letzten Freigabe "
+                                               f"{previous_count}"))
+    for kv_id in unreadable:
+        problems.append((f"eintraege:{kv_id}", f"Eintrag {kv_id} kann die App nicht lesen"))
+    return problems
+
+
+def conflict_key(row):
+    """A row of korrekturen_konflikte.csv by what it is about, without the measured distances of the text."""
+    return "|".join(str(row.get(column) or "") for column in ("art", "eintrag_id", "ref"))
+
+
+def read_conflicts(path):
+    if not Path(path).exists():
+        return None
+    with open(path, encoding="utf-8", newline="") as handle:
+        return list(csv.DictReader(handle))
+
+
+def conflict_problems(new_rows, old_rows):
+    """New rows of the blocking kinds in the conflict list of step 3 (hand work that did not apply), compared with
+    the list kept with the last release. Without that list (first release with it) nothing blocks. Each is
+    (accept key, text)."""
+    if old_rows is None or new_rows is None:
+        return []
+    old = {conflict_key(row) for row in old_rows}
+    return [(f"konflikte:{conflict_key(row)}", f"Schritt 3: {row.get('art')} {row.get('ref') or ''}: {row.get('grund')}")
+            for row in new_rows
+            if row.get("art") in BLOCKING_CONFLICT_KINDS and conflict_key(row) not in old]
 
 
 def queue_ids(report, queue):
     return {item["id"]: item for item in report["queues"].get(queue, [])}
 
 
-def compare(new_report, old_report, new_edges, old_edges, corrections, accepted=()):
+def compare(new_report, old_report, new_edges, old_edges, corrections, accepted=(), extra=()):
     """Differences between the released and the new file. Returns a dict with per-queue `neu`/`weg`, edges,
     corrections and `fehler` (errors not accepted) / `akzeptiert` (errors accepted). `old_report`/`old_edges` None:
-    no released file yet."""
+    no released file yet. `extra`: further errors as (accept key, text), e.g. of the entry read or step 3."""
     accepted = set(accepted)
     result = {"queues": {}, "fehler": [], "akzeptiert": []}
+    for key, text in extra:
+        queue, _, item_id = key.partition(":")
+        item = {"queue": queue, "id": item_id, "text": f"[{key}] {text}"}
+        (result["akzeptiert"] if key in accepted else result["fehler"]).append(item)
     for queue in QUEUES:
         new = queue_ids(new_report, queue)
         old = queue_ids(old_report, queue) if old_report else {}
@@ -139,7 +193,7 @@ def compare(new_report, old_report, new_edges, old_edges, corrections, accepted=
             continue
         candidates = sorted(new) if queue in BLOCKING_ALWAYS else added
         for key in candidates:
-            item = {"queue": queue, "id": key, "text": describe(queue, new[key])}
+            item = {"queue": queue, "id": key, "text": f"[{queue}:{key}] {describe(queue, new[key])}"}
             (result["akzeptiert"] if f"{queue}:{key}" in accepted else result["fehler"]).append(item)
 
     if old_edges is not None:
@@ -149,15 +203,15 @@ def compare(new_report, old_report, new_edges, old_edges, corrections, accepted=
         result["kanten_neu"], result["kanten_weg"] = [], []
 
     changed = []
-    for ref, data in sorted(corrections.items()):
+    for ref, (entry_id, data) in sorted(corrections.items()):
         count = len(data["original_coordinates"])
         now = new_edges.get(ref)
         before = old_edges.get(ref) if old_edges is not None else None
         if now is None:
-            item = {"queue": "korrekturen", "id": ref,
-                    "text": f"Kante {ref} mit Korrektur fehlt in der neuen Datei"}
-            target = result["akzeptiert"] if f"korrekturen:{ref}" in accepted else result["fehler"]
-            if not any(existing["id"] == ref for existing in target):
+            item = {"queue": "korrekturen", "id": entry_id,
+                    "text": f"[korrekturen:{entry_id}] Kante {ref} mit Korrektur fehlt in der neuen Datei"}
+            target = result["akzeptiert"] if f"korrekturen:{entry_id}" in accepted else result["fehler"]
+            if not any(existing["id"] == entry_id for existing in target):
                 target.append(item)
             continue
         if now != count or (before is not None and before != now):
@@ -171,7 +225,7 @@ def describe(queue, item):
         return (f"Sackgasse {item['id']}: {item['edge']} endet {item['distance_m']} m neben {item['other']} "
                 f"({item['lngLat'][1]:.5f}/{item['lngLat'][0]:.5f})")
     if queue == "korrekturen":
-        return f"Korrektur {item['ref']}: {item['reason']}"
+        return f"Korrektur {item['ref']} (Eintrag {item['id']}): {item['reason']}"
     if queue == "pruefliste":
         return f"{item['id']}: {item['message']}"
     return json.dumps(item, ensure_ascii=False)
@@ -248,7 +302,7 @@ def release_blockers(erzeugt_am, checkouts):
     return problems
 
 
-def release(new_path, gebiet, new_report, result, accepted, entries_meta):
+def release(new_path, gebiet, new_report, result, accepted, entries_meta, conflicts_path=CONFLICTS_PATH):
     RELEASED_DIR.mkdir(parents=True, exist_ok=True)
     target = released_path(gebiet)
     manifest_path = RELEASED_DIR / "manifest.json"
@@ -272,6 +326,8 @@ def release(new_path, gebiet, new_report, result, accepted, entries_meta):
     }
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     (RELEASED_DIR / "queues.json").write_text(json.dumps(new_report, ensure_ascii=False, indent=1), encoding="utf-8")
+    if Path(conflicts_path).exists():
+        shutil.copyfile(conflicts_path, RELEASED_DIR / RELEASED_CONFLICTS_NAME)
     return target
 
 
@@ -304,8 +360,13 @@ def main(argv=None):
 
     new_data = json.loads(new_path.read_text(encoding="utf-8"))
     old_data = json.loads(old_path.read_text(encoding="utf-8")) if old_path.exists() else None
+    manifest_path = RELEASED_DIR / "manifest.json"
+    previous = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    extra = entry_problems(len(export["entries"]), (previous.get("eintraege") or {}).get("anzahl"),
+                           new_report["entries"]["unreadable"])
+    extra += conflict_problems(read_conflicts(CONFLICTS_PATH), read_conflicts(RELEASED_DIR / RELEASED_CONFLICTS_NAME))
     result = compare(new_report, old_report, ren_edges(new_data), ren_edges(old_data) if old_data else None,
-                     active_corrections(export["entries"]), args.akzeptieren)
+                     active_corrections(export["entries"]), args.akzeptieren, extra)
     new_meta = {"path": str(new_path), "erzeugt_am": new_data.get("erzeugt_am"), "sha256": sha256(new_path)}
     old_meta = ({"path": str(old_path), "erzeugt_am": old_data.get("erzeugt_am"), "sha256": sha256(old_path)}
                 if old_data else None)
@@ -322,7 +383,7 @@ def main(argv=None):
         for item in result["fehler"]:
             logging.error(item["text"])
         logging.error(f"{len(result['fehler'])} Fehler: die Eingabedatei ist NICHT freigegeben. Ursache beheben oder "
-                      f"einzeln annehmen mit --akzeptieren <aufgabe>:<id>.")
+                      f"einzeln annehmen mit --akzeptieren und dem Schlüssel in [eckigen Klammern].")
         return 1
     if args.freigeben:
         blockers = release_blockers(new_data.get("erzeugt_am"), [("infravelo-radnetz", ROOT, BUILD_PATHS),
