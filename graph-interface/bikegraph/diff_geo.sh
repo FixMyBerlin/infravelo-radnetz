@@ -21,8 +21,9 @@
 # Richtung von A zu Abschnitten zusammengefasst.
 #
 # Ausgang (Ordner): <name>.geojson (WGS84, simplestyle-Farben: orange Attribute anders, rot nur in A, blau nur in B;
-# für Placemark, geojson.io), <name>.gpkg (EPSG:25833), <name>_zusammenfassung.csv, <name>_unterschiede.csv
-# (km je Unterschied). Tabellen diff.<name>_stuecke, _paare, _diff, _zusammenfassung.
+# für Placemark, geojson.io), <name>.gpkg (EPSG:25833), <name>_tilda.geojson (für TILDA: ohne simplestyle-Felder, je
+# Abschnitt nur die Attribute, die sich unterscheiden; sql/81_diff_geo_tilda.sql), <name>_zusammenfassung.csv,
+# <name>_unterschiede.csv (km je Unterschied). Tabellen diff.<name>_stuecke, _paare, _diff, _zusammenfassung.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 [ $# -ge 3 ] || { sed -n '2,25p' "$0" >&2; exit 1; }
@@ -72,10 +73,11 @@ done
 "${PSQL[@]}" "${vars[@]}" -f "$HERE/sql/80_diff_geo.sql" 2>&1 | { grep -v NOTICE || true; }
 
 echo "== Ausgabe nach $DIR"
-rm -f "$DIR/$NAME.geojson" "$DIR/$NAME.gpkg"
+rm -f "$DIR/$NAME.geojson" "$DIR/$NAME.gpkg" "$DIR/${NAME}_tilda.geojson"
 ogr2ogr -f GeoJSON "$DIR/$NAME.geojson" "PG:$MATCHING_PG" "diff.${NAME}_diff" -t_srs EPSG:4326 -lco COORDINATE_PRECISION=6 \
     -lco RFC7946=YES -nln "$NAME"
 ogr2ogr -f GPKG "$DIR/$NAME.gpkg" "PG:$MATCHING_PG" "diff.${NAME}_diff" -nln "$NAME"
+"${PSQL[@]}" -A -t "${vars[@]}" -f "$HERE/sql/81_diff_geo_tilda.sql" > "$DIR/${NAME}_tilda.geojson"
 "${PSQL[@]}" -c "\\copy (SELECT * FROM diff.${NAME}_zusammenfassung) TO '$DIR/${NAME}_zusammenfassung.csv' WITH CSV HEADER"
 "${PSQL[@]}" -c "\\copy (SELECT art, unterschied, count(*) AS abschnitte, round(sum(laenge_m) / 1000, 2) AS km FROM diff.${NAME}_diff GROUP BY 1, 2 ORDER BY 4 DESC) TO '$DIR/${NAME}_unterschiede.csv' WITH CSV HEADER"
 echo "== $NAME (A: $LABEL_A, B: $LABEL_B)"

@@ -92,6 +92,9 @@ LABEL_A=lieferung2025 LABEL_B=neu ./graph-interface/bikegraph/diff_geo.sh \
 - Ausgang: `<name>.geojson` (WGS84, Farben nach simplestyle: orange „Attribute anders“, rot „nur in A“, blau „nur in B“),
   `<name>.gpkg`, `<name>_zusammenfassung.csv`, `<name>_unterschiede.csv`; Tabellen `diff.<name>_*`. Je Abschnitt
   `unterschied` als Text (A → B) und alle Attribute beider Seiten (`*_<LABEL_B>` = `identisch`, wenn gleich).
+- Zusätzlich `<name>_tilda.geojson` für TILDA: ohne die simplestyle-Felder (`stroke`, `fill`, …), je Abschnitt nur die
+  Attribute, die sich unterscheiden (bei „nur in …“ nur die Werte der vorhandenen Seite); `sql/81_diff_geo_tilda.sql`.
+- Die `id` folgt einer festen Sortierung und ist bei gleichen Eingaben in jedem Lauf gleich.
 - `sql/80_diff_geo.sql`.
 
 ## Martin

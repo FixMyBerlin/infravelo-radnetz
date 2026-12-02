@@ -105,7 +105,8 @@ allein AS (
     FROM diff.:"pre_paare" g JOIN diff.:"pre_stuecke" s USING (id)
     WHERE g.gegen_id IS NULL
     GROUP BY s.seite, s.element_nr, s.ri, s.fuehr, s.breite, s.pflicht, s.ofm, s.farbe, s.protek, s.trennstreifen, s.nutz_beschr)
-SELECT row_number() OVER () AS id, art, unterschied, element_nr_a AS :"col_element_nr_a", element_nr_b AS :"col_element_nr_b", ri, laenge_m,
+-- Feste Reihenfolge, damit dieselben Abschnitte bei jedem Lauf dieselbe id bekommen
+SELECT row_number() OVER (ORDER BY art, element_nr_a, element_nr_b, ri, unterschied, ST_AsBinary(geom)) AS id, art, unterschied, element_nr_a AS :"col_element_nr_a", element_nr_b AS :"col_element_nr_b", ri, laenge_m,
     f1 AS :"col_fuehr_a", f2 AS :"col_fuehr_b", b1 AS :"col_breite_a", b2 AS :"col_breite_b",
     p1 AS :"col_pflicht_a", p2 AS :"col_pflicht_b", o1 AS :"col_ofm_a", o2 AS :"col_ofm_b",
     c1 AS :"col_farbe_a", c2 AS :"col_farbe_b", x1 AS :"col_protek_a", x2 AS :"col_protek_b",
