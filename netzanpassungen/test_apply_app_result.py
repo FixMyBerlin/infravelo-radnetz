@@ -757,6 +757,12 @@ class ImportTest(unittest.TestCase):
                          [("knoten_von_hand", "40450005", 18.0)])
         _, _, _, conflicts = imp.snap_ends_to_virtual_nodes(network, network.geometry, nodes)
         self.assertEqual([c["art"] for c in conflicts], ["knoten"])
+        # 25430011: one end laid by hand onto where the others meet is enough
+        one = gpd.GeoSeries([network.geometry.iloc[0], before.iloc[1]], index=network.index, crs=imp.CRS)
+        one.iloc[1] = MultiLineString([line((50, 18), (100, 0))])
+        one.iloc[0] = MultiLineString([line((0, 0), (50, 0))])
+        _, _, _, conflicts = imp.snap_ends_to_virtual_nodes(network, one, nodes)
+        self.assertEqual([c["art"] for c in conflicts], ["knoten_von_hand"])
 
     def test_renamed_element_nr_never_collides(self):
         network = imp.gpd.GeoDataFrame({"element_nr": ["P1-2_5.01", "0070_5.01"], "von_knoten": ["P1-2", "0070"],
