@@ -2,7 +2,8 @@
 -- Eingang: :a und :b (Tabellen mit element_nr, ri, den acht Attributen, geom in EPSG:25833), geladen von diff_geo.sh.
 -- Variablen: pre_* (Tabellennamen im Schema diff), sample_m (Stücklänge), tol_m (Abstand), max_winkel (Grad),
 -- label_a / label_b (Namen der Seiten im Text), col_*_a / col_*_b (Spaltennamen der Werte, z. B. fuehr_2025),
--- breite_misch (true: Breite auch dort vergleichen, wo beide Seiten Mischverkehr sind; false: dort nicht als Änderung werten).
+-- breite_misch (true: Breite auch dort vergleichen, wo beide Seiten Mischverkehr sind; false: dort nicht als Änderung werten),
+-- min_m (Mindestlänge eines Abschnitts in Metern; kürzere Abschnitte fallen weg).
 -- Ausgang:
 --   diff.<name>_stuecke  beide Datensätze in Stücke von sample_m Metern, je Stück Fahrtrichtung (ri 0 in Digitalisierungsrichtung,
 --                 ri 1 umgekehrt)
@@ -117,7 +118,9 @@ SELECT row_number() OVER (ORDER BY art, element_nr_a, element_nr_b, ri, untersch
     CASE WHEN art = 'Attribute anders' THEN '#f97316' WHEN art LIKE 'nur in ' || :'label_a' THEN '#dc2626' ELSE '#2563eb' END AS fill,
     0.3 AS "fill-opacity",
     geom::geometry(MultiLineString, 25833) AS geom
-FROM (SELECT * FROM anders UNION ALL SELECT * FROM allein) x;
+FROM (SELECT * FROM anders UNION ALL SELECT * FROM allein) x
+-- Kurze Abschnitte sind meist Versatz an Knoten oder Teilungen, keine echte Änderung
+WHERE laenge_m >= :min_m;
 CREATE INDEX ON diff.:"pre_diff" USING gist (geom);
 
 CREATE TABLE diff.:"pre_zusammenfassung" AS

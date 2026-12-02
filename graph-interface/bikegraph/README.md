@@ -95,6 +95,7 @@ LABEL_A=lieferung2025 LABEL_B=neu ./graph-interface/bikegraph/diff_geo.sh \
 - Zusätzlich `<name>_tilda.geojson` für TILDA: ohne die simplestyle-Felder (`stroke`, `fill`, …), je Abschnitt nur die
   Attribute, die sich unterscheiden (bei „nur in …“ nur die Werte der vorhandenen Seite); `sql/81_diff_geo_tilda.sql`.
 - Die `id` folgt einer festen Sortierung und ist bei gleichen Eingaben in jedem Lauf gleich.
+- Abschnitte unter `MIN_M` Metern (Standard 50) fallen weg; sie sind meist Versatz an Knoten oder Teilungen.
 - `sql/80_diff_geo.sql`.
 
 ## Martin
