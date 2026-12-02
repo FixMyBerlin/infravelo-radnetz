@@ -24,6 +24,8 @@ ren-network/output/automatische_aenderungen.geojson: a point at the node with
 - aenderungen: the change rows in the vocabulary of a position correction of the app (`verschoben`, `entfernt`,
   `eingefuegt`, with `von`/`nach` as [lng, lat], `beschreibung`, `von_nutzer` = `automatik`)
 - vorher / nachher: the old line from its end to the join and the new line from the node to the join ([lng, lat])
+- flaeche_m2: area between the old and the new line; pruefen: whether a person should check it (CHECK_MIN_M,
+  CHECK_MIN_AREA_M2); the others are applied and documented without a check
 - fingerprint: changes when the pipeline moves the end differently; an OK given in the app holds only while it is
   the same
 
@@ -45,6 +47,13 @@ RULE_END_EXACTLY_ON_NODE = "ende_genau_auf_knoten"
 RULE_REATTACH_AFTER_MERGE = "anschluss_nach_zusammenlegen"
 # REATTACH_MAX_M of merge_networks.py, for the text (merge_networks imports this module)
 REATTACH_MAX_TEXT = "10"
+# A change needs a person's check (property `pruefen`, queue „Automatische Änderungen“ of the app) when the end moved at
+# least CHECK_MIN_M, or the area between the old and the new line (the sliver the map shows) is at least
+# CHECK_MIN_AREA_M2. Smaller ones are thin slivers (e.g. Damaschkestraße 39530006: 1.35 m, 1.4 m²); they are applied
+# and documented all the same. Chosen from the 251 changes of 2026-12-01 (moves: median 3.3 m; areas: median 2.7 m²):
+# 99 remain to check.
+CHECK_MIN_M = 5.0
+CHECK_MIN_AREA_M2 = 10.0
 # Moves shorter than this are rounding (an end a few cm off its node) and are not documented
 MIN_RECORD_M = 0.1
 # A moved end matches the edge of the final network whose end is on the node and whose line passes the join
@@ -91,6 +100,18 @@ def _straightened(record):
     return (f" Damit dabei kein Haken entsteht, führt die Linie gerade auf den Knoten und trifft die alte Linie erst "
             f"weiter hinten wieder ({removed} Stützpunkt{'e' if removed != 1 else ''} entfernt"
             f"{',' + added if added else ''}).")
+
+
+def sliver_area(record):
+    """Area (m²) between the old line (`vorher`) and the new one (`nachher`), both in metres; they share the join."""
+    ring = list(record["vorher"]) + list(record["nachher"])[::-1]
+    if len(ring) < 3:
+        return 0.0
+    return float(shapely.Polygon(ring).buffer(0).area)
+
+
+def needs_check(record, area):
+    return record["abstand_m"] >= CHECK_MIN_M or area >= CHECK_MIN_AREA_M2
 
 
 def _change_rows(record, to_lnglat, vorgang_id, am):
@@ -150,6 +171,7 @@ def features(records, network):
             feature_id, n = f"{base_id}:{n}", n + 1
         ids.add(feature_id)
         join = to_lnglat(record["nachher"][-1])
+        area = sliver_area(record)
         result.append({
             "type": "Feature",
             "geometry": {"type": "Point", "coordinates": to_lnglat(record["nach"])},
@@ -161,6 +183,8 @@ def features(records, network):
                 "quellen": record.get("quellen"),
                 "abstand_m": round(record["abstand_m"], 2),
                 "begradigt": bool(record["begradigt"]),
+                "flaeche_m2": round(area, 1),
+                "pruefen": needs_check(record, area),
                 "mitgezogen": bool(record["mitgezogen"]),
                 "begruendung": reason(record),
                 "aenderungen": _change_rows(record, to_lnglat, feature_id, am),
@@ -184,7 +208,8 @@ def write(feature_list, path):
     for f in feature_list:
         rules[f["properties"]["regel"]] = rules.get(f["properties"]["regel"], 0) + 1
     logging.info(f"Automatic changes: {len(feature_list)} ends moved onto their node {rules}, {straightened} of them "
-                 f"straightened: {path}")
+                 f"straightened, {sum(1 for f in feature_list if f['properties']['pruefen'])} to check (from "
+                 f"{CHECK_MIN_M:g} m or {CHECK_MIN_AREA_M2:g} m²): {path}")
 
 
 def read(path):

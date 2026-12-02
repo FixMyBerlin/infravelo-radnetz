@@ -99,5 +99,20 @@ class RecordTest(unittest.TestCase):
         self.assertEqual(automatik.features(log, other), [])
 
 
+
+class NeedsCheckTest(unittest.TestCase):
+    def test_thin_slivers_need_no_check(self):
+        # Damaschkestraße 39530006: 1.35 m, a sliver of about 1.4 m²
+        small = {"abstand_m": 1.35, "vorher": [(0, 0), (3, 0)], "nachher": [(0, 0.95), (3, 0)]}
+        self.assertLess(automatik.sliver_area(small), automatik.CHECK_MIN_AREA_M2)
+        self.assertFalse(automatik.needs_check(small, automatik.sliver_area(small)))
+
+    def test_far_or_wide_needs_check(self):
+        far = {"abstand_m": 6.0, "vorher": [(0, 0), (6, 0)], "nachher": [(0, 0), (6, 0)]}
+        wide = {"abstand_m": 3.0, "vorher": [(0, 0), (10, 0)], "nachher": [(0, 3), (10, 0)]}
+        self.assertTrue(automatik.needs_check(far, automatik.sliver_area(far)))
+        self.assertAlmostEqual(automatik.sliver_area(wide), 15.0)
+        self.assertTrue(automatik.needs_check(wide, automatik.sliver_area(wide)))
+
 if __name__ == "__main__":
     unittest.main()
