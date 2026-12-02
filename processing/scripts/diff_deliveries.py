@@ -9,7 +9,10 @@ Both datasets are cut into pieces of at most SAMPLE_M m per direction (ri 0 alon
 piece looks for the nearest piece of the other side within TOL_M m whose direction differs at most MAX_WINKEL degrees.
 Paired pieces are compared in fuehr, pflicht, breite (as a number, 2 = 2.0), ofm, farbe, protek, trennstreifen and
 nutz_beschr; a different width counts not where both sides are „Mischverkehr mit motorisiertem Verkehr“ (as diff_geo.sh
-with BREITE_MISCH=0). Neighbouring pieces of one feature with the same result are joined into sections.
+with BREITE_MISCH=0). Neighbouring pieces with the same result are joined into sections per edge (element_nr) and
+direction, also across the several features of an edge in Datensatz B. Sections
+shorter than MIN_SECTION_M m are left out, of every art: a few metres at a node are matching noise, not a difference
+worth a look (e.g. 5 m sections in Datensatz B at the ends of edges).
 
 Output (GeoJSON, WGS84, 7 decimals): one feature per section that differs, properties
   id, art („Attribute anders“, „nur in <a>“, „nur in <b>“), unterschied, element_nr_<a>, element_nr_<b>, ri, laenge_m,
@@ -18,7 +21,7 @@ Output (GeoJSON, WGS84, 7 decimals): one feature per section that differs, prope
   station.
 
     .venv/bin/python processing/scripts/diff_deliveries.py <a.geojson[.gz]> <b.geojson[.gz]> <out.geojson> \
-        [--label-a lieferung2025] [--label-b lieferung2026] [--rvn]
+        [--label-a lieferung2025] [--label-b lieferung2026] [--rvn] [--min-laenge 50]
 
 --rvn keeps only features with radverkehrsnetz = Radvorrangnetz (a file without that field counts as RVN only).
 """
@@ -40,6 +43,10 @@ CRS = "EPSG:25833"
 SAMPLE_M = 5.0
 TOL_M = 2.0
 MAX_WINKEL = 45.0
+# Sections shorter than this (m) are not written, whatever their art
+MIN_SECTION_M = 50.0
+# Runs whose ends lie this close (m) join into one section
+JOIN_M = 0.5
 ATTRIBUTES = [("fuehr", "Führungsform"), ("pflicht", "Pflicht"), ("breite", "Breite"), ("ofm", "Oberfläche"),
               ("farbe", "Farbe"), ("protek", "Protektion"), ("trennstreifen", "Trennstreifen"),
               ("nutz_beschr", "Nutzungsbeschränkung")]
@@ -182,11 +189,44 @@ def sections(side, own, other_frame, best, label_own, label_other, kind_only, ot
     if current is not None and current["key"] is not None:
         result.append(current)
 
-    features = []
+    # Runs of one edge and direction with the same result that touch end to start become one section, also across
+    # features (Datensatz B has several features per edge, as diff_geo.sh joins pieces per edge and direction)
+    for item in result:
+        item["geometry"] = shapely.ops.substring(item["line"], item["start"], item["end"])
+        item["length"] = item["end"] - item["start"]
+    groups = {}
     for item in result:
         row = rows_own[item["feature"]]
-        geometry = shapely.ops.substring(item["line"], item["start"], item["end"])
-        props = {"ri": row["ri"], "laenge_m": round(item["end"] - item["start"], 1)}
+        groups.setdefault((row["element_nr"], row["ri"], item["key"]), []).append(item)
+    merged = []
+    for items in groups.values():
+        chains = []
+        for item in items:
+            coords = list(item["geometry"].coords)
+            first, last = shapely.Point(coords[0]), shapely.Point(coords[-1])
+            for chain in chains:
+                if chain["last"].distance(first) <= JOIN_M:
+                    chain["items"].append(item)
+                    chain["last"] = last
+                    break
+                if chain["first"].distance(last) <= JOIN_M:
+                    chain["items"].insert(0, item)
+                    chain["first"] = first
+                    break
+            else:
+                chains.append({"items": [item], "first": first, "last": last})
+        for chain in chains:
+            head = chain["items"][0]
+            lines = [item["geometry"] for item in chain["items"]]
+            joined = shapely.line_merge(MultiLineString(lines)) if len(lines) > 1 else lines[0]
+            merged.append({**head, "geometry": joined, "length": sum(item["length"] for item in chain["items"]),
+                           "other_nrs": set().union(*(item["other_nrs"] for item in chain["items"]))})
+
+    features = []
+    for item in merged:
+        row = rows_own[item["feature"]]
+        geometry = item["geometry"]
+        props = {"ri": row["ri"], "laenge_m": round(item["length"], 1)}
         nrs_other = " | ".join(sorted(item["other_nrs"])) or None
         if item["key"][0] == "only":
             props.update({"art": f"nur in {label_own}",
@@ -212,6 +252,8 @@ def main(argv=None):
     parser.add_argument("--label-a", default="lieferung2025")
     parser.add_argument("--label-b", default="lieferung2026")
     parser.add_argument("--rvn", action="store_true", help="only edges with radverkehrsnetz = Radvorrangnetz")
+    parser.add_argument("--min-laenge", type=float, default=MIN_SECTION_M,
+                        help=f"leave out sections shorter than this many metres (default {MIN_SECTION_M:g}, 0: all)")
     args = parser.parse_args(argv)
 
     frame_a, frame_b = read(args.a, args.rvn), read(args.b, args.rvn)
@@ -221,6 +263,8 @@ def main(argv=None):
     found = sections("a", pieces_a, frame_b, best_a, args.label_a, args.label_b, "a", pieces_b, frame_a)
     found += [item for item in sections("b", pieces_b, frame_a, best_b, args.label_b, args.label_a, "b", pieces_a,
                                         frame_b) if item[3]["art"] != "Attribute anders"]
+    all_count, all_km = len(found), sum(item[3]["laenge_m"] for item in found) / 1000
+    found = [item for item in found if item[3]["laenge_m"] >= args.min_laenge]
     found.sort(key=lambda item: (item[0], item[1], item[2], item[3]["art"]))
     to_wgs = gpd.GeoSeries([item[4] for item in found], crs=CRS).to_crs("EPSG:4326")
     features = []
@@ -236,7 +280,8 @@ def main(argv=None):
         art = feature["properties"]["art"]
         arts[art] = arts.get(art, 0) + 1
     km = sum(f["properties"]["laenge_m"] for f in features) / 1000
-    print(f"{args.out}: {len(features)} Abschnitte, {km:.1f} km, {arts}")
+    print(f"{args.out}: {len(features)} Abschnitte, {km:.1f} km, {arts} (ohne Mindestlänge: {all_count} Abschnitte, "
+          f"{all_km:.1f} km; ab {args.min_laenge:g} m)")
     return 0
 
 
