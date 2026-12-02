@@ -85,6 +85,30 @@ download_export() {
     EXPORT_JSON="$EXPORT_JSON\"$table\": \"${filename:-unbekannt}\", "
 }
 
+# Bricht ab, wenn ein geladener Export leer ist oder weniger als MIN_SHARE_PERCENT % der Objekte der Datei hat, die er
+# ersetzen würde (TILDA lieferte am 2026-12-02 bei einer Störung leere und dann unvollständige Dateien ohne Datum im
+# Namen aus, z. B. bikelanes 3.396 statt 44.463 Objekte): die vorhandenen Dateien bleiben dann unverändert.
+# MIN_SHARE_PERCENT=0 schaltet den Vergleich ab (nach einem gewollten Umbau in TILDA).
+# check_export <neue datei> <vorhandene datei>
+PYTHON="${PYTHON:-$REPO_DIR/.venv/bin/python}"
+MIN_SHARE_PERCENT="${MIN_SHARE_PERCENT:-80}"
+feature_count() {
+    "$PYTHON" -c 'import sys, pyogrio; print(sum(pyogrio.read_info(sys.argv[1], layer=layer)["features"] for layer, _ in pyogrio.list_layers(sys.argv[1])))' "$1"
+}
+check_export() {
+    local file=$1 existing=$2 count old=0
+    count=$(feature_count "$file")
+    if [[ -f "$existing" ]]; then
+        old=$(feature_count "$existing" || echo 0)
+    fi
+    echo "    $(basename "$existing"): $count Objekte (bisher $old)"
+    if [[ "$count" -lt 1 ]] || [[ $((count * 100)) -lt $((old * MIN_SHARE_PERCENT)) ]]; then
+        echo "❌ Unvollständiger Export: $(basename "$existing") hätte $count statt bisher $old Objekte (unter" \
+             "$MIN_SHARE_PERCENT %). Nichts ersetzt; später erneut laden (MIN_SHARE_PERCENT=0 erzwingt es)." >&2
+        exit 1
+    fi
+}
+
 write_export_json() {
     echo "{${EXPORT_JSON}\"geladen\": \"$(date +%Y-%m-%dT%H:%M:%S)\"}" > "$TMP_DIR/tilda_export.json"
 }
@@ -103,6 +127,10 @@ download_processing() {
         download_export "$table" "$API/infravelo/$table?format=fgb&apiKey=$ATLAS_API_KEY" "$table.fgb"
     done
     download_export routing "$API/infravelo/routing?format=gpkg&apiKey=$ATLAS_API_KEY" routing.gpkg
+    for table in "${TABLES[@]}"; do
+        check_export "$TMP_DIR/$table.fgb" "$raw_dir/$table.fgb"
+    done
+    check_export "$TMP_DIR/routing.gpkg" "$routing_file"
     write_export_json
 
     for table in "${TABLES[@]}"; do
@@ -127,6 +155,7 @@ download_befahrungsbedarf() {
     EXPORT_JSON=""
     for table in "${TABLES[@]}"; do
         download_export "$table" "$API/deutschland/$table?$bbox&format=fgb&apiKey=$ATLAS_API_KEY" "$table.fgb"
+        check_export "$TMP_DIR/$table.fgb" "$data_dir/$table.fgb"
     done
     write_export_json
 
