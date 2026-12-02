@@ -159,7 +159,7 @@ flowchart TD
   A --> T
 ```
 
-Step 4 of `processing/2_process_tilda.sh` first asks the KV database whether a rating changed since the last merge (`merge_bewertungen.py --pruefen`: one request with `updated_since`; the state of the last merge is in `knotenpunkte_abgabe_kv.json`). If nothing changed the step is skipped; if ratings changed the script asks in the terminal whether to take them over; without `knotenpunkte_abgabe.gpkg` or with a newer node list it merges without asking. The open gap: the node list reaches the app only as a file imported by hand, so a changed REN+ needs a new import in every browser.
+Step 4 of `processing/2_process_tilda.sh` first asks the KV database whether a rating changed since the last merge (`merge_bewertungen.py --pruefen`: one request with `updated_since`; the state of the last merge is in `knotenpunkte_abgabe_kv.json`). If nothing changed the step is skipped; if ratings changed the script asks in the terminal whether to take them over; without `knotenpunkte_abgabe.gpkg` or with a newer node list it merges without asking. The node list reaches the app only as a file imported by hand, so a changed REN+ needs a new import in every browser. So that nobody misses it, `build_knotenpunkte.py` writes a hash of the nodes into the file and into the checked-in `knotenpunkte/knotenpunkte_bewerten_stand.json`; the app reads that file from GitHub (`main`) and shows „Neue Knotendaten“ until the browser has imported a file with the same hash. The hint appears only after the state file is pushed.
 
 ### Back-mapping of B and C (Rückmatching)
 

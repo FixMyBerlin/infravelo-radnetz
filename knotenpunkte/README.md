@@ -59,7 +59,8 @@ In `knotenpunkte/output/`:
 | Datei | Inhalt |
 |---|---|
 | `knotenpunkte_gesamt.gpkg` / `.geojson` | Alle Knoten (GPKG in EPSG:25833, GeoJSON in WGS84). Grundlage von `knotenpunkte_abgabe.gpkg` |
-| `knotenpunkte_bewerten.geojson` | Alle Knoten ohne Bewertung von 2025 (`bearbeitet_2025 = nein` und die 43 virtuellen Knoten von 2025 ohne `KP_Nichtbetrachten`), Eingabe für App und ML |
+| `knotenpunkte_bewerten.geojson` | Alle Knoten ohne Bewertung von 2025 (`bearbeitet_2025 = nein` und die 43 virtuellen Knoten von 2025 ohne `KP_Nichtbetrachten`), Eingabe für App und ML; in `metadata` der Stand (Hash der Knoten) und `generated_at` |
+| `../knotenpunkte_bewerten_stand.json` | Eingecheckt, nicht in `output/`: derselbe Stand, die Zahl der Knoten und wann es ihn zuerst gab. Ändert sich nur, wenn sich die Knoten ändern. Nach einer Änderung einchecken und pushen: Die Knotenpunkt-App liest die Datei von GitHub (`main`) und zeigt „Neue Knotendaten“, bis die neue Datei importiert ist |
 | `knotenpunkte_vorschlaege.json` | ML-Vorschläge je Knoten und Attribut aus `infravelo-ml-knotenpunkte`, hier abgelegt für den Upload in die App |
 | `pruefliste.csv` | Auffälligkeiten mit `lon`/`lat`: Lage-Rückfälle, 2025-Knoten ohne Treffer, abweichende Werte 2025, Knoten, die das Netz nicht erreicht, Kanten ohne Knoten |
 | `knotenpunkte_abgabe.gpkg` / `.geojson` | Abgabestand nach `merge_bewertungen.py`; daraus liest die Prozessierung die Knoten für die Kreuzungswege (`KP_Nichtbetrachten = 0`, `processing/helpers/knotenpunkte.py`) |

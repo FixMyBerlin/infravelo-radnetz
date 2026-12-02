@@ -32,14 +32,21 @@ INPUT:
 OUTPUT:
 - knotenpunkte/output/knotenpunkte_gesamt.gpkg (Layer: knotenpunkte) / .geojson (WGS84)
 - knotenpunkte/output/knotenpunkte_bewerten.geojson (WGS84, alle Knoten ohne Bewertung von 2025: bearbeitet_2025 = nein
-  und die 2025 gelieferten Knoten ohne KP_Nichtbetrachten, z. B. virtuelle Knoten von 2025)
+  und die 2025 gelieferten Knoten ohne KP_Nichtbetrachten, z. B. virtuelle Knoten von 2025); in `metadata` der Stand
+  (Hash der Knoten) und generated_at
+- knotenpunkte/knotenpunkte_bewerten_stand.json (eingecheckt): derselbe Stand, die Zahl der Knoten und wann es ihn
+  zuerst gab. Die Knotenpunkt-App liest die Datei von GitHub (main) und zeigt einen Hinweis, wenn ihre importierte
+  Knotendatei einen anderen Stand hat. Ändern sich die Knoten nicht, bleibt die Datei unverändert.
 - knotenpunkte/output/pruefliste.csv
 """
 
 import gzip
+import hashlib
 import io
+import json
 import logging
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import geopandas as gpd
@@ -69,6 +76,8 @@ OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 OUTPUT_PATH = OUTPUT_DIR / "knotenpunkte_gesamt.gpkg"
 OUTPUT_LAYER = "knotenpunkte"
 RATING_PATH = OUTPUT_DIR / "knotenpunkte_bewerten.geojson"
+# Eingecheckt, liegt deshalb nicht in output/; die Knotenpunkt-App liest sie von GitHub
+RATING_STATE_PATH = Path(__file__).resolve().parent / "knotenpunkte_bewerten_stand.json"
 REPORT_PATH = OUTPUT_DIR / "pruefliste.csv"
 
 # Virtuelle Knoten haben keine element_nr: anliegende Kanten über den Abstand
@@ -474,6 +483,34 @@ def to_rate(nodes):
     return (nodes["bearbeitet_2025"] == "nein") | nodes["KP_Nichtbetrachten"].isna()
 
 
+def rating_state(features):
+    """Stand der Knoten für die App: Hash der Features (unabhängig vom Zeitpunkt des Laufs)."""
+    canonical = json.dumps(features, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16]
+
+
+def write_rating_state(geojson_path, state_path, now=None):
+    """Schreibt den Stand in `metadata` der Datei für die App und in die eingecheckte Stand-Datei.
+
+    Die Stand-Datei ändert sich nur, wenn sich die Knoten ändern; generated_at nennt dann den ersten Lauf mit
+    diesem Stand. Die Datei für die App trägt denselben generated_at."""
+    collection = json.loads(Path(geojson_path).read_text(encoding="utf-8"))
+    stand = rating_state(collection["features"])
+    previous = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+    if previous.get("stand") == stand:
+        state = previous
+    else:
+        now = now or datetime.now(timezone.utc)
+        state = {"stand": stand, "generated_at": now.isoformat(timespec="seconds"),
+                 "knoten": len(collection["features"]), "datei": "knotenpunkte_bewerten.geojson"}
+        state_path.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        logging.info(f"Neuer Stand der Knoten für die App: {stand} (Datei {state_path.name} einchecken)")
+    collection["metadata"] = {**collection.get("metadata", {}), "stand": stand,
+                              "generated_at": state["generated_at"], "source": "infravelo-radnetz"}
+    Path(geojson_path).write_text(json.dumps(collection, ensure_ascii=False), encoding="utf-8")
+    return state
+
+
 def write_outputs(nodes):
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     nodes.to_file(OUTPUT_PATH, layer=OUTPUT_LAYER, driver="GPKG")
@@ -488,7 +525,8 @@ def write_outputs(nodes):
     if rating[NODE_ID].duplicated().any():
         raise SystemExit("knotenpunkte_bewerten enthält doppelte Knoten")
     rating.to_file(RATING_PATH, driver="GeoJSON", COORDINATE_PRECISION=7)
-    logging.info(f"Geschrieben: {RATING_PATH} ({len(rating)} Knoten)")
+    state = write_rating_state(RATING_PATH, RATING_STATE_PATH)
+    logging.info(f"Geschrieben: {RATING_PATH} ({len(rating)} Knoten, Stand {state['stand']})")
 
     report = gpd.GeoDataFrame(report_rows, geometry="geometry", crs=CRS).to_crs("EPSG:4326")
     report["lon"] = report.geometry.x.round(6)
