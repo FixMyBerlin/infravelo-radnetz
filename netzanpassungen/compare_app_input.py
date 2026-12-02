@@ -61,7 +61,7 @@ REPORT_PATH = OUTPUT_DIR / "vergleich_eingabedatei.md"
 CONFLICTS_PATH = ROOT / "ren-network" / "output" / "korrekturen_konflikte.csv"
 RELEASED_CONFLICTS_NAME = "korrekturen_konflikte.csv"
 # Rows of these kinds in the conflict list of step 3 are hand work that did not apply: a new one stops the release
-BLOCKING_CONFLICT_KINDS = ("section_assignment", "virtual_node", "knoten", "edge_correction")
+BLOCKING_CONFLICT_KINDS = ("section_assignment", "virtual_node", "knoten", "edge_correction", "bridge_check")
 # Fewer entries than this share of the last release stop the release (a wrong area, an empty KV read or export)
 MIN_ENTRY_SHARE = 0.9
 APPS_DIR = Path(os.environ.get("INFRAVELO_APPS_DIR", ROOT.parent / "infravelo-apps"))

@@ -1372,14 +1372,25 @@ class BridgeCheckTest(unittest.TestCase):
         entry = bridge_check(lower=("ren:20000002_20000005.01", "ren:gibt-es-nicht", "ren:20000009_20000010.01"))
         _, conflicts, networks = self.run_import([entry])
         reasons = [c["grund"] for c in conflicts if c["art"] == "bridge_check"]
-        self.assertEqual(len(reasons), 2, reasons)
+        self.assertEqual(len(reasons), 3, reasons)
         self.assertTrue(any("ren:gibt-es-nicht" in reason and "gibt es nicht mehr" in reason for reason in reasons), reasons)
         self.assertTrue(any("ren:20000009_20000010.01" in reason and "endet nicht mehr am Knoten" in reason for reason in reasons), reasons)
+        # Only D is left below: alone there it would be a dead end, so the node is not split
+        self.assertTrue(any("nur eine Kante" in reason for reason in reasons), reasons)
         network = networks["ren_netz.gpkg"]
-        self.assertEqual(network.loc["20000002_20000005.01", "von_knoten"], f"{BRIDGE_NODE}-unten")
-        self.assertEqual(network.loc["20000004_20000002.01", "bis_knoten"], BRIDGE_NODE)  # not named: stays on the upper level
-        self.assertEqual(network.loc["20000004_20000002.01", "bauwerk_lage"], "oben")
-        self.assertTrue(pd.isna(network.loc["20000009_20000010.01", "bauwerk_lage"]))
+        self.assertEqual(network.loc["20000002_20000005.01", "von_knoten"], BRIDGE_NODE)
+        self.assertTrue(network["bauwerk_lage"].isna().all())
+
+    def test_one_edge_alone_on_a_level_is_not_split(self):
+        # Trabener Steg 38520018 (2026-12-02): one half of a street under the bridge marked „unten“, the other not
+        for lower in (("ren:20000004_20000002.01",),
+                      ("ren:20000001_20000002.01", "ren:20000004_20000002.01", "ren:20000002_20000005.01")):
+            stats, conflicts, networks = self.run_import([bridge_check(lower=lower)])
+            reasons = [c["grund"] for c in conflicts if c["art"] == "bridge_check"]
+            self.assertEqual(len(reasons), 1, reasons)
+            self.assertIn("Sackgasse", reasons[0])
+            self.assertEqual(stats["bauwerk_getrennte_kanten"], 0)
+            self.assertTrue(networks["ren_netz.gpkg"]["bauwerk_lage"].isna().all())
 
     def test_a_node_that_does_not_exist_is_a_conflict(self):
         _, conflicts, networks = self.run_import([bridge_check(node="k:99999999")])

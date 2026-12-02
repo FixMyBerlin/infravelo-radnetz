@@ -1429,7 +1429,8 @@ def apply_bridge_checks(network, entries, parts, labels_of_ref, app_nodes, node_
     Alle Kanten am Knoten bekommen `bauwerk` (Name) und `bauwerk_lage` (`oben` | `unten`). `ok` ändert nichts, ein gelöschter
     Eintrag zählt nicht. Eine Kante, die es nicht mehr gibt oder die nicht mehr am Knoten endet, und ein Knoten, den es nicht
     gibt, sind Konflikte; die Kante wird dann übersprungen. Das Netz ist am Ende von Schritt 3 (nach Teilung und
-    Übernahme der Vorschläge): eine geteilte Kante findet man über `ursprung_element_nr`.
+    Übernahme der Vorschläge): eine geteilte Kante findet man über `ursprung_element_nr`. Bliebe auf einer Ebene nur ein
+    Kantenende (z. B. nur zwei Kanten am Knoten), wird nicht getrennt: es wäre eine Sackgasse; das ist ein Konflikt.
     `node_positions`: Knoten-ID -> Punkt (Detailnetz, virtuelle Knoten, Vorschläge). Gibt (Netz, neue Knoten, Konflikte,
     Zähler) zurück; neue Knoten: Zeilen mit id, ursprung_knoten, bauwerk, art, eintrag_id und geometry."""
     network = network.copy()
@@ -1485,6 +1486,14 @@ def apply_bridge_checks(network, entries, parts, labels_of_ref, app_nodes, node_
                 continue
             for other in ending:
                 lower.setdefault(other, []).append(key)
+        if lower and (len(lower) == 1 or len(at_node) - len(lower) == 1):
+            # One edge end alone on a level would be a dead end there: e.g. only two edges meet end to end at the node,
+            # or one half of a street that runs on under the bridge (Trabener Steg 38520018, 2026-12-02)
+            alone = "unten" if len(lower) == 1 else "oben"
+            report(f"Brücken und Tunnel: am Knoten {node} bliebe {alone} nur eine Kante übrig ({len(at_node)} Kanten, "
+                   f"{len(lower)} unten): sie würde dort zur Sackgasse; nicht getrennt, bitte die Kanten unten prüfen "
+                   f"({name})", ref=node)
+            lower = {}
         conflicts += found
         stats["konflikte"] += len(found)
         if not lower:
