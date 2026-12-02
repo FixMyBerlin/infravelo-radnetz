@@ -109,6 +109,7 @@ Aufruf:
 import argparse
 from collections import Counter, defaultdict
 import json
+import math
 import logging
 import numbers
 import re
@@ -208,6 +209,29 @@ _to_wgs = Transformer.from_crs(CRS, "EPSG:4326", always_xy=True)
 def to_utm(coordinates):
     """[[lng, lat], ...] -> LineString in EPSG:25833."""
     return LineString([_to_utm.transform(lng, lat) for lng, lat in coordinates])
+
+
+# The app measures along lines on a sphere (geo.ts: distanceM, EARTH_RADIUS_M); EPSG:25833 metres are about 0.25 %
+# longer in Berlin. Stations of part keys (`<edge>@<von>-<bis>`) are app metres: app_to_utm_m converts them for parts
+# of Detailnetz edges (detail_part, snapped within PART_SNAP_M); parts of REN+ edges have a 1 % margin instead.
+APP_EARTH_RADIUS_M = 6_371_008.8
+
+
+def app_length_m(line):
+    """Length of `line` (EPSG:25833) as the app measures it (WGS84 coordinates, local equirectangular per segment)."""
+    coords = [_to_wgs.transform(x, y) for x, y in line.coords]
+    total = 0.0
+    for (lng1, lat1), (lng2, lat2) in zip(coords, coords[1:]):
+        dx = math.radians(lng2 - lng1) * math.cos(math.radians((lat1 + lat2) / 2)) * APP_EARTH_RADIUS_M
+        dy = math.radians(lat2 - lat1) * APP_EARTH_RADIUS_M
+        total += math.hypot(dx, dy)
+    return total
+
+
+def app_to_utm_m(line, station):
+    """A station in app metres along `line` (EPSG:25833) in metres of `line`."""
+    app = app_length_m(line)
+    return float(station) * line.length / app if app > 0 else float(station)
 
 
 def as_exported(line):
@@ -1025,7 +1049,8 @@ def detail_part(ref, von, bis, edge, network, entries, app_nodes):
     if isinstance(line, MultiLineString) and len(line.geoms) == 1:
         line = line.geoms[0]
     length = line.length
-    low, high = max(0.0, min(float(von), length)), max(0.0, min(float(bis), length))
+    von_m, bis_m = app_to_utm_m(line, von), app_to_utm_m(line, bis)
+    low, high = max(0.0, min(von_m, length)), max(0.0, min(bis_m, length))
     if high <= low:
         return None, f"Bereich {von}–{bis} m ist leer (die Kante ist {length:.0f} m lang)"
     cuts = detail_cuts(ref, line, detail_end_nodes(edge), network, entries, app_nodes)
@@ -1033,6 +1058,7 @@ def detail_part(ref, von, bis, edge, network, entries, app_nodes):
     for station in (low, high):
         near = min(((abs(cut[0] - station), cut[0], cut[1]) for cut in cuts if cut[1]), default=None)
         if near is None or near[0] > PART_SNAP_M:
+            station = von if station == low else bis  # report the station of the key
             return None, (f"bei {station:.0f} m liegt kein Knoten auf der Kante (weder REN+-Ende noch virtueller Knoten "
                           "mit Nummer): der Teil hat dort keine Grenze")
         snapped.append((near[1], near[2]))

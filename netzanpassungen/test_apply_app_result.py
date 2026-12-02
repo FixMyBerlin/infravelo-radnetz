@@ -741,6 +741,14 @@ class ImportTest(unittest.TestCase):
         self.assertEqual([(c["ref"], c["abweichung_m"]) for c in conflicts], [("0061", 10.0)])
         self.assertIn("treffen sich 10.0 m neben dem Knoten", conflicts[0]["grund"])
 
+    def test_app_metres_become_metres_of_the_line(self):
+        """Berlin-Dresden 54490005_56480001.01 (2026-12-02): the app cut at 1431 m (sphere), node 0459 lies at 1434.9 m
+        in EPSG:25833. The station of a part key is converted before snapping to the node."""
+        line = LineString([(X0, Y0), (X0 + 2000, Y0 + 1000)])
+        app = imp.app_length_m(line)
+        self.assertAlmostEqual(line.length / app, 1.0025, places=3)
+        self.assertAlmostEqual(imp.app_to_utm_m(line, app / 2), line.length / 2, places=6)
+
     def test_an_official_node_moved_by_hand_is_a_note(self):
         """Bäkebrücke 40450005 (2026-12-02): a person moved the Detailnetz node with all its edges 18 m. The edges meet
         at the new place: a note (knoten_von_hand), no conflict. Without the corrections it stays a conflict."""
