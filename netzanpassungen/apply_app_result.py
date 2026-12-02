@@ -212,8 +212,9 @@ def to_utm(coordinates):
 
 
 # The app measures along lines on a sphere (geo.ts: distanceM, EARTH_RADIUS_M); EPSG:25833 metres are about 0.25 %
-# longer in Berlin. Stations of part keys (`<edge>@<von>-<bis>`) are app metres: app_to_utm_m converts them for parts
-# of Detailnetz edges (detail_part, snapped within PART_SNAP_M); parts of REN+ edges have a 1 % margin instead.
+# longer in Berlin. Stations of part keys (`<edge>@<von>-<bis>`) and `traeger.station_m` of virtual nodes are app
+# metres: app_to_utm_m converts them for parts of Detailnetz edges (detail_part, detail_cuts: snapped within
+# PART_SNAP_M); parts of REN+ edges have a 1 % margin instead.
 APP_EARTH_RADIUS_M = 6_371_008.8
 
 
@@ -1035,7 +1036,9 @@ def detail_cuts(ref, line, end_nodes, network, entries, app_nodes):
         if not number:
             continue
         station = host.get("station_m")
-        if not isinstance(station, numbers.Number):
+        if isinstance(station, numbers.Number):
+            station = app_to_utm_m(line, station)  # stored in app metres
+        else:
             station = line.project(Point(*_to_utm.transform(*data["lngLat"])))
         cuts.append((min(max(float(station), 0.0), line.length), number))
     return cuts
