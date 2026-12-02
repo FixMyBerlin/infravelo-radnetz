@@ -174,7 +174,8 @@ def main():
 
     tracks = track_tasks(ways, rvn)
     lanes = lane_tasks(ways, rvn)
-    geoms = geometries(pbf, sorted({i for i, _ in tracks + lanes}))
+    ids = sorted({i for i, _ in tracks + lanes})
+    geoms = geometries(pbf, ids) if ids else {}
     n1 = write(os.path.join(out, "maid__track-direction.json"), "berlin-rvn-track-direction-2026-11",
                "Radvorrangnetz Berlin: Fahrtrichtung von Radwegen an der Straße angeben",
                "Radwege, die an der Straße getaggt sind (`cycleway:<Seite>=track`), ohne Fahrtrichtung. "
