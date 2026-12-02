@@ -117,44 +117,6 @@
     "type": "LineString",
     "coordinates": [
      [
-      13.3841819,
-      52.4539101
-     ],
-     [
-      13.3842586,
-      52.453494
-     ]
-    ]
-   },
-   "properties": {
-    "task_id": "way-5363717",
-    "title": "Stubenrauchbrücke: segregated entfernen",
-    "description": "Der Radweg rechts auf der Straßenlinie ist mit **Z. 237** beschildert und hat zur Fahrbahn eine physische Trennung (Poller, Leitboys o. ä.): eine Protected Bike Lane. `segregated` beschreibt die Trennung von einem Gehweg auf demselben Weg und gehört hier nicht hin.\n\nBitte `cycleway:right:segregated=yes` entfernen.",
-    "osm": [
-     "way/5363717"
-    ],
-    "links": [
-     "https://wiki.openstreetmap.org/wiki/DE:Key:segregated",
-     "https://www.openstreetmap.org/way/5363717"
-    ],
-    "options": [
-     {
-      "id": "remove-segregated",
-      "label": "segregated entfernen",
-      "remove": [
-       "cycleway:right:segregated"
-      ]
-     }
-    ],
-    "group": "track_sidewalk_separate"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
-     [
       13.3860458,
       52.4438783
      ],
