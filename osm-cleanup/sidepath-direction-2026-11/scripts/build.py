@@ -25,7 +25,9 @@ Groups (one MAID task per way):
   wrong way round (reverse it, keep `yes`) or it is a signed two-way cycle path (`no`).
 """
 
+import csv
 import json
+import os
 import math
 from datetime import date
 import sys
@@ -334,6 +336,9 @@ def main(pbf, out_dir):
     tree = STRtree([r["geom"] for r in roads])
     print(f"{len(reader.bikes)} bicycle ways with a direction, {len(roads)} roads", file=sys.stderr)
 
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(f"{here}/false_positives.csv", encoding="utf-8") as f:
+        false_positives = {int(r["way"]) for r in csv.DictReader(f)}
     rows = []
     groups = Counter()
     features = {g: [] for g in ORDER}
@@ -345,7 +350,9 @@ def main(pbf, out_dir):
             "length_m": round(bike["geom"].length, 1), "fits": votes["fits"], "against": votes["against"],
             "none": votes["none"], "road": names.most_common(1)[0][0] if names else "", "group": group or "",
         })
-        if group:
+        if group and bike["id"] in false_positives:
+            groups["false_positive"] += 1
+        elif group:
             groups[group] += 1
             features[group].append(task(group, bike, names))
     with open(f"{out_dir}/ways.csv", "w") as f:
@@ -354,7 +361,7 @@ def main(pbf, out_dir):
         for r in rows:
             f.write(",".join(json.dumps(r[k]) if isinstance(r[k], str) else str(r[k]) for k in keys) + "\n")
 
-    counts = {g: groups[g] for g in ORDER}
+    counts = {g: groups[g] for g in ORDER + ["false_positive"]}
     lists = {
         "berlin-radweg-richtung-falsch": (
             ["yes_wrong", "minus1_wrong"],

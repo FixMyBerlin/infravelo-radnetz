@@ -34,6 +34,10 @@ The 25 mixed ways (`output/ways.csv`, mixed `fits`/`against`) are not in the lis
 
 The MAID texts are German on purpose: they are read by mappers in Berlin.
 
+## False positives
+
+`false_positives.csv` lists ways that were checked and are right as tagged (way id, date of the check, note). `scripts/build.py` leaves them out of both lists and counts them as `false_positive` in `summary.json`. Add a way there when a task is answered with "Richtung stimmt" or "So lassen", because those answers do not change OSM and the task would come back with the next run.
+
 ## Run
 
 ```bash
