@@ -2,9 +2,9 @@
  "type": "FeatureCollection",
  "maid_tasks": {
   "version": 1,
-  "list_id": "berlin-rvn-spur-segregated-2026-11",
+  "list_id": "berlin-rvn-spur-segregated-2026-12",
   "title": "Radvorrangnetz Berlin: Spuren mit `segregated` prüfen",
-  "description": "Spuren auf der Fahrbahn (`cycleway:<Seite>=lane`) mit `segregated`. Das beschreibt einen Gehweg auf demselben Weg; TILDA erkennt solche Spuren nie als geschützten Radfahrstreifen. Nur Wege im Radvorrangnetz. (Auszug 2026-11-30, Liste 2026-11-30)."
+  "description": "Spuren auf der Fahrbahn (`cycleway:<Seite>=lane`) mit `segregated`. Das beschreibt einen Gehweg auf demselben Weg; TILDA erkennt solche Spuren nie als geschützten Radfahrstreifen. Nur Wege im Radvorrangnetz. (Auszug 2026-12-02, Liste 2026-12-02)."
  },
  "features": [
   {
@@ -62,7 +62,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -123,7 +123,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -180,7 +180,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -237,7 +237,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -298,7 +298,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -359,7 +359,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -416,7 +416,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -473,7 +473,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -534,7 +534,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]

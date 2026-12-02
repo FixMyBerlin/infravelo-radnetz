@@ -2,9 +2,9 @@
  "type": "FeatureCollection",
  "maid_tasks": {
   "version": 1,
-  "list_id": "berlin-rvn-spur-fussverkehr-2026-11",
+  "list_id": "berlin-rvn-spur-fussverkehr-2026-12",
   "title": "Radvorrangnetz Berlin: Spuren mit Fußverkehr prüfen",
-  "description": "Spuren auf der Fahrbahn (`cycleway:<Seite>=lane`) mit Fußverkehr daneben (`traffic_mode=foot`). TILDA liest sie als getrennten Geh- und Radweg neben der Straße. Nur Wege im Radvorrangnetz. (Auszug 2026-11-30, Liste 2026-11-30)."
+  "description": "Spuren auf der Fahrbahn (`cycleway:<Seite>=lane`) mit Fußverkehr daneben (`traffic_mode=foot`). TILDA liest sie als getrennten Geh- und Radweg neben der Straße. Nur Wege im Radvorrangnetz. (Auszug 2026-12-02, Liste 2026-12-02)."
  },
  "features": [
   {
@@ -58,7 +58,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -131,7 +131,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -192,7 +192,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -249,7 +249,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -318,7 +318,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -379,7 +379,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -440,7 +440,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -509,53 +509,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
-      }
-     }
-    ]
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
-     [
-      13.1625248,
-      52.548296
-     ],
-     [
-      13.1626545,
-      52.5484914
-     ]
-    ]
-   },
-   "properties": {
-    "task_id": "way-1462036789",
-    "title": "Am Kiesteich: Spur links mit Fußverkehr prüfen",
-    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:traffic_mode:right=foot`\n\nFußverkehr direkt neben einer Spur auf der Fahrbahn gibt es nicht; das passt zu einem getrennten Geh- und Radweg im Seitenraum. TILDA liest die Spur deshalb als Geh- und Radweg neben der Straße. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
-    "osm": [
-     "way/1462036789"
-    ],
-    "links": [
-     "https://wiki.openstreetmap.org/wiki/Key:cycleway",
-     "https://www.openstreetmap.org/way/1462036789"
-    ],
-    "options": [
-     {
-      "id": "lane",
-      "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
-      "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
-      "remove": [
-       "cycleway:left:traffic_mode:right"
-      ]
-     },
-     {
-      "id": "keep",
-      "label": "Die Angaben stimmen so",
-      "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
-      "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]

@@ -2,9 +2,9 @@
  "type": "FeatureCollection",
  "maid_tasks": {
   "version": 1,
-  "list_id": "berlin-spur-segregated-2026-11",
+  "list_id": "berlin-spur-segregated-2026-12",
   "title": "Berlin: Spuren mit `segregated` prüfen",
-  "description": "Spuren auf der Fahrbahn (`cycleway:<Seite>=lane`) mit `segregated`. Das beschreibt einen Gehweg auf demselben Weg; TILDA erkennt solche Spuren nie als geschützten Radfahrstreifen. Berlin ohne das Radvorrangnetz. (Auszug 2026-11-30, Liste 2026-11-30)."
+  "description": "Spuren auf der Fahrbahn (`cycleway:<Seite>=lane`) mit `segregated`. Das beschreibt einen Gehweg auf demselben Weg; TILDA erkennt solche Spuren nie als geschützten Radfahrstreifen. Berlin ohne das Radvorrangnetz. (Auszug 2026-12-02, Liste 2026-12-02)."
  },
  "features": [
   {
@@ -87,7 +87,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -149,7 +149,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -207,7 +207,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -265,7 +265,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -323,7 +323,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -385,7 +385,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -451,7 +451,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -521,7 +521,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -586,7 +586,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -648,7 +648,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -706,7 +706,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -776,7 +776,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -838,7 +838,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -948,7 +948,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -1010,7 +1010,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -1068,7 +1068,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -1134,7 +1134,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -1192,7 +1192,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -1334,7 +1334,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -1396,7 +1396,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -1466,7 +1466,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -1528,7 +1528,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -1540,29 +1540,29 @@
     "type": "LineString",
     "coordinates": [
      [
-      13.3959617,
-      52.4231177
+      13.1526898,
+      52.4980518
      ],
      [
-      13.3960241,
-      52.4231522
+      13.1527296,
+      52.4980307
      ],
      [
-      13.3960895,
-      52.4231884
+      13.1533989,
+      52.4976751
      ]
     ]
    },
    "properties": {
-    "task_id": "way-928854935",
-    "title": "Säntisstraße: Spur rechts mit `segregated` prüfen",
-    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) rechts, zugleich mit:\n\n- `cycleway:right:segregated=yes`\n- `cycleway:right:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
+    "task_id": "way-577787563",
+    "title": "Maximilian-Kolbe-Straße: Spur links mit `segregated` prüfen",
+    "description": "Getaggt ist eine Spur auf der Fahrbahn (advisory) links, zugleich mit:\n\n- `cycleway:left:segregated=yes`\n- `cycleway:left:traffic_mode:right=foot`\n\n`segregated` beschreibt, wie Rad- und Fußverkehr auf demselben Weg getrennt sind. Eine Spur liegt auf der Fahrbahn, der Gehweg dahinter ist ein eigener Weg. TILDA erkennt eine Spur mit `segregated` nie als geschützten Radfahrstreifen. Bitte im Luftbild oder in Mapillary prüfen, was es ist.",
     "osm": [
-     "way/928854935"
+     "way/577787563"
     ],
     "links": [
      "https://wiki.openstreetmap.org/wiki/Key:cycleway",
-     "https://www.openstreetmap.org/way/928854935"
+     "https://www.openstreetmap.org/way/577787563"
     ],
     "options": [
      {
@@ -1570,19 +1570,8 @@
       "label": "Spur auf der Fahrbahn, Gehweg dahinter (Bordstein)",
       "description": "Die Fuß-Angaben gehören nicht zur Spur. Sie werden entfernt; der Gehweg ist eigene Geometrie oder `sidewalk`.",
       "remove": [
-       "cycleway:right:segregated",
-       "cycleway:right:traffic_mode:right"
-      ]
-     },
-     {
-      "id": "track",
-      "label": "Radweg im Seitenraum neben dem Gehweg (getrennter Geh- und Radweg)",
-      "description": "Dann ist es kein Schutz- oder Radfahrstreifen: `lane` wird zu `track`, die Fuß-Angaben bleiben.",
-      "set": {
-       "cycleway:right": "track"
-      },
-      "remove": [
-       "cycleway:right:lane"
+       "cycleway:left:segregated",
+       "cycleway:left:traffic_mode:right"
       ]
      },
      {
@@ -1590,7 +1579,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -1649,7 +1638,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -1717,7 +1706,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -1779,7 +1768,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -1837,7 +1826,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -1895,7 +1884,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -1957,7 +1946,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -2015,7 +2004,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -2066,7 +2055,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -2117,7 +2106,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -2181,7 +2170,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -2243,7 +2232,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -2309,7 +2298,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -2375,7 +2364,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -2434,7 +2423,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -2492,7 +2481,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -2554,7 +2543,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -2611,7 +2600,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -2658,7 +2647,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -2713,7 +2702,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -2771,7 +2760,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -2840,7 +2829,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -2901,7 +2890,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -2958,7 +2947,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -3027,7 +3016,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -3088,7 +3077,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -3153,7 +3142,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -3211,7 +3200,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]
@@ -3269,7 +3258,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -3326,7 +3315,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -3388,7 +3377,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -3446,7 +3435,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:right:check_date": "2026-11-30"
+       "cycleway:right:check_date": "2026-12-02"
       }
      }
     ]
@@ -3503,7 +3492,7 @@
       "label": "Die Angaben stimmen so",
       "description": "Nichts ändern, Aufgabe als erledigt markieren. Gern einen Hinweis in `note` ergänzen.",
       "set": {
-       "cycleway:left:check_date": "2026-11-30"
+       "cycleway:left:check_date": "2026-12-02"
       }
      }
     ]

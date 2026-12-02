@@ -6,56 +6,5 @@
   "title": "Radvorrangnetz Berlin: Fahrtrichtung von Radwegen an der Straße angeben",
   "description": "Radwege, die an der Straße getaggt sind (`cycleway:<Seite>=track`), ohne Fahrtrichtung. Nur Wege im Radvorrangnetz. Ohne Angabe muss TILDA die Richtung raten."
  },
- "features": [
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
-     [
-      13.3788547,
-      52.5339363
-     ],
-     [
-      13.37904,
-      52.5337849
-     ],
-     [
-      13.3790966,
-      52.5337391
-     ]
-    ]
-   },
-   "properties": {
-    "task_id": "way-1421563327",
-    "title": "Chausseestraße: Fahrtrichtung des Radwegs links angeben",
-    "description": "Der Radweg links (`cycleway:<Seite>=track`) hat keine Fahrtrichtung. TILDA muss sie raten: einrichtig, wenn auf der anderen Seite ein Radweg oder eine Spur ist, sonst zweirichtig.\n\nLiegt im Radvorrangnetz.\n\nIn Berlin sind Radwege fast immer Einrichtungsradwege (StVO § 2 Abs. 4). `oneway` bezieht sich auf die Linienrichtung.",
-    "osm": [
-     "way/1421563327"
-    ],
-    "links": [
-     "https://wiki.openstreetmap.org/wiki/Key:cycleway:right:oneway",
-     "https://www.openstreetmap.org/way/1421563327"
-    ],
-    "options": [
-     {
-      "id": "one-way",
-      "label": "Einrichtungsradweg in Fahrtrichtung der Fahrbahn daneben (Standard)",
-      "description": "Links fährt man gegen die Linienrichtung (`-1`), rechts mit ihr (`yes`).",
-      "set": {
-       "cycleway:left:oneway": "-1"
-      }
-     },
-     {
-      "id": "two-way-left",
-      "label": "Radweg links ist ein Zweirichtungsradweg",
-      "description": "Nur mit Verkehrszeichen (Z 237/240/241 mit Zusatz 1000-31/33) oder eindeutiger Markierung.",
-      "set": {
-       "cycleway:left:oneway": "no"
-      }
-     }
-    ]
-   }
-  }
- ]
+ "features": []
 }
