@@ -2,9 +2,9 @@
  "type": "FeatureCollection",
  "maid_tasks": {
   "version": 1,
-  "list_id": "berlin-radweg-umdrehen-2026-11",
+  "list_id": "berlin-radweg-umdrehen-2026-12",
   "title": "Berlin: Radwege umdrehen statt oneway=-1",
-  "description": "Separat gezeichnete Radwege mit `oneway=-1` oder `oneway:bicycle=-1`. Die Richtung stimmt (oder ist nicht geprüft), aber die Linie läuft gegen die Fahrtrichtung. Umgedreht mit `yes` sind sie leichter zu verstehen (Auszug 2026-11-28, Liste 2026-11-28)."
+  "description": "Separat gezeichnete Radwege mit `oneway=-1` oder `oneway:bicycle=-1`. Die Richtung stimmt (oder ist nicht geprüft), aber die Linie läuft gegen die Fahrtrichtung. Umgedreht mit `yes` sind sie leichter zu verstehen (Auszug 2026-12-02, Liste 2026-12-02)."
  },
  "features": [
   {
@@ -597,55 +597,6 @@
       ],
       "set": {
        "oneway:bicycle": "yes"
-      }
-     },
-     {
-      "id": "keep",
-      "label": "So lassen",
-      "action": "none"
-     }
-    ],
-    "group": "reverse_ok"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
-     [
-      13.1437216,
-      52.4108379
-     ],
-     [
-      13.1439612,
-      52.4104175
-     ]
-    ]
-   },
-   "properties": {
-    "task_id": "way-1307440450",
-    "title": "Radweg an Kohlhasenbrücker Straße: Weg umdrehen statt oneway=-1",
-    "description": "Dieser Radweg ist gegen die Fahrtrichtung gezeichnet und mit `oneway=-1` gedreht. Die Richtung passt zum Verkehr auf der Straßenseite daneben (Kohlhasenbrücker Straße).\n\nFachlich ist das richtig, aber schwer zu lesen: Wer die Linie sieht, erwartet die Fahrt in Linienrichtung. TILDA dreht solche Wege bei der Verarbeitung schon um. Sauberer ist es, den Weg in OSM umzudrehen: Die Antwort „Weg umdrehen“ dreht die Linie und setzt `oneway=yes`, die Fahrtrichtung bleibt.",
-    "osm": [
-     "way/1307440450"
-    ],
-    "links": [
-     "https://wiki.openstreetmap.org/wiki/DE:Key:oneway",
-     "https://www.openstreetmap.org/way/1307440450"
-    ],
-    "options": [
-     {
-      "id": "reverse",
-      "label": "Weg umdrehen",
-      "description": "Dreht die Linie (wie Umkehren, Taste `V`). Danach `oneway=yes`.",
-      "operations": [
-       {
-        "op": "reverse"
-       }
-      ],
-      "set": {
-       "oneway": "yes"
       }
      },
      {
@@ -7177,59 +7128,6 @@
     "type": "LineString",
     "coordinates": [
      [
-      13.3126302,
-      52.4192654
-     ],
-     [
-      13.3126028,
-      52.4192915
-     ],
-     [
-      13.312439,
-      52.4194491
-     ]
-    ]
-   },
-   "properties": {
-    "task_id": "way-1582151369",
-    "title": "Weg an Osdorfer Straße: Weg umdrehen statt oneway:bicycle=-1",
-    "description": "Dieser Weg ist gegen die Fahrtrichtung gezeichnet und mit `oneway:bicycle=-1` gedreht. Die Richtung passt zum Verkehr auf der Straßenseite daneben (Osdorfer Straße).\n\nFachlich ist das richtig, aber schwer zu lesen: Wer die Linie sieht, erwartet die Fahrt in Linienrichtung. TILDA dreht solche Wege bei der Verarbeitung schon um. Sauberer ist es, den Weg in OSM umzudrehen: Die Antwort „Weg umdrehen“ dreht die Linie und setzt `oneway:bicycle=yes`, die Fahrtrichtung bleibt.",
-    "osm": [
-     "way/1582151369"
-    ],
-    "links": [
-     "https://wiki.openstreetmap.org/wiki/DE:Key:oneway",
-     "https://www.openstreetmap.org/way/1582151369"
-    ],
-    "options": [
-     {
-      "id": "reverse",
-      "label": "Weg umdrehen",
-      "description": "Dreht die Linie (wie Umkehren, Taste `V`). Danach `oneway:bicycle=yes`.",
-      "operations": [
-       {
-        "op": "reverse"
-       }
-      ],
-      "set": {
-       "oneway:bicycle": "yes"
-      }
-     },
-     {
-      "id": "keep",
-      "label": "So lassen",
-      "action": "none"
-     }
-    ],
-    "group": "reverse_ok"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
-     [
       13.2609497,
       52.41275
      ],
@@ -9169,59 +9067,6 @@
       ],
       "set": {
        "oneway:bicycle": "yes"
-      }
-     },
-     {
-      "id": "keep",
-      "label": "So lassen",
-      "action": "none"
-     }
-    ],
-    "group": "reverse_unjudged"
-   }
-  },
-  {
-   "type": "Feature",
-   "geometry": {
-    "type": "LineString",
-    "coordinates": [
-     [
-      13.1428479,
-      52.4113726
-     ],
-     [
-      13.1428877,
-      52.4113874
-     ],
-     [
-      13.1429593,
-      52.4113431
-     ]
-    ]
-   },
-   "properties": {
-    "task_id": "way-1311757495",
-    "title": "Radweg an Kohlhasenbrücker Straße: Weg umdrehen statt oneway=-1",
-    "description": "Dieser Radweg ist gegen die Fahrtrichtung gezeichnet und mit `oneway=-1` gedreht. Eine parallele Straße daneben wurde nicht gefunden, die Richtung ist also nicht automatisch geprüft.\n\nBitte erst prüfen, ob die Fahrt gegen die Linienrichtung stimmt (Schilder, Luftbild, Mapillary). Dann „Weg umdrehen“: Das dreht die Linie und setzt `oneway=yes`, die Fahrtrichtung bleibt.",
-    "osm": [
-     "way/1311757495"
-    ],
-    "links": [
-     "https://wiki.openstreetmap.org/wiki/DE:Key:oneway",
-     "https://www.openstreetmap.org/way/1311757495"
-    ],
-    "options": [
-     {
-      "id": "reverse",
-      "label": "Weg umdrehen",
-      "description": "Dreht die Linie (wie Umkehren, Taste `V`). Danach `oneway=yes`.",
-      "operations": [
-       {
-        "op": "reverse"
-       }
-      ],
-      "set": {
-       "oneway": "yes"
       }
      },
      {

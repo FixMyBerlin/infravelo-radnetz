@@ -1,0 +1,653 @@
+way,group,highway,name,sides,segregated,sign,pbl
+4067932,"track_sidewalk_separate","primary","Liebknechtbrücke","right","yes","DE:237",False
+4395057,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+4526218,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+4579718,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+4609203,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+4730087,"track_sidewalk_separate","secondary","Gatower Straße","right","yes","DE:237",False
+4797956,"track_sidewalk_separate","secondary","Fehrbelliner Tor","right","yes","DE:237",False
+4895108,"track_other","tertiary","Kladower Damm","left","yes","DE:237",False
+5021367,"track_other","residential","An den Rohrbruchwiesen","right","yes","DE:237",False
+5363714,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+5363715,"track_sidewalk_separate","primary","Stubenrauchbrücke","right","yes","DE:237",False
+5363716,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+5363717,"track_sidewalk_separate","primary","Stubenrauchbrücke","right","yes","DE:237",True
+10039499,"separate_cycleway","cycleway","Körnerstraße","-","yes","DE:237,1000-31",False
+12620747,"track_sidewalk_separate","secondary","Pyramidenbrücke","right","yes","DE:237",False
+19801548,"track_sidewalk_separate","primary","Alexanderstraße","right","yes","DE:237",False
+22044810,"track_sidewalk_separate","secondary","Hauptstraße","right","yes","DE:237",False
+22795902,"combined_foot","path","Borussenstraße","-","no","DE:237",False
+23490690,"combined_foot","cycleway","","-","no","DE:237",False
+24214734,"track_sidewalk_separate","secondary","Schönefelder Chaussee","right","yes","DE:237",False
+25199309,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+26284993,"combined_foot","path","","-","no","DE:237,1000-31",False
+27734926,"track_sidewalk_separate","tertiary","Alboinstraße","left|right","yes|yes","DE:237|DE:237",False
+28266076,"combined_foot","path","","-","yes","DE:237",False
+28266077,"combined_foot","path","","-","yes","DE:237",False
+28680187,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+28680189,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+28680190,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+29546981,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+29887240,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+30148742,"track_other","secondary","Teltower Damm","right","yes","DE:237",False
+30245194,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+30699233,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+30699234,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+30818728,"track_sidewalk_separate","secondary","Gatower Straße","right","yes","DE:237",False
+30958674,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+31012742,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+31344372,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+31773580,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+37789143,"track_sidewalk_separate","secondary","An der Wuhlheide","right","yes","DE:237",False
+37815463,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+37861386,"track_other","secondary","Bahnhofstraße","right","yes","DE:237",False
+37953816,"combined_foot","path","","-","yes","DE:237;DE:1000-31",False
+37953902,"combined_foot","path","","-","yes","DE:237;DE:1000-31",False
+37953903,"combined_foot","path","","-","yes","DE:237",False
+37953920,"combined_foot","path","","-","yes","DE:237",False
+37953934,"combined_foot","path","","-","yes","DE:237",False
+42378113,"track_sidewalk_separate","secondary_link","Holländerstraße","right","yes","DE:237",False
+44807035,"combined_foot","path","","-","yes","DE:237",False
+60913017,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+60913018,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+71234286,"combined_foot","path","","-","yes","DE:237",False
+71527202,"separate_cycleway","cycleway","Grimmingweg","-","yes","DE:237",False
+71960599,"track_sidewalk_separate","secondary","Schönefelder Chaussee","right","yes","DE:237",False
+79868682,"combined_foot","path","","-","yes","DE:237",False
+82456679,"track_sidewalk_separate","primary","Markstraße","right","yes","DE:237",False
+82639450,"track_other","secondary","Alexanderstraße","right","yes","DE:237",False
+82639457,"track_other","secondary","Alexanderstraße","right","yes","DE:237",False
+88998292,"track_sidewalk_separate","residential","Eythstraße","left|right","yes|yes","DE:237|DE:237",False
+111048866,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+123102510,"track_other","tertiary","Alt-Kladow","left","yes","DE:237",False
+128506234,"separate_cycleway","cycleway","","-","no","DE:237",False
+138156049,"combined_foot","footway","","-","yes","DE:237",False
+151353899,"track_sidewalk_separate","tertiary","Alboinplatz","left|right","yes|yes","DE:237|DE:237",False
+151353900,"track_sidewalk_separate","tertiary","Alboinplatz","left|right","yes|yes","DE:237|DE:237",False
+156597547,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+160765478,"combined_foot","path","Hochspannungsweg","-","no","DE:237;239",False
+171766020,"track_other","tertiary","Kladower Damm","left","yes","DE:237",False
+171767175,"track_other","tertiary","Kladower Damm","left","yes","DE:237",False
+182672726,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+182672727,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+182672728,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+182672729,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+182672730,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+182672731,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+182672732,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+182672733,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+195259831,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+195337821,"track_sidewalk_separate","secondary","Skalitzer Straße","right","yes","DE:237",False
+202156995,"track_sidewalk_separate","primary","Karl-Liebknecht-Straße","right","yes","DE:237",False
+203845135,"track_sidewalk_separate","secondary","Berliner Straße","right","yes","DE:237",False
+223262305,"combined_foot","path","","-","yes","DE:237",False
+238053695,"combined_foot","path","","-","yes","DE:237",False
+238053696,"combined_foot","path","","-","yes","DE:237",False
+238053702,"combined_foot","path","","-","yes","DE:237",False
+241770499,"combined_foot","path","","-","yes","DE:237",False
+246044841,"track_sidewalk_separate","secondary","Alexanderstraße","right","yes","DE:237",False
+246044844,"track_other","secondary","Alexanderstraße","right","yes","DE:237",False
+246044848,"track_other","secondary","Alexanderstraße","right","yes","DE:237",False
+318210392,"track_sidewalk_separate","secondary","Schönefelder Chaussee","right","yes","DE:237",False
+318658546,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+318658548,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+318658551,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+318658553,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+327627441,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+327627442,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+327627445,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+327627450,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+327627452,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+327627453,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+329190077,"combined_foot","path","","-","yes","DE:237",False
+339201219,"track_sidewalk_separate","primary","Schloßplatz","right","yes","DE:237",False
+339757118,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+341448145,"combined_foot","path","","-","no","DE:237",False
+361178576,"combined_foot","path","","-","yes","DE:237,1000-31",False
+361919671,"track_sidewalk_separate","tertiary","Sterndamm","right","yes","DE:237",False
+378178060,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+378178063,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+380356151,"track_sidewalk_separate","primary","Greifswalder Straße","right","yes","DE:237",False
+383344152,"track_sidewalk_separate","secondary","Schönefelder Chaussee","left","yes","DE:237",False
+389530551,"track_sidewalk_separate","secondary","Berliner Straße","left","yes","DE:237",False
+420492431,"track_sidewalk_separate","secondary","Oranienburger Straße","right","yes","DE:237",False
+429493397,"track_sidewalk_separate","secondary","Spandauer Damm","right","yes","DE:237",False
+435101962,"track_sidewalk_separate","secondary","Altglienicker Chaussee","right","yes","DE:237",False
+435912755,"track_sidewalk_separate","secondary","Sterndamm","right","yes","DE:237",False
+440342097,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+442720620,"combined_foot","path","","-","yes","DE:237",False
+442725338,"combined_foot","path","Jakob-Kaiser-Platz","-","yes","DE:237",False
+442725962,"combined_foot","path","Jakob-Kaiser-Platz","-","yes","DE:237",False
+461514279,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+461514281,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+461514282,"track_other","primary","Adlergestell","right","no","DE:237",False
+461526169,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+461526170,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+462582784,"track_other","tertiary","Kladower Damm","left","yes","DE:237",False
+462582785,"track_other","tertiary","Kladower Damm","left","yes","DE:237",False
+479700952,"combined_foot","footway","","-","yes","DE:237",False
+508112398,"combined_foot","path","","-","yes","DE:237",False
+520229610,"track_sidewalk_separate","secondary","Chausseestraße","left","yes","DE:237",False
+525975761,"track_sidewalk_separate","tertiary","Schloßstraße","right","yes","DE:237",False
+537438766,"combined_foot","path","","-","yes","DE:237",False
+540224357,"combined_foot","path","","-","yes","DE:237",False
+541571588,"combined_foot","path","","-","yes","DE:237",False
+560370523,"track_sidewalk_separate","tertiary","Oranienburger Straße","right","yes","DE:237",False
+594714431,"combined_foot","path","","-","yes","DE:237",False
+594899529,"combined_foot","path","","-","yes","DE:237",False
+595155216,"track_sidewalk_separate","secondary","Chausseestraße","right","yes","DE:237",True
+600369820,"combined_foot","path","","-","yes","DE:237",False
+610254386,"combined_foot","path","","-","yes","DE:237",False
+610254389,"combined_foot","path","","-","yes","DE:237",False
+624268772,"track_other","secondary","Kladower Damm","left","yes","DE:237",False
+664769708,"combined_foot","path","","-","yes","DE:237",False
+667017075,"combined_foot","path","","-","yes","DE:237",False
+667553663,"track_sidewalk_separate","secondary","Hauptstraße","left","yes","DE:237",False
+694951226,"combined_foot","path","","-","yes","DE:237",False
+703319899,"combined_foot","path","","-","no","DE:237",False
+710761403,"track_other","secondary","Alexanderstraße","right","yes","DE:237",False
+721729573,"track_sidewalk_separate","tertiary","Alboinstraße","right","yes","DE:237",False
+737375233,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+737671739,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+740150059,"track_other","tertiary","Kladower Damm","left","yes","DE:237",False
+741708105,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+749876418,"track_other","secondary","Alexanderstraße","right","yes","DE:237",False
+762989126,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+762989127,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+785566178,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+795408631,"track_sidewalk_separate","tertiary","Alboinstraße","left|right","yes|yes","DE:237|DE:237",False
+812944118,"combined_foot","path","","-","yes","DE:237",False
+824819933,"combined_foot","path","","-","yes","DE:237",False
+831658811,"track_other","secondary","Alexanderstraße","right","yes","DE:237",False
+838509360,"combined_foot","path","","-","yes","DE:237",False
+838509363,"combined_foot","path","Jakob-Kaiser-Platz","-","yes","DE:237",False
+844539445,"separate_cycleway","cycleway","","-","yes","DE:237,1000-31",False
+850240180,"track_sidewalk_separate","residential","Alte Schönhauser Straße","left","yes","DE:237",False
+855153389,"combined_foot","path","","-","yes","DE:237",False
+865628046,"combined_foot","path","","-","yes","DE:237",False
+866877254,"combined_foot","path","","-","yes","DE:237",False
+866877255,"combined_foot","path","","-","yes","DE:237",False
+866877256,"combined_foot","path","","-","yes","DE:237",False
+867737767,"combined_foot","path","","-","yes","DE:237",False
+867928111,"combined_foot","path","","-","no","DE:237",False
+868066968,"combined_foot","path","","-","yes","DE:237",False
+870659475,"combined_foot","path","","-","yes","DE:237",False
+870659477,"combined_foot","path","","-","yes","DE:237",False
+870659480,"combined_foot","path","","-","yes","DE:237",False
+870659482,"combined_foot","path","","-","yes","DE:237",False
+872231973,"combined_foot","path","","-","yes","DE:237",False
+872231974,"combined_foot","path","","-","yes","DE:237",False
+872231976,"combined_foot","path","","-","yes","DE:237",False
+872231977,"combined_foot","path","","-","yes","DE:237",False
+872241219,"combined_foot","cycleway","","-","yes","DE:237",False
+879881524,"combined_foot","path","","-","yes","DE:237",False
+885411183,"combined_foot","path","","-","yes","DE:237",False
+885411185,"combined_foot","path","","-","yes","DE:237",False
+885411188,"combined_foot","path","","-","yes","DE:237",False
+886496546,"combined_foot","path","","-","yes","DE:237,1000-31",False
+886496552,"combined_foot","path","","-","yes","DE:237",False
+886496555,"combined_foot","path","","-","yes","DE:237",False
+887593801,"combined_foot","path","","-","no","DE:237",False
+891460550,"combined_foot","path","","-","yes","DE:237",False
+894246784,"combined_foot","path","","-","no","DE:237",False
+899085716,"combined_foot","path","","-","yes","DE:237",False
+899092557,"combined_foot","path","","-","yes","DE:237",False
+899092558,"combined_foot","path","","-","yes","DE:237",False
+899092559,"combined_foot","path","","-","yes","DE:237",False
+899200922,"combined_foot","path","","-","yes","DE:237",False
+899228281,"combined_foot","path","","-","no","DE:237",False
+899241916,"combined_foot","path","","-","yes","DE:237",False
+899241928,"combined_foot","path","","-","yes","DE:237",False
+899413470,"combined_foot","path","","-","yes","DE:237",False
+899436350,"combined_foot","path","","-","yes","DE:237",False
+899453832,"combined_foot","path","","-","yes","DE:237",False
+899453837,"combined_foot","path","","-","yes","DE:237",False
+899453843,"combined_foot","path","","-","yes","DE:237",False
+899453844,"combined_foot","path","","-","yes","DE:237",False
+903153508,"combined_foot","path","","-","yes","DE:237",False
+905663928,"combined_foot","path","","-","yes","DE:237",False
+908121579,"combined_foot","cycleway","","-","yes","DE:237",False
+912638137,"combined_foot","path","","-","yes","DE:237",False
+914162674,"combined_foot","path","","-","yes","DE:237",False
+914162676,"combined_foot","path","","-","yes","DE:237",False
+914162678,"combined_foot","path","","-","no","DE:237",False
+914162679,"combined_foot","path","","-","yes","DE:237",False
+920642346,"combined_foot","path","","-","yes","DE:237",False
+923146888,"combined_foot","path","","-","yes","DE:237",False
+928836446,"combined_foot","path","","-","yes","DE:237",False
+928836470,"combined_foot","path","","-","yes","DE:237",False
+930349180,"combined_foot","path","","-","yes","DE:237",False
+930349182,"combined_foot","path","","-","no","DE:237",False
+930862557,"combined_foot","path","","-","yes","DE:237",False
+931953856,"combined_foot","path","","-","yes","DE:237",False
+936285889,"combined_foot","path","","-","yes","DE:237",False
+936285890,"combined_foot","path","","-","yes","DE:237",False
+936285893,"combined_foot","path","","-","yes","DE:237",False
+936867376,"combined_foot","path","","-","yes","DE:237",False
+938849666,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+938849667,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+938849668,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+940390830,"combined_foot","path","","-","yes","DE:237",False
+940390831,"combined_foot","path","","-","yes","DE:237",False
+940390832,"combined_foot","path","","-","yes","DE:237",False
+948452245,"combined_foot","path","","-","yes","DE:237",False
+959615537,"combined_foot","path","","-","yes","DE:237",False
+961540664,"combined_foot","path","","-","yes","DE:237",False
+961559764,"combined_foot","path","","-","yes","DE:237",False
+962783116,"track_sidewalk_separate","secondary","Oranienburger Straße","right","yes","DE:237",False
+962797532,"separate_cycleway","footway","","-","yes","DE:237",False
+968090552,"combined_foot","path","","-","yes","DE:237",False
+977796973,"combined_foot","path","","-","yes","DE:237",False
+979807080,"combined_foot","path","","-","yes","DE:237",False
+979807083,"combined_foot","path","","-","yes","DE:237",False
+979807085,"combined_foot","path","","-","yes","DE:237",False
+982221217,"combined_foot","path","","-","yes","DE:237",False
+991685249,"combined_foot","path","","-","yes","DE:237",False
+993808309,"separate_cycleway","cycleway","","-","yes","DE:237",False
+996893384,"combined_foot","path","","-","yes","DE:237",False
+1000107680,"combined_foot","path","","-","yes","DE:237",False
+1000107681,"combined_foot","path","","-","yes","DE:237",False
+1000328785,"combined_foot","path","","-","yes","DE:237",False
+1002890677,"combined_foot","cycleway","","-","yes","DE:237",False
+1002890679,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1002890680,"combined_foot","cycleway","","-","yes","DE:237",False
+1002890690,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1002890692,"combined_foot","cycleway","","-","yes","DE:237",False
+1007142947,"combined_foot","path","","-","yes","DE:237",False
+1007835434,"combined_foot","path","","-","yes","DE:237",False
+1007922815,"combined_foot","path","","-","yes","DE:237;\"Radwegschäden\"",False
+1007922816,"combined_foot","path","","-","yes","DE:237",False
+1013489629,"combined_foot","path","","-","yes","DE:237",False
+1013489685,"combined_foot","path","","-","yes","DE:237",False
+1013501315,"combined_foot","path","","-","yes","DE:237;\"Gehwegschäden\"",False
+1021334026,"combined_foot","path","","-","yes","DE:237",False
+1021334027,"combined_foot","path","","-","yes","DE:237",False
+1029512323,"combined_foot","path","","-","yes","DE:237",False
+1029666288,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1044274099,"combined_foot","path","","-","yes","DE:237",False
+1054211333,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1054211334,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1061896722,"track_sidewalk_separate","secondary","Skalitzer Straße","right","yes","DE:237",False
+1067161455,"combined_foot","cycleway","","-","no","DE:237",False
+1067561743,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1067561756,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1067561757,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1077209078,"track_sidewalk_separate","secondary","Invalidenstraße","left","yes","DE:237",False
+1085180807,"combined_foot","path","","-","yes","DE:237",False
+1085181766,"combined_foot","path","","-","yes","DE:237",False
+1085999493,"combined_foot","path","","-","yes","DE:237",False
+1089915736,"combined_foot","path","","-","yes","DE:237",False
+1090571659,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1093036422,"combined_foot","path","","-","yes","DE:237",False
+1101202563,"track_sidewalk_separate","primary","Louise-Schroeder-Platz","right","yes","DE:237",False
+1105809985,"track_sidewalk_separate","secondary","Chausseestraße","right","yes","DE:237",True
+1107584535,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1107584536,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1107584537,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1107584538,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1108372934,"track_sidewalk_separate","residential","Alt-Pichelsdorf","left","yes","DE:237",False
+1112909185,"combined_foot","path","","-","yes","DE:237",False
+1114966169,"combined_foot","path","","-","yes","DE:237",False
+1114997729,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1114997731,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1114997732,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1116612021,"combined_foot","path","","-","yes","DE:237",False
+1120567413,"combined_foot","path","","-","yes","DE:237",False
+1120570022,"combined_foot","path","","-","yes","DE:237",False
+1120570023,"combined_foot","path","","-","yes","DE:237",False
+1120581723,"combined_foot","path","","-","yes","DE:237",False
+1120662190,"combined_foot","path","","-","yes","DE:237",False
+1120862794,"combined_foot","path","","-","yes","DE:237",False
+1122585766,"combined_foot","path","","-","yes","DE:237",False
+1122590229,"combined_foot","path","","-","yes","DE:237",False
+1122592736,"combined_foot","path","","-","yes","DE:237",False
+1122592738,"combined_foot","path","","-","yes","DE:237",False
+1122592739,"combined_foot","path","","-","yes","DE:237",False
+1123128083,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1123348890,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1125365701,"combined_foot","path","","-","yes","DE:237",False
+1125643774,"combined_foot","path","","-","yes","DE:237",False
+1126700277,"track_sidewalk_separate","secondary","Skalitzer Straße","right","yes","DE:237",False
+1131519798,"combined_foot","path","","-","yes","DE:237",False
+1131519799,"combined_foot","path","","-","yes","DE:237",False
+1131519800,"combined_foot","path","","-","yes","DE:237",False
+1131538458,"combined_foot","path","","-","yes","DE:237",False
+1132135047,"combined_foot","path","","-","yes","DE:237",False
+1132724525,"separate_cycleway","cycleway","","-","yes","DE:237",True
+1133477842,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1133761786,"track_sidewalk_separate","primary","Alexanderstraße","right","yes","DE:237",False
+1133761789,"track_other","secondary","Alexanderstraße","right","yes","DE:237",False
+1135872408,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+1144620107,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1144621266,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1145174465,"combined_foot","path","","-","yes","DE:237",False
+1147616980,"combined_foot","path","","-","yes","DE:237",False
+1147616983,"combined_foot","path","","-","yes","DE:237",False
+1147634347,"combined_foot","path","","-","yes","DE:237",False
+1149795352,"combined_foot","path","","-","no","DE:237",False
+1153477992,"combined_foot","path","","-","yes","DE:237",False
+1153487304,"combined_foot","path","","-","yes","DE:237",False
+1153493602,"combined_foot","path","","-","yes","DE:237",False
+1153493603,"combined_foot","path","","-","yes","DE:237",False
+1153493604,"combined_foot","path","","-","yes","DE:237",False
+1153493606,"combined_foot","path","","-","yes","DE:237",False
+1156293529,"combined_foot","path","","-","yes","DE:237",False
+1156293539,"combined_foot","path","","-","yes","DE:237",False
+1163064108,"combined_foot","path","","-","yes","DE:237",False
+1164856551,"combined_foot","path","","-","yes","DE:237",False
+1165436289,"separate_cycleway","cycleway","","-","yes","DE:237",True
+1167095931,"combined_foot","path","","-","yes","DE:237",False
+1167095932,"combined_foot","path","","-","yes","DE:237",False
+1172671354,"combined_foot","path","","-","yes","DE:237",False
+1172671355,"combined_foot","path","","-","yes","DE:237",False
+1173892048,"track_sidewalk_separate","secondary","Berliner Straße","left","yes","DE:237",False
+1176887361,"combined_foot","path","","-","yes","DE:237",False
+1184736866,"separate_cycleway","cycleway","","-","yes","DE:237",True
+1185673937,"combined_foot","path","","-","yes","DE:237",False
+1185863797,"combined_foot","path","","-","yes","DE:237,1000-31",False
+1188906019,"combined_foot","cycleway","","-","no","DE:237",False
+1189601215,"combined_foot","path","","-","yes","DE:237",False
+1189601218,"combined_foot","path","","-","yes","DE:237",False
+1193043620,"track_sidewalk_separate","tertiary","Schloßstraße","right","yes","DE:237",False
+1193043625,"track_sidewalk_separate","tertiary","Schloßstraße","right","yes","DE:237",False
+1195041844,"track_sidewalk_separate","secondary","Berliner Straße","left","yes","DE:237",False
+1201860729,"combined_foot","path","","-","yes","DE:237",False
+1207869773,"track_sidewalk_separate","secondary","Alexanderstraße","right","yes","DE:237",False
+1211982366,"combined_foot","path","","-","yes","DE:237",False
+1211986522,"combined_foot","path","","-","no","DE:237",False
+1211986524,"combined_foot","path","","-","no","DE:237",False
+1211986525,"combined_foot","path","","-","no","DE:237",False
+1214319197,"combined_foot","path","","-","yes","DE:237",False
+1214512401,"combined_foot","path","","-","yes","DE:237",False
+1214584012,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1214620881,"combined_foot","path","","-","yes","DE:237",False
+1215635574,"combined_foot","path","","-","yes","DE:237",False
+1215635575,"combined_foot","path","","-","yes","DE:237",False
+1215870048,"combined_foot","path","","-","yes","DE:237",False
+1215870057,"combined_foot","path","","-","yes","DE:237",False
+1218557184,"combined_foot","cycleway","","-","yes","DE:237",False
+1218660595,"combined_foot","path","","-","yes","DE:237",False
+1219461145,"combined_foot","path","","-","yes","DE:237",False
+1219461146,"combined_foot","path","","-","no","DE:237",False
+1219761227,"combined_foot","path","","-","yes","DE:237",False
+1219761236,"combined_foot","path","","-","yes","DE:237",False
+1227514101,"combined_foot","path","","-","yes","DE:237",False
+1227707599,"track_sidewalk_separate","tertiary","Alboinstraße","left|right","yes|yes","DE:237|DE:237",False
+1229242075,"combined_foot","cycleway","","-","no","DE:237",False
+1229242077,"separate_cycleway","cycleway","","-","no","DE:237",False
+1229242078,"separate_cycleway","cycleway","","-","no","DE:237",False
+1229242079,"separate_cycleway","cycleway","","-","no","DE:237",False
+1229876383,"combined_foot","path","","-","yes","DE:237",False
+1233497587,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1236760330,"combined_foot","path","","-","yes","DE:237",False
+1239378074,"combined_foot","path","","-","yes","DE:237",False
+1239378075,"combined_foot","path","","-","yes","DE:237",False
+1245396674,"track_sidewalk_separate","residential","Eythstraße","left|right","yes|yes","DE:237|DE:237",False
+1256993442,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1256999306,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1256999308,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1257222274,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1257222276,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1259060202,"combined_foot","path","","-","yes","DE:237",False
+1284308014,"combined_foot","path","","-","yes","DE:237",False
+1286590886,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1286590887,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1291887257,"combined_foot","path","","-","yes","DE:237",False
+1298957986,"combined_foot","path","","-","yes","DE:237",False
+1301292999,"combined_foot","path","","-","yes","DE:237",False
+1303837550,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1304119702,"combined_foot","path","","-","yes","DE:237",False
+1305302045,"combined_foot","path","","-","yes","DE:237",False
+1305619661,"combined_foot","path","","-","yes","DE:237",False
+1305817844,"combined_foot","path","","-","yes","DE:237",False
+1306155292,"combined_foot","path","","-","yes","DE:237",False
+1306869499,"combined_foot","cycleway","","-","yes","DE:237",False
+1312037615,"combined_foot","path","","-","yes","DE:237",False
+1312278768,"track_sidewalk_separate","secondary","Sterndamm","right","yes","DE:237",False
+1320081295,"combined_foot","path","","-","yes","DE:237",False
+1323477317,"track_sidewalk_separate","tertiary","Alboinplatz","left|right","yes|yes","DE:237|DE:237",False
+1323693368,"track_sidewalk_separate","tertiary","Alboinplatz","right","yes","DE:237",False
+1323693369,"track_sidewalk_separate","tertiary","Alboinplatz","right","yes","DE:237",False
+1324959956,"combined_foot","path","","-","yes","DE:237",False
+1324965921,"combined_foot","cycleway","","-","yes","DE:237",False
+1325493585,"separate_cycleway","cycleway","","-","yes","DE:237,1000-31",False
+1325493593,"combined_foot","path","","-","yes","DE:237",False
+1325493594,"combined_foot","cycleway","","-","yes","DE:237",False
+1329066851,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1333705663,"track_sidewalk_separate","residential","Eythstraße","left|right","yes|yes","DE:237|DE:237",False
+1333705664,"track_sidewalk_separate","tertiary","Alboinplatz","left|right","yes|yes","DE:237|DE:237",False
+1354509405,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1357880242,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1357880244,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1357880245,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1358285844,"combined_foot","path","","-","yes","DE:237",False
+1364022188,"combined_foot","path","","-","yes","DE:237",False
+1374492885,"combined_foot","cycleway","","-","no","DE:237",False
+1408721715,"track_sidewalk_separate","primary","Alexanderstraße","right","yes","DE:237",False
+1412830716,"combined_foot","path","","-","yes","DE:237",False
+1413460221,"combined_foot","cycleway","","-","yes","DE:237",False
+1414842693,"combined_foot","cycleway","","-","yes","DE:237",False
+1414842694,"combined_foot","cycleway","","-","yes","DE:237",False
+1414842695,"combined_foot","cycleway","","-","yes","DE:237",False
+1414842696,"combined_foot","cycleway","","-","yes","DE:237",False
+1414842698,"combined_foot","cycleway","","-","yes","DE:237",False
+1415274395,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1417240091,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1420157815,"separate_cycleway","path","","-","no","DE:237",False
+1420711141,"track_other","tertiary","Waltersdorfer Straße","left|right","yes|yes","DE:237|DE:237",False
+1422298978,"track_sidewalk_separate","secondary","Sterndamm","left","yes","DE:237",False
+1425012011,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1425012012,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1425012013,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1425012014,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1425012016,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1425012019,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1425012020,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1425012021,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1425012022,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1425012025,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1425032663,"combined_foot","path","","-","yes","DE:237",False
+1425758651,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+1425900160,"combined_foot","path","","-","yes","DE:237",False
+1425989027,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+1425989028,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+1425989029,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+1426346757,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+1426770779,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1427331223,"track_sidewalk_separate","secondary","Sterndamm","right","yes","DE:237",False
+1429565736,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565737,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565738,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565739,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565740,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565741,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565742,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565743,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565748,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565749,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565750,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565751,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565752,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565753,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565754,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565755,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565756,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565757,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565758,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565759,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1429565760,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1430225869,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1430469435,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430469436,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430469437,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430469439,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430469440,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430469441,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430469442,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430469443,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430469446,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430469447,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430469449,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430469450,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430474632,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430474633,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430474636,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430477976,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430477977,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430477979,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430477980,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430477981,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430477982,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430477983,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430477984,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430477985,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430477987,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430477989,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430477993,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1430518106,"track_sidewalk_separate","secondary","An der Wuhlheide","right","yes","DE:237",False
+1430518107,"track_sidewalk_separate","secondary","An der Wuhlheide","right","yes","DE:237",False
+1430818335,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1430818336,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1430818337,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1430818338,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1430844562,"track_sidewalk_separate","secondary","Berliner Straße","left","yes","DE:237",False
+1430844563,"track_sidewalk_separate","secondary","Berliner Straße","left","yes","DE:237",False
+1431150164,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1431150165,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1431162727,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1432711297,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1432729349,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1432729351,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1432729352,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1432729353,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1432729354,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1432729355,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1433215705,"combined_foot","path","","-","no","DE:237",False
+1433845060,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1436913839,"track_sidewalk_separate","secondary","Berliner Straße","left","yes","DE:237",False
+1441593002,"combined_foot","cycleway","","-","yes","DE:237",False
+1443443638,"combined_foot","path","","-","yes","DE:237",False
+1443666815,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+1443666816,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+1443666817,"track_sidewalk_separate","secondary","Buckower Chaussee","right","yes","DE:237",False
+1445095530,"track_sidewalk_separate","secondary","Mahlsdorfer Straße","right","yes","DE:237",False
+1445383568,"combined_foot","path","","-","yes","DE:237",False
+1445391419,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1445391420,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1447703921,"combined_foot","cycleway","","-","no","DE:237",False
+1448264920,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1448264927,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1448264933,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1448264936,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1448264946,"track_sidewalk_separate","primary","Mariendorfer Damm","right","yes","DE:237",True
+1449719053,"track_sidewalk_separate","secondary","Berliner Straße","left","yes","DE:237",False
+1449719054,"track_sidewalk_separate","secondary","Berliner Straße","left","yes","DE:237",False
+1455714570,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1455714571,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1455714572,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1455714573,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1455714577,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1455714579,"track_sidewalk_separate","secondary","Gatower Straße","right","yes","DE:237",False
+1455714580,"track_sidewalk_separate","secondary","Gatower Straße","right","yes","DE:237",False
+1455714582,"track_sidewalk_separate","secondary","Gatower Straße","right","yes","DE:237",False
+1455714583,"track_sidewalk_separate","secondary","Gatower Straße","right","yes","DE:237",False
+1455731780,"track_sidewalk_separate","residential","Alt-Pichelsdorf","left","yes","DE:237",False
+1457568669,"track_sidewalk_separate","secondary","Fehrbelliner Tor","right","yes","DE:237",False
+1460284504,"track_sidewalk_separate","secondary","Oranienburger Straße","right","yes","DE:237",False
+1460284505,"track_sidewalk_separate","secondary","Oranienburger Straße","right","yes","DE:237",False
+1462394146,"track_sidewalk_separate","secondary","Fehrbelliner Tor","right","yes","DE:237",False
+1464124260,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1464124261,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1464124262,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1464124263,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1464124264,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1464124265,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1464124266,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1464125324,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1464125325,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1464125326,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1464125327,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1464125328,"track_sidewalk_separate","secondary","Wilhelmstraße","right","yes","DE:237",False
+1471555478,"track_sidewalk_separate","secondary","Chausseestraße","left","yes","DE:237",False
+1488568331,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1488568332,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",True
+1488568353,"track_sidewalk_separate","primary","Tempelhofer Damm","right","yes","DE:237",False
+1548865851,"track_sidewalk_separate","secondary","Schönefelder Chaussee","left|right","yes|yes","DE:237|DE:237",False
+1556511703,"combined_foot","path","","-","yes","DE:237",False
+1564172116,"track_sidewalk_separate","secondary","Sterndamm","left","yes","DE:237",False
+1568748401,"combined_foot","path","","-","yes","DE:237",False
+1568748402,"combined_foot","path","","-","yes","DE:237",False
+1568748403,"combined_foot","path","","-","yes","DE:237",False
+1569379885,"combined_foot","path","","-","yes","DE:237",False
+1569379886,"combined_foot","path","","-","yes","DE:237",False
+1569379887,"combined_foot","path","","-","yes","DE:237",False
+1569385134,"combined_foot","path","","-","yes","DE:237",False
+1569505890,"combined_foot","path","","-","yes","DE:237",False
+1570408686,"combined_foot","path","","-","yes","DE:237",False
+1570408713,"combined_foot","path","","-","yes","DE:237",False
+1570408734,"combined_foot","path","","-","yes","DE:237",False
+1570408735,"combined_foot","path","","-","yes","DE:237",False
+1570408736,"combined_foot","path","","-","yes","DE:237",False
+1570408737,"combined_foot","path","","-","yes","DE:237",False
+1570476587,"combined_foot","path","","-","yes","DE:237",False
+1570651774,"combined_foot","path","","-","yes","DE:237",False
+1570651775,"combined_foot","path","","-","yes","DE:237",False
+1575388250,"combined_foot","path","","-","yes","DE:237",False
+1575467235,"combined_foot","path","","-","yes","DE:237",False
+1575467236,"combined_foot","path","","-","yes","DE:237",False
+1576322328,"combined_foot","path","","-","yes","DE:237",False
+1576322329,"combined_foot","path","","-","yes","DE:237",False
+1576498671,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1576578155,"combined_foot","path","","-","yes","DE:237;\"Gehwegschäden\"",False
+1577439665,"combined_foot","path","","-","yes","DE:237",False
+1577439667,"combined_foot","path","","-","yes","DE:237",False
+1577439668,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1577439669,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1577439671,"combined_foot","path","","-","yes","DE:237",False
+1577439672,"combined_foot","path","","-","yes","DE:237",False
+1577439673,"combined_foot","path","","-","yes","DE:237",False
+1577439674,"combined_foot","path","","-","yes","DE:237",False
+1577748761,"combined_foot","path","","-","yes","DE:237",False
+1577748762,"combined_foot","path","","-","yes","DE:237",False
+1577767390,"combined_foot","path","","-","yes","DE:237",False
+1577767391,"combined_foot","path","","-","yes","DE:237",False
+1577767392,"combined_foot","path","","-","yes","DE:237",False
+1577895881,"combined_foot","path","","-","yes","DE:237",False
+1577895884,"combined_foot","path","","-","yes","DE:237",False
+1577895886,"combined_foot","path","","-","yes","DE:237",False
+1577895887,"combined_foot","path","","-","yes","DE:237",False
+1577895889,"combined_foot","path","","-","yes","DE:237",False
+1577895892,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1577895893,"combined_foot","path","","-","yes","DE:237",False
+1577895894,"combined_foot","path","","-","yes","DE:237",False
+1577895895,"combined_foot","path","","-","yes","DE:237",False
+1577895896,"combined_foot","path","","-","yes","DE:237",False
+1577895897,"combined_foot","path","","-","yes","DE:237",False
+1577895899,"combined_foot","path","","-","yes","DE:237",False
+1577895900,"combined_foot","path","","-","yes","DE:237",False
+1577895901,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1577895903,"combined_foot","path","","-","yes","DE:237;239",False
+1577895904,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1577895905,"combined_foot","path","","-","yes","DE:237",False
+1577895911,"combined_foot","path","","-","yes","DE:237",False
+1577895912,"combined_foot","path","","-","yes","DE:237",False
+1577895913,"combined_foot","path","","-","yes","DE:237",False
+1577898183,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1577907568,"combined_foot","path","","-","yes","DE:237",False
+1577907569,"combined_foot","path","","-","yes","DE:237",False
+1577907571,"combined_foot","path","","-","yes","DE:237",False
+1577907573,"combined_foot","path","","-","yes","DE:237",False
+1577907574,"combined_foot","path","","-","yes","DE:237",False
+1578257406,"combined_foot","path","","-","yes","DE:237",False
+1579748900,"combined_foot","path","","-","yes","DE:237",False
+1579748901,"combined_foot","path","","-","yes","DE:237",False
+1581973250,"combined_foot","path","","-","yes","DE:237",False
+1581973253,"combined_foot","path","","-","yes","DE:237",False
+1582057525,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1582057526,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1582326699,"combined_foot","path","","-","yes","DE:237",False
+1582326700,"combined_foot","path","","-","yes","DE:237",False
+1585405117,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1585405118,"separate_cycleway","cycleway","","-","yes","DE:237",False
+1585431687,"combined_foot","path","","-","yes","DE:237",False
+1585431688,"combined_foot","path","","-","yes","DE:237",False

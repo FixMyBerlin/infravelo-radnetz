@@ -17,7 +17,9 @@ is right there. Only the PBLs get a task: a physical separation (PHYSICAL) towar
 direction as tilda-geo does. The task removes `segregated` of these sides.
 """
 
+import csv
 import json
+import os
 import re
 import sys
 from collections import Counter
@@ -172,9 +174,13 @@ def main(pbf, out_dir):
     reader = Reader()
     reader.apply_file(pbf, locations=True, idx="flex_mem")
 
+    here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(f"{here}/false_positives.csv", encoding="utf-8") as f:
+        false_positives = {int(r["way"]) for r in csv.DictReader(f)}
     rows = []
     groups = Counter()
     pbl = Counter()
+    skipped = 0
     features = []
     shared_source = 0
     for hit in sorted(reader.hits, key=lambda h: h["id"]):
@@ -183,7 +189,9 @@ def main(pbf, out_dir):
         if any(s["segregated_key"] in ("cycleway:both:segregated", "cycleway:segregated") for s in sides) and len(sides) == 1:
             shared_source += 1
         sides_pbl = pbl_sides(hit)
-        if sides_pbl:
+        if sides_pbl and hit["id"] in false_positives:
+            skipped += 1
+        elif sides_pbl:
             features.append(task(hit, sides_pbl))
             pbl[hit["group"]] += len(sides_pbl)
         rows.append({
@@ -220,6 +228,7 @@ def main(pbf, out_dir):
         "track_sides": sum(len(h["sides"]) for h in reader.hits if h["group"].startswith("track")),
         "pbl_sides": {g: pbl[g] for g in ORDER if g != "combined_foot"},
         "tasks": len(features),
+        "false_positives": skipped,
         "single_side_with_shared_segregated_key": shared_source,
     }
     with open(f"{out_dir}/summary.json", "w") as f:

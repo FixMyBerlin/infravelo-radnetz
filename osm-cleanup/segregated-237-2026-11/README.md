@@ -21,6 +21,10 @@ PBL: the separation towards the carriageway, read in the riding direction as til
 
 List: `maid/berlin-pbl-segregated.json` (69 tasks). One answer per task: "segregated entfernen" removes `cycleway:<side>:segregated` (tracks) or `segregated` (ways of their own). The MAID texts are German on purpose: they are read by mappers in Berlin.
 
+## False positives
+
+`false_positives.csv` lists ways that were checked and are right as tagged (way id, date of the check, note): segregated cycle and footways beside the road that also have bollards or similar towards the carriageway. `scripts/build.py` leaves them out of the list and counts them as `false_positives` in `summary.json`. Add a way there when a task is ignored in Maid, because the task would come back with the next run.
+
 ## Run
 
 ```bash

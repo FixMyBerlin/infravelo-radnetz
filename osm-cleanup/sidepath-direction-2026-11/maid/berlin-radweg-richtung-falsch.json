@@ -2,9 +2,9 @@
  "type": "FeatureCollection",
  "maid_tasks": {
   "version": 1,
-  "list_id": "berlin-radweg-richtung-falsch-2026-11",
+  "list_id": "berlin-radweg-richtung-falsch-2026-12",
   "title": "Berlin: Einbahn-Radwege gegen den Verkehr daneben",
-  "description": "Separat gezeichnete Radwege im Seitenraum, auf denen man laut `oneway`/`oneway:bicycle` gegen den Verkehr auf der Straßenseite daneben fährt. Meist ist die Linie falsch herum gezeichnet oder das `-1` falsch. Erkannt über die Geometrie: Seite und Richtung der parallelen Straße (Auszug 2026-11-28, Liste 2026-11-28)."
+  "description": "Separat gezeichnete Radwege im Seitenraum, auf denen man laut `oneway`/`oneway:bicycle` gegen den Verkehr auf der Straßenseite daneben fährt. Meist ist die Linie falsch herum gezeichnet oder das `-1` falsch. Erkannt über die Geometrie: Seite und Richtung der parallelen Straße (Auszug 2026-12-02, Liste 2026-12-02)."
  },
  "features": [
   {
