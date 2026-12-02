@@ -1891,11 +1891,23 @@ def _move_end(geometry, side, point):
     return MultiLineString(parts) if geometry.geom_type == "MultiLineString" else parts[0]
 
 
+def _moved_by_hand(original, end, node_point):
+    """Whether a correction moved this edge end: the end of the line before the corrections (`original`) that lies
+    nearer to the node is somewhere else than the end now (`end`)."""
+    if original is None or original.is_empty:
+        return False
+    parts = _line_parts(original)
+    ends = (Point(parts[0].coords[0]), Point(parts[-1].coords[-1]))
+    before = min(ends, key=lambda point: point.distance(node_point))
+    return before.distance(end) > CONFLICT_TOLERANCE_M
+
+
 def snap_ends_to_virtual_nodes(network, original_geometry, node_points):
     """Every edge end that names a virtual node (`node_points`: id -> Point) and lies at most NODE_END_SNAP_M from it is
     moved exactly onto it, in the corrected and in the original geometry. Where all edge ends naming a node lie farther
     away but together (within NODE_MEETING_SPREAD_M), the node may be in the wrong place: nothing moves, a conflict.
-    Official nodes in `node_points` count the same. Returns (network, original_geometry, number of ends moved,
+    Official nodes in `node_points` count the same, except where corrections moved every one of those ends: then a
+    person moved the node on purpose, and the row is a note (`art = knoten_von_hand`), no conflict. Returns (network, original_geometry, number of ends moved,
     conflicts)."""
     network = network.copy()
     original_geometry = original_geometry.copy()
@@ -1945,6 +1957,15 @@ def snap_ends_to_virtual_nodes(network, original_geometry, node_points):
         distance = centre.distance(node_points[node])
         element_nrs = "; ".join(sorted(str(network.at[label, "element_nr"]) for label, _ in items))
         kind = "virtuellen Knoten" if vk.ID_PATTERN.match(node) else "Knoten"
+        if not vk.ID_PATTERN.match(node) and all(_moved_by_hand(original_geometry.loc[label], point, node_points[node])
+                                                 for label, point in items):
+            # A person moved this node of the Detailnetz with all its edges (Lage bearbeiten, „Knoten verschoben“):
+            # the edges meet where the person put them. A note, no conflict (Bäkebrücke 40450005, 2026-12-02).
+            conflicts.append({"grund": f"Knoten {node} von Hand {distance:.1f} m verschoben: alle {len(items)} Kanten "
+                                       "treffen sich an der neuen Stelle", "art": "knoten_von_hand", "eintrag_id": None,
+                              "ref": node, "element_nr": element_nrs, "abweichung_m": round(distance, 2),
+                              "bearbeitet_von": None, "bearbeitet_am": None})
+            continue
         conflicts.append({"grund": f"Alle {len(items)} Kanten am {kind} {node} treffen sich {distance:.1f} m "
                                    "neben dem Knoten: nicht verschoben, bitte prüfen (Knoten verschieben oder Kanten "
                                    "anpassen)",

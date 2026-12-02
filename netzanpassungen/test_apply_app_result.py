@@ -741,6 +741,23 @@ class ImportTest(unittest.TestCase):
         self.assertEqual([(c["ref"], c["abweichung_m"]) for c in conflicts], [("0061", 10.0)])
         self.assertIn("treffen sich 10.0 m neben dem Knoten", conflicts[0]["grund"])
 
+    def test_an_official_node_moved_by_hand_is_a_note(self):
+        """Bäkebrücke 40450005 (2026-12-02): a person moved the Detailnetz node with all its edges 18 m. The edges meet
+        at the new place: a note (knoten_von_hand), no conflict. Without the corrections it stays a conflict."""
+        network = gpd.GeoDataFrame(
+            {"element_nr": ["1_40450005.01", "40450005_2.01"], "von_knoten": ["1", "40450005"],
+             "bis_knoten": ["40450005", "2"], "knoten_anfang": [None] * 2, "knoten_ende": [None] * 2},
+            geometry=[MultiLineString([line((0, 0), (50, 18))]), MultiLineString([line((50, 18), (100, 0))])],
+            crs=imp.CRS)
+        before = gpd.GeoSeries([MultiLineString([line((0, 0), (50, 0))]), MultiLineString([line((50, 0), (100, 0))])],
+                               index=network.index, crs=imp.CRS)
+        nodes = {"40450005": Point(X0 + 50, Y0)}
+        _, _, _, conflicts = imp.snap_ends_to_virtual_nodes(network, before, nodes)
+        self.assertEqual([(c["art"], c["ref"], c["abweichung_m"]) for c in conflicts],
+                         [("knoten_von_hand", "40450005", 18.0)])
+        _, _, _, conflicts = imp.snap_ends_to_virtual_nodes(network, network.geometry, nodes)
+        self.assertEqual([c["art"] for c in conflicts], ["knoten"])
+
     def test_renamed_element_nr_never_collides(self):
         network = imp.gpd.GeoDataFrame({"element_nr": ["P1-2_5.01", "0070_5.01"], "von_knoten": ["P1-2", "0070"],
                                         "bis_knoten": ["5", "5"]}, geometry=[LineString([(0, 0), (1, 1)])] * 2, crs=imp.CRS)
