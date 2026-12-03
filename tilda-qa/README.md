@@ -24,6 +24,40 @@ A QA view needs two tables in tilda-geo and a QA config:
 
 `tilda-static-data` and `tilda-geo` are expected as sibling folders of this repo. Otherwise set `TILDA_STATIC_DATA_DIR` and `TILDA_GEO_DIR` (always in a worktree).
 
+## Usage restriction against the main facility: `check_nutz_beschr.py`
+
+A check of a delivery, not a QA view: it lists the OSM ways to check in OSM, as a CSV and as a Maid task list.
+
+Dataset C takes the strictest `nutz_beschr` of the pieces of an edge, without crossings (`find_worst_nutz_beschr` in `processing/start_aggregation.py`), but `fuehr` from the longest section. So a single way with a wrong access tag can mark a whole Fahrradstraße as „Radverkehr nicht erlaubt“. Example Krumme Straße `40540008_40540020.01`: 13.8 m of way/1138388857 (`vehicle=destination` without `bicycle=designated`) on an edge of 197 m. For `nutz_beschr` such a difference mostly means an error in OSM; for `breite`, `trennstreifen` and `tempolimit_nach_osm` it is a question of the aggregation rule (FixMyBerlin/private-issues#3912), so they are not checked.
+
+**Rule.** An edge (`element_nr`, `ri`) is reported when
+- C has a restriction stricter than `keine` (level in `NUTZ_BESCHR_HIERARCHY`; `access_bicycle=no` and `=destination` are the same level), and
+- the pieces of B with the `fuehr` of C (the main facility; without crossings, variants of Radfahrstreifen merged like in the aggregation) have mostly, by length, a weaker restriction.
+
+The OSM ways of the pieces with the restriction of C (from their `tilda_id`) are reported. There is no length or share threshold: the rule already compares with the majority of the main facility, and a threshold would only hide long wrong pieces (up to 560 m in the delivery of 2026-12-03). Edges whose main facility is restricted itself are right in C and not reported.
+
+```bash
+.venv/bin/python tilda-qa/check_nutz_beschr.py                 # reads processing/output/ (REN+ files)
+.venv/bin/python tilda-qa/check_nutz_beschr.py --processing-output ../../../processing/output   # in a worktree
+.venv/bin/python tilda-qa/test_check_nutz_beschr.py
+```
+
+Output in `output/` (not versioned):
+- `nutz_beschr_ren.csv`: one row per OSM way and edge: `osm_way`, `element_nr`, `ri`, `nutz_beschr_stueck`, `nutz_beschr_hauptfuehrung`, `fuehr` (of C), `laenge_m` (this way on the edge), `laenge_hauptfuehrung_m`, `laenge_kante_m`, `tilda_id`, `strassenname`, `radverkehrsnetz`. Radvorrangnetz first.
+- `nutz_beschr_ren.maid.json`: task list for Maid (format of `osm-cleanup/*/maid/`, check with `bun run tasks-check <file>` in the Maid repository), one task per way, Radvorrangnetz first. The texts are German, for the mappers. Answers: „In OSM korrigiert“ or „OSM stimmt“.
+
+**Exceptions.** Cases that are right in OSM go into `nutz_beschr_ausnahmen.csv` (versioned), one row per case:
+
+| Column | Content |
+| --- | --- |
+| `osm_way` | `way/123`, required (not the `tilda_id` with `/cycleway/right`) |
+| `element_nr` | only this edge (both directions); empty = every edge of the way |
+| `grund` | why OSM is right, e.g. „Schranke, Durchfahrt nur für Anlieger“ |
+| `wer` | who checked it |
+| `datum` | date of the check, `YYYY-MM-DD` |
+
+Listed cases are left out of both outputs and only counted in the log. The script aborts if a column is missing, `osm_way`, `grund`, `wer` or `datum` is empty, or `osm_way` has another form.
+
 ## Why here and not in tilda-geo
 
 The networks and the TILDA exports of a delivery live in this repo, so cells and reference are built here too. tilda-geo only loads the result: With `--data-schema`, both scripts write their SQL file directly to `../tilda-geo/data-schema/<table>/` (like `processing/3_publish_ergebnisse_tilda.sh` writes to tilda-static-data). A symlink would not help, because the folder `data-schema/<table>/` in tilda-geo is not versioned. The source is noted in the `spec.yaml` of the table instead, which is also stored on S3 and shown under `/admin/data-schema`.

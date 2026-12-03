@@ -17,7 +17,7 @@ Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 - [`mapping-zuteilung/`](./mapping-zuteilung/README.md) – Aufteilung des REN+-Netzes auf die Mapping-Accounts; die Zuteilung steht in `assignment.csv`, regelmäßig läuft nur das Update.
 - [`tilda-pseudo-tags/`](./tilda-pseudo-tags/README.md) – CSV für den TILDA-Pseudo-Tag `infravelo_netz` (welche OSM-Wege zum Radnetz gehören), eingecheckt und von TILDA aus dem Repo geladen.
 - [`bearbeitungsstand/`](./bearbeitungsstand/README.md) – Liest aus dem Mapping-Editor, welche Linien erledigt sind; genutzt von `mapping-zuteilung/` und `ren-kartierung-tracks/`.
-- [`tilda-qa/`](./tilda-qa/README.md) – QA-Ansichten in TILDA je Lieferung: Bereiche je Netzkante und Referenzwerte zum Stand der Lieferung (SQL-Dateien für tilda-geo `data-schema/`).
+- [`tilda-qa/`](./tilda-qa/README.md) – QA-Ansichten in TILDA je Lieferung: Bereiche je Netzkante und Referenzwerte zum Stand der Lieferung (SQL-Dateien für tilda-geo `data-schema/`); dazu `check_nutz_beschr.py`: OSM-Wege, deren Nutzungsbeschränkung eine ganze Kante in Datensatz C beschränkt, obwohl die Hauptführung es nicht ist (CSV, Maid-Liste).
 - [`osm-cleanup/`](./osm-cleanup/README.md) – Bereinigungen in OSM, je Bereinigung ein Ordner mit README, Regeln und Skripten.
 - [`graph-interface/`](./graph-interface/README.md) – PostGIS-Weg zu Datensatz B und C und Routing-Matcher zur Qualitätssicherung; experimentell, kein Teil der Lieferung.
 - [`netzstaende/`](./netzstaende/README.md) – Netzstände des Senats und Historie der Kantennummern.

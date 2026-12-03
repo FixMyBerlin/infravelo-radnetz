@@ -191,6 +191,7 @@ flowchart TD
 - `graph-interface/bikegraph/routing/martin_konfig.py`
 - `tilda-qa/build_qa_cells.py`
 - `tilda-qa/build_qa_reference.py`
+- `tilda-qa/check_nutz_beschr.py`
 - `osm-cleanup/oneway-2026-11/scripts/run.sh`
   - `rules.py`
   - `history_check.py`
