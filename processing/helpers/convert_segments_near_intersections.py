@@ -258,7 +258,7 @@ def convert_segments_near_intersections(
     logger.info(f"\nPrüfe {len(candidates)} Kandidaten...")
     
     # Iteriere über Kandidaten
-    for idx, row in candidates.iterrows():
+    for pos, (idx, row) in enumerate(candidates.iterrows()):
         segment_geom = row.geometry
         segment_length = row['segment_length']
         
@@ -298,8 +298,8 @@ def convert_segments_near_intersections(
                 break
         
         # Progress-Anzeige
-        if (idx + 1) % 100 == 0:
-            print_progressbar(idx + 1, len(candidates), prefix='Fortschritt:', length=50)
+        if (pos + 1) % 100 == 0:
+            print_progressbar(pos + 1, len(candidates), prefix='Fortschritt:', length=50)
     
     # Final Progress
     print_progressbar(len(candidates), len(candidates), prefix='Fortschritt:', length=50)
