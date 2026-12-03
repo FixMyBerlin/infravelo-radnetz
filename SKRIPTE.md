@@ -26,7 +26,8 @@ flowchart TD
         direction TB
         C1[ren-network/create_mask.py] --> C2[mapping-zuteilung/update_assignment.py]
         C2 --> C3[befahrungsbedarf/build.py]
-        C3 --> C4[maproulette-centerline-tracks/extract_centerline_tracks.py]
+        C3 --> C5[befahrungsbedarf/build_neue_kanten.py]
+        C5 --> C4[maproulette-centerline-tracks/extract_centerline_tracks.py]
     end
 
     subgraph D["Upload nach TILDA (nur von Hand)"]
@@ -37,6 +38,7 @@ flowchart TD
 
     A -->|"Voraussetzung: ren_netz*.gpkg"| B
     A -->|"Voraussetzung: ren_netz_korrigiert.gpkg"| C
+    B -->|"Voraussetzung: Datensatz B für build_neue_kanten.py"| C
     A -->|"Voraussetzung: virtuelle_knoten.gpkg"| D1
     B -->|"Voraussetzung: GeoJSON B und C des REN+"| D1
 ```
@@ -106,6 +108,8 @@ flowchart TD
     - importiert `mapping-zuteilung/assignment_output.py`
   - `befahrungsbedarf/build.py`
     - importiert `befahrungsbedarf/merge_lines.py`
+  - `befahrungsbedarf/build_neue_kanten.py`
+    - importiert `befahrungsbedarf/build.py`
   - `maproulette-centerline-tracks/extract_centerline_tracks.py`
     - importiert `bearbeitungsstand/load_status.py`
 

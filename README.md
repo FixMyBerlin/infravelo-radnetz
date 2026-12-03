@@ -55,9 +55,10 @@ Maske, Zuteilung (Gebiete und Kanten je Mapper), Befahrungsbedarf und MapRoulett
 | `ren-network/create_mask.py` | Maske |
 | `mapping-zuteilung/update_assignment.py` | Zuteilung |
 | `befahrungsbedarf/build.py` | Befahrungsbedarf |
+| `befahrungsbedarf/build_neue_kanten.py` | Befahrungsbedarf der Kanten, die der Prüfliste „Foto-Befahrung“ fehlen (Nachtrag) |
 | `maproulette-centerline-tracks/extract_centerline_tracks.py` | MapRoulette-Aufgaben |
 
-Voraussetzungen: ein Lauf von `1_build_ren_netz.sh`, die eigenen Eingangsdaten der Skripte (`data/download_tilda.sh befahrungsbedarf`, Symlinks in `maproulette-centerline-tracks/data/`). Ändert die Zuteilung `mapping-zuteilung/assignment.csv`, die Datei committen. Das Skript schreibt nur in dieses Repo. Das Hochladen nach tilda-static-data und TILDA bleibt ein eigener Schritt von Hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
+Voraussetzungen: ein Lauf von `1_build_ren_netz.sh`, Datensatz B aus `processing/2_process_tilda.sh`, die eigenen Eingangsdaten der Skripte (`data/download_tilda.sh befahrungsbedarf`, die Grundlage der Prüfliste `befahrungsbedarf/data/pruefliste_wege_*.geojson`, Symlinks in `maproulette-centerline-tracks/data/`). Ändert die Zuteilung `mapping-zuteilung/assignment.csv`, die Datei committen. Das Skript schreibt nur in dieses Repo. Das Hochladen nach tilda-static-data und TILDA bleibt ein eigener Schritt von Hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
 
 ## Setup
 

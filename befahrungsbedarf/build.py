@@ -429,26 +429,29 @@ def update_readme(statistik: dict):
     README_PATH.write_text(readme[:start] + '\n' + '\n'.join(lines) + '\n' + readme[end:])
 
 
-def main():
-    OUTPUT_DIR.mkdir(exist_ok=True)
+GRUND_BUS_LANE = 'Busspur mit Radfreigabe'
+GRUND_BETWEEN_CARRIAGEWAYS = 'zwischen Richtungsfahrbahnen'
 
-    network = load_network()
 
-    ways = select_ways_along_network(load_ways(), network)
-    ways = add_network_attributes(ways, network)
-
+def classify_ways(ways: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Setzt kfz_bild, bedarf, prioritaet und grund je Weg, inkl. Busspur- und Mittelstreifen-Regel."""
+    ways = ways.copy()
     ways['laenge_m'] = ways.length.round(1)
     ways['kfz_bild'] = ways.apply(classify_car_imagery, axis=1)
     ways[['bedarf', 'prioritaet', 'grund']] = ways.apply(classify_need, axis=1)
     beside_bus_lane = find_ways_beside_bus_lane(ways) & (ways['bedarf'] == 'ja')
-    ways.loc[beside_bus_lane, ['bedarf', 'prioritaet', 'grund']] = ['nein', None, 'Busspur mit Radfreigabe']
+    ways.loc[beside_bus_lane, ['bedarf', 'prioritaet', 'grund']] = ['nein', None, GRUND_BUS_LANE]
     between_carriageways = find_ways_between_carriageways(ways) & (ways['bedarf'] == 'ja')
-    ways.loc[between_carriageways, ['bedarf', 'prioritaet', 'grund']] = ['nein', None, 'zwischen Richtungsfahrbahnen']
+    ways.loc[between_carriageways, ['bedarf', 'prioritaet', 'grund']] = ['nein', None, GRUND_BETWEEN_CARRIAGEWAYS]
     ways['prioritaet'] = ways['prioritaet'].astype('Int64')
+    return ways
 
+
+def build_lines(ways: gpd.GeoDataFrame, network: gpd.GeoDataFrame) -> tuple[gpd.GeoDataFrame, gpd.GeoDataFrame]:
+    """Verbindet die klassifizierten Wege zu Strecken; gibt die Strecken und die entfallenen Strecken zurück."""
     needed = ways[ways['bedarf'] == 'ja']
     # Kurze Wege ohne Bedarf dürfen Lücken zwischen Wegen mit Bedarf schließen
-    bridges = ways[(ways['bedarf'] == 'nein') & ~beside_bus_lane & ~between_carriageways
+    bridges = ways[(ways['bedarf'] == 'nein') & ~ways['grund'].isin([GRUND_BUS_LANE, GRUND_BETWEEN_CARRIAGEWAYS])
                    & (ways['laenge_m'] <= BRIDGE_MAX_M)]
     lines = merge_lines(offset_to_side(pd.concat([needed.assign(bruecke=False), bridges.assign(bruecke=True)])),
                         SIMPLIFY_M)
@@ -460,6 +463,20 @@ def main():
     lines = lines.drop(columns='ohne_radinfra')
     removed_lines = lines[lines['grund'].notna()].reset_index(drop=True)
     lines = lines[lines['grund'].isna()].drop(columns='grund').reset_index(drop=True)
+    return lines, removed_lines
+
+
+def main():
+    OUTPUT_DIR.mkdir(exist_ok=True)
+
+    network = load_network()
+
+    ways = select_ways_along_network(load_ways(), network)
+    ways = classify_ways(add_network_attributes(ways, network))
+    beside_bus_lane = ways['grund'] == GRUND_BUS_LANE
+    between_carriageways = ways['grund'] == GRUND_BETWEEN_CARRIAGEWAYS
+    needed = ways[ways['bedarf'] == 'ja']
+    lines, removed_lines = build_lines(ways, network)
     removed = {key: removed_lines[removed_lines['grund'].str.startswith(key)] for key in ('kürzer', 'quer', 'ohne')}
     with_bridge = lines[lines['prioritaet_stats'].str.contains('ohne Bedarf')]
     ml_data_from = (read_json(DATA_DIR / 'ml_metadata.json') or {}).get('ml_data_from')

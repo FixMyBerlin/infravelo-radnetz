@@ -115,12 +115,13 @@ flowchart TD
   subgraph TI["For the Mapper: ./build_mapper_outputs.sh, only by hand"]
     T2["mask (create_mask.py)"]
     T3["zuteilung_gebiete.geojson, zuteilung_netz.geojson"]
-    T4["befahrungsbedarf: strecken.geojson"]
+    T4["befahrungsbedarf: strecken.geojson,<br/>neue_kanten_strecken.geojson (addition to the review list)"]
     T5["centerline_tracks_maproulette.json"]
   end
   KORR --> T2
   KORR --> T3
   KORR --> T4
+  BC -. "dataset B: ways of new edges" .-> T4
   KORR --> T5
   KORR --> T1["ren_netz_kartierung_korrigiert.geojson<br/><i>TILDA dataset infravelo-ren-netz-kartierung (symlink in tilda-static-data)</i>"]
 ```
@@ -129,7 +130,7 @@ flowchart TD
 - **`ren_netz_korrigiert.gpkg` (working):** the same rows plus the position corrections (`lage_korrigiert = ja`). Matching and everything for the Mapper use it.
 - Both also come as the filtered mapping version (`…_kartierung…`, `.gpkg` and `.geojson`).
 - **Datensatz B and C** are computed on the corrected network and then mapped back onto `ren_netz.gpkg` (below). What is delivered and published (`snapping_converted_bikelanes_ren.*`, `aggregated_rvn_final_ren.*`, the RVN-Teilnetz and the GeoJSON) is on the original geometry; the versions on the corrected lines stay next to them as `*_ren_korrigiert*`.
-- **For the Mapper** (mask, Zuteilung, Befahrungsbedarf, MapRoulette tracks): only `./build_mapper_outputs.sh` builds them, by hand and on request, from `ren_netz_korrigiert.gpkg` / `ren_netz_kartierung_korrigiert.gpkg`. Uploading them to tilda-static-data and TILDA is another step by hand. The TILDA dataset `infravelo-ren-netz-kartierung` is a symlink in tilda-static-data; it has to point to `ren_netz_kartierung_korrigiert.geojson`.
+- **For the Mapper** (mask, Zuteilung, Befahrungsbedarf, MapRoulette tracks): only `./build_mapper_outputs.sh` builds them, by hand and on request, from `ren_netz_korrigiert.gpkg` / `ren_netz_kartierung_korrigiert.gpkg`. Uploading them to tilda-static-data and TILDA is another step by hand. The TILDA review list „Foto-Befahrung“ stays on the Befahrungsbedarf it was built from; `befahrungsbedarf/build_neue_kanten.py` adds the edges that came into the network since (befahrungsbedarf/README.md, „Nachtrag für neue Kanten“). The TILDA dataset `infravelo-ren-netz-kartierung` is a symlink in tilda-static-data; it has to point to `ren_netz_kartierung_korrigiert.geojson`.
 - **Knotenpunkte** are built on `ren_netz.gpkg` (customer position) and rated in the Knotenpunkt app (next section). The processing reads them for the Kreuzungswege of Datensatz B.
 
 ### Knotenpunkte and the Knotenpunkt app

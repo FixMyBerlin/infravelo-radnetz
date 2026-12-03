@@ -172,6 +172,46 @@ Attribute je Weg:
 
 `id` ist der eindeutige Schlüssel. `osm_id` ist es nicht: Eine Straße (`way/123`) und ihre Radwege links und rechts (`way/123/cycleway/left`, `way/123/cycleway/right`) teilen sich dieselbe OSM-ID.
 
+## Nachtrag für neue Kanten
+
+Die TILDA-Prüfliste „Foto-Befahrung“ (Region infravelo, Production) beruht auf den Strecken des Laufs vom 2026-10-09 und bleibt dabei: Ein neuer Lauf von `build.py` ersetzt sie nicht. Kommen danach Kanten ins Netz (z. B. Radfernwege und Radrouten), ermittelt `build_neue_kanten.py` den Befahrungsbedarf nur für diese Kanten, damit die Strecken als neue Einträge in dieselbe Liste kommen. `build_mapper_outputs.sh` ruft es nach `build.py` auf; allein:
+
+```bash
+data/download_tilda.sh befahrungsbedarf
+python befahrungsbedarf/build_neue_kanten.py
+```
+
+- **Grundlage der Prüfliste**: die Wege, die sie schon kennt, in `data/pruefliste_wege_<datum>.geojson`, eine Datei je Upload oder Nachtrag (nicht versioniert, `.gitignore`). `build.py` überschreibt `output/wege_alle.geojson` bei jedem Lauf, deshalb liegt die Grundlage in `data/`. `--basis` wählt andere Dateien.
+- **Neue Kante**: weniger als 50 % ihrer Länge liegen im 15-m-Puffer um die Wege der Grundlage. Neu nummerierte Kanten an derselben Stelle zählen damit nicht als neu.
+- **Wege**: wie in `build.py` über den Puffer um die neuen Kanten, dazu die Wege, die Datensatz B (`processing/output/snapping_converted_bikelanes_ren.fgb`, `tilda_ids`) diesen Kanten zuordnet. Wege der Grundlage entfallen, damit keine Strecke doppelt in die Liste kommt.
+- **Klassifizierung und Strecken** wie in `build.py`, mit den aktuellen TILDA-Daten und der aktuellen Mapillary-Abdeckung.
+- Jede Strecke bekommt `nachtrag` (Datum des Nachtrags, `--nachtrag`, Standard heute) und `nachtrag_grund` aus der Herkunft (`quelle`) der nächsten Netzkante: `Radfernweg/Radroute` (`detailnetz_radfernweg`), `Radroute, manuell ergänzt` (`detailnetz_manuell`), `Radroute, neu gezeichnet` (`neu_gezeichnet`) oder `sonstige Netzänderung` (übrige Kanten, vor allem neu nummerierte Kanten an Knotenvorschlägen und Radschnellverbindungen).
+- Gibt es keine neuen Wege, schreibt das Skript nichts. Ausgaben eines früheren Laufs löscht es vorher, damit nichts zweimal hochgeladen wird.
+
+Die Prüfliste bietet Properties mit höchstens 12 Werten, die sich wiederholen, als Filter mit Checkboxen an; eine fehlende Property zählt als leer. `nachtrag` trennt deshalb die Nachträge (Datum) von den Einträgen des ursprünglichen Uploads (leer), `nachtrag_grund` die Herkunft. Ein weiterer Nachtrag bekommt ein neues Datum.
+
+| Datei | Inhalt |
+|---|---|
+| `neue_kanten.geojson` | die neuen Kanten mit `anteil_alt` |
+| `neue_kanten_strecken.geojson` | Strecken zum Befahren, Attribute wie `strecken.geojson` plus `nachtrag`, `nachtrag_grund` |
+| `neue_kanten_strecken_entfernt.geojson` | entfallene Strecken mit `grund` |
+| `neue_kanten_wege.geojson` | alle Wege an den neuen Kanten inkl. Klassifizierung |
+
+Einen Nachtrag in die Liste bringen:
+
+1. `neue_kanten_strecken.geojson` ansehen.
+2. Die Strecken mit dem MCP-Tool `review_entries_create` (TILDA-Admin, Production) anlegen, eine je Strecke. Vorher `env_info` prüfen und die `id` der Strecken gegen die Liste abgleichen. Die Einträge erscheinen als „Ungeprüft“ und manuell angelegt, ohne `importId`; vorhandene Einträge bleiben unverändert.
+3. `output/neue_kanten_wege.geojson` nach `data/pruefliste_wege_<nachtrag>.geojson` kopieren, die Datei in `.gitignore` eintragen und den Nachtrag unten festhalten. Erst dann kennt der nächste Lauf diese Wege.
+
+### Stand der Nachträge
+
+| `nachtrag` | Prüfliste | Grundlage | Einträge |
+|---|---|---|---|
+| – | Production, Liste 1 „Foto-Befahrung“, 1664 Einträge | Lauf 2026-10-09 (`data/pruefliste_wege_2026-10-09.geojson` = dessen `wege_alle.geojson`) | ursprünglicher Upload, 1664 Strecken, 770,6 km |
+| 2026-12-04 | Production, Liste 1 (vorher 1730 Einträge inkl. 66 von Hand, danach 1920) | `data/pruefliste_wege_2026-10-09.geojson`; Netz `ren_netz_korrigiert.gpkg` vom 2026-12-03 (Kartierungs-Netz 2033 km); TILDA-Export 2026-12-02, Mapillary-Abgleich 2026-11-30 | 190 Strecken, 85,7 km: Radroute, neu gezeichnet 74 (40,3 km); sonstige Netzänderung 71 (26,3 km); Radfernweg/Radroute 36 (16,4 km); Radroute, manuell ergänzt 9 (2,7 km) |
+
+Die neuen Kanten des Nachtrags 2026-12-04: 392 Kanten, 125 km; seine Wege stehen in `data/pruefliste_wege_2026-12-04.geojson`. Staging hat keine Liste „Foto-Befahrung“; der Nachtrag steht nur auf Production.
+
 ## Entscheidungen
 
 Stand 2026-10-06.
@@ -193,4 +233,3 @@ Stand 2026-10-06.
 
 - Datum der letzten Aufnahme je Weg (bräuchte die Mapillary-API), bewusst zurückgestellt.
 - Schwelle für die Auswahl am Netz (50 % im Puffer; eine niedrigere Schwelle bringt vor allem abzweigende Gehwege und Zufahrten).
-- Das touristische Radnetz (Radfernwege) fehlt noch im Netz. Sobald es ergänzt ist, wächst das Netz und die Auswertung muss neu laufen.
