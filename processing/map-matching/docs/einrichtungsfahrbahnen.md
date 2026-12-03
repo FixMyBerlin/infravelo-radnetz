@@ -1,6 +1,8 @@
-# Einrichtungsfahrbahnen: Gegenrichtung nicht ausgeben (Plan)
+# Einrichtungsfahrbahnen: Gegenrichtung nicht ausgeben (Plan, überholt)
 
 Stand: 16.10.2026. Status: Plan. Umgesetzt sind die RVN-Korrekturliste, das Analyseskript und das QGIS-Prüfprojekt. Die Regel im Map-Matching (Stufe 1) fehlt noch.
+
+**Überholt:** Zu jeder `element_nr` gibt es beide Richtungen, `ri=0` und `ri=1` (Anforderung des Kunden); die Validierung prüft das (`BEIDE-RICHTUNGEN`). Keine Richtung entfällt. Eine Richtung ohne Match ist ein Stück ohne Gewinner, also „Keine Radinfrastruktur vorhanden“. Wo unten „`ri=1` entfällt“ steht, hieße das: `ri=1` wird „Keine Radinfrastruktur vorhanden“. Der Plan unten ist Hintergrund; eine Stufe 1 müsste so umgebaut werden.
 
 ## 1. Problem
 
@@ -48,7 +50,7 @@ Von 183 Remove-Einträgen haben 165 (90 %) R oder G.
 
 ### 2.3 Bestehende Regeln
 
-- **`main`** (`src/assemble/mod.rs`, `Assembler::edge`): `ri=1` entfällt nur, wenn die Gegenrichtung ganz leer ist und die belegte Richtung nur Einrichtungs-Mischverkehr enthält. Am Wittenbergplatz greift das nicht.
+- **`main`** (`src/assemble/mod.rs`, `Assembler::edge`): Es gibt keine Einbahn-Regel. Jede Kante bekommt `ri=0` und `ri=1`; eine Richtung ohne Match wird „Keine Radinfrastruktur vorhanden“.
 - **Regel-Patch** (`docs/zwischenstand/agent_rules.patch`, nicht übernommen): `[assemble.oneway_rule]` arbeitet mit Längenanteilen aus TILDA-`oneway`. Er greift bei 173 Kanten; bei 141 davon hat auch die Referenz nur eine Richtung. `verkehrsrichtung` nutzt er nicht.
 
 ### 2.4 Musteranalyse auf den alten Daten (16.10.2026)
@@ -117,7 +119,7 @@ Stufe 1 ist die Regel im Map-Matching. Stufe 2 wird nicht umgesetzt; die B-Fäll
 
 ### Stufe 1: Richtungsfahrbahn aus `verkehrsrichtung`
 
-**Regel:** Hat eine Kante `verkehrsrichtung ∈ {R, G}`, wird nur `ri=0` ausgegeben. Davon gibt es eine Ausnahme.
+**Regel (Plan, siehe Hinweis oben):** Hat eine Kante `verkehrsrichtung ∈ {R, G}`, wird nur `ri=0` ausgegeben. Davon gibt es eine Ausnahme. Mit beiden Richtungen je Kante hieße das: `ri=1` verliert seine Gewinner und wird „Keine Radinfrastruktur vorhanden“.
 
 **Ausnahme:** `ri=1` bleibt, wenn Radverkehr auf dieser Fahrbahn nachweislich auch in Gegenrichtung fährt. Als Nachweis zählen TILDA-Wege, die in `ri=1` gematcht sind und eine der folgenden Bedingungen erfüllen:
 
@@ -177,7 +179,7 @@ Alles, was danach übrig bleibt, ist ein Fehler im RVN-Netz und wird dort korrig
 
 ## 6. Entscheidungen und offene Fragen
 
-1. **Einfache Einbahnstraße (entschieden 16.10.2026):** `ri=1` entfällt. „Keine Radinfrastruktur vorhanden“ wird nicht ausgegeben.
+1. **Einfache Einbahnstraße:** `ri=1` bleibt und wird „Keine Radinfrastruktur vorhanden“ (Anforderung des Kunden).
 2. **B-Fälle (umgesetzt 16.10.2026; seit 2026-11-10 in der App Netzanpassungen):** Die Liste `data/rvn_korrekturen.csv` und die alte Liste `opposite_edge_overwrite_element_nr.txt` gibt es nicht mehr. Ihre Einträge sind als Korrekturen `verkehrsrichtung` in `netzanpassungen/one_time_import/altlisten_korrekturen.json` übertragen; die Richtung steht im korrigierten REN+. Die folgenden Punkte beschreiben den Stand vom 16.10.:
    - **Liste (Stand 16.10., gelöscht):** Die 17 B-Kanten und eine RVN-Kante ohne Detailnetz (`55560007_56560038.02`) standen in `data/rvn_korrekturen.csv`.
    - **Anwendung heute:** Die Richtung steht in der Spalte `verkehrsrichtung` des korrigierten REN+; `scripts/prepare_ren_netz.py` dreht die G-Kanten.

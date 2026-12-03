@@ -235,6 +235,19 @@ class DatenstandardTest(unittest.TestCase):
         self.assertEqual(self.numbers([(10, {"fuehr": "Radweg", "verkehrsri": "Zweirichtungsverkehr"})])[0], "302")
         self.assertIsNone(self.numbers([(10, {"fuehr": "Radweg", "verkehrsri": None})])[0])
 
+    def test_verkehrsri_aus_den_abschnitten_der_fuehrungsform(self):
+        # Erstes Segment Kreuzungsweg in Zweirichtung, danach Radweg in Einrichtung: verkehrsri und fuehr_nr gehören
+        # zum Radweg (301), nicht zum ersten Segment (302)
+        rows = [(5, {"fuehr": "Kreuzungsweg", "verkehrsri": "Zweirichtungsverkehr"}),
+                (200, {"fuehr": "Radweg", "verkehrsri": "Einrichtungsverkehr"})]
+        edge = agg.aggregate_edge_group(segments(rows))
+        self.assertEqual((edge["fuehr"], edge["verkehrsri"]), ("Radweg", "Einrichtungsverkehr"))
+        self.assertEqual(self.numbers(rows)[0], "301")
+        # Erstes Segment ohne Radinfrastruktur (verkehrsri leer): fuehr_nr trotzdem aus dem Radweg
+        rows = [(10, {"fuehr": "Keine Radinfrastruktur vorhanden", "verkehrsri": None}),
+                (90, {"fuehr": "Radweg", "verkehrsri": "Zweirichtungsverkehr"})]
+        self.assertEqual(self.numbers(rows)[0], "302")
+
     def test_gemeinsamer_geh_und_radweg_immer_401(self):
         for ri in ("Zweirichtungsverkehr", "Einrichtungsverkehr", None):
             self.assertEqual(

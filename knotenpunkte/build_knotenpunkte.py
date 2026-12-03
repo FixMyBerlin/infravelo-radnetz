@@ -287,7 +287,7 @@ def ren_nodes(network, detail):
 
 
 def virtual_nodes(network):
-    """Aktive virtuelle Knoten aus dem Verzeichnis; anliegende Kanten über den Abstand.
+    """Aktive virtuelle Knoten aus dem Verzeichnis; anliegende Kanten über die Kantenenden, sonst über den Abstand.
     Die ID ist 4-stellig mit führenden Nullen und bleibt Text (data/VIRTUELLE-KNOTENPUNKTE.md)."""
     virtual = vk.read_active().to_crs(CRS)[[vk.ID_COLUMN, "geometry"]]
     # Das Verzeichnis schreibt die ID mit normalem Bindestrich
@@ -296,8 +296,17 @@ def virtual_nodes(network):
     buffers = gpd.GeoDataFrame({NODE_ID: virtual[NODE_ID]}, geometry=virtual.buffer(VIRTUAL_EDGE_TOLERANCE_M), crs=CRS)
     hits = gpd.sjoin(buffers, network[["radverkehrsnetz", "hauptverkehrsstrasse", "netz_quellen", "geometry"]],
                      predicate="intersects")
-    attributes = network_attributes(hits.rename(columns={NODE_ID: "node_id"}))
-    virtual = virtual.join(attributes, on=NODE_ID)
+    by_buffer = network_attributes(hits.rename(columns={NODE_ID: "node_id"}))
+    # Die Kanten enden an den virtuellen Knoten (von_knoten/bis_knoten = VK-ID). Es zählen genau diese Kanten; der
+    # Umkreis gilt nur für Knoten, an denen keine Kante endet. So erbt ein Knoten nicht Klasse und KP_HVS einer Kante,
+    # die im Umkreis nur vorbeiläuft (und landet z. B. nicht in der RVN-Sicht, wenn keine Radvorrangnetz-Kante an ihm
+    # endet).
+    by_end = network_attributes(edges_by_node(network))
+    by_end = by_end[by_end.index.isin(set(virtual[NODE_ID].map(id_text)))]
+    only_buffer = by_buffer[~by_buffer.index.isin(by_end.index)]
+    attributes = pd.concat([by_end, only_buffer])
+    logging.info(f"Virtuelle Knoten: {len(by_end)} mit Attributen aus den Kantenenden, {len(only_buffer)} aus dem Umkreis")
+    virtual = virtual.join(attributes, on=virtual[NODE_ID].map(id_text))
 
     off_network = virtual["anzahl_kanten"].isna()
     for _, row in virtual[off_network].iterrows():
