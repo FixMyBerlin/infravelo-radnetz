@@ -10,7 +10,10 @@
 # Dated or changing content: logs, comparisons, archives, validation runs
 /output/logs/
 /output/diff/
-/output/map-matching-ren/logs/
+/output/map-matching-ren/
+/output/mm-datensatz-c-analyse/
+/output/analysis/
+/output/ren-verteilung/
 /output/mm-datensatz-c/
 /output/mm-datensatz-c-2026-11-23/
 /output/radweg-faltung/
@@ -39,14 +42,13 @@
 /output/rvn/Berlin Vorrangnetz_with_element_nr.fgb
 /output/rvn/vorrangnetz_details_combined_rvn.fgb
 /output/knotenpunkte/betrachtete_knotenpunkt_radius_25m.fgb
+/output/knotenpunkte/betrachtete_knotenpunkt_radius_30m.fgb
 /output/knotenpunkte/knotenpunkte_mit_id.gpkg
 /output/knotenpunkte/knotenpunkte_mit_id_und_bezirken.gpkg
 
 # execute_processing.sh (matching, conversion, aggregation, back-mapping, RVN-Teilnetz)
 /output/map-matching/matched_tilda_ways.fgb
-/output/map-matching-ren/matched_tilda_ways.fgb
-/output/map-matching-ren/network_enriched_hmm.fgb
-/output/map-matching-ren/stats.json
+/output/map-matching/matched_tilda_ways_neukoelln.fgb
 /output/bus_stops_on_ren.fgb
 /output/bus_stops_on_rvn.fgb
 /output/snapping_network_enriched_ren.fgb
@@ -67,6 +69,13 @@
 /output-last-run/aggregated_rvn_final_ren.geojson.gz
 /output-last-run/snapping_converted_bikelanes.geojson.gz
 /output-last-run/aggregated_rvn_final.geojson.gz
+/output-last-run/aggregated_rvn_final.geojson
+/output-last-run/aggregated_rvn_final_neukoelln.gpkg
+/output-last-run/aggregated_rvn_final_view.gpkg
+/output-last-run/matched_tilda_ways.fgb
+/output-last-run/snapping_converted_bikelanes_neukoelln.fgb
+/output-last-run/snapping_network_enriched_neukoelln.fgb
+/output-last-run/snapping_network_enriched_view.fgb
 
 # convert_to_geojson.py
 /output/matched_tilda_ways_ren.geojson.gz
