@@ -167,6 +167,13 @@ def convert_multiple_files(input_files: list, output_dir: str):
     return success_count
 
 
+def unique_ids(value):
+    """`way/1;way/2;way/1` → `way/1;way/2`; leere Werte bleiben, wie sie sind."""
+    if not isinstance(value, str) or value == '':
+        return value
+    return ';'.join(dict.fromkeys(part for part in value.split(';') if part))
+
+
 def filter_columns(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     """
     Filtert Spalten aus dem GeoDataFrame basierend auf konfigurierten Präfixen.
@@ -269,6 +276,11 @@ def convert_to_geojson(input_path: str, output_path: str):
         
         # Filtere unerwünschte Spalten
         combined_gdf = filter_columns(combined_gdf)
+
+        # Das Matching nennt einen Weg je Stück teils mehrfach in `tilda_ids` (Datensatz B): jeden nur einmal,
+        # in der ersten Reihenfolge
+        if 'tilda_ids' in combined_gdf.columns:
+            combined_gdf['tilda_ids'] = combined_gdf['tilda_ids'].map(unique_ids)
         
         # Netzkanten (B, C) brauchen alle Netzattribute; A (TILDA-Wege) hat keine element_nr
         if 'element_nr' in combined_gdf.columns:

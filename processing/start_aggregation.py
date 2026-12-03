@@ -154,6 +154,8 @@ TILDA_WITHOUT_CROSSINGS_ATTRIBUTES = ["width", "smoothness", "maxspeed"]
 TILDA_SHARE_ATTRIBUTES = TILDA_ATTRIBUTES
 # Kreuzungen in TILDA wie „Kreuzungsweg“ in Berlin: `category` crossing
 TILDA_CROSSING_CATEGORY = "crossing"
+# Felder mit `;`-Listen von TILDA-IDs, die beim Sammeln je Kante in einzelne IDs zerlegt werden
+SPLIT_ID_ATTRIBUTES = ("tilda_ids", "tilda_id")
 TILDA_COLUMN_ORDER = [
     "afid", "element_nr", "beginnt_bei_vp", "endet_bei_vp", "Länge", "ri", "Bezirksnummer", "Bezirksnummer_hinweis",
     "strassenname",
@@ -640,13 +642,16 @@ def aggregate_tilda_attributes(segments_group, attribute):
     
     # Einzigartige nicht-leere Werte als Text; leere Strings sowie 'nan'/'none' (in jeder Schreibweise) zählen nicht.
     # Einfaches Python statt pandas-Operationen je Spalte: die Gruppen sind klein, pandas kostet hier nur Overhead.
+    # `tilda_ids` eines Stücks ist schon eine `;`-Liste aus dem Matching: in Teile zerlegt, damit jeder Weg nur einmal
+    # vorkommt. Andere Werte bleiben ganz, bei `tilda_traffic_sign` gehört das `;` zum OSM-Wert.
     unique_values = set()
     for value in segments_group[attribute]:
         if pd.isna(value):
             continue
-        text = str(value)
-        if text != '' and text.lower() not in ('nan', 'none'):
-            unique_values.add(text)
+        for text in (str(value).split(';') if attribute in SPLIT_ID_ATTRIBUTES else [str(value)]):
+            text = text.strip()
+            if text != '' and text.lower() not in ('nan', 'none'):
+                unique_values.add(text)
 
     # Sortiert mit Semikolon kombinieren
     return ';'.join(sorted(unique_values)) if unique_values else None
