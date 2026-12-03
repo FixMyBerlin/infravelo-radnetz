@@ -30,11 +30,14 @@ Prüfliste); open dead ends are listed.
     .venv/bin/python netzanpassungen/compare_app_input.py                 # compare, write the report, no release
     .venv/bin/python netzanpassungen/compare_app_input.py --freigeben     # release when there is no error
     .venv/bin/python netzanpassungen/compare_app_input.py --freigeben --akzeptieren sackgassen:k:58550028
+    .venv/bin/python netzanpassungen/compare_app_input.py --vorab         # before a build: could it be released?
 
 Output: netzanpassungen/output/vergleich_eingabedatei.md (the report) and, on release,
 netzanpassungen/output/released/netzanpassungen_<gebiet>.json, manifest.json and queues.json.
 A release also needs both checkouts clean in the code that builds the file and computes the queues (BUILD_PATHS,
 APP_PATHS) and a file built after the last commit of that code, so the manifest names exactly what built it.
+--vorab checks only that (both checkouts clean, queue-report.ts and bun there), before a build: 1_build_ren_netz.sh
+runs it first, so it stops at once instead of after the whole build.
 Exit code 0: no error (released with --freigeben); 1: errors, nothing released.
 """
 
@@ -99,12 +102,20 @@ def sha256(path):
     return digest.hexdigest()
 
 
-def run_queue_report(input_file, entries_file, apps_dir=APPS_DIR):
-    """The queues of the app for one input file and the entries (queue-report.ts of infravelo-apps)."""
+def app_problems(apps_dir=APPS_DIR):
+    """What the gate lacks to run the queue logic of the app: queue-report.ts of infravelo-apps, bun. [] when all
+    is there."""
     script = Path(apps_dir) / QUEUE_SCRIPT
     if not script.exists():
-        raise SystemExit(f"{script} missing: the gate needs infravelo-apps next to this repo "
-                         f"(or INFRAVELO_APPS_DIR)")
+        return [f"{script} fehlt: das Gate braucht infravelo-apps neben diesem Repo (oder INFRAVELO_APPS_DIR)"]
+    return [] if shutil.which("bun") else ["bun nicht gefunden: das Gate braucht bun für queue-report.ts"]
+
+
+def run_queue_report(input_file, entries_file, apps_dir=APPS_DIR):
+    """The queues of the app for one input file and the entries (queue-report.ts of infravelo-apps)."""
+    problems = app_problems(apps_dir)
+    if problems:
+        raise SystemExit(problems[0])
     result = subprocess.run(["bun", str(QUEUE_SCRIPT), str(Path(input_file).resolve()), str(Path(entries_file).resolve())],
                             cwd=apps_dir, capture_output=True, text=True)
     if result.returncode != 0:
@@ -264,6 +275,7 @@ def report_markdown(result, new_meta, old_meta):
 # needs both clean there, and a file built after their last commit, so the manifest names exactly what built it.
 BUILD_PATHS = ["1_build_ren_netz.sh", "ren-network", "netzanpassungen", "data", "processing/helpers"]
 APP_PATHS = ["netzanpassungen/src/network", "netzanpassungen/scripts", "shared"]
+CHECKOUTS = [("infravelo-radnetz", ROOT, BUILD_PATHS), ("infravelo-apps", APPS_DIR, APP_PATHS)]
 
 
 def git_head(path):
@@ -286,15 +298,28 @@ def last_commit_time(path, paths):
     return datetime.fromisoformat(text) if text else None
 
 
-def release_blockers(erzeugt_am, checkouts):
-    """Why the file must not be released for traceability: uncommitted code, or a file older than the last commit
-    of the code that builds it. `checkouts`: [(name, path, paths)]. [] when all is clean."""
+def uncommitted(checkouts):
+    """One line per checkout with changed or new code. `checkouts`: [(name, path, paths)]."""
     problems = []
-    built = datetime.fromisoformat(erzeugt_am) if erzeugt_am else None
     for name, path, paths in checkouts:
         dirty = dirty_files(path, paths)
         if dirty:
             problems.append(f"{name}: nicht committet: {', '.join(dirty)}")
+    return problems
+
+
+def precheck_problems(checkouts=CHECKOUTS, apps_dir=APPS_DIR):
+    """Before a build: what would stop the release whatever the file holds (the app script or bun missing,
+    uncommitted code). [] when a release is possible."""
+    return app_problems(apps_dir) + uncommitted(checkouts)
+
+
+def release_blockers(erzeugt_am, checkouts=CHECKOUTS):
+    """Why the file must not be released for traceability: uncommitted code, or a file older than the last commit
+    of the code that builds it. `checkouts`: [(name, path, paths)]. [] when all is clean."""
+    problems = uncommitted(checkouts)
+    built = datetime.fromisoformat(erzeugt_am) if erzeugt_am else None
+    for name, path, paths in checkouts:
         committed = last_commit_time(path, paths) if name == "infravelo-radnetz" else None
         if committed and (built is None or built < committed):
             problems.append(f"{name}: die Datei (erzeugt {erzeugt_am}) ist älter als der letzte Commit des Codes "
@@ -331,6 +356,15 @@ def release(new_path, gebiet, new_report, result, accepted, entries_meta, confli
     return target
 
 
+def log_problems(problems, conclusion):
+    """Log each problem and the conclusion as errors; the exit code (1 with problems, else 0)."""
+    for item in problems:
+        logging.error(item)
+    if problems:
+        logging.error(conclusion)
+    return 1 if problems else 0
+
+
 def main(argv=None):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -341,7 +375,16 @@ def main(argv=None):
     parser.add_argument("--akzeptieren", action="append", default=[], metavar="QUEUE:ID",
                         help="accept one error for this release, e.g. sackgassen:k:58550028 (repeatable)")
     parser.add_argument("--freigeben", action="store_true", help="copy the new file to output/released/ when OK")
+    parser.add_argument("--vorab", action="store_true",
+                        help="only check before a build that a release is possible (code committed, app and bun there)")
     args = parser.parse_args(argv)
+
+    if args.vorab:
+        if log_problems(precheck_problems(), "Eine Freigabe wäre nicht möglich: erst committen, dann bauen. Ohne "
+                                             "Freigabe bauen: ./1_build_ren_netz.sh --ohne-freigabe"):
+            return 1
+        logging.info("Vorprüfung der Freigabe: Code committet, infravelo-apps und bun vorhanden")
+        return 0
 
     new_path = args.neu or input_path(args.gebiet)
     old_path = args.freigegeben or released_path(args.gebiet)
@@ -386,13 +429,9 @@ def main(argv=None):
                       f"einzeln annehmen mit --akzeptieren und dem Schlüssel in [eckigen Klammern].")
         return 1
     if args.freigeben:
-        blockers = release_blockers(new_data.get("erzeugt_am"), [("infravelo-radnetz", ROOT, BUILD_PATHS),
-                                                                 ("infravelo-apps", APPS_DIR, APP_PATHS)])
-        if blockers:
-            for item in blockers:
-                logging.error(item)
-            logging.error("Nicht freigegeben: erst committen, dann bauen und freigeben (der Stand muss nachvollziehbar "
-                          "sein).")
+        if log_problems(release_blockers(new_data.get("erzeugt_am")),
+                        "Nicht freigegeben: erst committen, dann bauen und freigeben (der Stand muss nachvollziehbar "
+                        "sein)."):
             return 1
         entries_meta = {"quelle": str(args.export) if args.export else "KV", "anzahl": len(export["entries"]),
                         "gelesen_am": export.get("exported_at")}

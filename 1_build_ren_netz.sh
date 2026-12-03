@@ -2,6 +2,9 @@
 set -euo pipefail
 
 # REN+ network pipeline in one command (docs/network-pipeline.md):
+#   0. netzanpassungen/compare_app_input.py --vorab  before anything else: could the result be released? (code of
+#                                            both repos committed, infravelo-apps and bun there); stops at once
+#                                            if not, instead of after the whole build (skipped with --ohne-freigabe)
 #   1. ren-network/merge_networks.py         step 1: raw network, node proposals;
 #      ren-network/check_regression_spots.py the places where step 1 broke hand work before
 #                                            (ren-network/regression_spots.json); stops on a failure
@@ -18,6 +21,7 @@ set -euo pipefail
 #                                            only without errors it is copied to
 #                                            netzanpassungen/output/released/ („freigegeben“). The app imports
 #                                            only that copy. Report: netzanpassungen/output/vergleich_eingabedatei.md
+#                                            With --ohne-freigabe it only compares and writes the report.
 # The outputs for TILDA and the Mapper (mask, Zuteilung, Befahrungsbedarf, MapRoulette tracks) are not part
 # of it: they run only by hand with ./build_mapper_outputs.sh, after this script.
 # Stops at the first error. In a terminal the bottom line shows the running step with a spinner, its time and
@@ -29,6 +33,7 @@ set -euo pipefail
 #   ./1_build_ren_netz.sh --export <file>.json  # app export „Alle Einträge“ instead of the KV database
 #   ./1_build_ren_netz.sh --akzeptieren sackgassen:k:58550028   # accept one error of the release gate
 #                                               # (repeatable; written to the manifest of the release)
+#   ./1_build_ren_netz.sh --ohne-freigabe       # build with uncommitted code: no pre-check, nothing released
 #
 # Needs .env with INPUTS_DRIVE_FOLDER_URL (input data) and VITE_KV_BASE_URL, VITE_KV_PROJECT,
 # VITE_KV_API_KEY (app entries), see .env.example. Uploading to TILDA stays a separate step
@@ -39,6 +44,7 @@ PYTHON="${PYTHON:-$REPO_DIR/.venv/bin/python}"
 GEBIET="berlin"
 EXPORT=""
 ACCEPT=()
+RELEASE=1
 
 while [[ $# -gt 0 ]]; do
     case $1 in
@@ -54,16 +60,20 @@ while [[ $# -gt 0 ]]; do
             ACCEPT+=(--akzeptieren "$2")
             shift 2
             ;;
+        --ohne-freigabe)
+            RELEASE=0
+            shift
+            ;;
         --ohne-tilda)
             # Earlier option; the TILDA outputs are now ./build_mapper_outputs.sh and never part of this script.
             shift
             ;;
         -h|--help)
-            sed -n '4,35p' "$0"
+            sed -n '4,40p' "$0"
             exit 0
             ;;
         *)
-            echo "Unknown argument: $1 (allowed: --gebiet <area>, --export <file>, --akzeptieren <queue>:<id>)" >&2
+            echo "Unknown argument: $1 (allowed: --gebiet <area>, --export <file>, --akzeptieren <queue>:<id>, --ohne-freigabe)" >&2
             exit 1
             ;;
     esac
@@ -75,6 +85,15 @@ if [[ ! -x "$PYTHON" ]]; then
 fi
 
 cd "$REPO_DIR"
+
+# Pre-check of the release gate (step 0), before the status line: it takes a second and is not one of the timed steps
+if (( RELEASE )); then
+    echo "=== Pre-check of the release"
+    if ! "$PYTHON" netzanpassungen/compare_app_input.py --vorab; then
+        echo "✗ Pre-check of the release: nothing built" >&2
+        exit 1
+    fi
+fi
 
 # Status line in the bottom line of the terminal (tools/status_line.sh): spinner, step, times, remaining time
 # from the last run. It goes to /dev/tty only, so a log of this script (> file, | tee) stays free of it.
@@ -110,7 +129,10 @@ else
 fi
 run "Check the virtual nodes" "$PYTHON" data/virtuelle_knotenpunkte.py pruefen
 run "Check for parallel edges (warning only)" "$PYTHON" netzanpassungen/check_parallel_edges.py
-GATE=(--gebiet "$GEBIET" --freigeben)
+GATE=(--gebiet "$GEBIET")
+if (( RELEASE )); then
+    GATE+=(--freigeben)
+fi
 if [[ -n "$EXPORT" ]]; then
     GATE+=(--export "$EXPORT")
 fi

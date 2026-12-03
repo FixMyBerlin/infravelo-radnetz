@@ -29,6 +29,7 @@ Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 ./1_build_ren_netz.sh                       # Einträge der App Netzanpassungen aus der KV-Datenbank, Gebiet berlin
 ./1_build_ren_netz.sh --export <datei>.json # statt der KV-Datenbank der App-Export „Alle Einträge“
 ./1_build_ren_netz.sh --gebiet <gebiet>     # anderes Gebiet der App
+./1_build_ren_netz.sh --ohne-freigabe       # mit nicht committetem Code bauen: keine Vorprüfung, keine Freigabe
 ```
 
 | Schritt | Skript | Ergebnis |

@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Tests for compare_app_input.py (the release gate), without bun and without the KV database."""
 
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 sys.path.append(str(Path(__file__).resolve().parent))
 import compare_app_input as gate  # noqa: E402
@@ -95,20 +98,23 @@ class EntriesAndConflictsTest(unittest.TestCase):
         self.assertTrue(result["fehler"][0]["text"].startswith("[sackgassen:k:2] "))
 
 
+def committed_repo(tmp):
+    """A git repo in `tmp` with code/a.py committed; its checkouts list for the gate."""
+    run = lambda *args: subprocess.run(["git", *args], cwd=tmp, check=True, capture_output=True)
+    run("init", "-q")
+    run("config", "user.email", "t@example.org")
+    run("config", "user.name", "t")
+    Path(tmp, "code").mkdir()
+    Path(tmp, "code", "a.py").write_text("x = 1\n")
+    run("add", ".")
+    run("commit", "-q", "-m", "a")
+    return [("infravelo-radnetz", Path(tmp), ["code"])]
+
+
 class ReleaseBlockersTest(unittest.TestCase):
     def test_dirty_code_or_an_old_file_blocks(self):
-        import subprocess
-        import tempfile
         with tempfile.TemporaryDirectory() as tmp:
-            run = lambda *args: subprocess.run(["git", *args], cwd=tmp, check=True, capture_output=True)
-            run("init", "-q")
-            run("config", "user.email", "t@example.org")
-            run("config", "user.name", "t")
-            Path(tmp, "code").mkdir()
-            Path(tmp, "code", "a.py").write_text("x = 1\n")
-            run("add", ".")
-            run("commit", "-q", "-m", "a")
-            checkouts = [("infravelo-radnetz", Path(tmp), ["code"])]
+            checkouts = committed_repo(tmp)
             self.assertEqual(gate.release_blockers("2999-01-01T00:00:00+00:00", checkouts), [])
             self.assertIn("älter", gate.release_blockers("2000-01-01T00:00:00+00:00", checkouts)[0])
             Path(tmp, "code", "a.py").write_text("x = 2\n")
@@ -117,6 +123,23 @@ class ReleaseBlockersTest(unittest.TestCase):
             self.assertEqual(len(blockers), 1)
             self.assertIn("code/a.py", blockers[0])
             self.assertNotIn("other.txt", blockers[0])
+
+    def test_precheck_needs_the_app_script_and_clean_code(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            checkouts = committed_repo(tmp)
+            missing = gate.precheck_problems(checkouts, apps_dir=Path(tmp, "no-app"))
+            self.assertEqual(len(missing), 1)
+            self.assertIn("queue-report.ts fehlt", missing[0])
+            script = Path(tmp) / gate.QUEUE_SCRIPT
+            script.parent.mkdir(parents=True)
+            script.write_text("")
+            with mock.patch.object(gate.shutil, "which", return_value="/usr/bin/bun"):
+                self.assertEqual(gate.precheck_problems(checkouts, apps_dir=Path(tmp)), [])
+                Path(tmp, "code", "a.py").write_text("x = 2\n")
+                problems = gate.precheck_problems(checkouts, apps_dir=Path(tmp))
+            self.assertEqual(problems, ["infravelo-radnetz: nicht committet: code/a.py"])
+            with mock.patch.object(gate.shutil, "which", return_value=None):
+                self.assertIn("bun", gate.precheck_problems(checkouts, apps_dir=Path(tmp))[0])
 
 
 if __name__ == "__main__":
