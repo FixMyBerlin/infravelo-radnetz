@@ -151,7 +151,10 @@ class ZustandNachOsmTest(unittest.TestCase):
 
     def test_conversion_renames_matching_column(self):
         import start_bikelane_conversion as conversion
-        self.assertEqual(conversion.OUTPUT_RENAMES, {"tilda_smoothness": "zustand_nach_osm"})
+        self.assertEqual(
+            conversion.OUTPUT_RENAMES,
+            {"tilda_smoothness": "zustand_nach_osm", "tilda_maxspeed": "tempolimit_nach_osm"},
+        )
 
 
 class NetzattributTests:

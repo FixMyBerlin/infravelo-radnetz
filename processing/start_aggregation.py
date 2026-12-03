@@ -90,11 +90,11 @@ WORST_CASE_ATTRIBUTES = {
 # Die Spalten ändern keinen Wert.
 SHARE_ATTRIBUTES = [
     "fuehr", "verkehrsri", "pflicht", "breite", "ofm", "farbe", "protek", "trennstreifen", "nutz_beschr",
-    "zustand_nach_osm", "tilda_maxspeed",
+    "zustand_nach_osm", "tempolimit_nach_osm",
 ]
 SHARE_SUFFIX = "_anteile"
 # Attribute, bei denen Kreuzungswege nicht zählen, außer die Kante besteht nur aus Kreuzungswegen
-WITHOUT_CROSSINGS_ATTRIBUTES = ["breite", "tilda_maxspeed", "zustand_nach_osm"]
+WITHOUT_CROSSINGS_ATTRIBUTES = ["breite", "tempolimit_nach_osm", "zustand_nach_osm"]
 # Name für Kreuzungswege (aus OSM und an Knotenpunkten konvertiert) in <attr>_anteile
 CROSSING_LABEL = "Kreuzungsbereich"
 
@@ -192,6 +192,7 @@ AGGREGATED_COLUMN_ORDER = [
     "trennstreifen",          # 16. trennstreifen
     "nutz_beschr",            # 17. nutzungsbeschränkung
     "zustand_nach_osm",       # 17a. Zustand nach OSM (Leistungsbeschreibung Nr. 23)
+    "tempolimit_nach_osm",    # 17b. Tempolimit nach OSM
     "Kommentar",              # 18. Kommentar
 ]
 
@@ -669,8 +670,8 @@ def longest_smoothness(segments_group, column='zustand_nach_osm'):
     return max(lengths, key=lambda value: (lengths[value], rank[value]))
 
 
-def highest_maxspeed(segments_group, column='tilda_maxspeed'):
-    """Höchste numerische `tilda_maxspeed` der Segmente einer Kante (km/h), sonst None.
+def highest_maxspeed(segments_group, column='tempolimit_nach_osm'):
+    """Höchste numerische `tempolimit_nach_osm` der Segmente einer Kante (km/h), sonst None.
     Werte über 200 sind Tippfehler in OSM (z. B. eine Telefonnummer im Tag) und zählen nicht."""
     if column not in segments_group.columns:
         return None
@@ -685,7 +686,7 @@ def _share_label(attr, value):
         number = pd.to_numeric(value, errors="coerce")
         if pd.notna(number):
             return f"{float(number):.2f} m".replace(".", ",")
-    if attr in ("tilda_maxspeed", "maxspeed"):
+    if attr in ("tempolimit_nach_osm", "maxspeed"):
         return f"{value} km/h"
     if attr == "fuehr" and is_kreuzungsweg(value):
         return CROSSING_LABEL
@@ -862,7 +863,7 @@ def aggregate_edge_group(edge_group):
         
         # TILDA-Attribute durch Semikolon-Kombination aggregieren (dynamisch erkannt)
         tilda_attributes = [col for col in edge_group.columns
-                            if col.startswith('tilda_') and col != 'tilda_maxspeed']
+                            if col.startswith('tilda_')]
         for attr in tilda_attributes:
             aggregated[attr] = aggregate_tilda_attributes(edge_group, attr)
 
@@ -872,8 +873,8 @@ def aggregate_edge_group(edge_group):
         non_crossings = edge_group[~crossing_mask(edge_group)]
         if len(non_crossings) > 0:
             without_crossings = non_crossings
-    if 'tilda_maxspeed' in edge_group.columns:
-        aggregated['tilda_maxspeed'] = highest_maxspeed(without_crossings)
+    if 'tempolimit_nach_osm' in edge_group.columns:
+        aggregated['tempolimit_nach_osm'] = highest_maxspeed(without_crossings)
     if 'zustand_nach_osm' in edge_group.columns:
         aggregated['zustand_nach_osm'] = longest_smoothness(without_crossings)
     
