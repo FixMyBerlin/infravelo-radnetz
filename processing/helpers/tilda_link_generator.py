@@ -151,30 +151,21 @@ def generate_aggregation_tilda_link(tilda_id: str, geometry) -> str:
 
 def extract_mapillary_key(row: dict) -> str:
     """
-    Extrahiert den Mapillary-Key aus den verfügbaren Attributen.
-    Priorität: tilda_mapillary > tilda_width_source > tilda_mapillary_traffic_sign
-    
+    Extrahiert den Mapillary-Key (die Bild-ID, nur Ziffern) aus den verfügbaren Attributen.
+    Priorität: tilda_mapillary > tilda_mapillary_traffic_sign. Stehen in einem Feld mehrere Keys („;“-getrennt,
+    nach der Aggregation), zählt der erste. `tilda_width_source` ist keine Bild-ID, sondern die Quelle der
+    Breite („Luftbild 2025“, „ARCore“ …), und kommt deshalb nicht in Frage.
+
     Args:
         row: Dictionary mit TILDA-Attributen
-        
+
     Returns:
         str: Mapillary-Key oder None
     """
-    # Priorität 1: tilda_mapillary (Hauptattribut)
-    mapillary = row.get('tilda_mapillary')
-    if mapillary and str(mapillary).strip() and str(mapillary).strip().lower() not in ['none', 'nan', '']:
-        return str(mapillary).strip()
-    
-    # Priorität 2: tilda_width_source (Mapillary-Key von Breitenquelle)
-    width_source = row.get('tilda_width_source')
-    if width_source and str(width_source).strip() and str(width_source).strip().lower() not in ['none', 'nan', '']:
-        return str(width_source).strip()
-    
-    # Priorität 3: tilda_mapillary_traffic_sign (Mapillary-Key von Verkehrszeichen)
-    traffic_sign = row.get('tilda_mapillary_traffic_sign')
-    if traffic_sign and str(traffic_sign).strip() and str(traffic_sign).strip().lower() not in ['none', 'nan', '']:
-        return str(traffic_sign).strip()
-    
+    for column in ('tilda_mapillary', 'tilda_mapillary_traffic_sign'):
+        for part in str(row.get(column) or '').split(';'):
+            if part.strip().isdigit():
+                return part.strip()
     return None
 
 
@@ -186,7 +177,7 @@ def generate_tilda_mapillary_link(row: dict, geometry) -> str:
     https://tilda-geo.de/regionen/infravelo?map=18.8/<lat>/<lng>&config=l6jzgk.5ount5.5&f=21|<mapillary_key>|<lng>|<lat>&bg=areal2025-summer&v=2
     
     Args:
-        row: Dictionary mit TILDA-Attributen (tilda_mapillary, tilda_width_source, tilda_mapillary_traffic_sign)
+        row: Dictionary mit TILDA-Attributen (tilda_mapillary, tilda_mapillary_traffic_sign)
         geometry: LineString oder MultiLineString Geometrie
         
     Returns:
