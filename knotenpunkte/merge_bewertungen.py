@@ -142,6 +142,10 @@ def main():
         sys.exit(code)
 
     nodes = gpd.read_file(OUTPUT_PATH, layer=OUTPUT_LAYER)
+    missing = [c for c in FINAL_COLUMNS if c not in nodes.columns]
+    if missing:
+        sys.exit(f"{OUTPUT_PATH.name} is outdated (columns missing: {missing}): "
+                 f"run ./1_build_ren_netz.sh or knotenpunkte/build_knotenpunkte.py first")
     # geopandas reads nullable integers back as float
     for column in [*BINARY_COLUMNS, "KP_Nichtbetrachten"]:
         nodes[column] = nodes[column].astype("Int64")

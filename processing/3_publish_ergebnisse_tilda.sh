@@ -5,8 +5,8 @@
 # neuesten Stand: Datensatz B und C (Kategorie „Ergebnisse REN+ 2026“, siehe dort
 # _infravelo-ren-ergebnisse-2026/README.md) und die Knotenpunkte.
 #   1. Knotenpunkte (vor dem Kopieren, weil hier am ehesten etwas schiefgeht):
-#      ../knotenpunkte/build_knotenpunkte.py   Knoten des REN+ mit den virtuellen Knoten der App Netzanpassungen
-#                                              (netzanpassungen/output/virtuelle_knoten.gpkg aus ../1_build_ren_netz.sh)
+#      Die Knotenliste (knotenpunkte_gesamt.gpkg) baut ../1_build_ren_netz.sh; hier nur geprüft, dass sie
+#      nicht älter ist als ren_netz.gpkg und virtuelle_knoten.gpkg
 #      ../knotenpunkte/merge_bewertungen.py    Bewertungen der Knotenpunkt-App aus deren KV-Datenbank
 #      infravelo-ren-knotenpunkte-ergebnisse/ und infravelo-ren-knotenpunkte-bewerten/ sind Symlinks auf
 #      knotenpunkte/output/knotenpunkte_{abgabe,bewerten}.geojson und zeigen damit sofort den neuen Stand.
@@ -199,8 +199,13 @@ set_updated_note() {
 
 # ---- 1. Knotenpunkte ----
 if [[ "$DO_KNOTEN" == true ]]; then
-    echo -e "${BLUE}Baue die Knotenpunkte neu (build_knotenpunkte.py) ...${NC}"
-    "$PYTHON" ../knotenpunkte/build_knotenpunkte.py
+    # Die Knotenliste baut 1_build_ren_netz.sh; veraltet sie gegenüber dem Netz, wäre das Ergebnis falsch
+    for quelle in ../ren-network/output/ren_netz.gpkg ../netzanpassungen/output/virtuelle_knoten.gpkg; do
+        if [[ "$quelle" -nt ../knotenpunkte/output/knotenpunkte_gesamt.gpkg ]]; then
+            echo -e "${RED}knotenpunkte_gesamt.gpkg ist älter als ${quelle#../}: erst ./1_build_ren_netz.sh (oder knotenpunkte/build_knotenpunkte.py) ausführen.${NC}" >&2
+            exit 1
+        fi
+    done
     echo -e "${BLUE}Übernehme die Bewertungen der Knotenpunkt-App aus der KV-Datenbank (merge_bewertungen.py) ...${NC}"
     "$PYTHON" ../knotenpunkte/merge_bewertungen.py
     for dir in "${KNOTEN_ORDNER[@]}"; do

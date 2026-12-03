@@ -26,8 +26,8 @@
 # neueren Knotenliste läuft der Abgleich ohne Rückfrage. Ohne Verbindung zur KV-Datenbank bricht der Lauf ab.
 #
 # Voraussetzung: ein Lauf von ../1_build_ren_netz.sh (ren-network/output/ren_netz*.gpkg,
-# netzanpassungen/output/virtuelle_knoten.gpkg) und danach ../knotenpunkte/build_knotenpunkte.py (Knotenliste
-# für Schritt 4). Das Kopieren nach tilda-static-data
+# netzanpassungen/output/virtuelle_knoten.gpkg; er baut auch die Knotenliste für Schritt 4,
+# knotenpunkte/build_knotenpunkte.py). Das Kopieren nach tilda-static-data
 # (./3_publish_ergebnisse_tilda.sh, Datensatz B und C) bleibt ein eigener Schritt von Hand.
 #
 # Verwendung (von überall):

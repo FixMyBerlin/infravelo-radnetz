@@ -16,7 +16,12 @@ set -euo pipefail
 #   5. data/virtuelle_knotenpunkte.py pruefen  check the virtual nodes
 #   6. netzanpassungen/check_parallel_edges.py warns about edges lying on each other
 #                                            (ren-network/output/parallele_kanten.csv), never stops the run
-#   7. netzanpassungen/compare_app_input.py --freigeben  release gate: compares the new app input file with
+#   7. knotenpunkte/build_knotenpunkte.py    node list of the new network (knotenpunkte_gesamt.gpkg, state of the
+#                                            nodes for the app: knotenpunkte/knotenpunkte_bewerten_stand.json, checked
+#                                            in). Inputs: ren_netz.gpkg, virtuelle_knoten.gpkg, Detailnetz; the files
+#                                            in data/netzquellen/ (LSA, OSM signals, nodes 2025) only change by hand.
+#                                            The ratings of the Knotenpunkt app come later (processing/2_process_tilda.sh)
+#   8. netzanpassungen/compare_app_input.py --freigeben  release gate: compares the new app input file with
 #                                            the released one (queues of the app against the KV entries);
 #                                            only without errors it is copied to
 #                                            netzanpassungen/output/released/ („freigegeben“). The app imports
@@ -69,7 +74,7 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         -h|--help)
-            sed -n '4,40p' "$0"
+            sed -n '4,45p' "$0"
             exit 0
             ;;
         *)
@@ -99,7 +104,7 @@ fi
 # from the last run. It goes to /dev/tty only, so a log of this script (> file, | tee) stays free of it.
 source "$REPO_DIR/tools/status_line.sh"
 STEP_NO=0
-status_init 1_build_ren_netz 8
+status_init 1_build_ren_netz 9
 
 run() {
     local label=$1 rc=0
@@ -129,6 +134,7 @@ else
 fi
 run "Check the virtual nodes" "$PYTHON" data/virtuelle_knotenpunkte.py pruefen
 run "Check for parallel edges (warning only)" "$PYTHON" netzanpassungen/check_parallel_edges.py
+run "Node list (build_knotenpunkte.py)" "$PYTHON" knotenpunkte/build_knotenpunkte.py
 GATE=(--gebiet "$GEBIET")
 if (( RELEASE )); then
     GATE+=(--freigeben)
