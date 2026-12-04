@@ -1,0 +1,21 @@
+# Separate cycleways that tilda-geo read as protected lanes (PBL) with traffic_mode:right=foot and no separation there
+# (tilda-geo DEV data, mid November 2026). From the next tilda-geo release on they read as segregated foot and cycle paths.
+454903051
+706790675
+838651757
+1147445504
+1165436296
+1215862195
+1229641853
+1229641856
+1229641858
+1280005006
+1280005008
+1280005009
+1306240607
+1423339067
+1435855357
+1435863277
+1436881748
+1576741908
+1576741910

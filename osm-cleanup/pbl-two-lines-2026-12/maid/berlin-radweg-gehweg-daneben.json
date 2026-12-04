@@ -1,0 +1,1016 @@
+{
+ "type": "FeatureCollection",
+ "maid_tasks": {
+  "version": 1,
+  "list_id": "berlin-radweg-gehweg-daneben-2026-12",
+  "title": "Berlin: Radwege mit Gehweg daneben prüfen (geschützter Radfahrstreifen oder Seitenraum)",
+  "description": "Eigene Radwege mit Pollern oder Parken zur Fahrbahn und dem Gehweg direkt daneben (`traffic_mode:right=foot`). TILDA las sie als geschützte Radfahrstreifen, ab der nächsten Version als getrennte Geh- und Radwege. Wege aus den tilda-geo-Daten von Mitte November 2026 (Auszug 2026-12-04T08:40, Liste 2026-12-04)."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.2638368,
+      52.5145801
+     ],
+     [
+      13.2637288,
+      52.5147001
+     ],
+     [
+      13.2636035,
+      52.5147756
+     ],
+     [
+      13.2635961,
+      52.5147801
+     ],
+     [
+      13.2635677,
+      52.5147967
+     ],
+     [
+      13.2635224,
+      52.5148231
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-706790675",
+    "title": "Reichsstraße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=bollard`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/706790675"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/706790675"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right",
+       "separation:right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4622219,
+      52.49502
+     ],
+     [
+      13.4624463,
+      52.4951523
+     ],
+     [
+      13.4625089,
+      52.4952054
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-838651757",
+    "title": "An den Treptowers: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=guard_rail`, `traffic_mode:left=motor_vehicle`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/838651757"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/838651757"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.2691144,
+      52.4996571
+     ],
+     [
+      13.2689517,
+      52.4997184
+     ],
+     [
+      13.2687903,
+      52.4997853
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1147445504",
+    "title": "Jafféstraße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=jersey_barrier`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1147445504"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1147445504"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3004897,
+      52.5222451
+     ],
+     [
+      13.3005526,
+      52.5224126
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1165436296",
+    "title": "Mierendorffstraße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=bollard`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1165436296"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1165436296"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4333641,
+      52.4452453
+     ],
+     [
+      13.4333611,
+      52.4451765
+     ],
+     [
+      13.4333221,
+      52.4451118
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1215862195",
+    "title": "Britzer Damm: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=kerb`, `traffic_mode:left=parking`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1215862195"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1215862195"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right",
+       "separation:right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3005156,
+      52.522882
+     ],
+     [
+      13.3004517,
+      52.522747
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1229641853",
+    "title": "Tauroggener Straße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=bollard`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1229641853"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1229641853"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3002543,
+      52.5224204
+     ],
+     [
+      13.3001985,
+      52.5222633
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1229641856",
+    "title": "Bonhoefferufer: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=bollard`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1229641856"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1229641856"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3005829,
+      52.5227127
+     ],
+     [
+      13.3006463,
+      52.5228449
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1229641858",
+    "title": "Tauroggener Straße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=bollard`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1229641858"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1229641858"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4863246,
+      52.4595552
+     ],
+     [
+      13.4864583,
+      52.4595134
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1280005006",
+    "title": "Baumschulenstraße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=kerb`, `traffic_mode:left=parking`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1280005006"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1280005006"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right",
+       "separation:right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4852392,
+      52.4598944
+     ],
+     [
+      13.4863246,
+      52.4595552
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1280005008",
+    "title": "Baumschulenstraße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=kerb`, `traffic_mode:left=parking`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1280005008"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1280005008"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right",
+       "separation:right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4867589,
+      52.4595907
+     ],
+     [
+      13.4866044,
+      52.4596397
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1280005009",
+    "title": "Baumschulenstraße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=kerb`, `traffic_mode:left=parking`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1280005009"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1280005009"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right",
+       "separation:right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.2047846,
+      52.544102
+     ],
+     [
+      13.2055889,
+      52.5432919
+     ],
+     [
+      13.2056871,
+      52.5432121
+     ],
+     [
+      13.2058236,
+      52.5431103
+     ],
+     [
+      13.2058539,
+      52.5430877
+     ],
+     [
+      13.2059899,
+      52.5429701
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1306240607",
+    "title": "Schönwalder Straße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=tree_row;kerb`, `traffic_mode:left=parking`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1306240607"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1306240607"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right",
+       "separation:right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5085492,
+      52.4636283
+     ],
+     [
+      13.5086157,
+      52.4636032
+     ],
+     [
+      13.5087602,
+      52.4635539
+     ],
+     [
+      13.5088241,
+      52.4635312
+     ],
+     [
+      13.5092677,
+      52.4634309
+     ],
+     [
+      13.510455,
+      52.4631633
+     ],
+     [
+      13.5112635,
+      52.4629818
+     ],
+     [
+      13.5116235,
+      52.4628992
+     ],
+     [
+      13.5118299,
+      52.4628527
+     ],
+     [
+      13.5124558,
+      52.4627132
+     ],
+     [
+      13.5128182,
+      52.4626313
+     ],
+     [
+      13.5136084,
+      52.4624669
+     ],
+     [
+      13.5136905,
+      52.4624496
+     ],
+     [
+      13.5138176,
+      52.4624118
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1435855357",
+    "title": "Wilhelminenhofstraße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:both=no`, `traffic_mode:left=parking`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1435855357"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1435855357"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right",
+       "separation:both"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5211827,
+      52.4607346
+     ],
+     [
+      13.521281,
+      52.460673
+     ],
+     [
+      13.5214021,
+      52.4606213
+     ],
+     [
+      13.5222018,
+      52.4602746
+     ],
+     [
+      13.5226251,
+      52.4600914
+     ],
+     [
+      13.5239954,
+      52.4594927
+     ],
+     [
+      13.5240088,
+      52.4594868
+     ],
+     [
+      13.5244315,
+      52.4593047
+     ],
+     [
+      13.5253108,
+      52.4589258
+     ],
+     [
+      13.5256711,
+      52.4587706
+     ],
+     [
+      13.5258603,
+      52.4586862
+     ],
+     [
+      13.5264106,
+      52.4584445
+     ],
+     [
+      13.5265346,
+      52.4583726
+     ],
+     [
+      13.5265816,
+      52.4583354
+     ],
+     [
+      13.5275892,
+      52.4575917
+     ],
+     [
+      13.5281248,
+      52.4571897
+     ],
+     [
+      13.5282686,
+      52.4570891
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1435863277",
+    "title": "Wilhelminenhofstraße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:both=no`, `traffic_mode:left=parking`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1435863277"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1435863277"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right",
+       "separation:both"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4866044,
+      52.4596397
+     ],
+     [
+      13.4855313,
+      52.4599779
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1436881748",
+    "title": "Baumschulenstraße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=kerb`, `traffic_mode:left=parking`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1436881748"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1436881748"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right",
+       "separation:right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5143037,
+      52.462304
+     ],
+     [
+      13.514834,
+      52.4621858
+     ],
+     [
+      13.5165595,
+      52.4617959
+     ],
+     [
+      13.5167689,
+      52.4617475
+     ],
+     [
+      13.5170761,
+      52.4616766
+     ],
+     [
+      13.5174124,
+      52.461599
+     ],
+     [
+      13.51815,
+      52.4614352
+     ],
+     [
+      13.5184575,
+      52.4613668
+     ],
+     [
+      13.5185456,
+      52.4613473
+     ],
+     [
+      13.5189081,
+      52.4612654
+     ],
+     [
+      13.518946,
+      52.4612636
+     ],
+     [
+      13.5190053,
+      52.4612607
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1576741908",
+    "title": "Wilhelminenhofstraße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:both=no`, `traffic_mode:left=parking`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1576741908"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1576741908"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right",
+       "separation:both"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5193492,
+      52.4611831
+     ],
+     [
+      13.519465,
+      52.4611428
+     ],
+     [
+      13.5197291,
+      52.461082
+     ],
+     [
+      13.5200568,
+      52.4610066
+     ],
+     [
+      13.5203374,
+      52.4609421
+     ],
+     [
+      13.5208479,
+      52.4608247
+     ],
+     [
+      13.5208952,
+      52.4608296
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1576741910",
+    "title": "Wilhelminenhofstraße: Radweg mit Gehweg daneben prüfen",
+    "description": "Ein eigener Radweg mit dem Gehweg direkt daneben (`traffic_mode:right=foot`, keine Trennung zum Gehweg). Zur Fahrbahn getaggt: `separation:left=bollard`, `traffic_mode:left=motor_vehicle`.\n\nTILDA las ihn bisher als geschützten Radfahrstreifen. Ab der nächsten TILDA-Version liest TILDA so einen Weg als getrennten Geh- und Radweg im Seitenraum (zwei Linien). Bitte im Luftbild oder in Mapillary prüfen: Liegt der Radweg auf der Fahrbahn (Bordstein zum Gehweg) oder im Seitenraum direkt neben dem Gehweg?",
+    "osm": [
+     "way/1576741910"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:traffic_mode",
+     "https://www.openstreetmap.org/way/1576741910"
+    ],
+    "options": [
+     {
+      "id": "segregated",
+      "label": "Radweg im Seitenraum, Gehweg direkt daneben (getrennter Geh- und Radweg)",
+      "description": "Die Angaben stimmen so; TILDA liest den Weg ab der nächsten Version richtig. Kein `segregated` nötig.",
+      "set": {
+       "check_date": "2026-12-04"
+      }
+     },
+     {
+      "id": "pbl",
+      "label": "Geschützter Radfahrstreifen auf der Fahrbahn, Bordstein zum Gehweg",
+      "description": "Der Gehweg liegt hinter dem Bordstein und braucht kein Tag. Die Fuß-Angabe (und ein `separation=no` auf der Gehwegseite) wird entfernt; TILDA liest den Weg weiter als geschützten Radfahrstreifen.",
+      "remove": [
+       "traffic_mode:right",
+       "separation:right"
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
