@@ -19,7 +19,7 @@ anyhow = "1"
 chrono = "0.4"
 clap = { version = "4.6", features = ["derive"] }
 gdal = { git = "https://github.com/georust/gdal", branch = "master" }
-geo = "0.33"
+geo = "0.34"
 indicatif = { version = "0.18", features = ["rayon"] }
 rayon = "1.12"
 rstar = "0.14"
