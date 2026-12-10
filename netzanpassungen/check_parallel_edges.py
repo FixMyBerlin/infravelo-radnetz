@@ -8,7 +8,13 @@ each other. It changes nothing and only warns; the exit code is 0 unless the net
 
 A pair is a hit when
 - the two lines are at most DUPLICATE_DISTANCE_M apart everywhere (Hausdorff distance), or
-- at least MIN_SHARE of the shorter edge, and at least MIN_OVERLAP_M, lies within OVERLAP_DISTANCE_M of the other.
+- at least MIN_SHARE of the shorter edge, and at least MIN_OVERLAP_M, lies within OVERLAP_DISTANCE_M of the other, or
+- the edges come from different source networks (no source of `netz_quellen` in common), both are at least
+  CORRIDOR_MIN_LENGTH_M long, and each lies to at least MIN_SHARE within CORRIDOR_DISTANCE_M of the other: the same
+  path drawn twice by two sources, e.g. a Radschnellverbindung line up to 23 m beside the Radverkehrsnetz edge
+  (Neukölln, 50490012_0218.01). Two carriageways of one street mostly share their sources and stay out.
+The rule is the same as in the queue „Parallele Kanten“ of the app (infravelo-apps, netzanpassungen/src/network/
+parallel.ts), where a person decides each pair.
 
 `ursache` names the likely cause from `quelle` of both edges:
 - gezeichnet_auf_vorhandener_kante: an edge drawn in the app (new_edge, step 3) lies on an edge that is already
@@ -42,9 +48,11 @@ NETWORK_PATH = ROOT / "ren-network" / "output" / "ren_netz.gpkg"
 CSV_PATH = ROOT / "ren-network" / "output" / "parallele_kanten.csv"
 
 DUPLICATE_DISTANCE_M = 5.0
-OVERLAP_DISTANCE_M = 5.0
+OVERLAP_DISTANCE_M = 12.0
 MIN_SHARE = 0.8
 MIN_OVERLAP_M = 20.0
+CORRIDOR_DISTANCE_M = 25.0
+CORRIDOR_MIN_LENGTH_M = 30.0
 END_NODE_TOLERANCE_M = 1.0
 
 EDGE_COLUMNS = ["lfd_nr", "element_nr", "quelle", "netz_quellen", "radverkehrsnetz", "routen_fernradweg", "eintrag_ids"]
@@ -78,6 +86,14 @@ def same_end_nodes(a, b):
             or (a1.distance(b2) <= tolerance and a2.distance(b1) <= tolerance))
 
 
+def different_sources(quellen_a, quellen_b):
+    """True when both edges name their source networks (`netz_quellen`) and have none in common."""
+    def sources(value):
+        return {part.strip() for part in str(value or "").split(";") if part.strip() and str(value) != "nan"}
+    a, b = sources(quellen_a), sources(quellen_b)
+    return bool(a) and bool(b) and not (a & b)
+
+
 def find_pairs(network):
     """Pairs of edges lying on each other, as a table (empty when there is none)."""
     network = network.reset_index(drop=True)
@@ -86,7 +102,9 @@ def find_pairs(network):
     geometries = network.geometry.values
     lengths = shapely.length(geometries)
     buffers = shapely.buffer(geometries, OVERLAP_DISTANCE_M)
-    left, right = shapely.STRtree(buffers).query(geometries, predicate="intersects")
+    corridors = shapely.buffer(geometries, CORRIDOR_DISTANCE_M)
+    sources = network["netz_quellen"].tolist() if "netz_quellen" in network.columns else [None] * len(network)
+    left, right = shapely.STRtree(corridors).query(geometries, predicate="intersects")
     keep = left < right
     left, right = left[keep], right[keep]
 
@@ -97,7 +115,11 @@ def find_pairs(network):
         on_a = shapely.length(shapely.intersection(geometries[b], buffers[a]))
         shorter, overlap = (a, on_b) if lengths[a] <= lengths[b] else (b, on_a)
         share = overlap / lengths[shorter] if lengths[shorter] > 0 else 0.0
-        if hausdorff > DUPLICATE_DISTANCE_M and (share < MIN_SHARE or overlap < MIN_OVERLAP_M):
+        near = share >= MIN_SHARE and overlap >= MIN_OVERLAP_M
+        corridor = (min(lengths[a], lengths[b]) >= CORRIDOR_MIN_LENGTH_M and different_sources(sources[a], sources[b])
+                    and shapely.length(shapely.intersection(geometries[a], corridors[b])) >= MIN_SHARE * lengths[a]
+                    and shapely.length(shapely.intersection(geometries[b], corridors[a])) >= MIN_SHARE * lengths[b])
+        if hausdorff > DUPLICATE_DISTANCE_M and not near and not corridor:
             continue
         middle = shapely.intersection(geometries[shorter], buffers[a if shorter == b else b])
         point = gpd.GeoSeries([middle.interpolate(0.5, normalized=True) if not middle.is_empty

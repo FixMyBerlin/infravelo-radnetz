@@ -14,9 +14,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_parallel_edges as check  # noqa: E402
 
 
-def network(rows):
+def network(rows, sources=None):
     return gpd.GeoDataFrame(
-        [{"lfd_nr": i, "element_nr": nr, "quelle": quelle, "ausgeschlossen": excluded}
+        [{"lfd_nr": i, "element_nr": nr, "quelle": quelle, "ausgeschlossen": excluded,
+          "netz_quellen": (sources or {}).get(nr, "radverkehrsnetz")}
          for i, (nr, quelle, excluded, _) in enumerate(rows, start=1)],
         geometry=[geometry for *_, geometry in rows], crs="EPSG:25833")
 
@@ -49,6 +50,23 @@ class FindPairsTest(unittest.TestCase):
             ("6_7.01", "radnetz", "nein", LineString([(0, 30), (500, 30)])),        # other street, 30 m away
             ("1_2.02", "detailnetz_manuell", "ja", LineString([(0, 0), (500, 0)])),  # excluded duplicate
         ]))
+        self.assertTrue(pairs.empty)
+
+    def test_same_path_from_two_source_networks(self):
+        # like 50490012_0218.01 (Radverkehrsnetz) and P395438-5814222_0218.01 (Radschnellverbindungen): up to 20 m
+        # apart, one end 12 m from the other edge's node
+        rows = [
+            ("1_2.01", "radnetz", "nein", LineString([(0, 0), (0, 500), (0, 1000)])),
+            ("P_2.01", "radnetz", "nein", LineString([(12, 0), (20, 500), (0, 1000)])),
+        ]
+        pairs = check.find_pairs(network(rows, {"P_2.01": "radschnellverbindungen"}))
+        self.assertEqual(list(pairs["element_nr_a"]) + list(pairs["element_nr_b"]), ["1_2.01", "P_2.01"])
+
+    def test_two_carriageways_with_a_common_source_are_no_hit(self):
+        pairs = check.find_pairs(network([
+            ("1_2.01", "radnetz", "nein", LineString([(0, 0), (0, 1000)])),
+            ("3_4.01", "radnetz", "nein", LineString([(20, 0), (20, 1000)])),
+        ], {"1_2.01": "hauptstrassennetz;radverkehrsnetz"}))
         self.assertTrue(pairs.empty)
 
 
