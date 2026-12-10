@@ -2,6 +2,8 @@
 
 [`infravelo-netz.csv`](./infravelo-netz.csv) sagt TILDA bei der Prozessierung, welche OSM-Wege und abgeleiteten Seitenwege zum infraVelo-Radnetz gehören und mit welcher Klasse. Plan und Hintergrund: [FixMyBerlin/private-issues#3755](https://github.com/FixMyBerlin/private-issues/issues/3755).
 
+Die Angaben sind dann in TILDA sichtbar bei einem Straßen oder Radweg aus OSM unter Routen > Radnetz Berlin.
+
 Es gibt nur **eine** CSV für das Projekt. Sie kommt aus dem Endergebnis der jeweils letzten Lieferung: jetzt Datensatz C 2025, später die Lieferung 2026. Jede neue Lieferung ersetzt sie. Die Datei ist eingecheckt; TILDA lädt sie aus dem Repo:
 
 https://raw.githubusercontent.com/FixMyBerlin/infravelo-radnetz/main/tilda-pseudo-tags/infravelo-netz.csv
