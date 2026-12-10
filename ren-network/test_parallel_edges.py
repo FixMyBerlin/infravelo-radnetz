@@ -404,10 +404,16 @@ class ReattachAfterMergeTest(unittest.TestCase):
         third = result[result["element_nr"] == "58550029_58550028.01"].geometry.iloc[0].geoms[-1]
         self.assertAlmostEqual(third.coords[-1][0], X0 + 1.8)
 
-    def test_too_far_stays(self):
-        result = mn.merge_decided_pairs(self.net(offset=15), [("58550016_58550039.01", "58550028_58550039.01")])
+    def test_up_to_the_corridor_is_laid_on(self):
+        # Tegel P385169-5825568_41590031.01: 21.7 m from the edge that took the Radschnellverbindung line
+        result = mn.merge_decided_pairs(self.net(offset=20), [("58550016_58550039.01", "58550028_58550039.01")])
         third = result[result["element_nr"] == "58550029_58550028.01"].geometry.iloc[0].geoms[-1]
-        self.assertAlmostEqual(third.coords[-1][0], X0 + 15)
+        self.assertAlmostEqual(third.coords[-1][0], X0)
+
+    def test_too_far_stays(self):
+        result = mn.merge_decided_pairs(self.net(offset=30), [("58550016_58550039.01", "58550028_58550039.01")])
+        third = result[result["element_nr"] == "58550029_58550028.01"].geometry.iloc[0].geoms[-1]
+        self.assertAlmostEqual(third.coords[-1][0], X0 + 30)
 
 if __name__ == "__main__":
     unittest.main()

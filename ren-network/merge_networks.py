@@ -661,8 +661,11 @@ def merge_decided_pairs(network, pairs, log=None):
 
 
 # An edge that ended at a node of an edge merged away (merge_decided_pairs) is laid onto the edge that took it when its
-# end lies at most this far from that edge. Step 3 and the app cut a REN+ edge where a REN+ end lies on it.
-REATTACH_MAX_M = 10.0
+# end lies at most this far from that edge. Step 3 and the app cut a REN+ edge where a REN+ end lies on it. The same as
+# the corridor of the queue „Parallele Kanten“ (netzanpassungen/check_parallel_edges.py, CORRIDOR_DISTANCE_M): a pair
+# offered there can lie up to 25 m apart, so the ends at the edge that goes can too (Tegel, P385169-5825568_41590031.01,
+# 21.7 m from 39600001_40600028.01 after its Radschnellverbindung line was merged into it).
+REATTACH_MAX_M = 25.0
 # Closer than this the end is on the edge already
 REATTACH_MIN_M = 0.01
 # An edge is not laid onto the merged edge when it would get shorter than this between its ends
