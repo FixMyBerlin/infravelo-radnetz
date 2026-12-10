@@ -29,6 +29,13 @@ flowchart TD
         C3 --> C4[ren-kartierung-tracks/build_kartierung_tracks.py]
     end
 
+    subgraph F["Foto-Turnus (von Hand, etwa alle 2 Monate)"]
+        direction TB
+        F1["data/download_tilda.sh befahrungsbedarf"] --> F2[mapillary-abdeckung/build_coverage.py]
+    end
+    F1 -->|"Voraussetzung: befahrungsbedarf/data/*.fgb"| C4
+    F2 -->|"Voraussetzung (nur --befahrung)"| C3
+
     subgraph D["Upload nach TILDA (nur von Hand)"]
         direction TB
         D1[processing/3_publish_ergebnisse_tilda.sh]
@@ -132,7 +139,7 @@ flowchart TD
 ## Eigenständige Skripte (von keinem Skript oben aufgerufen)
 
 - `data/download_tilda.sh befahrungsbedarf`
-- `mapillary-abdeckung/build_coverage.py` (Mapillary-Abdeckung mit Stichtag, Eingang von `befahrungsbedarf/build.py`)
+- `mapillary-abdeckung/build_coverage.py` (Mapillary-Abdeckung mit Stichtag, Eingang von `befahrungsbedarf/build.py`; liest den Export von `data/download_tilda.sh befahrungsbedarf`)
 - `knotenpunkte/download_lsa.py`
 - `gruenanlagen/build_gruenanlagen.py` (Grünanlagen am REN+, Eingang von `processing/scripts/flag_gruenanlagen.py`)
 - `graph-interface/load.sh`

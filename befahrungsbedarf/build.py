@@ -120,6 +120,8 @@ MIN_LINE_LENGTH_WITHOUT_BIKE_INFRA_M = 100
 SIMPLIFY_M = 1.0
 
 MAPILLARY_PATH = BASE_DIR.parent / 'mapillary-abdeckung' / 'output' / 'mapillary_abdeckung.csv'
+# Leistungsbeschreibung: Fotos nicht älter als aus 2024 (Standard von mapillary-abdeckung/build_coverage.py)
+MAPILLARY_PHOTOS_SINCE = '2024-01-01'
 
 README_PATH = BASE_DIR / 'README.md'
 README_START = '<!-- stand:start -->'
@@ -518,8 +520,8 @@ def nachtrag_grund(lines: gpd.GeoDataFrame, network: gpd.GeoDataFrame) -> pd.Ser
     return nearest[~nearest.index.duplicated(keep='first')]['grund']
 
 
-def compare_with_review_list(ways: gpd.GeoDataFrame, network: gpd.GeoDataFrame,
-                             entries: gpd.GeoDataFrame, nachtrag: str) -> tuple:
+def compare_with_review_list(ways: gpd.GeoDataFrame, network: gpd.GeoDataFrame, entries: gpd.GeoDataFrame,
+                             nachtrag: str, current_ids: set) -> tuple:
     """
     Markiert je Weg, ob die Prüfliste ihn kennt (anteil_pruefliste, pruefliste_status), und verbindet die Wege mit
     Bedarf, die sie nicht kennt, zu Kandidaten-Strecken. Gibt Wege, Kandidaten und entfallene Kandidaten zurück.
@@ -527,11 +529,11 @@ def compare_with_review_list(ways: gpd.GeoDataFrame, network: gpd.GeoDataFrame,
     on_side = offset_to_side(ways)
     ways = ways.join(pruefliste.match_ways(on_side, entries))
     open_ways = ways['pruefliste_status'].isna() & (ways['bedarf'] == 'ja')
-    upload_ways = pruefliste.load_upload_ways(DATA_DIR, CRS)
+    upload_ways = offset_to_side(pruefliste.load_upload_ways(DATA_DIR, CRS))
     if upload_ways.empty:
         logging.warning(f'Keine data/{pruefliste.UPLOAD_WAYS_GLOB}: umgezeichnete Mittellinien-Radwege nicht geprüft')
-    ways['pruefliste_ignoriert'] = pruefliste.match_converted(on_side[open_ways], upload_ways, entries).reindex(
-        ways.index)
+    ways['pruefliste_ignoriert'] = pruefliste.match_converted(
+        on_side[open_ways], upload_ways, entries, current_ids).reindex(ways.index)
     logging.info(f"{ways['pruefliste_ignoriert'].notna().sum()} Wege ignoriert: separat gezeichnete "
                  f"Mittellinien-Radwege, deren Stelle die Prüfliste schon kennt")
     unknown = ways['pruefliste_status'].isna() & ways['pruefliste_ignoriert'].isna()
@@ -565,7 +567,8 @@ def main():
 
     network = load_network()
 
-    ways = select_ways_along_network(load_ways(), network)
+    all_ways = load_ways()
+    ways = select_ways_along_network(all_ways, network)
     ways = classify_ways(add_network_attributes(ways, network))
     beside_bus_lane = ways['grund'] == GRUND_BUS_LANE
     between_carriageways = ways['grund'] == GRUND_BETWEEN_CARRIAGEWAYS
@@ -574,12 +577,16 @@ def main():
     removed = {key: removed_lines[removed_lines['grund'].str.startswith(key)] for key in ('kürzer', 'quer', 'ohne')}
     with_bridge = lines[lines['prioritaet_stats'].str.contains('ohne Bedarf')]
     mapillary_meta = read_json(MAPILLARY_PATH.with_suffix('.json'))
+    if (mapillary_meta or {}).get('fotos_ab') != MAPILLARY_PHOTOS_SINCE:
+        logging.warning(f"Mapillary-Abdeckung mit Fotos ab {(mapillary_meta or {}).get('fotos_ab')}, "
+                        f"nicht ab {MAPILLARY_PHOTOS_SINCE}: mapillary-abdeckung/build_coverage.py neu laufen lassen")
 
     candidates = removed_candidates = None
     if args.pruefliste:
         entries = pruefliste.load_review_list(args.pruefliste, CRS)
         logging.info(f'Prüfliste: {len(entries)} Einträge aus {args.pruefliste.name}')
-        ways, candidates, removed_candidates = compare_with_review_list(ways, network, entries, args.nachtrag)
+        ways, candidates, removed_candidates = compare_with_review_list(ways, network, entries, args.nachtrag,
+                                                                               set(all_ways['id']))
     else:
         logging.warning(f'Keine Prüfliste in data/{pruefliste.GLOB}: kein Abgleich, keine Kandidaten')
 

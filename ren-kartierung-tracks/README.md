@@ -10,7 +10,7 @@ Optionen: `--buffer` (Puffer um das Netz, Standard 25 m), `--min-share` (Mindest
 
 ## Eingangsdaten
 
-`data/` ist nicht versioniert und enthält einen Symlink (auf `../../befahrungsbedarf/data/bikelanes.fgb`). Das Netz kommt aus der Netz-Pipeline:
+`data/` ist nicht versioniert und enthält einen Symlink auf `../../befahrungsbedarf/data/bikelanes.fgb`; den Export lädt `data/download_tilda.sh befahrungsbedarf`. Das Netz kommt aus der Netz-Pipeline:
 
 | Datei | Inhalt |
 |---|---|

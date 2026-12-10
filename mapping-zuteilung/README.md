@@ -2,7 +2,7 @@
 
 Teilt das Kartierungsnetz auf die Mapping-Accounts auf: Pro Bezirk bekommt jeder Account ein zusammenhängendes Gebiet mit ähnlich vielen Netz-Kilometern, damit alle gleichzeitig arbeiten können.
 
-**Seit 2026-11-03 steht die Zuteilung in zwei eingecheckten Tabellen** (siehe unten). Gebiete, Accounts und die Nummern der Kanten (`lfd_nr`) ändern sich nicht mehr: An `lfd_nr` hängen die Markierungen „erledigt“ der Mapper im Editor (key-value-db, Projekt `infravelo-tracker`). Regelmäßig läuft nur noch das Update.
+**Die Zuteilung steht in zwei eingecheckten Tabellen** (siehe unten). Gebiete, Accounts und die Nummern der Kanten (`lfd_nr`) ändern sich nicht mehr: An `lfd_nr` hängen die Markierungen „erledigt“ der Mapper im Editor (key-value-db, Projekt `infravelo-tracker`). Regelmäßig läuft nur noch das Update.
 
 | Phase | Skript | Wann |
 |---|---|---|
@@ -18,7 +18,7 @@ Gemeinsam genutzt: `assignment_output.py` (Tabellen der Zuteilung, Bearbeitungss
 .venv/bin/python mapping-zuteilung/update_assignment.py --dry-run  # nur output/, assignment.csv bleibt
 ```
 
-1. **Kanten zuordnen.** Jede Kante des aktuellen Kartierungsnetzes bekommt über ihre `element_nr` die `lfd_nr`, den Account und den Planungsraum aus `assignment.csv`. Was so nicht passt, wird mit den Zeilen ohne `element_nr` verglichen: Anfangs- und Endpunkt liegen höchstens 3 m auseinander, in beliebiger Richtung. Ändert sich die `element_nr` einer Kante, gilt sie als neu.
+1. **Kanten zuordnen.** Jede Kante des aktuellen Kartierungsnetzes bekommt über ihre `element_nr` die `lfd_nr`, den Account und den Planungsraum aus `assignment.csv`. Was so nicht passt, wird mit den Zeilen ohne `element_nr` verglichen: Anfangs- und Endpunkt liegen höchstens 3 m auseinander, in beliebiger Richtung. Hat ein neuer Stand des Radverkehrsnetzes die `element_nr` umbenannt oder die Kante geteilt (`netzstaende/kanten.csv`), behält der Nachfolger die `lfd_nr` (bei Teilung das längste Stück; die anderen Stücke bekommen eine neue `lfd_nr` mit `vorgaenger_lfd_nr`).
 2. **Neue Kanten einflechten.** Eine Kante ohne Gegenstück bekommt den Account ihres Planungsraums aus `assignment_plr.csv` und eine neue `lfd_nr` hinter der höchsten. Sie wird in `assignment.csv` aufgenommen (`aufgenommen` = Datum des Laufs). **Danach `assignment.csv` committen**, sonst vergibt der nächste Lauf die Nummer an einer anderen Stelle neu.
 3. **Umland.** Eine Kante, deren Mittelpunkt außerhalb Berlins liegt, gehört zum Gebiet „Umland (außerhalb Berlins)“: Ihr Planungsraum ist die Zusatzfläche ihres Bezirks aus `data/Berlin Bezirke Zusatzflächen.gpkg` (`plr_id` `umland_<Bezirksnummer>`), der Account steht wie bei den PLR in `assignment_plr.csv`. Das gilt auch für Kanten, die `assignment.csv` noch einem PLR in Berlin zuordnet; die `lfd_nr` bleibt. Ein Mapper kümmert sich so um die langen Wege außerhalb, statt dass sie an mehrere Gebiete gehen.
 4. **Entfallene Kanten.** Zeilen von `assignment.csv`, deren Kante nicht mehr im Netz ist, fehlen in der Ausgabe; ihre Nummer wird nicht wieder vergeben. Hatten sie eine Markierung, meldet das Log das.

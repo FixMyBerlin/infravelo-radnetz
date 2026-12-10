@@ -1,4 +1,4 @@
-"""Tests for build_coverage.py: python -m unittest mapillary-abdeckung/test_build_coverage.py"""
+"""Tests for build_coverage.py: .venv/bin/python -m unittest mapillary-abdeckung/test_build_coverage.py"""
 import sys
 import unittest
 from pathlib import Path

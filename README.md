@@ -14,7 +14,7 @@ Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 - [`befahrungsbedarf/`](./befahrungsbedarf/README.md) – OSM-Wege am REN+-Netz ohne aktuelle Fotos, die neu befahren werden müssen.
 - [`mapillary-abdeckung/`](./mapillary-abdeckung/README.md) – Mapillary-Abdeckung je OSM-Weg mit Fotos ab dem Stichtag 2024-01-01, Eingabe für den Befahrungsbedarf.
 - [`ren-kartierung-tracks/`](./ren-kartierung-tracks/README.md) – Liste der Radwege, die in OSM nur an der Straßen-Mittellinie erfasst sind (TILDA-Datensatz „Radwege an der Mittellinie“ und Editor).
-- [`mapping-zuteilung/`](./mapping-zuteilung/README.md) – Aufteilung des REN+-Netzes auf die Mapping-Accounts; die Zuteilung steht seit 2026-11-03 in `assignment.csv`, regelmäßig läuft nur das Update.
+- [`mapping-zuteilung/`](./mapping-zuteilung/README.md) – Aufteilung des REN+-Netzes auf die Mapping-Accounts; die Zuteilung steht in `assignment.csv`, regelmäßig läuft nur das Update.
 - [`tilda-pseudo-tags/`](./tilda-pseudo-tags/README.md) – CSV für den TILDA-Pseudo-Tag `infravelo_netz` (welche OSM-Wege zum Radnetz gehören), eingecheckt und von TILDA aus dem Repo geladen.
 - [`bearbeitungsstand/`](./bearbeitungsstand/README.md) – Liest aus dem Mapping-Editor, welche Linien erledigt sind; genutzt von den beiden Ordnern darüber.
 - [`tilda-qa/`](./tilda-qa/README.md) – QA-Ansichten in TILDA je Lieferung: Bereiche je Netzkante und Referenzwerte zum Stand der Lieferung (SQL-Dateien für tilda-geo `data-schema/`).
@@ -59,7 +59,7 @@ Maske, Zuteilung (Gebiete und Kanten je Mapper), Befahrungsbedarf und die Kartie
 | `befahrungsbedarf/build.py` | nur mit `--befahrung`: Befahrungsbedarf und die Strecken, die der Prüfliste „Foto-Befahrung“ fehlen (Kandidaten) |
 | `ren-kartierung-tracks/build_kartierung_tracks.py` | Kartierungs-Tracks (Radwege an der Mittellinie) |
 
-Voraussetzungen: ein Lauf von `1_build_ren_netz.sh`, die eigenen Eingangsdaten der Skripte (Symlinks in `ren-kartierung-tracks/data/`; mit `--befahrung` `data/download_tilda.sh befahrungsbedarf`, ein Lauf von `mapillary-abdeckung/build_coverage.py` und die gespeicherte Prüfliste `befahrungsbedarf/data/pruefliste_<datum>.geojson`). Ändert die Zuteilung `mapping-zuteilung/assignment.csv`, die Datei committen. Das Skript schreibt nur in dieses Repo. Das Hochladen nach tilda-static-data und TILDA bleibt ein eigener Schritt von Hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
+Voraussetzungen: ein Lauf von `1_build_ren_netz.sh` und der TILDA-Export `data/download_tilda.sh befahrungsbedarf` (auch für Schritt 4); mit `--befahrung` zusätzlich ein Lauf von `mapillary-abdeckung/build_coverage.py` und die gespeicherte Prüfliste `befahrungsbedarf/data/pruefliste_<datum>.geojson`. Den Ablauf im Turnus beschreibt [befahrungsbedarf/README.md](./befahrungsbedarf/README.md#turnus-etwa-alle-2-monate). Ändert die Zuteilung `mapping-zuteilung/assignment.csv`, die Datei committen. Das Skript schreibt nur in dieses Repo. Das Hochladen nach tilda-static-data und TILDA bleibt ein eigener Schritt von Hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
 
 ## Setup
 

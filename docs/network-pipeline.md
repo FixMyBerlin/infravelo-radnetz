@@ -118,7 +118,7 @@ flowchart TD
   subgraph TI["For the Mapper: ./build_mapper_outputs.sh, only by hand"]
     T2["mask (create_mask.py)"]
     T3["zuteilung_gebiete.geojson, zuteilung_netz.geojson"]
-    T4["befahrungsbedarf (--befahrung): strecken.geojson,<br/>kandidaten_strecken.geojson (missing in the review list)"]
+    T4["befahrungsbedarf (--befahrung, needs mapillary-abdeckung): strecken.geojson,<br/>kandidaten_strecken.geojson (missing in the review list)"]
     T5["kartierung_tracks_pruefliste.geojson"]
   end
   KORR --> T2

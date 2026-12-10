@@ -5,9 +5,9 @@
 #
 #   processing        Region infravelo -> processing/data-raw-tilda/{bikelanes,roads,roadsPathClasses}.fgb,
 #                     dazu der Export routing -> data/TILDA Routing Berlin.gpkg (für prepare_tilda_routing.py)
-#   befahrungsbedarf  Region deutschland mit Berlin-Bounding-Box -> befahrungsbedarf/data/,
-#                     dazu die Datenstände des Mapillary-Abgleichs (vizsim). Das Netz liest befahrungsbedarf/build.py
-#                     direkt aus ren-network/output/ren_netz_korrigiert.gpkg
+#   befahrungsbedarf  Region deutschland mit Berlin-Bounding-Box -> befahrungsbedarf/data/. Diese Dateien lesen
+#                     befahrungsbedarf/build.py, mapillary-abdeckung/build_coverage.py und (über den Symlink
+#                     ren-kartierung-tracks/data/bikelanes.fgb) ren-kartierung-tracks/build_kartierung_tracks.py
 #
 # Alle Dateien werden erst in einen temporären Ordner geladen und erst nach dem letzten erfolgreichen
 # Download an ihren Platz verschoben. Bricht ein Download ab, bleiben die vorhandenen Dateien unverändert.
@@ -159,11 +159,7 @@ download_befahrungsbedarf() {
     done
     write_export_json
 
-    echo "⬇️  Datenstände Mapillary-Abgleich"
-    curl -fsSL --retry 3 -o "$TMP_DIR/ml_metadata.json" "https://data.vizsim.de/mapillary_coverage/ml_metadata.json"
-    curl -fsSL --retry 3 -o "$TMP_DIR/osm_metadata.json" "https://data.vizsim.de/mapillary_coverage/osm_metadata.json"
-
-    for file in "${TABLES[@]/%/.fgb}" tilda_export.json ml_metadata.json osm_metadata.json; do
+    for file in "${TABLES[@]/%/.fgb}" tilda_export.json; do
         mv -f "$TMP_DIR/$file" "$data_dir/$file"
     done
     rm -rf "$TMP_DIR"; TMP_DIR=""

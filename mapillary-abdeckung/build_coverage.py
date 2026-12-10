@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Mapillary-Abdeckung je OSM-Weg mit festem Stichtag für Berlin und den Ring um Berlin.
+Mapillary-Abdeckung je OSM-Weg mit festem Stichtag für die Wege des TILDA-Exports in befahrungsbedarf/data/.
 
 Rechnet nach, was vizsim/mapillary_coverage (Quelle von `mapillary_coverage` in TILDA)
 für ganz Deutschland macht, mit einem Unterschied: Statt der letzten 30 Monate vor dem
@@ -8,7 +8,8 @@ Lauf zählen alle Fotos ab einem festen Stichtag. Nach der Leistungsbeschreibung
 Fotos nicht älter als aus 2024 sein, der Standard ist deshalb der 2024-01-01.
 
 ABLAUF:
-1. Gebiet: Berliner Bezirke und Zusatzflächen (10-km-Ring), wie die Mapper-Masken
+1. Gebiet: Berliner Bezirke und Zusatzflächen (10-km-Ring) wie die Mapper-Masken, beschnitten auf die
+   Ausdehnung des TILDA-Exports (Berlin-Bounding-Box); außerhalb gibt es keine Wege zum Messen
 2. Mapillary-Coverage-Tiles (Zoom 14, Layer `sequence`) für das Gebiet laden;
    jede Kachel wird in data/tiles/ zwischengespeichert und nach CACHE_MAX_DAYS neu geladen
 3. Sequenzen ab dem Stichtag behalten, nach Panorama / normal trennen, 10 m puffern
@@ -41,6 +42,7 @@ import geopandas as gpd
 import mapbox_vector_tile
 import numpy as np
 import pandas as pd
+import pyogrio
 import requests
 import shapely
 from shapely.geometry import shape
@@ -69,9 +71,13 @@ CACHE_MAX_DAYS = 7
 
 
 def area() -> shapely.Geometry:
-    """Berlin und der 10-km-Ring als eine Fläche in WGS84."""
+    """Berlin und der 10-km-Ring als eine Fläche in WGS84, beschnitten auf die Ausdehnung des TILDA-Exports."""
     parts = pd.concat([gpd.read_file(DISTRICTS_PATH).to_crs(CRS), gpd.read_file(EXTENSIONS_PATH).to_crs(CRS)])
-    return gpd.GeoSeries([shapely.union_all(parts.geometry.values)], crs=CRS).to_crs('EPSG:4326').iloc[0]
+    berlin = gpd.GeoSeries([shapely.union_all(parts.geometry.values)], crs=CRS).to_crs('EPSG:4326').iloc[0]
+    export = [pyogrio.read_info(WAYS_DIR / f'{layer}.fgb')['total_bounds'] for layer in WAY_LAYERS]
+    bounds = np.array(export)
+    return berlin.intersection(shapely.box(bounds[:, 0].min(), bounds[:, 1].min(),
+                                           bounds[:, 2].max(), bounds[:, 3].max()))
 
 
 def tile_bounds(x: int, y: int, z: int) -> tuple[float, float, float, float]:
@@ -96,11 +102,11 @@ def tiles_for(geometry: shapely.Geometry, z: int) -> list[tuple[int, int]]:
         rad = math.radians(lat)
         return int((1 - math.asinh(math.tan(rad)) / math.pi) / 2 * n)
 
-    prepared = shapely.prepare(geometry) or geometry
+    shapely.prepare(geometry)
     result = []
     for x in range(col(west), col(east) + 1):
         for y in range(row(north), row(south) + 1):
-            if prepared.intersects(shapely.box(*tile_bounds(x, y, z))):
+            if geometry.intersects(shapely.box(*tile_bounds(x, y, z))):
                 result.append((x, y))
     return result
 
@@ -224,7 +230,8 @@ def main():
     parser.add_argument('--since', default=SINCE_DEFAULT,
                         help=f'Fotos ab diesem Tag zählen (Standard {SINCE_DEFAULT})')
     parser.add_argument('--output', type=Path, default=OUTPUT_DIR / 'mapillary_abdeckung.csv',
-                        help='Zieldatei; die Metadaten liegen daneben als .json')
+                        help='Zieldatei, die Metadaten liegen daneben als .json; für Vergleichsläufe mit --since '
+                             'eine andere Datei angeben, befahrungsbedarf liest die Standarddatei')
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format='%(message)s')
 

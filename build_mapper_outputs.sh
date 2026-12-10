@@ -16,9 +16,9 @@ set -euo pipefail
 #
 # All of them read the corrected network of step 3 (ren-network/output/ren_netz_korrigiert.gpkg,
 # ren_netz_kartierung_korrigiert.gpkg): the Mapper maps on the position corrections, closer to OSM. The customer
-# network ren_netz.gpkg is not used here. Also needs the inputs of the single scripts:
-# ren-kartierung-tracks/data/bikelanes.fgb (symlink) and, with --befahrung, befahrungsbedarf/data/
-# (data/download_tilda.sh befahrungsbedarf, plus the saved review list pruefliste_<date>.geojson) and
+# network ren_netz.gpkg is not used here. Also needs the TILDA export in befahrungsbedarf/data/
+# (data/download_tilda.sh befahrungsbedarf; step 4 reads it through the symlink ren-kartierung-tracks/data/bikelanes.fgb)
+# and, with --befahrung, the saved review list befahrungsbedarf/data/pruefliste_<date>.geojson and
 # mapillary-abdeckung/output/ (mapillary-abdeckung/build_coverage.py).
 # Writes only into this repo. Nothing goes to tilda-static-data or TILDA; that stays a separate step
 # (bearbeitungsstand/4_publish_bearbeitungsstand.sh, processing/3_publish_ergebnisse_tilda.sh).

@@ -1,10 +1,8 @@
-# TILDA export and Mapillary data states (data/download_tilda.sh befahrungsbedarf)
+# TILDA export (data/download_tilda.sh befahrungsbedarf)
 /data/bikelanes.fgb
 /data/roads.fgb
 /data/roadsPathClasses.fgb
 /data/tilda_export.json
-/data/ml_metadata.json
-/data/osm_metadata.json
 # Review list "Foto-Befahrung" saved from TILDA, build.py reads the newest
 /data/pruefliste_2026-12-09.geojson
 # Ways of earlier uploads to the review list; build.py reads them to find converted centerline tracks
