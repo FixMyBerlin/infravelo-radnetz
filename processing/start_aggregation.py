@@ -99,9 +99,9 @@ WITHOUT_CROSSINGS_ATTRIBUTES = ["breite", "tempolimit_nach_osm", "zustand_nach_o
 CROSSING_LABEL = "Kreuzungsbereich"
 
 # Netzattribute (helpers/netzattribut.py: radverkehrsnetz, hauptverkehrsstrasse), je Segment aus dem Netz
-# durchgereicht. Eine element_nr kann Netzkanten mit verschiedenen Werten umfassen: Die Kante bekommt je Attribut den
-# Wert mit dem größten Längenanteil, dazu <attr>_anteile (aggregate_netzattribute, beide Schemas). Die Regel ist
-# vorläufig.
+# durchgereicht. element_nr ist je Netzkante eindeutig (Netzvertrag), eine Kante hat also je Attribut genau einen
+# Wert. Als Absicherung bekäme eine Kante mit verschiedenen Werten je Attribut den Wert mit dem größten Längenanteil,
+# dazu <attr>_anteile (aggregate_netzattribute, beide Schemas). Die Regel ist vorläufig.
 # Spaltenpaare der Netzattribute in der Reihenfolge der Leistungsbeschreibung, für beide Spaltenreihenfolgen
 NETZATTRIBUT_COLUMNS = [c for attr in netzattribut.namen() for c in (attr, attr + SHARE_SUFFIX)]
 
@@ -769,7 +769,8 @@ def add_shares(aggregated, edge_group, share_attributes=SHARE_ATTRIBUTES,
 def aggregate_netzattribute(aggregated, edge_group):
     """
     Netzattribute der Kante (helpers/netzattribut.py): je Attribut der Wert mit dem größten Längenanteil, dazu
-    <attr>_anteile (z. B. „70 % Radergänzungsnetz; 30 % Radvorrangnetz“). Fehlt die Spalte (älteres Matching),
+    <attr>_anteile (z. B. „100 % Radvorrangnetz“). Mehrere Werte je Kante gibt es nur, wenn eine element_nr doch mehrere
+    Netzkanten umfasste (der Netzvertrag verhindert das; dann z. B. „70 % Radergänzungsnetz; 30 % Radvorrangnetz“). Fehlt die Spalte (älteres Matching),
     bleibt das Attribut weg; ist sie überall leer (hauptverkehrsstrasse beim RVN 2025), bleiben beide Spalten leer.
     """
     for attr in netzattribut.namen():
