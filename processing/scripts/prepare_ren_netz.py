@@ -6,8 +6,7 @@ prepare_ren_netz.py
 Bereitet das REN+ für das Map-Matching vor, in einem Schritt direkt aus der REN+-Quelle:
 - Geometrie und element_nr bleiben, wie sie in der Quelle stehen (inkl. der Lagekorrekturen aus der App
   Netzanpassungen); keine Neuvergabe der element_nr, keine Anreicherung mit dem Detailnetz.
-- Kanten mit verkehrsrichtung = G werden gedreht, damit ri = 0 die Fahrtrichtung ist (Wert G bleibt,
-  map-matching/docs/einrichtungsfahrbahnen.md).
+- Kanten mit verkehrsrichtung = G werden gedreht, damit ri = 0 die Fahrtrichtung ist (Wert G bleibt).
 - Die Kanten werden hier nicht an virtuellen Knotenpunkten geteilt. Das macht nur
   netzanpassungen/apply_app_result.py. Hier wird geprüft, ob jeder aktive virtuelle Knoten an einem
   Kantenende liegt; sonst bricht das Skript ab (--virtuelle-knoten warnung: nur warnen, zum Testen).
