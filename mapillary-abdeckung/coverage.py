@@ -1,5 +1,5 @@
 """
-Mapillary-Abdeckung je Weg aus dem Fotostand (mapillary-abdeckung/data/mapillary_sequenzen_<stand>.fgb).
+Mapillary-Abdeckung je Weg aus dem Fotostand (mapillary-abdeckung/data/mapillary_sequenzen.fgb).
 
 Verfahren und Werte wie vizsim/mapillary_coverage (Quelle von `mapillary_coverage` in TILDA): Sequenzen ab dem
 Stichtag mit 10 m Puffer, ein Weg ist abgedeckt, wenn mindestens 60 % seiner Länge im Puffer liegen, Panorama vor
@@ -30,7 +30,7 @@ CRS = 'EPSG:25833'
 
 
 def load_sequences(path: Path | None = None) -> gpd.GeoDataFrame:
-    """Sequenzen des Fotostands (MAPILLARY_STAND in data/download_inputs.py)."""
+    """Sequenzen des Fotostands aus dem gemeinsamen Drive (data/download_inputs.py)."""
     path = path or mapillary_path()
     if not path.exists():
         sys.exit(f'{path} fehlt: .venv/bin/python data/download_inputs.py lädt den Fotostand aus dem Drive')

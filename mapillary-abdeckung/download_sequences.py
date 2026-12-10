@@ -18,11 +18,11 @@ INPUT:
 - Umgebungsvariable MAPILLARY_TOKEN (Client-Token von mapillary.com/dashboard/developers)
 
 OUTPUT:
-- data/mapillary_sequenzen_<heute>.fgb: Linien mit captured_at (UTC) und is_pano
-- data/mapillary_sequenzen_<heute>.json: Stichtag, jüngstes Foto, Kacheln
+- data/mapillary_sequenzen.fgb: Linien mit captured_at (UTC) und is_pano, ersetzt den vorigen Stand
+- data/mapillary_sequenzen.json: Stand (Tag des Abrufs), Stichtag, jüngstes Foto, Kacheln
+- die Prüfsummen beider Dateien in data/inputs.json
 
-Danach MAPILLARY_STAND in data/download_inputs.py auf <heute> setzen und die Datei ins Drive legen
-(README.md, "Fotostand erneuern").
+Danach beide Dateien im Drive ersetzen und data/inputs.json committen (README.md, "Fotostand erneuern").
 """
 
 import argparse
@@ -44,6 +44,7 @@ import pyogrio
 import requests
 import shapely
 from coverage import SINCE
+from download_inputs import MAPILLARY_FILES, mapillary_path, write_manifest
 from shapely.geometry import shape
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -184,7 +185,7 @@ def main():
     sequences['captured_at'] = sequences['captured_at'].dt.strftime('%Y-%m-%dT%H:%M:%SZ')
 
     stand = date.today().isoformat()
-    path = DATA_DIR / f'mapillary_sequenzen_{stand}.fgb'
+    path = mapillary_path()
     DATA_DIR.mkdir(exist_ok=True)
     sequences.to_file(path, driver='FlatGeobuf')
     meta = {
@@ -197,8 +198,9 @@ def main():
     }
     path.with_suffix('.json').write_text(json.dumps(meta, indent=2, ensure_ascii=False) + '\n')
     logging.info(f'Geschrieben: {path} ({path.stat().st_size / 1e6:.1f} MB)')
-    logging.info(f"Nächste Schritte: MAPILLARY_STAND = '{stand}' in data/download_inputs.py, Datei ins Drive "
-                 f"(.venv/bin/python data/download_inputs.py --stage <ordner>), dann --write-manifest und committen")
+    write_manifest(MAPILLARY_FILES)
+    logging.info(f"Nächste Schritte: {', '.join(MAPILLARY_FILES)} aus {DATA_DIR} im Drive ersetzen, dann "
+                 "data/inputs.json committen")
 
 
 if __name__ == '__main__':

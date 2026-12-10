@@ -33,7 +33,7 @@ flowchart TD
         direction TB
         F2[mapillary-abdeckung/download_sequences.py] --> F3["gemeinsames Drive<br/>(data/download_inputs.py)"]
     end
-    F3 -->|"Voraussetzung: mapillary_sequenzen_&lt;stand&gt;.fgb"| B7
+    F3 -->|"Voraussetzung: mapillary_sequenzen.fgb"| B7
     B -->|"Voraussetzung: processing/data-raw-tilda/bikelanes.fgb"| C4
 
     subgraph D["Upload nach TILDA (nur von Hand)"]

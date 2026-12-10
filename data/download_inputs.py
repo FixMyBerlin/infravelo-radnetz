@@ -46,9 +46,6 @@ ENV_KEY = 'INPUTS_DRIVE_FOLDER_URL'
 RADVERKEHRSNETZ_STAENDE = ('2026-09-29', '2026-12-08')
 RADVERKEHRSNETZ_STAND = '2026-12-08'
 
-# Mapillary-Fotostand (mapillary-abdeckung/download_sequences.py), benannt nach dem Tag des Abrufs. Ein neuer Stand
-# ist eine neue Datei; befahrungsbedarf/build.py rechnet mit MAPILLARY_STAND.
-MAPILLARY_STAND = '2026-12-10'
 
 
 def radverkehrsnetz_path(stand: str = RADVERKEHRSNETZ_STAND) -> Path:
@@ -57,8 +54,14 @@ def radverkehrsnetz_path(stand: str = RADVERKEHRSNETZ_STAND) -> Path:
     return ROOT / 'data' / 'netzquellen' / f'radverkehrsnetz_{stand}.gpkg'
 
 
-def mapillary_path(stand: str = MAPILLARY_STAND) -> Path:
-    return ROOT / 'mapillary-abdeckung' / 'data' / f'mapillary_sequenzen_{stand}.fgb'
+# Mapillary-Fotostand (mapillary-abdeckung/download_sequences.py): eine Datei, die jeder neue Stand ersetzt. Das
+# Skript trägt ihre Prüfsumme gleich in inputs.json ein (write_manifest mit Namen), damit dieser Download den neuen
+# Stand nicht mit dem alten aus dem Drive überschreibt.
+MAPILLARY_FILES = ('mapillary_sequenzen.fgb', 'mapillary_sequenzen.json')
+
+
+def mapillary_path() -> Path:
+    return ROOT / 'mapillary-abdeckung' / 'data' / 'mapillary_sequenzen.fgb'
 
 
 # Eingangsdaten, die weder im Repo liegen noch von einem Skript geladen werden:
@@ -74,8 +77,7 @@ INPUT_FILES = {
     'detailnetz_verbindungspunkte.fgb': 'data/Berlin Verbindungspunkte Detailnetz.fgb',
     'lor_planungsraeume_2021.geojson': 'mapping-zuteilung/data/lor_plr_2021.geojson',
     'gruenanlagen.gpkg': 'gruenanlagen/output/gruenanlagen.gpkg',
-    f'mapillary_sequenzen_{MAPILLARY_STAND}.fgb': f'mapillary-abdeckung/data/mapillary_sequenzen_{MAPILLARY_STAND}.fgb',
-    f'mapillary_sequenzen_{MAPILLARY_STAND}.json': f'mapillary-abdeckung/data/mapillary_sequenzen_{MAPILLARY_STAND}.json',
+    **{name: f'mapillary-abdeckung/data/{name}' for name in MAPILLARY_FILES},
 }
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO,
@@ -103,13 +105,17 @@ def file_info(path: Path) -> dict:
     return {'size': path.stat().st_size, 'sha256': digest.hexdigest()}
 
 
-def write_manifest():
-    missing = [relative for relative in INPUT_FILES.values() if not (ROOT / relative).exists()]
+def write_manifest(names=None):
+    """Schreibt inputs.json aus den lokalen Dateien; mit names nur deren Einträge, die übrigen bleiben."""
+    names = list(names or INPUT_FILES)
+    missing = [INPUT_FILES[name] for name in names if not (ROOT / INPUT_FILES[name]).exists()]
     if missing:
         raise SystemExit(f"Fehlen lokal: {missing}")
-    manifest = {name: file_info(ROOT / relative) for name, relative in INPUT_FILES.items()}
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding='utf-8')) if MANIFEST_PATH.exists() else {}
+    manifest.update({name: file_info(ROOT / INPUT_FILES[name]) for name in names})
+    manifest = {name: manifest[name] for name in INPUT_FILES if name in manifest}
     MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    logging.info(f"Geschrieben: {MANIFEST_PATH} ({len(manifest)} Dateien)")
+    logging.info(f"Geschrieben: {MANIFEST_PATH} ({len(names)} von {len(manifest)} Einträgen neu)")
 
 
 def stage(target: Path):

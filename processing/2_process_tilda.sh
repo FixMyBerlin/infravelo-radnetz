@@ -15,7 +15,7 @@
 #   7. ./run_validation.sh                Validierung des REN+
 #   8. ../befahrungsbedarf/download_pruefliste.py und build.py  Befahrungsbedarf aus Datensatz B und dem
 #                                         Mapillary-Fotostand, Abgleich mit der Prüfliste „Foto-Befahrung“;
-#                                         meldet am Ende, wie viele Bedarfslinien noch hochgeladen werden sollten
+#                                         meldet am Ende, wie viele Strecken mit Befahrungsbedarf der Prüfliste „Foto-Befahrung“ fehlen
 # Bricht beim ersten Fehler ab. Schlägt nur die Validierung oder der Befahrungsbedarf fehl, liegen alle
 # Lieferdateien trotzdem vor; ein Fehler im Befahrungsbedarf ist nur eine Warnung und ändert den Exit-Code nicht.
 # Im Terminal zeigt die unterste Zeile den laufenden Schritt mit Spinner, Zeit und geschätzter Restzeit

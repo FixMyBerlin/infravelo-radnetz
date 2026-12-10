@@ -17,12 +17,11 @@ Etwa alle 2 Monate, damit neue Fotos zählen. Der Fotostand liegt im gemeinsamen
    ```bash
    MAPILLARY_TOKEN=... .venv/bin/python mapillary-abdeckung/download_sequences.py
    ```
-   Das schreibt `data/mapillary_sequenzen_<heute>.fgb` und `.json`.
-2. In `data/download_inputs.py` `MAPILLARY_STAND` auf `<heute>` setzen und die beiden Dateinamen in `mapillary-abdeckung/.gitignore` anpassen.
-3. Ins Drive legen: `.venv/bin/python data/download_inputs.py --stage <ordner>`, die beiden Dateien aus `<ordner>` in den Drive-Ordner hochladen (der alte Stand kann dort bleiben).
-4. `.venv/bin/python data/download_inputs.py --write-manifest`, dann `data/download_inputs.py`, `data/inputs.json` und `.gitignore` committen. Erst pushen, wenn die Dateien im Drive liegen, sonst bricht bei den anderen `data/download_inputs.py` ab.
+   Das ersetzt `data/mapillary_sequenzen.fgb` und `.json` und trägt ihre Prüfsummen in `data/inputs.json` ein.
+2. Im Drive-Ordner die beiden Dateien `mapillary_sequenzen.fgb` und `mapillary_sequenzen.json` durch die neuen ersetzen (gleicher Name, im Drive gibt es immer nur einen Stand).
+3. `data/inputs.json` committen. Erst pushen, wenn die Dateien im Drive ersetzt sind, sonst bricht bei den anderen `data/download_inputs.py` ab.
 
-Die anderen bekommen den neuen Stand mit `.venv/bin/python data/download_inputs.py` (läuft auch zu Beginn von `1_build_ren_netz.sh`). Ein neuer Stand ist eine neue Datei mit neuem Namen, deshalb ersetzt die Drive-Abfrage nie einen frisch geladenen Stand.
+Die anderen bekommen den neuen Stand mit `.venv/bin/python data/download_inputs.py` (läuft auch zu Beginn von `1_build_ren_netz.sh`): Ihre Datei weicht dann von `inputs.json` ab, also lädt es die aus dem Drive. Weil `download_sequences.py` die Prüfsumme sofort einträgt, ersetzt diese Abfrage einen frisch geladenen Stand nie durch den alten aus dem Drive. Welcher Stand es ist, steht in `mapillary_sequenzen.json` (`stand`).
 
 `MAPILLARY_TOKEN` ist ein Client-Token von [mapillary.com/dashboard/developers](https://www.mapillary.com/dashboard/developers) (Bitwarden). Das Token steht nie im Repo und nie in einer Fehlermeldung.
 
@@ -56,8 +55,8 @@ Gemessen wird an der Geometrie des TILDA-Wegs. Bei Radwegen, die TILDA aus der S
 | `../processing/data-raw-tilda/*.fgb` | TILDA-Export der Prozessierung, nur für die Ausdehnung des Gebiets |
 | `../data/Berlin Bezirke.gpkg`, `../data/Berlin Bezirke Zusatzflächen.gpkg` | Gebiet |
 | `data/tiles/` | zwischengespeicherte Kacheln (nicht versioniert) |
-| `data/mapillary_sequenzen_<stand>.fgb` | Fotostand: Linien mit `captured_at` (UTC) und `is_pano`, etwa 27 MB; im Drive, nicht versioniert |
-| `data/mapillary_sequenzen_<stand>.json` | Stand, Stichtag (`fotos_ab`), jüngstes Foto, Kacheln, Zahl der Stücke; im Drive, nicht versioniert |
+| `data/mapillary_sequenzen.fgb` | Fotostand: Linien mit `captured_at` (UTC) und `is_pano`, etwa 27 MB; im Drive, nicht versioniert |
+| `data/mapillary_sequenzen.json` | Stand, Stichtag (`fotos_ab`), jüngstes Foto, Kacheln, Zahl der Stücke; im Drive, nicht versioniert |
 
 ## Prüfung gegen vizsim
 

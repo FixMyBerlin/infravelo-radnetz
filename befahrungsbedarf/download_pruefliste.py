@@ -7,7 +7,7 @@ etwa direkt nach dem Hochladen neuer Einträge). Ohne Token oder bei einem Fehle
 stehen und das Skript endet mit einer Warnung, nicht mit einem Fehler, damit der Lieferlauf weiterläuft.
 
 Quelle: das Werkzeug review_entries_list des TILDA-MCP-Endpunkts (https://tilda-geo.de/mcp), eine einzelne
-JSON-RPC-Anfrage. Der Endpunkt braucht ein TILDA-API-Token eines Admins (TILDA_ADMIN_API_TOKEN in .env, siehe
+JSON-RPC-Anfrage. Der Endpunkt braucht das MCP-Token eines Admins (TILDA_MCP_TOKEN in .env, siehe
 .env.example); es ist geheim und landet nie in Logs oder Dateien.
 
 OUTPUT:
@@ -36,7 +36,7 @@ META_PATH = LIST_PATH.with_suffix('.json')
 MCP_URL = 'https://tilda-geo.de/mcp'
 REGION = 'infravelo'
 LIST_ID = 1  # Prüfliste „Foto-Befahrung“
-ENV_KEY = 'TILDA_ADMIN_API_TOKEN'
+ENV_KEY = 'TILDA_MCP_TOKEN'
 
 
 def read_token() -> str | None:

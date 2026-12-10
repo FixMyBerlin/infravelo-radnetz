@@ -9,6 +9,6 @@
 /output/wege_alle.geojson
 /output/wege_mit_bedarf.geojson
 /output/wege_nicht_in_datensatz_b.geojson
-/output/bedarfslinien_nicht_in_pruefliste.geojson
-/output/bedarfslinien_nicht_in_pruefliste_entfernt.geojson
-/output/bedarfslinien_ignoriert.geojson
+/output/strecken_fehlen_in_foto_befahrung.geojson
+/output/strecken_fehlen_in_foto_befahrung_entfernt.geojson
+/output/wege_ignoriert_foto_befahrung.geojson

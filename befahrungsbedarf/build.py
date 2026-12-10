@@ -13,7 +13,7 @@ Eingabe:
   Prozessierung, data/download_tilda.sh processing; derselbe Export, aus dem Datensatz B entsteht)
 - processing/output/snapping_converted_bikelanes_ren_korrigiert.fgb  (Datensatz B auf dem korrigierten Netz): Bedarf
   haben nur Wege, die B verwendet (tilda_ids)
-- mapillary-abdeckung/data/mapillary_sequenzen_<stand>.fgb  (Fotostand, MAPILLARY_STAND in data/download_inputs.py;
+- mapillary-abdeckung/data/mapillary_sequenzen.fgb  (Fotostand aus dem gemeinsamen Drive, data/download_inputs.py;
   Abdeckung je Weg mit mapillary-abdeckung/coverage.py, ersetzt das TILDA-Attribut mapillary_coverage)
 - befahrungsbedarf/data/pruefliste.geojson  (Prüfliste „Foto-Befahrung“, download_pruefliste.py)
 
@@ -24,10 +24,10 @@ Ausgabe (befahrungsbedarf/output/):
 - wege_alle.geojson          alle Wege am Netz inkl. Klassifizierung
 - wege_nicht_in_datensatz_b.geojson  Wege mit fehlenden Fotos, die B nicht verwendet (QA, kein Bedarf)
 - statistik.json            Kilometer je Klasse und Datenstände
-- bedarfslinien_nicht_in_pruefliste.geojson  Strecken aus Wegen mit Bedarf, die die Prüfliste „Foto-Befahrung“
+- strecken_fehlen_in_foto_befahrung.geojson  Strecken aus Wegen mit Bedarf, die die Prüfliste „Foto-Befahrung“
   noch nicht kennt: zum Hochladen, mit nachtrag und nachtrag_grund (nur mit gespeicherter Prüfliste)
-- bedarfslinien_nicht_in_pruefliste_entfernt.geojson  entfallene Strecken davon, mit Grund
-- bedarfslinien_ignoriert.geojson  Wege mit Bedarf, die keine Bedarfslinien werden, weil sie separat gezeichnete
+- strecken_fehlen_in_foto_befahrung_entfernt.geojson  entfallene Strecken davon, mit Grund
+- wege_ignoriert_foto_befahrung.geojson  Wege mit Bedarf, die nicht in die Liste kommen, weil sie separat gezeichnete
   Mittellinien-Radwege an einer Stelle der Prüfliste sind, mit Grund in pruefliste_ignoriert
 
 Abgleich mit der Prüfliste: befahrungsbedarf/data/pruefliste.geojson (pruefliste.py), oder --pruefliste. Ohne
@@ -543,8 +543,8 @@ NACHTRAG_GRUND_BY_NETZ_AENDERUNG = {
 }
 # Weg an einer Kante, die schon im Netz war: z. B. neu in OSM, oder seine Fotos sind aus dem Zeitfenster gefallen
 NACHTRAG_GRUND_DEFAULT = 'bestehendes Netz'
-CANDIDATE_OUTPUTS = ['bedarfslinien_nicht_in_pruefliste', 'bedarfslinien_nicht_in_pruefliste_entfernt']
-IGNORED_OUTPUT = 'bedarfslinien_ignoriert'
+CANDIDATE_OUTPUTS = ['strecken_fehlen_in_foto_befahrung', 'strecken_fehlen_in_foto_befahrung_entfernt']
+IGNORED_OUTPUT = 'wege_ignoriert_foto_befahrung'
 NOT_IN_B_OUTPUT = 'wege_nicht_in_datensatz_b'
 NOT_IN_B_COLUMNS = ['id', 'osm_id', 'quelle', 'name', 'category', 'road', 'laenge_m', 'prioritaet', 'grund',
                     'element_nr', 'geometry']
@@ -566,7 +566,7 @@ def compare_with_review_list(ways: gpd.GeoDataFrame, network: gpd.GeoDataFrame, 
                              nachtrag: str, all_ways: gpd.GeoDataFrame) -> tuple:
     """
     Markiert je Weg, ob die Prüfliste ihn kennt (anteil_pruefliste, pruefliste_status), und verbindet die Wege mit
-    Bedarf, die sie nicht kennt, zu Bedarfslinien. Gibt Wege, Bedarfslinien und entfallene Bedarfslinien zurück.
+    Bedarf, die sie nicht kennt, zu Strecken für die Liste. Gibt Wege, diese Strecken und die entfallenen zurück.
     all_ways: alle Wege des Exports, für die abgeleiteten Wege der Straßen in der Liste.
     """
     on_side = offset_to_side(ways)
@@ -593,16 +593,16 @@ def compare_with_review_list(ways: gpd.GeoDataFrame, network: gpd.GeoDataFrame, 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--pruefliste', type=Path, default=pruefliste.LIST_PATH,
-                        help='gespeicherte Prüfliste (Standard: data/pruefliste.geojson, download_pruefliste.py)')
+                        help='gespeicherte Prüfliste „Foto-Befahrung“ (Standard: data/pruefliste.geojson)')
     parser.add_argument('--nachtrag', default=date.today().isoformat(),
-                        help='Wert für nachtrag in den Bedarfslinien, das Datum des Nachtrags (Standard: heute)')
+                        help='Wert für nachtrag in den Strecken für die Liste, Datum des Nachtrags (Standard: heute)')
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
     OUTPUT_DIR.mkdir(exist_ok=True)
-    # Bedarfslinien eines früheren Laufs dürfen nicht stehen bleiben und noch einmal hochgeladen werden
+    # Strecken mit Befahrungsbedarf eines früheren Laufs dürfen nicht stehen bleiben und noch einmal hochgeladen werden
     for name in CANDIDATE_OUTPUTS + [IGNORED_OUTPUT, NOT_IN_B_OUTPUT]:
         (OUTPUT_DIR / f'{name}.geojson').unlink(missing_ok=True)
 
@@ -630,7 +630,7 @@ def main():
         ways, candidates, removed_candidates = compare_with_review_list(ways, network, entries, args.nachtrag,
                                                                         all_ways)
     else:
-        logging.warning(f'Keine Prüfliste {args.pruefliste}: kein Abgleich, keine Bedarfslinien zum Hochladen')
+        logging.warning(f'Keine Prüfliste {args.pruefliste}: kein Abgleich mit der Prüfliste „Foto-Befahrung“')
 
     statistik = {
         'erstellt': datetime.now().isoformat(timespec='seconds'),
@@ -682,7 +682,7 @@ def main():
             'datei': args.pruefliste.name,
             'geladen': (review_list_meta or {}).get('geladen'),
             'wege_mit_bedarf_bekannt': int((needed['id'].isin(ways.loc[ways['pruefliste_status'].notna(), 'id'])).sum()),
-            'bedarfslinien_nicht_in_pruefliste': {'anzahl': len(candidates),
+            'strecken_fehlen_in_foto_befahrung': {'anzahl': len(candidates),
                            'km': round(candidates['laenge_m'].sum() / 1000, 1) if len(candidates) else 0,
                            'km_je_grund': km_by(candidates, 'nachtrag_grund') if len(candidates) else {}},
             'ignoriert': {'anzahl': int(ways['pruefliste_ignoriert'].notna().sum()),
@@ -730,19 +730,20 @@ def main():
 
 
 def upload_hint(candidates, statistik: dict) -> str:
-    """Meldung am Ende: ob Bedarfslinien in der Prüfliste fehlen, mit den Datenständen dahinter."""
+    """Meldung am Ende: ob der Prüfliste „Foto-Befahrung“ Strecken mit Befahrungsbedarf fehlen, mit Datenständen."""
     stand = statistik['datenstand']
-    sources = (f"Prüfliste geladen {(statistik['pruefliste'] or {}).get('geladen') or 'unbekannt'}, "
-               f"Fotostand {stand['mapillary']}, TILDA-Export {(stand['tilda_export'] or {}).get('geladen', '?')}")
+    sources = (f"Prüfliste „Foto-Befahrung“ geladen {(statistik['pruefliste'] or {}).get('geladen') or 'unbekannt'}, "
+               f"Mapillary-Fotostand {stand['mapillary']}, "
+               f"TILDA-Export {(stand['tilda_export'] or {}).get('geladen', '?')}")
     if candidates is None:
-        return f'⚠️  Kein Abgleich mit der Prüfliste (befahrungsbedarf/download_pruefliste.py). {sources}'
+        return (f'⚠️  Kein Abgleich mit der Prüfliste „Foto-Befahrung“ (befahrungsbedarf/download_pruefliste.py). '
+                f'{sources}')
     if not len(candidates):
-        return f'✅ Die Prüfliste kennt alle Wege mit Bedarf. {sources}'
-    return (f"📋 {len(candidates)} Bedarfslinien ({candidates['laenge_m'].sum() / 1000:.1f} km) fehlen in der "
-            f"Prüfliste: befahrungsbedarf/output/{CANDIDATE_OUTPUTS[0]}.geojson ansehen und hochladen "
-            f"(befahrungsbedarf/README.md). {sources}. Frisch hochgeladene Einträge kennt der Abgleich erst nach "
-            f"download_pruefliste.py --neu.")
-
+        return f'✅ Die Prüfliste „Foto-Befahrung“ kennt alle Wege mit Befahrungsbedarf. {sources}'
+    return (f"📋 {len(candidates)} Strecken mit Befahrungsbedarf ({candidates['laenge_m'].sum() / 1000:.1f} km) "
+            f"fehlen in der Prüfliste „Foto-Befahrung“: befahrungsbedarf/output/{CANDIDATE_OUTPUTS[0]}.geojson "
+            f"ansehen und hochladen (befahrungsbedarf/README.md). {sources}. Frisch hochgeladene Einträge kennt der "
+            f"Abgleich erst nach download_pruefliste.py --neu.")
 
 if __name__ == '__main__':
     main()
