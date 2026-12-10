@@ -32,9 +32,8 @@ Aggregationsregeln (Schema infravelo):
   weil dort jede Änderung signifikant ist
 - Verkehrsrichtung: längster Wert unter den Segmenten mit der Führungsform der Kante
 - Spalten `*_fuehr` (`breite_fuehr`, `trennstreifen_fuehr`, `ofm_fuehr`, `zustand_nach_osm_fuehr`,
-  `tempolimit_nach_osm_fuehr`, Vorschlag 1 im Verständnisdokument zur Bewertung): dieselbe Regel wie bei der Spalte
-  ohne Endung, aber nur über die Segmente ohne Kreuzungswege mit der Führungsform der Kante. Die Spalten ohne Endung
-  bleiben unverändert; die Bewertung rechnet weiter mit ihnen.
+  `tempolimit_nach_osm_fuehr`, mit infraVelo abgestimmt): dieselbe Regel wie bei der Spalte ohne Endung, aber nur
+  über die Segmente ohne Kreuzungswege mit der Führungsform der Kante. Die Spalten ohne Endung bleiben unverändert.
 
 INPUT:
 - output/snapping_converted_bikelanes.fgb (konvertierte Radverkehrsanlagen mit element_nr und ri)

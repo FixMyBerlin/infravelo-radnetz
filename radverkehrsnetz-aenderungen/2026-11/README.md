@@ -99,7 +99,7 @@ Parts to run through with the new release, in order:
 7. **App Fortschritt and Bearbeitungsstand**: done marks keyed by `lfd_nr` (KV `infravelo-tracker`), `bearbeitungsstand/4_publish_bearbeitungsstand.sh`.
 8. **`processing/2_process_tilda.sh`**: `data/download_tilda.sh`, `prepare_tilda_routing.py`, `prepare_ren_netz.py`, HMM matching (`processing/map-matching`), bus stops, bike lane conversion, aggregation, `ren-network/map_back_to_original.py`, `export_rvn_teilnetz.py` (RVN subnetwork by class), validation.
 9. **Datensatz B/C comparison**: `graph-interface/bikegraph/diff_geo.sh` against the delivery of 2026-12-03, the difference datasets in tilda-static-data.
-10. **App Bewertung and the private evaluation repo**: export `bewertung-rvn-app`, scoring by `element_nr`.
+10. **Downstream apps** that key on `element_nr`.
 11. **TILDA**: `processing/3_publish_ergebnisse_tilda.sh` (B, C, nodes), `tilda-pseudo-tags/build_csv.py` (`infravelo_netz`), static datasets (REN+ network, masks, assignment, B/C of REN+ and RVN, nodes), the 2025 RVN mask in `region-berlin`, `tilda-qa` (QA cells).
 12. **OSM cleanup lists**: the MAID lists built on Datensatz C of the Radvorrangnetz (maxspeed, smoothness, width) may lose or gain edges.
 
