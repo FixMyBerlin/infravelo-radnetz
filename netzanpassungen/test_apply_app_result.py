@@ -1567,5 +1567,48 @@ class KeptEndsTest(unittest.TestCase):
         self.assertEqual((len(conflicts), stats["nur_enden"]), (1, 0))
         self.assertEqual(len(corrected.geometry.iloc[0].geoms[0].coords), 3)
 
+
+class MissingEdgeCorrectionTest(unittest.TestCase):
+    """A correction whose edge step 1 no longer has: obsolete when a person merged that edge away in the app (Parallele
+    Kanten, zusammenlegen), skipped when retired in the app (`verworfen`), a conflict otherwise."""
+
+    def network(self):
+        return gpd.GeoDataFrame({"element_nr": ["P1_2.01"]}, geometry=[MultiLineString([line((0, 0), (100, 0))])],
+                                crs=imp.CRS)
+
+    def excluded(self, ref, **extra):
+        points = coords((0, 1), (100, 1))
+        return {**correction(ref, ref, points, points, {"ausgeschlossen": True},
+                             [change("ausgeschlossen", von_wert=False, nach_wert=True)]), **extra}
+
+    def merge(self, behalten=None):
+        return stored("pk", {"kind": "parallel_check", "kanten": ["ren:P1_2.01", "ren:P1_9.01"],
+                             "ergebnis": "zusammenlegen", **({"behalten": behalten} if behalten else {})})
+
+    def test_merged_away_edge_is_no_conflict(self):
+        for behalten in (None, "ren:P1_2.01"):
+            with self.assertLogs(level="INFO") as logs:
+                _, conflicts, stats, _ = imp.apply_corrections(
+                    self.network(), [stored("c", self.excluded("P1_9.01")), self.merge(behalten)])
+            self.assertEqual((conflicts, stats["zusammengelegt"], stats["angewendet"]), ([], 1, 0))
+            self.assertTrue(any("merged away in the app" in line for line in logs.output))
+
+    def test_the_kept_edge_missing_is_still_a_conflict(self):
+        _, conflicts, _, _ = imp.apply_corrections(
+            self.network(), [stored("c", self.excluded("P1_9.01")), self.merge("ren:P1_9.01")])
+        self.assertEqual(len(conflicts), 1)
+
+    def test_missing_edge_without_a_merge_is_a_conflict(self):
+        _, conflicts, _, _ = imp.apply_corrections(self.network(), [stored("c", self.excluded("P1_9.01"))])
+        self.assertEqual(len(conflicts), 1)
+
+    def test_a_retired_correction_is_skipped(self):
+        for ref in ("P1_9.01", "P1_2.01"):
+            corrected, conflicts, stats, _ = imp.apply_corrections(
+                self.network(), [stored("c", self.excluded(ref, verworfen=True, verworfen_am="2026-12-10T10:00:00Z"))])
+            self.assertEqual((conflicts, stats["edge_correction"], stats["angewendet"]), ([], 0, 0))
+            self.assertNotEqual(corrected["ausgeschlossen"].iloc[0], "ja")
+
+
 if __name__ == "__main__":
     unittest.main()

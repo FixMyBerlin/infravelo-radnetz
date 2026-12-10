@@ -20,7 +20,9 @@ Errors (the file is not released):
 - a new row in the conflict list of step 3 (ren-network/output/korrekturen_konflikte.csv) of a kind that is hand work
   (BLOCKING_CONFLICT_KINDS), compared with the list kept with the last release;
 - a new open dead end (Sackgassen);
-- a correction that no longer fits (Korrekturen mit Problemen), and a correction whose edge is missing in the file;
+- a correction that no longer fits (Korrekturen mit Problemen), and a correction whose edge is missing in the file,
+  except one on an edge a person merged away in the app (Parallele Kanten, zusammenlegen: obsolete by that decision,
+  listed as info) and one retired in the app (`verworfen`, skipped);
 - a new error of the Prüfliste (a virtual node beside or without its edge, a drawn edge without its node).
 Any error can be accepted for this release with --akzeptieren and the key printed in [brackets] before it (e.g.
 `sackgassen:k:58550028`, `korrekturen:<entry id>`, `konflikte:<art>|<eintrag_id>|<ref>`, `eintraege:<count>`); accepted
@@ -134,12 +136,12 @@ def ren_edges(input_data):
 
 
 def active_corrections(entries):
-    """The edge corrections (not deleted): ref → (id in the app, data). The id is the last part of the KV id, as
-    in the queue „Korrekturen mit Problemen“, so --akzeptieren korrekturen:<id> names the same item."""
+    """The edge corrections (not deleted, not retired in the app): ref → (id in the app, data). The id is the last part
+    of the KV id, as in the queue „Korrekturen mit Problemen“, so --akzeptieren korrekturen:<id> names the same item."""
     found = {}
     for entry in entries:
         data = entry.get("data") or {}
-        if data.get("kind") == "edge_correction" and not data.get("geloescht"):
+        if data.get("kind") == "edge_correction" and not data.get("geloescht") and not kv_entries.is_retired(data):
             found[data["kante"]["ref"]] = (str(entry.get("id", "")).rsplit(":", 1)[-1], data)
     return found
 
@@ -186,12 +188,14 @@ def queue_ids(report, queue):
     return {item["id"]: item for item in report["queues"].get(queue, [])}
 
 
-def compare(new_report, old_report, new_edges, old_edges, corrections, accepted=(), extra=()):
+def compare(new_report, old_report, new_edges, old_edges, corrections, accepted=(), extra=(), merged_away=()):
     """Differences between the released and the new file. Returns a dict with per-queue `neu`/`weg`, edges,
     corrections and `fehler` (errors not accepted) / `akzeptiert` (errors accepted). `old_report`/`old_edges` None:
-    no released file yet. `extra`: further errors as (accept key, text), e.g. of the entry read or step 3."""
+    no released file yet. `extra`: further errors as (accept key, text), e.g. of the entry read or step 3.
+    `merged_away`: element_nr a person merged away in the app (kv_entries.merged_away_refs); a correction whose edge
+    is one of them and missing is obsolete by that decision, listed in `zusammengelegt`, no error."""
     accepted = set(accepted)
-    result = {"queues": {}, "fehler": [], "akzeptiert": []}
+    result = {"queues": {}, "fehler": [], "akzeptiert": [], "zusammengelegt": []}
     for key, text in extra:
         queue, _, item_id = key.partition(":")
         item = {"queue": queue, "id": item_id, "text": f"[{key}] {text}"}
@@ -229,6 +233,9 @@ def compare(new_report, old_report, new_edges, old_edges, corrections, accepted=
         count = len(data["original_coordinates"])
         now = new_edges.get(ref)
         before = old_edges.get(ref) if old_edges is not None else None
+        if now is None and ref.split("#")[0] in merged_away:
+            result["zusammengelegt"].append({"ref": ref, "id": entry_id})
+            continue
         if now is None:
             item = {"queue": "korrekturen", "id": entry_id,
                     "text": f"[korrekturen:{entry_id}] Kante {ref} mit Korrektur fehlt in der neuen Datei"}
@@ -275,6 +282,9 @@ def report_markdown(result, new_meta, old_meta):
     lines += ["", f"## Kanten mit Korrektur, deren Stützpunkte sich geändert haben: {len(result['korrektur_stuetzpunkte'])}"]
     lines += [f"- {item['ref']}: Korrektur {item['korrektur']}, freigegeben {item['vorher']}, neu {item['jetzt']}"
               for item in result["korrektur_stuetzpunkte"]]
+    if result.get("zusammengelegt"):
+        lines += ["", f"## Korrekturen auf zusammengelegten Kanten (erledigt, kein Fehler): {len(result['zusammengelegt'])}"]
+        lines += [f"- {item['ref']} (Eintrag {item['id']})" for item in result["zusammengelegt"]]
     lines += ["", f"## Fehler: {len(result['fehler'])}"] + [f"- {item['text']}" for item in result["fehler"]]
     if result["akzeptiert"]:
         lines += ["", f"## Akzeptiert: {len(result['akzeptiert'])}"] + [f"- {item['text']}"
@@ -420,7 +430,8 @@ def main(argv=None):
                            new_report["entries"]["unreadable"])
     extra += conflict_problems(read_conflicts(CONFLICTS_PATH), read_conflicts(RELEASED_DIR / RELEASED_CONFLICTS_NAME))
     result = compare(new_report, old_report, ren_edges(new_data), ren_edges(old_data) if old_data else None,
-                     active_corrections(export["entries"]), args.akzeptieren, extra)
+                     active_corrections(export["entries"]), args.akzeptieren, extra,
+                     merged_away=kv_entries.merged_away_refs(export["entries"]))
     new_meta = {"path": str(new_path), "erzeugt_am": new_data.get("erzeugt_am"), "sha256": sha256(new_path)}
     old_meta = ({"path": str(old_path), "erzeugt_am": old_data.get("erzeugt_am"), "sha256": sha256(old_path)}
                 if old_data else None)
@@ -430,6 +441,9 @@ def main(argv=None):
     for queue, label in QUEUES.items():
         q = result["queues"][queue]
         logging.info(f"{label}: {q['offen']} offen (vorher {q['vorher']}), {len(q['neu'])} neu, {len(q['weg'])} weg")
+    if result["zusammengelegt"]:
+        logging.info(f"Korrekturen auf Kanten, die in der App zusammengelegt wurden (erledigt, kein Fehler): "
+                     f"{len(result['zusammengelegt'])} {[item['ref'] for item in result['zusammengelegt']]}")
     unexplained = [ref for ref, text in result.get("kanten_weg_historie", {}).items() if text.startswith("nicht in")]
     if unexplained:
         logging.warning(f"REN+-Kanten weg, die netzstaende/kanten.csv nicht kennt (netzstaende/update_history.py "

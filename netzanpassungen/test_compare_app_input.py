@@ -10,6 +10,7 @@ from unittest import mock
 
 sys.path.append(str(Path(__file__).resolve().parent))
 import compare_app_input as gate  # noqa: E402
+import kv_entries  # noqa: E402
 
 
 def report(**queues):
@@ -62,6 +63,24 @@ class CompareTest(unittest.TestCase):
         # A corrected edge missing in the new file is an error
         self.assertEqual([item["id"] for item in result["fehler"]], ["id-weg_x.01"])
         self.assertTrue(result["fehler"][0]["text"].startswith("[korrekturen:id-weg_x.01]"))
+
+    def test_a_correction_on_an_edge_merged_away_is_no_error(self):
+        # Parallele Kanten, zusammenlegen: the person merged weg_x.01 away, its correction is obsolete
+        entries = [{"id": "berlin:parallel:pk-1", "data": {"kind": "parallel_check", "ergebnis": "zusammenlegen",
+                                                          "kanten": ["ren:a_b.01", "ren:weg_x.01"]}}]
+        result = gate.compare(report(), report(), {"a_b.01": 3}, {"a_b.01": 3, "weg_x.01": 2},
+                              {**correction("a_b.01", 3), **correction("weg_x.01", 2)},
+                              merged_away=kv_entries.merged_away_refs(entries))
+        self.assertEqual(result["fehler"], [])
+        self.assertEqual(result["zusammengelegt"], [{"ref": "weg_x.01", "id": "id-weg_x.01"}])
+        text = gate.report_markdown(result, {"path": "neu.json", "sha256": "0" * 64}, None)
+        self.assertIn("Korrekturen auf zusammengelegten Kanten", text)
+
+    def test_a_retired_correction_is_skipped(self):
+        data = {"kind": "edge_correction", "kante": {"ref": "weg_x.01"}, "original_coordinates": [[0, 0]] * 2}
+        entries = [{"id": "berlin:korrektur:weg_5fx.01", "data": {**data, "verworfen": True}},
+                   {"id": "berlin:korrektur:a_5fb.01", "data": {**data, "kante": {"ref": "a_b.01"}}}]
+        self.assertEqual(list(gate.active_corrections(entries)), ["a_b.01"])
 
     def test_a_queue_only_the_old_release_has_is_ignored(self):
         # queues.json of the last release still has `bruecken` (removed 2026-12-10); the new report has no such key

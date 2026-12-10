@@ -92,9 +92,11 @@ sys.path.append(str(ROOT / "processing"))
 sys.path.append(str(ROOT / "data"))
 
 sys.path.append(str(ROOT / "ren-network"))
+sys.path.append(str(ROOT / "netzanpassungen"))
 
 import auto_nodes  # noqa: E402
 import automatik  # noqa: E402
+from kv_entries import decided_merges  # noqa: E402
 from helpers.knoten_ids import assign_element_numbers, assign_node_ids_to_points  # noqa: E402
 from helpers.district_assignment import NOTE_SUFFIX, assign_district_with_note  # noqa: E402
 from helpers.radverkehrsnetz import RVN_ERGAENZUNG, RVN_KEIN, RVN_VORRANG, best_rvn as _best_rvn  # noqa: E402,F401
@@ -546,7 +548,6 @@ def add_nodes(network):
 def fetch_app_entries():
     """All entries of the Netzanpassungen app for area berlin (KV database, netzanpassungen/kv_entries.py), fetched
     once for the nodes of 2025 and the proposals the app uses. None when the database cannot be reached."""
-    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "netzanpassungen"))
     import kv_entries
     try:
         return kv_entries.fetch_entries(vk.AREA_2025)["entries"]
@@ -577,27 +578,6 @@ def number_edges(network, detail, nodes, nodes_2025, app_refs=frozenset(), log=N
     detail_element_nrs = set(detail["element_nr"].dropna())
     result["in_detailnetz"] = result["element_nr"].isin(detail_element_nrs).map({True: "ja", False: "nein"})
     return result, proposals
-
-
-def decided_merges(entries):
-    """Pairs of REN+ element_nr that a person decided to merge in the queue „Parallele Kanten“ of the app
-    (`parallel_check` with `ergebnis = zusammenlegen`, not taken back), as (a, b, keep): `keep` is the element_nr the
-    person chose to keep (`behalten`), else None. App keys are `ren:<element_nr>`, a line of an edge with several lines
-    `ren:<element_nr>#<n>`."""
-    def element_nr(key):
-        return key.split(":", 1)[1].split("#")[0]
-
-    pairs = []
-    for entry in entries or []:
-        data = entry.get("data") or {}
-        if data.get("kind") != "parallel_check" or data.get("ergebnis") != "zusammenlegen" or data.get("geloescht"):
-            continue
-        refs = [element_nr(key) for key in data.get("kanten") or [] if key.startswith("ren:")]
-        keep = data.get("behalten")
-        keep = element_nr(keep) if isinstance(keep, str) and keep.startswith("ren:") else None
-        if len(refs) == 2 and refs[0] != refs[1]:
-            pairs.append((refs[0], refs[1], keep if keep in refs else None))
-    return pairs
 
 
 def merge_decided_pairs(network, pairs, log=None):

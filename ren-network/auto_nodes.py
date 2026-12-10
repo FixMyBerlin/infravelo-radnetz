@@ -829,7 +829,8 @@ def app_references(entries):
         # A pair to merge (parallel_check, zusammenlegen) names the element_nr step 1 must keep for it.
         ignored = data.get("kind") in IGNORED_APP_KINDS and not (
             data.get("kind") == "parallel_check" and data.get("ergebnis") == "zusammenlegen")
-        if not data.get("geloescht") and not ignored and not is_noop_correction(data):
+        # A correction retired in the app (`verworfen`) is only a record
+        if not data.get("geloescht") and not data.get("verworfen") and not ignored and not is_noop_correction(data):
             text = json.dumps(data, ensure_ascii=False)
             found |= set(PROPOSAL_ID_IN_TEXT.findall(text)) | set(ELEMENT_NR_IN_TEXT.findall(text))
     return found

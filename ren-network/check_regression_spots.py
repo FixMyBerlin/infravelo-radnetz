@@ -124,7 +124,7 @@ def refresh(spots, entries):
     by_ref = {}
     for entry in entries:
         data = entry.get("data") or {}
-        if data.get("kind") == "edge_correction" and not data.get("geloescht"):
+        if data.get("kind") == "edge_correction" and not data.get("geloescht") and not data.get("verworfen"):
             by_ref[data["kante"]["ref"]] = entry
     changed = []
     for item in spots.get("korrekturen", []):

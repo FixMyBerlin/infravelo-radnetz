@@ -10,7 +10,10 @@ wird nie aus data/ zurückgeschrieben: Alles, was von Hand entsteht, lebt in der
 
 Einträge des Exports (Einträge mit geloescht = true werden übersprungen):
 - edge_correction: Korrektur einer REN+-Kante (Geometrie, fahrbahn_typ, fahrbahn_gruppe,
-  verkehrsrichtung, ausgeschlossen). Wird auf ren_netz_auto.gpkg abgespielt.
+  verkehrsrichtung, ausgeschlossen). Wird auf ren_netz_auto.gpkg abgespielt. Eine in der App verworfene
+  Korrektur (verworfen = true, ihre Kante gab es nicht mehr) wird übersprungen. Eine Korrektur einer Kante, die
+  Schritt 1 nach einer Entscheidung „zusammenlegen“ (Parallele Kanten) nicht mehr hat, ist durch diese Entscheidung
+  erledigt: nur ein Info-Eintrag im Log, kein Konflikt.
 - section_assignment: Entscheidung zu einem Abschnitt eines Radfernwegs (radfernweg_abschnitte.gpkg).
   zugeordnet: routen_fernradweg/routen_quelle (manuell) auf den gewählten Kanten; eine Detailnetzkante,
   die noch nicht im Netz ist, kommt mit quelle = detailnetz_manuell und grund_aufnahme =
@@ -512,17 +515,22 @@ def apply_corrections(network, entries):
     lines = {}  # (row, part) -> neue Linie
     conflicts = []
     stats = {"edge_correction": 0, "angewendet": 0, "geometrie": 0, "attribute": 0, "konflikte": 0, "enden_neu": 0,
-             "nur_enden": 0}
+             "nur_enden": 0, "zusammengelegt": 0}
     ref_count = {}
     for entry in entries:
         data = entry["data"]
-        if data.get("kind") == "edge_correction" and not data.get("geloescht") and not is_noop_correction(data):
+        if data.get("kind") == "edge_correction" and not data.get("geloescht") and not kv_entries.is_retired(data) \
+                and not is_noop_correction(data):
             ref_count[data["kante"]["ref"]] = ref_count.get(data["kante"]["ref"], 0) + 1
+    # Edges a person merged away in the app (Parallele Kanten, zusammenlegen): a correction on one of them that step 1
+    # no longer has is obsolete by that decision, no conflict
+    merged_away = kv_entries.merged_away_refs(entries)
+    obsolete = []
 
     noop = 0
     for entry in sorted(entries, key=lambda item: item.get("updated_at") or ""):
         data = entry["data"]
-        if data.get("kind") != "edge_correction" or data.get("geloescht"):
+        if data.get("kind") != "edge_correction" or data.get("geloescht") or kv_entries.is_retired(data):
             continue
         if is_noop_correction(data):
             noop += 1  # back to the original (e.g. zurueckgesetzt): changes nothing, nothing to check
@@ -538,6 +546,10 @@ def apply_corrections(network, entries):
         original = to_utm(data["original_coordinates"])
         item = parts.by_ref.get(ref)
         reason, distance = None, None
+        if item is None and ref.split("#")[0] in merged_away:
+            obsolete.append(ref)
+            stats["zusammengelegt"] += 1
+            continue
         if item is None:
             reason = "Kante fehlt im Eingangsnetz (ref nicht vorhanden)"
         elif kante.get("element_nr") and item["element_nr"] != kante["element_nr"]:
@@ -637,6 +649,9 @@ def apply_corrections(network, entries):
     network = network.set_geometry(gpd.GeoSeries(geometries, index=network.index, crs=network.crs))
     if noop:
         logging.info(f"Edge corrections back at the original (no change, not applied): {noop}")
+    if obsolete:
+        logging.info(f"Edge corrections on edges merged away in the app (Parallele Kanten, zusammenlegen; obsolete, "
+                     f"not applied): {len(obsolete)} {sorted(obsolete)}")
     return network, conflicts, stats, parts
 
 
@@ -1996,6 +2011,7 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
     logging.info(f"Korrekturen: {stats['angewendet']} von {stats['edge_correction']} angewendet "
                  f"({stats['geometrie']} mit Geometrie, {stats['attribute']} mit Attributen), "
                  f"{stats['konflikte']} Konflikte (davon {stats['nur_enden']} mit übernommenen Enden), "
+                 f"{stats['zusammengelegt']} erledigt durch Zusammenlegen, "
                  f"{stats['enden_neu']} mit Enden nach dem Eingangsnetz (END_REBASE_M)")
 
     # The 53 of 2025 are app entries; a file only in tests
