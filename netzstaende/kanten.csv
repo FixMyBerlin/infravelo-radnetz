@@ -49,7 +49,7 @@ element_nr,im_netz_seit,im_netz_bis,beziehung,nachfolger,anteile,methode,hausdor
 0044_56550004.01,2026-09-29,,,,,,,,,,,eingabe; kartierung
 0044_P401150-5820474.01,2026-09-29,,,,,,,,,,,eingabe; kv
 0045_0215.01,2026-09-29,2026-12-08,entfernt,,,geometrie,,,,,,kartierung
-0045_0217.01,2026-09-29,2026-12-08,umbenannt,P395414-5816081_0217.01,1.00,geometrie,0.0,,,,,kartierung
+0045_0217.01,2026-09-29,2026-12-08,umbenannt,0704_0217.01,1.00,geometrie,0.0,,,,,kartierung
 0045_P395322-5816296.01,2026-09-29,2026-12-08,entfernt,,,geometrie,,,,,,eingabe; kv
 0045_P395498-5815983.01,2026-09-29,2026-12-08,umbenannt,P395414-5816081_P395498-5815983.01,1.00,geometrie,0.0,,,,,eingabe; kv
 0046_51530052.01,2026-09-29,,,,,,,,,,,eingabe; kartierung
@@ -204,7 +204,7 @@ element_nr,im_netz_seit,im_netz_bis,beziehung,nachfolger,anteile,methode,hausdor
 0190_46580010.01,2026-09-29,,,,,,,,,,,kartierung
 0191_46450036.01,2026-09-29,,,,,,,,,,,kartierung
 0192_0050.01,2026-09-29,2026-12-08,zusammengelegt,47590033_0050.01,0.92,geometrie,27.8,,,,,kartierung
-0192_47590033.01,2026-09-29,,,,,,,Kein Radverkehrsnetz vorhanden,2026-12-08,umgestuft,2026-12-08,kartierung
+0192_47590033.01,2026-09-29,2026-12-08,umbenannt,0705_47590033.01,1.00,geometrie,0.0,,,,,kartierung
 0193_0416.01,2026-09-29,,,,,,,,,,,kartierung
 0193_0416.02,2026-09-29,,,,,,,,,,,kartierung
 0193_47550031.01,2026-09-29,,,,,,,,,,,kartierung
@@ -245,9 +245,8 @@ element_nr,im_netz_seit,im_netz_bis,beziehung,nachfolger,anteile,methode,hausdor
 0216_0407.01,2026-09-29,2026-12-08,umbenannt,0216_50470030.01,0.94,geometrie,8.6,,,,,kartierung
 0216_50470030.01,2026-12-08,,,,,,,Radvorrangnetz,2026-12-08,umgestuft,2026-12-08,kartierung
 0217_50500033.01,2026-09-29,,,,,,,,,,,kartierung
-0218_0217.01,2026-09-29,,,,,,,,,,,kartierung
+0218_0217.01,2026-09-29,,,,,,,Kein Radverkehrsnetz vorhanden,2026-12-08,umgestuft,2026-12-08,kartierung
 0218_50500001.01,2026-09-29,,,,,,,,,,,kartierung
-0218_P395414-5816081.01,2026-12-08,,,,,,,,,neu,2026-12-08,kartierung
 0219_51500036.01,2026-09-29,,,,,,,,,,,kartierung
 0220_51430003.01,2026-09-29,,,,,,,,,,,kartierung
 0220_51430051.01,2026-09-29,,,,,,,,,,,kartierung
@@ -381,6 +380,8 @@ element_nr,im_netz_seit,im_netz_bis,beziehung,nachfolger,anteile,methode,hausdor
 0701_55570008.01,2026-12-08,,,,,,,,,neu,2026-12-08,kartierung
 0702_57570036.01,2026-12-08,,,,,,,Kein Radverkehrsnetz vorhanden,2026-12-08,umgestuft,2026-12-08,kartierung
 0703_0240.01,2026-12-08,,,,,,,,,,,kartierung
+0704_0217.01,2026-12-08,,,,,,,,,,,kartierung
+0705_47590033.01,2026-12-08,,,,,,,Kein Radverkehrsnetz vorhanden,2026-12-08,umgestuft,2026-12-08,kartierung
 25430001_25430004.01,2026-09-29,,,,,,,,,,,eingabe; kartierung
 25430002_26430005.01,2026-09-29,,,,,,,,,,,eingabe; kartierung
 25430003_25430002.02,2026-09-29,,,,,,,,,,,eingabe; kartierung
@@ -9720,7 +9721,8 @@ element_nr,im_netz_seit,im_netz_bis,beziehung,nachfolger,anteile,methode,hausdor
 46590023_46590022.02,2026-09-29,,,,,,,Kein Radverkehrsnetz vorhanden,2026-12-08,umgestuft,2026-12-08,eingabe; kartierung
 46590023_46590026.02,2026-09-29,,,,,,,,,,,eingabe; kartierung
 46590024_46590025.03,2026-09-29,,,,,,,Kein Radverkehrsnetz vorhanden,2026-12-08,umgestuft,2026-12-08,eingabe; kartierung
-46590025_0192.01,2026-09-29,,,,,,,Kein Radverkehrsnetz vorhanden,2026-12-08,umgestuft,2026-12-08,kartierung
+46590025_0192.01,2026-09-29,2026-12-08,umbenannt,46590025_0705.01,1.00,geometrie,0.0,,,,,kartierung
+46590025_0705.01,2026-12-08,,,,,,,Kein Radverkehrsnetz vorhanden,2026-12-08,umgestuft,2026-12-08,kartierung
 46590025_47590031.02,2026-09-29,,,,,,,,,,,eingabe; kartierung
 46590025_P391979-5824809.01,2026-09-29,,,,,,,,,,,eingabe; kv
 46590026_47590028.02,2026-09-29,,,,,,,,,,,eingabe; kartierung
@@ -12305,8 +12307,9 @@ element_nr,im_netz_seit,im_netz_bis,beziehung,nachfolger,anteile,methode,hausdor
 50510010_50520033.01,2026-09-29,,,,,,,,,,,eingabe; kartierung
 50510010_51510003.01,2026-09-29,,,,,,,,,,,eingabe; kartierung
 50510012_50510013.01,2026-09-29,,,,,,,,,,,eingabe; kartierung
-50510027_0045.01,2026-09-29,2026-12-08,umbenannt,50510027_P395414-5816081.01,1.00,geometrie,0.0,,,,,eingabe; kartierung
-50510027_P395414-5816081.01,2026-12-08,,,,,,,,,,,eingabe; kartierung
+50510027_0045.01,2026-09-29,2026-12-08,umbenannt,50510027_0704.01,1.00,geometrie,0.0,,,,,eingabe; kartierung
+50510027_0704.01,2026-12-08,,,,,,,,,,,kartierung
+50510027_P395414-5816081.01,2026-12-08,,,,,,,,,,,eingabe; kv
 50510028_50510013.02,2026-09-29,,,,,,,,,,,eingabe; kartierung
 50510028_50510029.02,2026-09-29,,,,,,,,,,,eingabe; kartierung
 50510029_50510030.02,2026-09-29,,,,,,,,,,,eingabe; kartierung
@@ -17978,16 +17981,14 @@ P395322-5816296_P395276-5816479.01,2026-09-29,2026-12-08,entfernt,,,geometrie,,,
 P395333-5812860_0029.01,2026-09-29,,,,,,,,,,,eingabe; kv
 P395333-5812860_50470030.01,2026-12-08,,,,,,,,,,,eingabe; kv
 P395333-5812860_P395410-5812673.01,2026-09-29,2026-12-08,umbenannt,P395333-5812860_50470030.01,0.94,geometrie,8.6,,,,,eingabe
-P395414-5816081_0217.01,2026-12-08,,,,,,,,,,,kartierung
-P395414-5816081_P395498-5815983.01,2026-12-08,,,,,,,,,,,eingabe
+P395414-5816081_P395498-5815983.01,2026-12-08,,,,,,,,,,,eingabe; kv
 P395438-5814222_0218.01,2026-09-29,,,,,,,,,,,kartierung
 P395438-5814222_P395562-5815267.01,2026-09-29,,,,,,,,,,,eingabe
 P395498-5815983_50500033.01,2026-09-29,,,,,,,,,,,eingabe
 P395549-5814964_0045.01,2026-09-29,2026-12-08,entfernt,,,geometrie,,,,,,eingabe; kartierung
 P395549-5814964_0048.01,2026-09-29,2026-12-08,unklar,,,geometrie,,,,,,eingabe; kartierung
 P395562-5815267_50500001.01,2026-09-29,,,,,,,,,,,eingabe
-P395562-5815267_P395414-5816081.01,2026-12-08,,,,,,,,,,,eingabe
-P395562-5815267_P395498-5815983.01,2026-09-29,,,,,,,,,,,eingabe
+P395562-5815267_P395498-5815983.01,2026-09-29,,,,,,,,,,,eingabe; kv
 P395979-5815403_51490019.01,2026-09-29,,,,,,,,,,,eingabe
 P396209-5808812_51430003.01,2026-09-29,,,,,,,,,,,eingabe
 P396209-5808812_51430051.01,2026-09-29,,,,,,,,,,,eingabe
