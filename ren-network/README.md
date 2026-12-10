@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | `ren-network/merge_networks.py` | `ren_netz_roh.gpkg` |
 | 2 | `netzanpassungen/match_cycle_routes.py` | `netzanpassungen/output/ren_netz_auto.gpkg`, `radfernweg_abschnitte.gpkg` |
-| – | `netzanpassungen/write_app_input.py` | `netzanpassungen/output/netzanpassungen_<gebiet>.json` für die App |
+| – | `netzanpassungen/write_app_input.py` | `netzanpassungen/output/nicht_freigegeben/netzanpassungen_<gebiet>.json`, nach der Freigabe in `output/released/` für die App |
 | 3 | `netzanpassungen/apply_app_result.py` | `ren_netz.gpkg` (Kunde), `ren_netz_korrigiert.gpkg` (Matching, Mapping), jeweils mit Kartierung |
 
 Das ganze Netz, das der Kunde bekommt, ist `ren_netz.gpkg`; mit Lagekorrekturen daneben `ren_netz_korrigiert.gpkg` (siehe [Ergebnisnetze](#ergebnisnetze-schritt-3)). Die Kartierung (ohne die 2025 schon gelieferten Kanten, siehe [Lieferung 2025](#lieferung-2025)) schreibt Schritt 3 für beide.

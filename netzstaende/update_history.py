@@ -9,7 +9,7 @@ levels that carry numbers:
 - Kartierung: the network of step 3 (mapper network). Old: tilda-static-data infravelo-ren-netz/ren_netz.geojson
   (the delivered mapper network), new: ren-network/output/ren_netz.gpkg.
 - Eingabe: layer ren_netz of the input file of the app (step 2; entries of the app name these numbers). Old:
-  netzanpassungen/output/released/netzanpassungen_berlin.json, new: netzanpassungen/output/netzanpassungen_berlin.json.
+  netzanpassungen/output/released/netzanpassungen_berlin.json, new: netzanpassungen/output/nicht_freigegeben/netzanpassungen_berlin.json.
 
 Every number gone is matched by geometry (kanten_historie.match_gone): umbenannt, geteilt, zusammengelegt, gekuerzt,
 entfernt or unklar (by hand: set beziehung, nachfolger and methode = hand). Where both levels know a number, the
@@ -48,7 +48,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 # switches (the mapper network in tilda-static-data links to the build output, the release gate overwrites released/).
 VORHER_DIR = ROOT / "netzstaende" / "vorher"
 NEU_KARTIERUNG = ROOT / "ren-network" / "output" / "ren_netz.gpkg"
-NEU_EINGABE = ROOT / "netzanpassungen" / "output" / "netzanpassungen_berlin.json"
+NEU_EINGABE = ROOT / "netzanpassungen" / "output" / "nicht_freigegeben" / "netzanpassungen_berlin.json"
 PRUEFLISTE_PATH = ROOT / "netzstaende" / "pruefliste.csv"
 
 # A new edge of the Radverkehrsnetz is new when less than this share of it lies on the old release

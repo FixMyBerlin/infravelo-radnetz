@@ -55,7 +55,7 @@ INPUT:
 - data/Berlin Bezirke.gpkg (nur mit --bezirk)
 
 OUTPUT:
-- netzanpassungen/output/netzanpassungen_<gebiet>.json
+- netzanpassungen/output/nicht_freigegeben/netzanpassungen_<gebiet>.json (to output/released/ only through the release gate)
 - netzanpassungen/output/pruefliste_<gebiet>.csv
 
 Aufruf:
@@ -91,6 +91,7 @@ SCHEMA = "netzanpassungen-app/v1"
 
 RADFERNWEGE_PATH = ROOT / "data" / "netzquellen" / "touristisches_radnetz.gpkg"
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
+UNRELEASED_DIR = OUTPUT_DIR / "nicht_freigegeben"
 # Ergebnis von Schritt 2 (match_cycle_routes.py)
 AUTO_PATH = OUTPUT_DIR / "ren_netz_auto.gpkg"
 SECTIONS_PATH = OUTPUT_DIR / "radfernweg_abschnitte.gpkg"
@@ -498,8 +499,10 @@ def main():
     output["automatik"] = {"type": "FeatureCollection", "features": automatic_changes(area)}
     output["quellnetze"] = feature_collection(source_network_lines)
 
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    path = OUTPUT_DIR / f"netzanpassungen_{gebiet}.json"
+    # Not for the app until the release gate copies it to output/released/ (compare_app_input.py); its own folder,
+    # so the file to import is the only one of that name the person sees.
+    path = UNRELEASED_DIR / f"netzanpassungen_{gebiet}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     logging.info(f"Geschrieben: {path} ({path.stat().st_size / 1_000_000:.1f} MB)")
 

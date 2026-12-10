@@ -3,7 +3,7 @@
 compare_app_input.py
 --------------------------------------------------------------------
 Release gate for the input file of the Netzanpassungen app. A new input file
-(netzanpassungen/output/netzanpassungen_<gebiet>.json) goes to the app only after this check; then it is copied to
+(netzanpassungen/output/nicht_freigegeben/netzanpassungen_<gebiet>.json) goes to the app only after this check; then it is copied to
 netzanpassungen/output/released/ ("freigegeben") with a manifest. The app imports only that copy.
 
 The check reads the entries of the area from the KV database (read-only, kv_entries.py) or from an export, and runs
@@ -64,6 +64,8 @@ import kv_entries  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 RELEASED_DIR = OUTPUT_DIR / "released"
+# The input file as built, before this check (write_app_input.py)
+UNRELEASED_DIR = OUTPUT_DIR / "nicht_freigegeben"
 REPORT_PATH = OUTPUT_DIR / "vergleich_eingabedatei.md"
 CONFLICTS_PATH = ROOT / "ren-network" / "output" / "korrekturen_konflikte.csv"
 RELEASED_CONFLICTS_NAME = "korrekturen_konflikte.csv"
@@ -93,7 +95,7 @@ BLOCKING_ALWAYS = ("pruefliste", "korrekturen")
 
 
 def input_path(gebiet):
-    return OUTPUT_DIR / f"netzanpassungen_{gebiet}.json"
+    return UNRELEASED_DIR / f"netzanpassungen_{gebiet}.json"
 
 
 def released_path(gebiet):
@@ -390,7 +392,7 @@ def main(argv=None):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--gebiet", default="berlin")
-    parser.add_argument("--neu", type=Path, help="new input file (default: output/netzanpassungen_<gebiet>.json)")
+    parser.add_argument("--neu", type=Path, help="new input file (default: output/nicht_freigegeben/netzanpassungen_<gebiet>.json)")
     parser.add_argument("--freigegeben", type=Path, help="released file (default: output/released/…)")
     parser.add_argument("--export", type=Path, help="entries from an export „Alle Einträge“ instead of the KV database")
     parser.add_argument("--akzeptieren", action="append", default=[], metavar="QUEUE:ID",
