@@ -55,6 +55,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent / "netzstaende"))
+import kanten_historie  # noqa: E402
 import kv_entries  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -212,6 +214,13 @@ def compare(new_report, old_report, new_edges, old_edges, corrections, accepted=
         result["kanten_weg"] = sorted(set(old_edges) - set(new_edges))
     else:
         result["kanten_neu"], result["kanten_weg"] = [], []
+    # What netzstaende/kanten.csv says about a vanished edge: renamed (same line), split, removed, ...
+    history = kanten_historie.read_history()
+    result["kanten_weg_historie"] = {}
+    for ref in result["kanten_weg"]:
+        relation, successors = kanten_historie.successors(history, ref)
+        result["kanten_weg_historie"][ref] = (f"{relation} → {', '.join(successors)}" if successors
+                                             else relation or "nicht in netzstaende/kanten.csv")
 
     changed = []
     for ref, (entry_id, data) in sorted(corrections.items()):
@@ -260,7 +269,7 @@ def report_markdown(result, new_meta, old_meta):
             lines += [f"- weg: {describe(queue, item)}" for item in q["weg"]]
     lines += ["", f"## REN+-Kanten: {len(result['kanten_neu'])} neu, {len(result['kanten_weg'])} weg"]
     lines += [f"- neu: {ref}" for ref in result["kanten_neu"]]
-    lines += [f"- weg: {ref}" for ref in result["kanten_weg"]]
+    lines += [f"- weg: {ref} ({result.get('kanten_weg_historie', {}).get(ref, '')})" for ref in result["kanten_weg"]]
     lines += ["", f"## Kanten mit Korrektur, deren Stützpunkte sich geändert haben: {len(result['korrektur_stuetzpunkte'])}"]
     lines += [f"- {item['ref']}: Korrektur {item['korrektur']}, freigegeben {item['vorher']}, neu {item['jetzt']}"
               for item in result["korrektur_stuetzpunkte"]]
@@ -419,6 +428,10 @@ def main(argv=None):
     for queue, label in QUEUES.items():
         q = result["queues"][queue]
         logging.info(f"{label}: {q['offen']} offen (vorher {q['vorher']}), {len(q['neu'])} neu, {len(q['weg'])} weg")
+    unexplained = [ref for ref, text in result.get("kanten_weg_historie", {}).items() if text.startswith("nicht in")]
+    if unexplained:
+        logging.warning(f"REN+-Kanten weg, die netzstaende/kanten.csv nicht kennt (netzstaende/update_history.py "
+                        f"laufen lassen?): {len(unexplained)} {unexplained[:20]}")
     logging.info(f"REN+-Kanten: {len(result['kanten_neu'])} neu, {len(result['kanten_weg'])} weg; Kanten mit Korrektur "
                  f"und anderen Stützpunkten: {len(result['korrektur_stuetzpunkte'])}")
     logging.info(f"Bericht: {REPORT_PATH}")

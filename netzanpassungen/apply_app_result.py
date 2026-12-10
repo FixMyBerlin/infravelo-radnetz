@@ -128,9 +128,11 @@ ROOT = HERE.parent
 sys.path.append(str(ROOT / "ren-network"))
 sys.path.append(str(HERE))
 sys.path.append(str(ROOT / "data"))
+sys.path.append(str(ROOT / "netzstaende"))
 
 import kv_entries  # noqa: E402
 import merge_networks as ren  # noqa: E402
+import kanten_historie  # noqa: E402
 from auto_nodes import assert_unique, end_at, is_noop_correction, is_proposal  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
 from write_app_input import (  # noqa: E402
@@ -2091,6 +2093,11 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
     network = gpd.read_file(ren_path, layer=ren.OUTPUT_LAYER)
     if network.crs is None or network.crs.to_epsg() != ren.DEFAULT_CRS:
         network = network.to_crs(CRS)
+    # Entries that name a number a new release of a source network renamed (same line) act on its successor
+    # (netzstaende/kanten.csv); the KV database is not changed
+    entries, translated = kanten_historie.translate_entries(entries, kanten_historie.read_history(),
+                                                            network["element_nr"].dropna())
+    logging.info(f"element_nr of entries translated by the history (entry, old, new): {len(translated)} {translated}")
     original_geometry = network.geometry.copy()
     corrected, conflicts, stats, parts = apply_corrections(network, entries)
     labels = list(corrected.index)  # Indexmarke je Zeile des Eingangsnetzes (Parts.items[...]["row"] ist die Position)

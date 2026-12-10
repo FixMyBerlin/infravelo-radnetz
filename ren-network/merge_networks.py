@@ -52,7 +52,7 @@ in ren_netz.gpkg und ren_netz_korrigiert.gpkg (apply_app_result.py) sind sie mar
 die Kartierung lässt sie weg.
 
 INPUT:
-- data/netzquellen/radverkehrsnetz.gpkg
+- data/netzquellen/radverkehrsnetz_<Stand>.gpkg (RADVERKEHRSNETZ_STAND in data/download_inputs.py)
 - data/netzquellen/hauptstrassennetz.gpkg
 - data/netzquellen/radschnellverbindungen.gpkg
 - data/Berlin Straßenabschnitte Detailnetz.fgb
@@ -99,7 +99,7 @@ from helpers.knoten_ids import assign_element_numbers, assign_node_ids_to_points
 from helpers.district_assignment import NOTE_SUFFIX, assign_district_with_note  # noqa: E402
 from helpers.radverkehrsnetz import RVN_ERGAENZUNG, RVN_KEIN, RVN_VORRANG, best_rvn as _best_rvn  # noqa: E402,F401
 from helpers import hauptverkehrsstrasse as hvs  # noqa: E402
-from download_inputs import download as download_inputs  # noqa: E402
+from download_inputs import download as download_inputs, radverkehrsnetz_path  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
 
 try:
@@ -194,7 +194,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 
 
 def _read_source(name):
-    gdf = gpd.read_file(SOURCES_DIR / f"{name}.gpkg")
+    path = radverkehrsnetz_path() if name == "radverkehrsnetz" else SOURCES_DIR / f"{name}.gpkg"
+    gdf = gpd.read_file(path)
     if gdf.crs is None or gdf.crs.to_epsg() != DEFAULT_CRS:
         gdf = gdf.to_crs(f"EPSG:{DEFAULT_CRS}")
     return gdf

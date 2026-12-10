@@ -1,0 +1,5 @@
+# Input snapshots and results of the comparisons (see the README of each folder)
+/2026-11/data/radverkehrsnetz_wfs_2026-12-08.geojson
+/2026-11/data/Radverkehrsnetz Änderungen Nov 2026.gpkg
+/2026-11/output/diff.gpkg
+/2026-11/output/impact.gpkg

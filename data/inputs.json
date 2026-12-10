@@ -3,9 +3,13 @@
     "size": 3088384,
     "sha256": "50efbea71d7182582d2429213e5c9f3663a82807247b1973dfcda296c466523b"
   },
-  "netzquellen_radverkehrsnetz.gpkg": {
+  "netzquellen_radverkehrsnetz_2026-09-29.gpkg": {
     "size": 4288512,
     "sha256": "532cd7590ebf64e7880a43c8f7e6970a72e4ffc1c335192a947c3fe7ba033689"
+  },
+  "netzquellen_radverkehrsnetz_2026-12-08.gpkg": {
+    "size": 4308992,
+    "sha256": "29cfbd81d44a7e71a4cbe830fbc79f67e213c9d90df5ac84bea8f258948bd887"
   },
   "netzquellen_radschnellverbindungen.gpkg": {
     "size": 311296,

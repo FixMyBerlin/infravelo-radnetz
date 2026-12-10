@@ -21,7 +21,7 @@ python ren-network/test_parallel_edges.py   # Selbsttest parallele Linien und Ka
 
 | Datei | Inhalt |
 |---|---|
-| `data/netzquellen/radverkehrsnetz.gpkg` | Radvorrang- und Ergänzungsnetz |
+| `data/netzquellen/radverkehrsnetz_<Stand>.gpkg` | Radvorrang- und Ergänzungsnetz; der Stand, mit dem gerechnet wird, steht in `RADVERKEHRSNETZ_STAND` (`data/download_inputs.py`), alle Stände in [`netzstaende/README.md`](../netzstaende/README.md) |
 | `data/netzquellen/radschnellverbindungen.gpkg` | Radschnellverbindungen |
 | `data/netzquellen/hauptstrassennetz.gpkg` | Hauptstraßennetz |
 | `data/Berlin Straßenabschnitte Detailnetz.fgb` | Straßenname, Straßenklasse, Autobahn-Kennung, Knotenpunkt-IDs |

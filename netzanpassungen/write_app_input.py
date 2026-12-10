@@ -41,6 +41,10 @@ Die Datei enthält FeatureCollections in WGS84:
 - automatik: what step 1 moved by itself (edge ends onto their node, straightened), with the reason, as written by
   ren-network/automatik.py; the app shows them like position corrections and lists them for a check. Missing file:
   empty layer.
+- quellnetze (optional for the app): the lines of the three source networks (Radverkehrsnetz, Hauptstraßennetz,
+  Radschnellverbindungen) as step 1 merges them: after the motorway filter and the computed element_nr, before
+  merging. Fields netz, element_nr, radverkehrsnetz (Radverkehrsnetz only), strassenname (Hauptstraßennetz only).
+  The app shows them on demand, to see which lines a REN+ edge came from.
 
 INPUT:
 - data/Berlin Straßenabschnitte Detailnetz.fgb (jüngster Stand)
@@ -50,6 +54,8 @@ INPUT:
 - data/Berlin Straßennetz Bauwerke.geojson (Senat, „Straßennetz Bauwerke“, data/download_bauwerke.py; nur für bauwerk_knoten)
 - netzanpassungen/output/ren_netz_auto.gpkg und radfernweg_abschnitte.gpkg (match_cycle_routes.py)
 - data/netzquellen/touristisches_radnetz.gpkg (aus dem Drive, data/download_inputs.py)
+- data/netzquellen/radverkehrsnetz_<Stand>.gpkg (RADVERKEHRSNETZ_STAND), hauptstrassennetz.gpkg, radschnellverbindungen.gpkg and
+  data/Berlin Verbindungspunkte Detailnetz.fgb (read like merge_networks.py, for quellnetze)
 - data/Berlin Bezirke.gpkg (nur mit --bezirk)
 
 OUTPUT:
@@ -113,6 +119,9 @@ NODE_SUGGESTION_GAP_DISTANCE_M = 25.0
 NODE_SUGGESTION_STEEP_ANGLE_DEG = 30.0
 # Strecke, über die die Richtung der Linien am Schnittpunkt gemessen wird
 DIRECTION_SAMPLE_M = 5.0
+# Lines of the source networks (quellnetze) are simplified to this tolerance: they are only a visual reference
+SOURCE_LINES_SIMPLIFY_M = 0.5
+SOURCE_LINES_COLUMNS = ["netz", "element_nr", "radverkehrsnetz", "strassenname"]
 # 7 Nachkommastellen in WGS84 sind etwa 1 cm
 COORDINATE_GRID = 1e-7
 
@@ -277,6 +286,25 @@ def load_radfernwege():
     return routes
 
 
+def source_lines(sources):
+    """The lines of the source networks for the app (layer quellnetze): one LineString per row with the columns
+    SOURCE_LINES_COLUMNS, simplified by SOURCE_LINES_SIMPLIFY_M. `sources` is the frame of merge_networks.py
+    before merging (load_sources, remove_motorways, assign_missing_element_nr)."""
+    lines = single_lines(gpd.GeoDataFrame(sources[SOURCE_LINES_COLUMNS], geometry=sources.geometry, crs=sources.crs))
+    lines["geometry"] = shapely.simplify(shapely.force_2d(lines.geometry.to_numpy()), SOURCE_LINES_SIMPLIFY_M)
+    return lines
+
+
+def load_source_lines(detail):
+    """The source networks as step 1 reads them (merge_networks.py), before they are merged. `detail` is the
+    Detailnetz of merge_networks.load_detailnetz (needs strassenklasse2 for the motorway filter)."""
+    sources = ren.remove_motorways(ren.load_sources(), detail)
+    sources = ren.assign_missing_element_nr(sources, detail, ren.load_nodes(detail))
+    lines = source_lines(sources)
+    logging.info(f"Source networks (quellnetze): {lines['netz'].value_counts().to_dict()}")
+    return lines
+
+
 def gaps_of(sections):
     """Die Lücken der App: Abschnitte ohne eindeutige Kante ab MIN_GAP_LENGTH_M (Spalten id, name, laenge_m)."""
     gaps = sections[(sections["zustand"] == "luecke") & (sections["laenge_m"] >= MIN_GAP_LENGTH_M)].copy()
@@ -437,6 +465,7 @@ def main():
     check_section_keys(sections, ren_netz, detail)
     routes = load_radfernwege()
     gaps = gaps_of(sections)
+    source_network_lines = load_source_lines(ren.load_detailnetz())
 
     suggestions = find_node_suggestions(routes, detail, nodes_for_suggestions, gaps)
 
@@ -453,6 +482,7 @@ def main():
     all_nodes = within_area(all_nodes, area)
     ren_netz = within_area(ren_netz, area)
     routes = within_area(routes, area)
+    source_network_lines = within_area(source_network_lines, area)
     sections = within_area(sections, area)
     gaps = within_area(gaps, area)
     if bridge_nodes is not None:
@@ -485,6 +515,7 @@ def main():
     if bridge_nodes is not None:
         output["bauwerk_knoten"] = feature_collection(bridge_nodes)
     output["automatik"] = {"type": "FeatureCollection", "features": automatic_changes(area)}
+    output["quellnetze"] = feature_collection(source_network_lines)
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     path = OUTPUT_DIR / f"netzanpassungen_{gebiet}.json"

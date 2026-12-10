@@ -59,7 +59,8 @@ Einige Eingangsdaten liegen nicht im Repo und werden auch von keinem Skript gela
 | Datei im Drive | Pfad im Repo |
 |---|---|
 | `netzquellen_hauptstrassennetz.gpkg` | `data/netzquellen/hauptstrassennetz.gpkg` |
-| `netzquellen_radverkehrsnetz.gpkg` | `data/netzquellen/radverkehrsnetz.gpkg` |
+| `netzquellen_radverkehrsnetz_2026-09-29.gpkg` | `data/netzquellen/radverkehrsnetz_2026-09-29.gpkg` |
+| `netzquellen_radverkehrsnetz_2026-12-08.gpkg` | `data/netzquellen/radverkehrsnetz_2026-12-08.gpkg` |
 | `netzquellen_radschnellverbindungen.gpkg` | `data/netzquellen/radschnellverbindungen.gpkg` |
 | `netzquellen_touristisches_radnetz.gpkg` | `data/netzquellen/touristisches_radnetz.gpkg` |
 | `detailnetz_strassenabschnitte_2026-10-06.fgb` | `data/Berlin Straßenabschnitte Detailnetz 2026-10-06.fgb` |

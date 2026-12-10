@@ -29,8 +29,10 @@ CRS_OUTPUT = 'EPSG:4326'
 # Anfangs- und Endpunkt (CRS_METRIC) nur für Kanten ohne element_nr, um sie wiederzufinden.
 ASSIGNMENT_PATH = BASE_DIR / 'assignment.csv'
 PLR_ASSIGNMENT_PATH = BASE_DIR / 'assignment_plr.csv'
+# vorgaenger_lfd_nr: Kante, aus der diese bei einem neuen Stand des Radverkehrsnetzes durch Teilung entstand
+# (netzstaende/kanten.csv); ihre Erledigt-Markierung gilt auch für diese
 ASSIGNMENT_COLUMNS = ['lfd_nr', 'element_nr', 'account', 'plr_id', 'aufgenommen',
-                      'anfang_x', 'anfang_y', 'ende_x', 'ende_y']
+                      'anfang_x', 'anfang_y', 'ende_x', 'ende_y', 'vorgaenger_lfd_nr']
 
 # Link in den Mapping-Editor: Maske des Kartierungsnetzes und die Zuteilung,
 # gefiltert auf den Account der Kante bzw. des Gebiets
@@ -61,6 +63,7 @@ def endpoints(geometries) -> list:
 def assignment_rows(edges: gpd.GeoDataFrame, added_on: str) -> pd.DataFrame:
     """Zeilen für assignment.csv aus Kanten (CRS_METRIC) mit lfd_nr, element_nr, account und plr_id."""
     rows = edges[['lfd_nr', 'element_nr', 'account', 'plr_id']].copy()
+    rows['vorgaenger_lfd_nr'] = edges['vorgaenger_lfd_nr'] if 'vorgaenger_lfd_nr' in edges.columns else pd.NA
     rows['aufgenommen'] = added_on
     without_number = rows['element_nr'].isna()
     endpoint_columns = ['anfang_x', 'anfang_y', 'ende_x', 'ende_y']
@@ -73,7 +76,10 @@ def read_assignment() -> tuple:
     """Rückgabe: assignment.csv als Tabelle und je plr_id der Account aus assignment_plr.csv."""
     if not ASSIGNMENT_PATH.exists() or not PLR_ASSIGNMENT_PATH.exists():
         raise SystemExit(f"Fehlt: {ASSIGNMENT_PATH.name} oder {PLR_ASSIGNMENT_PATH.name}.")
-    assignment = pd.read_csv(ASSIGNMENT_PATH, dtype={'element_nr': str, 'plr_id': str, 'aufgenommen': str})
+    assignment = pd.read_csv(ASSIGNMENT_PATH, dtype={'element_nr': str, 'plr_id': str, 'aufgenommen': str,
+                                                     'vorgaenger_lfd_nr': 'Int64'})
+    if 'vorgaenger_lfd_nr' not in assignment.columns:
+        assignment['vorgaenger_lfd_nr'] = pd.array([pd.NA] * len(assignment), dtype='Int64')
     plr_account = pd.read_csv(PLR_ASSIGNMENT_PATH, dtype=str).set_index('plr_id')['account']
     return assignment, plr_account
 
@@ -100,7 +106,7 @@ def write_outputs(network: gpd.GeoDataFrame, areas: gpd.GeoDataFrame, simplify_m
     """
     network = network.copy()
     network['km'] = network.length / 1000
-    status_fetched_at = add_status(network, 'lfd_nr', 'mapping')
+    status_fetched_at = add_status(network, 'lfd_nr', 'mapping', predecessor_column='vorgaenger_lfd_nr')
     network['km_erledigt'] = network['km'].where(network['bearbeitungsstand'] == STATUS_DONE, 0)
 
     # Statistik je Bezirk und Account

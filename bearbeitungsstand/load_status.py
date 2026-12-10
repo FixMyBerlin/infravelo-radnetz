@@ -81,13 +81,18 @@ def load_done(tracker: str) -> tuple[dict, str]:
     return done, cache['abgerufen']
 
 
-def add_status(features: pd.DataFrame, id_column: str, tracker: str) -> str:
+def add_status(features: pd.DataFrame, id_column: str, tracker: str, predecessor_column: str = None) -> str:
     """
     Ergänzt bearbeitungsstand (erledigt / offen), erledigt_von und erledigt_am.
+    `predecessor_column`: id einer Linie, aus der diese durch Teilung entstand; ist sie erledigt, gilt diese als
+    erledigt (die Markierung im Editor bleibt, wie sie ist).
     Rückgabe: Zeitpunkt des Abrufs.
     """
     done, fetched_at = load_done(tracker)
     ids = features[id_column].astype(str)
+    if predecessor_column and predecessor_column in features.columns:
+        predecessors = features[predecessor_column].map(lambda value: '' if pd.isna(value) else str(int(value)))
+        ids = ids.where(ids.isin(done.keys()) | ~predecessors.isin(done.keys()), predecessors)
     features['bearbeitungsstand'] = ids.map(lambda value: STATUS_DONE if value in done else STATUS_OPEN)
     features['erledigt_von'] = ids.map(lambda value: done.get(value, {}).get('von'))
     features['erledigt_am'] = ids.map(lambda value: done.get(value, {}).get('am'))

@@ -40,11 +40,25 @@ ENV_PATH = ROOT / '.env'
 MANIFEST_PATH = ROOT / 'data' / 'inputs.json'
 ENV_KEY = 'INPUTS_DRIVE_FOLDER_URL'
 
+# Stände des Radverkehrsnetzes (Geoportal, Layer radverkehrsnetz:radverkehrsnetz), benannt nach dem Tag des Abrufs.
+# Jeder Stand ist eine eigene Datei, im Drive wird keine ersetzt (netzstaende/README.md). Die Pipeline rechnet mit
+# RADVERKEHRSNETZ_STAND; ältere Stände braucht der Abgleich alter mit neuen Kanten.
+RADVERKEHRSNETZ_STAENDE = ('2026-09-29', '2026-12-08')
+RADVERKEHRSNETZ_STAND = '2026-12-08'
+
+
+def radverkehrsnetz_path(stand: str = RADVERKEHRSNETZ_STAND) -> Path:
+    if stand not in RADVERKEHRSNETZ_STAENDE:
+        raise SystemExit(f"Unbekannter Stand des Radverkehrsnetzes: {stand} (bekannt: {', '.join(RADVERKEHRSNETZ_STAENDE)})")
+    return ROOT / 'data' / 'netzquellen' / f'radverkehrsnetz_{stand}.gpkg'
+
+
 # Eingangsdaten, die weder im Repo liegen noch von einem Skript geladen werden:
 # Dateiname im Drive (flach) → Pfad im Repo
 INPUT_FILES = {
     'netzquellen_hauptstrassennetz.gpkg': 'data/netzquellen/hauptstrassennetz.gpkg',
-    'netzquellen_radverkehrsnetz.gpkg': 'data/netzquellen/radverkehrsnetz.gpkg',
+    **{f'netzquellen_radverkehrsnetz_{stand}.gpkg': f'data/netzquellen/radverkehrsnetz_{stand}.gpkg'
+       for stand in RADVERKEHRSNETZ_STAENDE},
     'netzquellen_radschnellverbindungen.gpkg': 'data/netzquellen/radschnellverbindungen.gpkg',
     'netzquellen_touristisches_radnetz.gpkg': 'data/netzquellen/touristisches_radnetz.gpkg',
     'detailnetz_strassenabschnitte_2026-10-06.fgb': 'data/Berlin Straßenabschnitte Detailnetz 2026-10-06.fgb',

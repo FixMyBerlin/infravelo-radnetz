@@ -40,6 +40,7 @@ import argparse
 import json
 import logging
 import math
+import sys
 from pathlib import Path
 
 import geopandas as gpd
@@ -51,8 +52,11 @@ ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = ROOT / "ren-network" / "output"
 ROH_PATH = OUTPUT_DIR / "ren_netz_roh.gpkg"
 KORRIGIERT_PATH = OUTPUT_DIR / "ren_netz_korrigiert.gpkg"
-SOURCE_PATHS = [ROOT / "data" / "netzquellen" / f"{name}.gpkg"
-                for name in ("radverkehrsnetz", "hauptstrassennetz", "radschnellverbindungen", "touristisches_radnetz")]
+sys.path.append(str(ROOT / "data"))
+from download_inputs import radverkehrsnetz_path  # noqa: E402
+
+SOURCE_PATHS = [radverkehrsnetz_path()] + [ROOT / "data" / "netzquellen" / f"{name}.gpkg"
+                                           for name in ("hauptstrassennetz", "radschnellverbindungen", "touristisches_radnetz")]
 DETAILNETZ_PATH = ROOT / "data" / "Berlin Straßenabschnitte Detailnetz.fgb"
 CSV_PATH = OUTPUT_DIR / "knicke.csv"
 GEOJSON_PATH = OUTPUT_DIR / "knicke.geojson"

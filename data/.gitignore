@@ -2,7 +2,8 @@
 # inputs.json). Every other local file in data/ shows in `git status`: it belongs in the repo or in the Drive.
 # New Drive file: add it here and in INPUT_FILES.
 /netzquellen/hauptstrassennetz.gpkg
-/netzquellen/radverkehrsnetz.gpkg
+/netzquellen/radverkehrsnetz_2026-09-29.gpkg
+/netzquellen/radverkehrsnetz_2026-12-08.gpkg
 /netzquellen/radschnellverbindungen.gpkg
 /netzquellen/touristisches_radnetz.gpkg
 /Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb
