@@ -11,8 +11,9 @@
 # 5. Rückmatching (../ren-network/map_back_to_original.py). Schritte 1 bis 4 rechnen auf dem Netz des
 #    Matchings (standardmäßig ren_netz_korrigiert.gpkg) und schreiben B und C als *_ren_korrigiert*; Schritt 5 legt
 #    sie auf ren_netz.gpkg (Lage wie beim Kunden) und schreibt die gelieferten Namen *_ren*, mit Prüfungen und Bericht
-#    output/rueckmatching_ren*.json. Danach das RVN-Teilnetz (nur Kanten mit radverkehrsnetz = Radvorrangnetz) unter
-#    den bisherigen RVN-Namen (scripts/export_rvn_teilnetz.py)
+#    output/rueckmatching_ren*.json. Danach das Flag in_gruenanlage an B und C (scripts/flag_gruenanlagen.py,
+#    Flächen aus ../gruenanlagen/build_gruenanlagen.py) und das RVN-Teilnetz (nur Kanten mit
+#    radverkehrsnetz = Radvorrangnetz) unter den bisherigen RVN-Namen (scripts/export_rvn_teilnetz.py)
 #
 # Dateiverwaltung:
 # - Finale Dateien (snapping_converted_bikelanes*, aggregated_rvn_final*, auch die RVN-Namen ohne _ren) werden in output-last-run/ gesichert
@@ -30,7 +31,7 @@
 #                       1-2: HMM-Map-Matching
 #                       3: Schutzstreifen-Konvertierung
 #                       4: Finale Aggregation
-#                       5: Rückmatching auf ren_netz.gpkg und RVN-Teilnetz
+#                       5: Rückmatching auf ren_netz.gpkg, Grünanlagen-Flag und RVN-Teilnetz
 #   --clean-cache       Vollständige Bereinigung aller Cache-Dateien vor der Verarbeitung
 # 
 # Voraussetzung: Python venv ist bereits erstellt und requirements.txt wurde installiert
@@ -96,7 +97,7 @@ OPTIONEN:
                        2 = Snapping und Attribut-Übernahme
                        3 = Schutzstreifen-Konvertierung
                        4 = Finale Aggregation
-                       5 = Rückmatching auf ren_netz.gpkg und RVN-Teilnetz
+                       5 = Rückmatching auf ren_netz.gpkg, Grünanlagen-Flag und RVN-Teilnetz
   --clean-cache        Vollständige Cache-Bereinigung vor Verarbeitung
   --help, -h           Zeigt diese Hilfe an
 
@@ -197,6 +198,13 @@ if [ ! -d "$VENV" ]; then
     echo "python3 -m venv .venv"
     echo "source .venv/bin/activate"
     echo "pip install -r requirements.txt"
+    exit 1
+fi
+
+# Flächen für das Grünanlagen-Flag in Schritt 5: vor dem Lauf prüfen, nicht erst nach dem Rückmatching
+if [ ! -f ../gruenanlagen/output/gruenanlagen.gpkg ]; then
+    echo "❌ Fehler: ../gruenanlagen/output/gruenanlagen.gpkg fehlt (Flächen für das Grünanlagen-Flag)."
+    echo "Aus dem Drive laden (im Projekt-Root): .venv/bin/python data/download_inputs.py"
     exit 1
 fi
 
@@ -303,6 +311,10 @@ if [[ $START_STEP -le 2 ]]; then
         exit 1
     fi
 
+    # Das Netz des Matchings muss zum Netzvertrag passen (z. B. alle Netzattribute tragen); ein Netz von vor
+    # einer Änderung des Vertrags fiele sonst erst nach dem Matching auf
+    "$VENV/bin/python" -c "from helpers import netz_vertrag; netz_vertrag.pruefe_datei('output/ren/ren_netz_details_combined.fgb')" || exit 1
+
     create_backup "${BASE_OUT_DIR}/snapping_network_enriched${SUFFIX}.fgb"
 
     MM_ARGS=(run)
@@ -400,6 +412,14 @@ create_backup "${BASE_OUT_DIR}/aggregated_rvn_final${SUFFIX}.gpkg"
 "$VENV/bin/python" ../ren-network/map_back_to_original.py ${CLIP_REGION:+--clip "$CLIP_REGION"}
 if [ $? -ne 0 ]; then
     echo "❌ Fehler in Schritt 5: map_back_to_original.py (Bericht: output/rueckmatching${SUFFIX}.json)"
+    exit 1
+fi
+
+# Flag in_gruenanlage an B und C des REN+ (vor dem RVN-Teilnetz, das die Spalten übernimmt)
+echo "  🌳 Grünanlagen-Flag (in_gruenanlage) an B und C ..."
+"$VENV/bin/python" scripts/flag_gruenanlagen.py ${CLIP_REGION:+--clip "$CLIP_REGION"}
+if [ $? -ne 0 ]; then
+    echo "❌ Fehler in Schritt 5: flag_gruenanlagen.py"
     exit 1
 fi
 

@@ -43,8 +43,9 @@ from helpers.convert_segments_near_intersections import convert_segments_near_in
 from helpers.knotenpunkte import knotenpunkte_pfad, load_knotenpunkte
 
 # Spalten des Matchings, die in Datensatz B (und damit C) den Namen aus der Leistungsbeschreibung bekommen.
-# `tilda_smoothness` ist Attribut 23 „Zustand nach OSM“, `tilda_maxspeed` das Tempolimit nach OSM; die übrigen
-# `tilda_*`-Spalten (auch `tilda_smoothness_source`, `tilda_maxspeed_source`, `tilda_maxspeed_conditional`) behalten ihren Namen.
+# `tilda_smoothness` ist Attribut 23 „Zustand nach OSM“, `tilda_maxspeed` das Tempolimit nach OSM (höchstes Tempo der
+# Woche in Fahrtrichtung); die übrigen `tilda_*`-Spalten (auch `tilda_smoothness_source`, `tilda_maxspeed_source`,
+# `tilda_maxspeed_day`, `tilda_maxspeed_timed`) behalten ihren Namen.
 # Nur Schema infravelo: das Schema tilda (ohne `fuehr`) läuft nicht durch diesen Schritt.
 OUTPUT_RENAMES = {"tilda_smoothness": "zustand_nach_osm", "tilda_maxspeed": "tempolimit_nach_osm"}
 

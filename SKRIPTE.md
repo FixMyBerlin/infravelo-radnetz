@@ -17,7 +17,7 @@ flowchart TD
         direction TB
         B1[data/download_tilda.sh] --> B2[scripts/prepare_tilda_routing.py]
         B2 --> B3[process_radnetz.sh]
-        B3 --> B4["execute_processing.sh<br/>REN+ und RVN-Teilnetz"]
+        B3 --> B4["execute_processing.sh<br/>REN+, Grünanlagen-Flag und RVN-Teilnetz"]
         B4 --> B5[scripts/convert_to_geojson.py]
         B5 --> B6[run_validation.sh]
     end
@@ -39,6 +39,9 @@ flowchart TD
     A -->|"Voraussetzung: ren_netz*.gpkg"| B
     A -->|"Voraussetzung: ren_netz_korrigiert.gpkg"| C
     B -->|"Voraussetzung: Datensatz B für build_neue_kanten.py"| C
+    E["gruenanlagen/build_gruenanlagen.py (von Hand)<br/>Grünanlagen am REN+"]
+    A -->|"Voraussetzung: ren_netz.gpkg"| E
+    E -->|"Voraussetzung: gruenanlagen.gpkg"| B
     A -->|"Voraussetzung: virtuelle_knoten.gpkg"| D1
     B -->|"Voraussetzung: GeoJSON B und C des REN+"| D1
 ```
@@ -94,6 +97,8 @@ flowchart TD
       - importiert `processing/helpers/*` (progressbar, district_assignment, globals, tilda_link_generator)
     - `ren-network/map_back_to_original.py` (Schritt 5, Rückmatching von B und C auf `ren_netz.gpkg`)
       - importiert `processing/helpers/tilda_link_generator.py`
+    - `processing/scripts/flag_gruenanlagen.py` (Schritt 5, Flag `in_gruenanlage` an B und C; liest `gruenanlagen/output/gruenanlagen.gpkg`)
+      - importiert `processing/helpers/gruenanlagen.py`
     - `processing/scripts/export_rvn_teilnetz.py` (Schritt 5, RVN-Teilnetz unter den bisherigen RVN-Namen)
   - 5. `processing/scripts/convert_to_geojson.py` (REN+ und RVN-Teilnetz)
   - 6. `processing/run_validation.sh` (REN+; `--teilnetz rvn` prüft nur das RVN)
@@ -132,6 +137,7 @@ flowchart TD
 - `data/download_tilda.sh befahrungsbedarf`
 - `knotenpunkte/download_lsa.py`
 - `data/download_bauwerke.py`
+- `gruenanlagen/build_gruenanlagen.py` (Grünanlagen am REN+, Eingang von `processing/scripts/flag_gruenanlagen.py`)
 - `maproulette-centerline-tracks/push_challenge.sh`
 - `graph-interface/load.sh`
 - `graph-interface/bikegraph/graph.sh`

@@ -34,5 +34,9 @@
   "lor_planungsraeume_2021.geojson": {
     "size": 5419337,
     "sha256": "9e47d87da157c4a943c046d6a3bcee92fd9b9c74578b6f463987319153aeb831"
+  },
+  "gruenanlagen.gpkg": {
+    "size": 3407872,
+    "sha256": "4616c33625ebcda3a372db02042d0c7357da997223fbcffb349a5b67bb5ba57d"
   }
 }

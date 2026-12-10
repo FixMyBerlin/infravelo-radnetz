@@ -12,10 +12,10 @@ use tracing::info;
 use crate::config::{Config, TraceConfig, TraceStrategy};
 use crate::geom::Polyline;
 use crate::io;
-use crate::model::{AttrSchema, Observation, TildaWay, Trace};
+use crate::model::{AttrSchema, ConditionalMaxspeed, Observation, TildaWay, Trace};
 
 /// Felder, die intern für das Matching benötigt werden (zusätzlich zu `transfer_attributes`).
-const INTERNAL_FIELDS: [&str; 11] = [
+const INTERNAL_FIELDS: [&str; 12] = [
     "tilda_id",
     "fuehr",
     "verkehrsri",
@@ -25,8 +25,9 @@ const INTERNAL_FIELDS: [&str; 11] = [
     "tilda_name",
     "from_node",
     "to_node",
-    "tilda_maxspeed_forward",
-    "tilda_maxspeed_backward",
+    "tilda_maxspeed_conditional",
+    "tilda_maxspeed_conditional_category",
+    "tilda_maxspeed_conditional_direction",
 ];
 
 /// Lädt alle konfigurierten TILDA-Quellen. `keep` filtert Wege (z. B. `--clip`).
@@ -68,8 +69,11 @@ pub fn load_ways(cfg: &Config, schema: &AttrSchema, keep: impl Fn(&Polyline) -> 
                     name_norm: normalize_name(internal[6].as_deref().unwrap_or("")),
                     from_node: internal[7].as_deref().and_then(|v| v.parse().ok()),
                     to_node: internal[8].as_deref().and_then(|v| v.parse().ok()),
-                    maxspeed_forward: internal[9].clone(),
-                    maxspeed_backward: internal[10].clone(),
+                    maxspeed_conditional: ConditionalMaxspeed::from_fields(
+                        internal[9].clone(),
+                        internal[10].clone(),
+                        internal[11].as_deref(),
+                    ),
                 });
             }
         }
@@ -79,7 +83,7 @@ pub fn load_ways(cfg: &Config, schema: &AttrSchema, keep: impl Fn(&Polyline) -> 
 }
 
 /// Felder der pgRouting-Tabelle, die das Matching selbst braucht (Spalten der Schnittstelle).
-const PG_INTERNAL: [(&str, &str); 12] = [
+const PG_INTERNAL: [(&str, &str); 13] = [
     ("input_ref", "_input_ref"),
     ("source::text", "_source"),
     ("target::text", "_target"),
@@ -91,8 +95,9 @@ const PG_INTERNAL: [(&str, &str); 12] = [
     ("attrs->>'tilda_category'", "_tilda_category"),
     ("attrs->>'tilda_traffic_sign'", "_tilda_traffic_sign"),
     ("id::text", "_id"),
-    ("attrs->>'tilda_maxspeed_forward'", "_tilda_maxspeed_forward"),
-    ("attrs->>'tilda_maxspeed_backward'", "_tilda_maxspeed_backward"),
+    ("attrs->>'tilda_maxspeed_conditional'", "_tilda_maxspeed_conditional"),
+    ("attrs->>'tilda_maxspeed_conditional_category'", "_tilda_maxspeed_conditional_category"),
+    ("attrs->>'tilda_maxspeed_conditional_direction'", "_tilda_maxspeed_conditional_direction"),
 ];
 
 fn sql_literal(s: &str) -> String {
@@ -150,8 +155,11 @@ fn load_ways_pg(cfg: &Config, schema: &AttrSchema, keep: impl Fn(&Polyline) -> b
                 name_norm: internal[4].clone().unwrap_or_default(),
                 from_node: internal[1].as_deref().and_then(|v| v.parse().ok()),
                 to_node: internal[2].as_deref().and_then(|v| v.parse().ok()),
-                maxspeed_forward: internal[10].clone(),
-                maxspeed_backward: internal[11].clone(),
+                maxspeed_conditional: ConditionalMaxspeed::from_fields(
+                    internal[10].clone(),
+                    internal[11].clone(),
+                    internal[12].as_deref(),
+                ),
             });
         }
         info!("{table} ({}): {} Wege geladen", data_source, ways.len() - before);

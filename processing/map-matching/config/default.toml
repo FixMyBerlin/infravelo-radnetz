@@ -58,8 +58,8 @@ merge_attributes = [
 transfer_attributes = [
   "tilda_id", "tilda_name", "routing_category", "tilda_road", "tilda_oneway", "tilda_traffic_sign",
   "tilda_width", "tilda_width_source", "tilda_surface", "tilda_surface_color", "tilda_separation_left", "tilda_separation_right",
-  "tilda_smoothness", "tilda_smoothness_source", "tilda_maxspeed", "tilda_maxspeed_source", "tilda_maxspeed_conditional",
-  "tilda_mapillary", "tilda_mapillary_traffic_sign", "tilda_mapillary_backward", "tilda_mapillary_forward",
+  "tilda_smoothness", "tilda_smoothness_source", "tilda_maxspeed", "tilda_maxspeed_source", "tilda_maxspeed_day",
+  "tilda_maxspeed_timed", "tilda_mapillary", "tilda_mapillary_traffic_sign", "tilda_mapillary_backward", "tilda_mapillary_forward",
   "routing_access_bicycle",
 ]
 
@@ -171,10 +171,14 @@ transfer_attributes = [
   "fuehr", "pflicht", "breite", "ofm", "farbe", "protek", "trennstreifen", "nutz_beschr", "Kommentar", "verkehrsri",
   "tilda_id", "tilda_name", "tilda_oneway", "tilda_category", "tilda_traffic_sign",
   "tilda_mapillary", "tilda_mapillary_traffic_sign", "tilda_mapillary_backward", "tilda_mapillary_forward", "tilda_width_source",
-  # Oberfläche, Fahrqualität und Höchstgeschwindigkeit der Fahrbahn. `tilda_maxspeed*` ersetzt das Matching je Fahrtrichtung durch
-  # OSM `maxspeed:forward|backward`, falls der Weg es hat (`tilda_maxspeed_forward|backward`, siehe pipeline.rs).
-  # `tilda_smoothness` heißt ab Datensatz B `zustand_nach_osm` (Leistungsbeschreibung, ../start_bikelane_conversion.py).
-  "tilda_surface", "tilda_smoothness", "tilda_smoothness_source", "tilda_maxspeed", "tilda_maxspeed_source", "tilda_maxspeed_conditional",
+  # Oberfläche, Fahrqualität und Höchstgeschwindigkeit der Fahrbahn. Das Tempo bildet das Matching je Fahrtrichtung aus
+  # `tilda_maxspeed` (werktags tagsüber) und dem zweiten Tempo des Wegs (`tilda_maxspeed_conditional*`):
+  # `tilda_maxspeed` höchstes Tempo der Woche, `tilda_maxspeed_day` werktags tagsüber, `tilda_maxspeed_timed` zweites
+  # Tempo zu einer Zeit, z. B. `30 (night)` (travel_maxspeed in pipeline.rs).
+  # `tilda_smoothness` heißt ab Datensatz B `zustand_nach_osm`, `tilda_maxspeed` `tempolimit_nach_osm`
+  # (Leistungsbeschreibung, ../start_bikelane_conversion.py).
+  "tilda_surface", "tilda_smoothness", "tilda_smoothness_source", "tilda_maxspeed", "tilda_maxspeed_source", "tilda_maxspeed_day",
+  "tilda_maxspeed_timed",
   "routing_access_bicycle",
 ]
 

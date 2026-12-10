@@ -98,7 +98,7 @@ Spalten, die beide Netze zusätzlich zu denen von Schritt 1 tragen:
 
 | Spalte | Inhalt |
 |---|---|
-| `quelle` | `radnetz`, `detailnetz_radfernweg` (in Schritt 2 automatisch aufgenommen), `detailnetz_manuell` (über eine Zuordnung in der App), `neu_gezeichnet` (in der App gezeichnete Kante) |
+| `quelle` | `radnetz`, `detailnetz_radfernweg` (in Schritt 2 automatisch aufgenommen), `detailnetz_manuell` (über eine Zuordnung in der App), `neu_gezeichnet` (in der App gezeichnete Kante). Datensatz B und C tragen sie als `kante_quelle` mit deutschem Wert (`processing/helpers/kante_quelle.py`) |
 | `ursprung_element_nr` | bei Teilkanten (Teilung an einem virtuellen Knoten) die `element_nr` der geteilten Kante, sonst leer |
 | `grund_aufnahme` | `radfernweg`, `radfernweg_manuell` oder leer |
 | `routen_fernradweg`, `routen_quelle` | Routennamen (mehrere mit `; `); `auto`, `manuell` oder `auto; manuell` |

@@ -65,6 +65,7 @@ INPUT_FILES = {
     'Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb': 'data/Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb',
     'detailnetz_verbindungspunkte.fgb': 'data/Berlin Verbindungspunkte Detailnetz.fgb',
     'lor_planungsraeume_2021.geojson': 'mapping-zuteilung/data/lor_plr_2021.geojson',
+    'gruenanlagen.gpkg': 'gruenanlagen/output/gruenanlagen.gpkg',
 }
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO,

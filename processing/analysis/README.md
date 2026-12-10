@@ -25,6 +25,7 @@ Alle Skripte außer `analyse_verteilung_ren.py` nehmen `--clip neukoelln|norden|
 | `analyse_kreuzungswege_auf_strecke.py` | Datensatz B, Knotenpunkte (Abgabestand), TILDA-Straßen | Kreuzungswege (auch konvertierte) weiter als `--abstand` (Standard 25 m) vom nächsten Knotenpunkt, z. B. Verschwenkungen; Spalte `quert_nebenstrasse`, wenn eine benannte Straße außerhalb des Netzes gequert wird (`kreuzungswege_auf_strecke.fgb`) |
 | `analyze_schutzstreifen_at_intersections.py` | Netz mit Attributen, Knotenpunkte | Abdeckung von Schutzstreifen an Knotenpunkten je Radius und Überlappung (Terminal) |
 | `debug_segment_conversion.py` | Netz mit Attributen, Knotenpunkte | Schritte der Konvertierung zu „Kreuzungsweg (Konvertiert)“ für ein Segment (`sfid` als Argument) |
+| `analyse_gruenanlagen.py` | Datensatz B (Grünanlagen-Flag, sonst on the fly aus `gruenanlagen/output/gruenanlagen.gpkg`) | Kanten in Grünanlagen, die nicht „Sonstige Wege“ sind: km je Führung und Netzklasse (Terminal), eine Zeile je `element_nr` und `fuehr` mit Grünanlage, TILDA- und OSM-Link (`gruenanlagen_kanten.csv`, `.fgb`) |
 | `analyse_verteilung_ren.py` | REN+, TILDA-Routing | Verteilung der Führungsformen auf dem REN+ (ohne RVN); `--auswahl kartierung\|ohne-vorrangnetz`, rechnet das Matching selbst |
 
 „Netz mit Attributen“ ist `output/snapping_network_enriched{suffix}.fgb`, das Netz mit den Attributen aus dem Matching vor der Konvertierung in `start_bikelane_conversion.py`.

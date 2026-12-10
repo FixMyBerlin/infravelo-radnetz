@@ -353,8 +353,7 @@ mod tests {
             category: String::new(),
             traffic_sign: String::new(),
             name_norm: String::new(),
-            maxspeed_forward: None,
-            maxspeed_backward: None,
+            maxspeed_conditional: None,
             from_node: Some(nodes.0),
             to_node: Some(nodes.1),
         }

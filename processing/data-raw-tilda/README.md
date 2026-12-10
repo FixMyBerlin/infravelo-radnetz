@@ -16,7 +16,7 @@ Das Skript lädt die drei Exporte aus der TILDA-API (Region `infravelo`) hierher
 
 Den Datenstand liefert TILDA im Dateinamen der Antwort (`Content-Disposition`, z. B. `infravelo_bikelanes_<datum>.fgb`). Das Skript schreibt ihn nach `tilda_export.json`. Die Datenstände der Exporte dürfen sich unterscheiden. `prepare_tilda_routing.py` bricht aber ab, wenn mehr als 1 % der Routing-Kanten kein Quellobjekt in den drei Exporten finden.
 
-Der Export muss `smoothness`, `smoothness_source`, `surface`, `maxspeed`, `maxspeed_source`, `osm_maxspeed_forward`, `osm_maxspeed_backward` und `osm_maxspeed_conditional` (roads) sowie `parent_maxspeed` (bikelanes) und `adjoining_maxspeed` (bikelanes, roadsPathClasses) enthalten. Sie gehen als `tilda_surface`, `tilda_smoothness*`, `tilda_maxspeed*` in Datensatz B und C. Die beiden `*_maxspeed`-Spalten der Radwege und Wege fehlen in den Exporten bis 2026-10-05; dann bleibt `tilda_maxspeed` an Radwegen und Wegen leer.
+Der Export muss `smoothness`, `smoothness_source`, `surface`, `maxspeed`, `maxspeed_source`, `maxspeed_conditional`, `maxspeed_conditional_category` und `maxspeed_conditional_direction` (roads) sowie `parent_maxspeed` (bikelanes) und `adjoining_maxspeed` (bikelanes, roadsPathClasses) enthalten. Sie gehen als `tilda_surface`, `tilda_smoothness*` und, je Fahrtrichtung, `tilda_maxspeed*` in Datensatz B und C (siehe [../README.md](../README.md#schritt-1-2-map-matching-map-matching-rust)). Ohne die drei `maxspeed_conditional*`-Spalten gibt es kein zweites Tempo. Die beiden `*_maxspeed`-Spalten der Radwege und Wege fehlen in den Exporten bis 2026-10-05; dann bleibt `tilda_maxspeed` an Radwegen und Wegen leer.
 
 ## Weiterverarbeitung
 

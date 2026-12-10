@@ -119,7 +119,7 @@ Linien; `ren-network/map_back_to_original.py` legt es aufs Original.
 
 | Datei | Inhalt |
 |---|---|
-| `network_enriched_hmm[_<clip>].fgb` | Ergebnis: Teilsegmente je `(element_nr, ri)` mit TILDA-Attributen, die Netzattribute `radverkehrsnetz`, `routen_fernradweg` und `hauptverkehrsstrasse` (je Kante unverändert aus dem Netz durchgereicht, Liste `NETZATTRIBUTE` in `src/network/mod.rs`; fehlt die Spalte in der Eingabe, bleibt der Wert leer; bei `routen_fernradweg` stehen mehrere Routen mit „; “ getrennt, leer ist dort schon vor dem Matching „Kein Radfernweg vorhanden“), `hmm_konfidenz`, `hmm_regel`, `hmm_kandidaten` |
+| `network_enriched_hmm[_<clip>].fgb` | Ergebnis: Teilsegmente je `(element_nr, ri)` mit TILDA-Attributen, die Netzattribute `radverkehrsnetz`, `routen_fernradweg`, `hauptverkehrsstrasse`, `kante_quelle` und `netz_aenderung` (je Kante unverändert aus dem Netz durchgereicht, Liste `NETZATTRIBUTE` in `src/network/mod.rs`; fehlt die Spalte in der Eingabe, bleibt der Wert leer; bei `routen_fernradweg` stehen mehrere Routen mit „; “ getrennt, leer ist dort schon vor dem Matching „Kein Radfernweg vorhanden“), `hmm_konfidenz`, `hmm_regel`, `hmm_kandidaten` |
 | `matched_tilda_ways[_<clip>].fgb` | TILDA-Wege mit gematchter und gewonnener Länge |
 | `stats[_<clip>].json` | Zählwerte und Laufzeiten |
 | `topology_report.fgb/.json` | Topologie-Auffälligkeiten des RVN |

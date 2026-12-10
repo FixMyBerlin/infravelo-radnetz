@@ -67,13 +67,16 @@ Einige Eingangsdaten liegen nicht im Repo und werden auch von keinem Skript gela
 | `Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb` | `data/Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb` |
 | `detailnetz_verbindungspunkte.fgb` | `data/Berlin Verbindungspunkte Detailnetz.fgb` |
 | `lor_planungsraeume_2021.geojson` | `mapping-zuteilung/data/lor_plr_2021.geojson` |
+| `gruenanlagen.gpkg` | `gruenanlagen/output/gruenanlagen.gpkg` (erzeugt von `gruenanlagen/build_gruenanlagen.py`, siehe unten) |
 
 - [`inputs.json`](./inputs.json) (eingecheckt) hält Größe und SHA-256 jeder Datei fest. Geladen wird nur, was lokal fehlt oder davon abweicht; stimmen alle Dateien, läuft das Skript auch ohne Netz und ohne Link. Weicht eine Datei im Drive ab, bricht der Download ab, bevor er etwas überschreibt. So sieht man im Diff, wann sich Eingangsdaten geändert haben.
 
 Neue Eingangsdaten ins Drive bringen:
 
-1. Dateien lokal an ihren Platz legen, mit Drive-Namen in `INPUT_FILES` eintragen und ihren Pfad in die `.gitignore` des obersten Ordners schreiben (`data/.gitignore`, `mapping-zuteilung/.gitignore`). Jede `.gitignore` nennt ihre Dateien einzeln, ohne Muster. So zeigt `git status` jede lokale Datei, die weder eingecheckt noch im Drive noch eine bekannte Ausgabe ist.
+1. Dateien lokal an ihren Platz legen, mit Drive-Namen in `INPUT_FILES` eintragen und ihren Pfad in die `.gitignore` des obersten Ordners schreiben (`data/.gitignore`, `mapping-zuteilung/.gitignore`, `gruenanlagen/.gitignore`). Jede `.gitignore` nennt ihre Dateien einzeln, ohne Muster. So zeigt `git status` jede lokale Datei, die weder eingecheckt noch im Drive noch eine bekannte Ausgabe ist.
 2. `.venv/bin/python data/download_inputs.py --write-manifest`, dann `inputs.json` committen.
 3. `.venv/bin/python data/download_inputs.py --stage <ordner>` sammelt die Dateien unter ihrem Drive-Namen; den Inhalt des Ordners ins Drive kopieren und dabei die vorhandenen Dateien ersetzen.
+
+`gruenanlagen.gpkg` erzeugt ein Skript aus dem Geoportal (WFS, live) und dem REN+; jeder neue Lauf ändert die Prüfsumme. Damit die Prozessierung bei allen mit denselben Flächen rechnet, liegt das Ergebnis trotzdem im Drive. Neu erzeugen heißt: `gruenanlagen/build_gruenanlagen.py`, dann Schritt 2 und 3 oben.
 
 Nicht im Drive, weil ein Skript sie lädt: die TILDA-Exporte (`data/download_tilda.sh`, für `processing` und `befahrungsbedarf`) und die Ampeln (`knotenpunkte/download_lsa.py`). Für die Knotenpunkte fehlt noch `data/netzquellen/knotenpunkte_2025.geojson.gz` (liegt bei Henri).

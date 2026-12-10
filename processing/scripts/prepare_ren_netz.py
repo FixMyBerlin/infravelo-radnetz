@@ -19,6 +19,8 @@ Datei existiert) oder das Original. Im korrigierten Netz entfallen die Kanten mi
 INPUT:
 - ../ren-network/output/ren_netz_korrigiert.gpkg bzw. ren_netz.gpkg (Layer ren_netz, siehe --quelle)
 - virtuelle Knotenpunkte über read_active() aus data/virtuelle_knotenpunkte.py
+- ../netzstaende/kanten.csv (Verlauf der Kanten je Netzstand): daraus netz_aenderung, siehe helpers/netz_aenderung.py;
+  fehlt die Datei, ist netz_aenderung überall „Unverändert“
 
 OUTPUT (Pfad in helpers/netz.py):
 - output/ren/ren_netz_details_combined.fgb
@@ -40,7 +42,7 @@ from shapely.geometry import LineString, MultiLineString
 
 sys.path.append(str(Path(__file__).parent.parent))
 sys.path.append(str(Path(__file__).resolve().parents[2] / "data"))
-from helpers import netz_vertrag, netzattribut  # noqa: E402
+from helpers import kante_quelle, netz_aenderung, netz_vertrag, netzattribut  # noqa: E402
 from helpers.netz import MATCHING_NETZ, QUELLE_LAYER, add_quelle_argument, waehle_quelle  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
 
@@ -141,6 +143,8 @@ def vorbereiten(quelle, knoten, korrigiert, modus="fehler", pfad="Eingangsnetz")
 
     gdf["beginnt_bei_vp"] = gdf["von_knoten"]
     gdf["endet_bei_vp"] = gdf["bis_knoten"]
+    gdf[kante_quelle.ATTRIBUT] = kante_quelle.bestimme(gdf)
+    gdf[netz_aenderung.ATTRIBUT] = netz_aenderung.bestimme(gdf)
     for attr in netzattribut.alle():
         gdf[attr.name] = attr.fuelle_leer(gdf[attr.name])
 

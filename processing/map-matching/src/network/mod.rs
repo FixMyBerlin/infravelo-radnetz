@@ -50,7 +50,8 @@ impl Edge {
 /// Netzattribute: Werte je Netzkante, die unverändert in jedes Teilsegment der Ausgabe (Datensatz B) kommen.
 /// Ein neues Attribut braucht hier nur einen Eintrag (Python-Seite: helpers/netzattribut.py). Fehlt die Spalte
 /// in der Eingabe (ältere Netze), bleibt der Wert leer.
-pub const NETZATTRIBUTE: [&str; 3] = ["radverkehrsnetz", "routen_fernradweg", "hauptverkehrsstrasse"];
+pub const NETZATTRIBUTE: [&str; 5] =
+    ["radverkehrsnetz", "routen_fernradweg", "hauptverkehrsstrasse", "kante_quelle", "netz_aenderung"];
 
 /// Liest die Netzattribute aus `f.fields[first..]`.
 fn netzattribute(fields: &[Option<String>], first: usize) -> [Option<String>; NETZATTRIBUTE.len()] {

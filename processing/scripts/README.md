@@ -40,6 +40,8 @@ Das Radvorrangnetz wird nicht separat vorbereitet: Es ist ein Teilnetz des REN+-
 ## 🚍 OSM-Daten Integration
 
 ### Bushaltestellen am Zielnetz
+[`flag_gruenanlagen.py`](./flag_gruenanlagen.py) ergänzt in Schritt 5 von `execute_processing.sh`, nach dem Rückmatching, die Spalte `in_gruenanlage` („NAME (ID) (WIDMUNG)“ der Grünanlage, sonst leer) an Datensatz B und C des REN+; das RVN-Teilnetz übernimmt sie. Regel in [`helpers/gruenanlagen.py`](../helpers/gruenanlagen.py), Flächen aus `gruenanlagen/build_gruenanlagen.py` (siehe [../README.md](../README.md#grünanlagen-flag-scriptsflag_gruenanlagenpy-in-schritt-5)).
+
 Das [`prepare_bus_stops.py`](./prepare_bus_stops.py) holt alle `highway=bus_stop`-Knoten in Berlin über die Overpass-API und schneidet sie auf das Zielnetz zu (Abstand höchstens 15 m, `--puffer` ändert das). Beim REN+ ist das Zielnetz `ren_netz.gpkg` aus Schritt 3, also alle Netzquellen gemeinsam. Kommt eine Quelle dazu, genügt ein neuer Lauf von `./1_build_ren_netz.sh`; `execute_processing.sh` ruft das Skript vor der Schutzstreifen-Konvertierung selbst auf.
 
 - **Input**: Overpass-API, danach Cache `data/netzquellen/osm_bushaltestellen.gpkg` (`--neu` lädt erneut), Zielnetz aus `helpers/netz.py`

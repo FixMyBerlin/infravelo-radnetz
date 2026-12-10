@@ -50,7 +50,7 @@ from helpers.construction_comments import collect_todo_attributes  # noqa: E402
 from helpers.globals import DEFAULT_CRS  # noqa: E402
 from helpers.netz import TILDA_ROUTING_DIR  # noqa: E402
 from helpers.progressbar import print_progressbar  # noqa: E402
-from helpers.traffic_signs import has_traffic_sign  # noqa: E402
+from helpers.traffic_signs import has_traffic_sign, has_traffic_sign_with_modifier  # noqa: E402
 from helpers.width_parser import parse_width  # noqa: E402
 
 # source_table im Routing-Datensatz -> (Rohdatei, data_source im Map-Matching)
@@ -117,21 +117,19 @@ MAPPING_PROTEK_SEPARATION = {
     "no": "Ohne"
 }
 
-# Traffic Signs für Benutzungspflicht
-TRAFFIC_SIGNS_PFLICHT = ["237", "240", "241"]
+# Traffic Signs für Benutzungspflicht (Z241 als 241-30 und 241-31, `241` allein gilt als 241-30)
+TRAFFIC_SIGNS_PFLICHT = ["237", "240", "241-30", "241-31"]
 
 # Traffic Signs für Nutzungsbeschränkungen
 TRAFFIC_SIGNS_NUTZ_BESCHR = ["Gehwegschäden", "Radwegschäden", "Geh- und Radwegschäden"]
 
 # Liste der zu entfernenden Attribute (ohne tilda-Prefix)
 # Enthält sowohl Attribute von Bikelanes, Roads und Paths
-# (`maxspeed*` und `smoothness_source` bleiben, siehe add_maxspeed_attributes; die rohen
-# `osm_maxspeed*`-Spalten gehen darin auf)
+# (`maxspeed*` und `smoothness_source` bleiben, siehe add_maxspeed_attributes; `parent_maxspeed` und
+# `adjoining_maxspeed` gehen darin auf, `maxspeed_details` liest das Matching nicht)
 CONFIG_REMOVE_TILDA_ATTRIBUTES = [
     "lit", "description", "maxspeed_name_ref", "maxspeed_confidence", "mapillary_coverage",  "bridge", "tunnel", "todos", "updated_age", "updated_at", "surface_confidence", "surface_source", "smoothness_confidence", "length", "offset", "_parent_highway",
-    "osm_maxspeed_forward", "osm_maxspeed_backward", "osm_maxspeed_conditional",
-    "osm_maxspeed:forward", "osm_maxspeed:backward", "osm_maxspeed:conditional",
-    "parent_maxspeed", "adjoining_maxspeed",
+    "parent_maxspeed", "adjoining_maxspeed", "maxspeed_details",
 ]
 
 # --------------------------------------------------------- Hilfsfunktionen --
@@ -208,7 +206,12 @@ def determine_fuehrung(row) -> str:
     """
     category = str(row.get("routing_category", "")).strip()
     traffic_sign = str(row.get("traffic_sign", "")).strip()
+    road = "" if pd.isna(row.get("road")) else str(row.get("road"))
 
+    # Querungen in OSM (`road` endet auf `_crossing`) sind Kreuzungswege. Unter den Wegen (roadsPathClasses)
+    # haben `footway_crossing` und `footway_cycleway_crossing` im Routing nicht die Kategorie `crossing`.
+    if category == "crossing" or road.endswith("_crossing"):
+        return "Kreuzungsweg"
     if category == "mixedTrafficMotor":
         return "Mischverkehr mit motorisiertem Verkehr"
     elif category == "mixedTrafficFoot":
@@ -236,29 +239,31 @@ def determine_fuehrung(row) -> str:
     elif category == "cycleway_isolated":
         return "Radweg"
     elif category.startswith("footwayBicycleYes"):
-        # Prüfe auf Zusatzzeichen "Radverkehr frei" (Z239 mit Z1022-10)
-        if has_traffic_sign(traffic_sign, "239") and has_traffic_sign(traffic_sign, "1022-10"):
+        # Prüfe auf Zusatzzeichen "Radverkehr frei" (Z239 mit Z1022-10), das Zusatzzeichen muss an Z239 hängen
+        if has_traffic_sign_with_modifier(traffic_sign, "239", "1022-10"):
             return "Gehweg mit Zusatzzeichen \"Radverkehr frei\" (Z239 mit Z1022-10)"
         # Falls kein traffic_sign vorhanden, als Sonstige Wege klassifizieren
         elif traffic_sign.strip() in ["none", "nan"]:
             return "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)"
         else:
             return "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)"
-    elif (category == "pedestrianAreaBicycleYes" and 
-          (has_traffic_sign(traffic_sign, "242") or has_traffic_sign(traffic_sign, "242.1")) and
-          has_traffic_sign(traffic_sign, "1022-10")):
+    elif category == "pedestrianAreaBicycleYes" and has_traffic_sign_with_modifier(traffic_sign, "242.1", "1022-10"):
         return "Fußgängerzone \"Radverkehr frei\" (Z242 mit Z1022-10)"
     elif category == "sharedMotorVehicleLane":
         return "Mischverkehr mit motorisiertem Verkehr"
     elif category == "pedestrianAreaBicycleYes":
         return "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)"
-    elif category == "crossing":
-        return "Kreuzungsweg"   
     elif category == "needsClarification":
         return "[TODO] Klärung notwendig"
     
     logging.warning(f"Keine Führung gefunden für category={category}, traffic_sign={traffic_sign}, osm_id={row.get('osm_id', 'unbekannt')}")
     return "[TODO] Führung fehlt"
+
+
+def determine_breite(row, fuehr: str):
+    """Breite des Wegs in Metern: `width_effective`, sonst `width`."""
+    width_value = row.get("width_effective") if pd.notna(row.get("width_effective")) else row.get("width")
+    return parse_width(width_value)
 
 
 def determine_pflicht(row, data_source: str) -> bool:
@@ -604,7 +609,8 @@ def _text_or_none(series: pd.Series) -> pd.Series:
             return str(int(value))
         text = str(value).strip()
         return text or None
-    return series.map(convert).astype(object)
+    # Liste statt Series.map: map auf Textspalten macht aus None wieder NaN
+    return pd.Series([convert(value) for value in series], index=series.index, dtype=object)
 
 
 def _first_column(gdf: gpd.GeoDataFrame, *names: str) -> pd.Series:
@@ -615,16 +621,45 @@ def _first_column(gdf: gpd.GeoDataFrame, *names: str) -> pd.Series:
     return pd.Series([None] * len(gdf), index=gdf.index, dtype=object)
 
 
-def add_maxspeed_attributes(gdf: gpd.GeoDataFrame, data_source: str) -> gpd.GeoDataFrame:
+# Zweites Tempo der Straße aus TILDA (roads): Tempo, wann es gilt, in welcher Richtung der Linie (siehe
+# add_maxspeed_attributes); das Matching (map-matching/src/pipeline.rs, travel_maxspeed) bildet daraus das Tempo je
+# Fahrtrichtung
+CONDITIONAL_COLUMNS = ["maxspeed_conditional", "maxspeed_conditional_category", "maxspeed_conditional_direction"]
+FLIPPED_DIRECTION = {"forward": "backward", "backward": "forward"}
+
+
+def same_direction(line, parent_line) -> bool | None:
+    """Läuft `line` in Linienrichtung von `parent_line`? Vergleicht die Projektion zweier Punkte (bei 25 % und
+    75 % von `line`) auf `parent_line`; None, wenn sie auf dieselbe Stelle fallen."""
+    a = parent_line.project(line.interpolate(0.25, normalized=True))
+    b = parent_line.project(line.interpolate(0.75, normalized=True))
+    return None if a == b else b > a
+
+
+def read_parent_conditionals(raw_dir: Path, crs) -> gpd.GeoDataFrame:
+    """Straßen mit zweitem Tempo (Export `roads`) mit Geometrie in `crs`, Index `id`; leer bei älteren Exporten."""
+    path = raw_dir / SOURCES["roads"][0]
+    columns = [c for c in CONDITIONAL_COLUMNS if c in pyogrio.read_info(path)["fields"]]
+    if "maxspeed_conditional_category" not in columns:
+        return gpd.GeoDataFrame(columns=CONDITIONAL_COLUMNS, geometry=[], crs=crs)
+    roads = pyogrio.read_dataframe(path, columns=["id"] + columns)
+    roads = roads[roads["maxspeed_conditional_category"].notna()].to_crs(crs)
+    return roads.set_index("id")
+
+
+def add_maxspeed_attributes(gdf: gpd.GeoDataFrame, data_source: str,
+                            parent_roads: gpd.GeoDataFrame | None = None) -> gpd.GeoDataFrame:
     """
     Bildet die Höchstgeschwindigkeit der Fahrbahn für das Map-Matching ab (danach `tilda_`-Präfix):
-    - `maxspeed` / `maxspeed_source`: roads (Fahrbahn): TILDA `maxspeed` und `maxspeed_source`.
-      bikelanes: `parent_maxspeed`, sonst `adjoining_maxspeed` (Quelle = Name der Spalte).
+    - `maxspeed` / `maxspeed_source`: Tempo werktags tagsüber. roads (Fahrbahn): TILDA `maxspeed` und
+      `maxspeed_source`. bikelanes: `parent_maxspeed`, sonst `adjoining_maxspeed` (Quelle = Name der Spalte).
       Wege: `adjoining_maxspeed`.
-    - `maxspeed_forward` / `maxspeed_backward`: OSM `maxspeed:forward|backward` (roads), gelten in bzw.
-      gegen die Digitalisierungsrichtung des TILDA-Wegs. Das Map-Matching entscheidet je Teilsegment
-      über die Fahrtrichtung, ob sie `maxspeed` ersetzen.
-    - `maxspeed_conditional`: OSM `maxspeed:conditional`.
+    - `maxspeed_conditional`, `maxspeed_conditional_category`, `maxspeed_conditional_direction`: zweites Tempo
+      der Straße (TILDA roads), die Richtung `forward`/`backward` relativ zur Linie des Wegs, leer für beide.
+      roads: die eigenen Werte. bikelanes mit `parent_maxspeed`: die Werte der Straße (`parent_roads`, Index
+      `id`; die Straße steht vorne in der `id` des Radwegs), die Richtung umgedreht, wenn der Radweg gegen die
+      Linie der Straße läuft (die linke Seite meist). Wege und Radwege mit `adjoining_maxspeed`: leer.
+    Das Map-Matching bildet daraus je Fahrtrichtung das Tempo (map-matching/src/pipeline.rs, travel_maxspeed).
     """
     gdf = gdf.copy()
     n = len(gdf)
@@ -632,6 +667,7 @@ def add_maxspeed_attributes(gdf: gpd.GeoDataFrame, data_source: str) -> gpd.GeoD
     if data_source == "streets":
         maxspeed = _first_column(gdf, "maxspeed")
         source = _first_column(gdf, "maxspeed_source")
+        conditional = {c: _first_column(gdf, c) for c in CONDITIONAL_COLUMNS}
     else:
         parent = _first_column(gdf, "parent_maxspeed") if data_source == "bikelanes" else empty
         adjoining = _first_column(gdf, "adjoining_maxspeed")
@@ -640,11 +676,29 @@ def add_maxspeed_attributes(gdf: gpd.GeoDataFrame, data_source: str) -> gpd.GeoD
             ["parent_maxspeed" if pd.notna(p) else "adjoining_maxspeed" if pd.notna(a) else None for p, a in zip(parent, adjoining)],
             index=gdf.index, dtype=object,
         )
+        rows = [[None] * len(CONDITIONAL_COLUMNS) for _ in range(n)]
+        if data_source == "bikelanes" and parent_roads is not None and len(parent_roads) and "id" in gdf.columns:
+            parent_id = gdf["id"].astype(str).str.extract(r"^(way/\d+)", expand=False)
+            has_parent = ((source == "parent_maxspeed") & parent_id.isin(parent_roads.index)).to_numpy()
+            parent_text = {c: _text_or_none(parent_roads[c]) if c in parent_roads else None for c in CONDITIONAL_COLUMNS}
+            for pos in np.flatnonzero(has_parent):
+                pid = parent_id.iloc[pos]
+                values = [parent_text[c][pid] if parent_text[c] is not None else None for c in CONDITIONAL_COLUMNS]
+                direction = values[2]
+                if direction in FLIPPED_DIRECTION:
+                    same = same_direction(gdf.geometry.iloc[pos], parent_roads.geometry[pid])
+                    if same is None:
+                        continue  # Richtung nicht bestimmbar: kein zweites Tempo
+                    if not same:
+                        values[2] = FLIPPED_DIRECTION[direction]
+                rows[pos] = values
+            logging.info(f"{int(has_parent.sum())} Radwege mit dem zweiten Tempo ihrer Straße")
+        conditional = {c: pd.Series([row[i] for row in rows], index=gdf.index, dtype=object)
+                       for i, c in enumerate(CONDITIONAL_COLUMNS)}
     gdf["maxspeed"] = maxspeed
     gdf["maxspeed_source"] = source
-    gdf["maxspeed_forward"] = _first_column(gdf, "osm_maxspeed_forward", "osm_maxspeed:forward")
-    gdf["maxspeed_backward"] = _first_column(gdf, "osm_maxspeed_backward", "osm_maxspeed:backward")
-    gdf["maxspeed_conditional"] = _first_column(gdf, "osm_maxspeed_conditional", "osm_maxspeed:conditional")
+    for c in CONDITIONAL_COLUMNS:
+        gdf[c] = conditional[c]
     return gdf
 
 
@@ -670,13 +724,15 @@ def lane_implicit_oneway_to_yes(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     return gdf
 
 
-def translate_tilda_attributes(gdf: gpd.GeoDataFrame, data_source: str) -> gpd.GeoDataFrame:
+def translate_tilda_attributes(gdf: gpd.GeoDataFrame, data_source: str,
+                               parent_roads: gpd.GeoDataFrame | None = None) -> gpd.GeoDataFrame:
     """
     Übersetzt TILDA-Attribute in RVN-Attribute basierend auf den Mapping-Regeln.
     
     Args:
         gdf: GeoDataFrame mit TILDA-Daten
         data_source: Art der Daten ("bikelanes", "streets", "paths")
+        parent_roads: Straßen mit zweitem Tempo für die Radwege auf ihnen (read_parent_conditionals)
     
     Returns:
         GeoDataFrame mit RVN-Attributen
@@ -704,13 +760,11 @@ def translate_tilda_attributes(gdf: gpd.GeoDataFrame, data_source: str) -> gpd.G
     kommentare = []
     for idx, row in enumerate(records, 1):
         fuehr = determine_fuehrung(row)
-        # Breite: width_effective falls vorhanden, sonst width
-        width_value = row.get("width_effective") if pd.notna(row.get("width_effective")) else row.get("width")
         values = {
             "verkehrsri": determine_verkehrsri(row, data_source),
             "fuehr": fuehr,
             "pflicht": determine_pflicht(row, data_source),
-            "breite": parse_width(width_value),
+            "breite": determine_breite(row, fuehr),
             "ofm": determine_ofm(row),
             "farbe": determine_farbe(row),
             "protek": determine_protek(row),
@@ -750,7 +804,7 @@ def translate_tilda_attributes(gdf: gpd.GeoDataFrame, data_source: str) -> gpd.G
         logging.info(f"Längenstatistiken für {data_source}: Gesamtlänge={total_length:.0f}m, Durchschnitt={avg_length:.0f}m")
     
     # Höchstgeschwindigkeit der Fahrbahn (surface/smoothness bleiben als Rohwerte stehen)
-    result_gdf = add_maxspeed_attributes(result_gdf, data_source)
+    result_gdf = add_maxspeed_attributes(result_gdf, data_source, parent_roads)
     
     # Füge tilda_ Prefix zu ursprünglichen Attributen hinzu
     result_gdf = assign_prefix_and_remove_unnecessary_attrs(result_gdf)
@@ -884,9 +938,10 @@ def main():
 
     segments = segments[in_main].to_crs(DEFAULT_CRS)
     segments = segments.drop(columns="_len_m")
+    parent_roads = read_parent_conditionals(Path(args.raw_dir), segments.crs)
     for source_table, (_, data_source) in SOURCES.items():
         part = segments[segments["routing_source_table"] == source_table].reset_index(drop=True)
-        translated = translate_tilda_attributes(part, data_source)
+        translated = translate_tilda_attributes(part, data_source, parent_roads)
         # Präfix-Doppelung aus der Übersetzung rückgängig machen (routing_* -> tilda_routing_*)
         translated = translated.rename(columns=lambda c: c.removeprefix("tilda_") if c.startswith("tilda_routing_") else c)
         translated = translated.rename(columns={"tilda_seg_idx": "seg_idx", "tilda_from_node": "from_node", "tilda_to_node": "to_node"})

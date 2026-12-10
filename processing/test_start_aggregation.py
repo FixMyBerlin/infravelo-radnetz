@@ -127,6 +127,121 @@ class TildaSchemaTest(unittest.TestCase):
 
 
 
+def aggregate_infravelo(rows):
+    """Aggregiert die Segmente wie process() im Schema infravelo."""
+    return agg.aggregate_edge_group(agg.add_helper_columns(segments(rows), "infravelo"))
+
+
+RADWEG = {"fuehr": "Radweg", "verkehrsri": "Einrichtungsverkehr", "trennstreifen": "entfällt", "ofm": "Asphalt"}
+KREUZUNG = {"fuehr": "Kreuzungsweg", "verkehrsri": "Zweirichtungsverkehr", "trennstreifen": "nein", "ofm": "Pflaster"}
+
+
+class EinheitlicheRegelnTest(unittest.TestCase):
+    def test_crossings_count_for_no_attribute(self):
+        edge = aggregate_infravelo([(10, KREUZUNG), (100, RADWEG)])
+        self.assertEqual(edge["verkehrsri"], "Einrichtungsverkehr")
+        self.assertEqual(edge["trennstreifen"], "entfällt")
+        self.assertEqual(edge["ofm"], "Asphalt")
+
+    def test_only_crossings_count_when_nothing_else(self):
+        edge = aggregate_infravelo([(10, KREUZUNG), (20, KREUZUNG)])
+        self.assertEqual(edge["trennstreifen"], "nein")
+
+    def test_width_worst_only_over_50_m_in_sum(self):
+        edge = aggregate_infravelo([
+            (30, {**RADWEG, "breite": 1.0}), (100, {**RADWEG, "breite": 2.0}),
+            (30, {**RADWEG, "breite": 1.5}), (30, {**RADWEG, "breite": 1.5}),
+        ])
+        # 1,0 m hat nur 30 m; 1,5 m zählt mit zusammen 60 m
+        self.assertEqual(edge["breite"], 1.5)
+
+    def test_width_longest_when_no_value_reaches_50_m(self):
+        edge = aggregate_infravelo([(20, {**RADWEG, "breite": 1.0}), (30, {**RADWEG, "breite": 2.0})])
+        self.assertEqual(edge["breite"], 2.0)
+
+    def test_width_tie_takes_the_smaller(self):
+        edge = aggregate_infravelo([(20, {**RADWEG, "breite": 2.0}), (20, {**RADWEG, "breite": 1.0})])
+        self.assertEqual(edge["breite"], 1.0)
+
+    def test_missing_width_over_50_m_marks_todo(self):
+        edge = aggregate_infravelo([(60, RADWEG), (100, {**RADWEG, "breite": 2.0})])
+        self.assertEqual(edge["breite"], agg.MISSING_WIDTH)
+
+    def test_short_missing_width_does_not_count(self):
+        edge = aggregate_infravelo([(40, RADWEG), (100, {**RADWEG, "breite": 2.0})])
+        self.assertEqual(edge["breite"], 2.0)
+
+    def test_missing_width_not_needed_on_mixed_traffic_and_crossings(self):
+        mischverkehr = {**RADWEG, "fuehr": "Mischverkehr mit motorisiertem Verkehr"}
+        edge = aggregate_infravelo([(60, mischverkehr), (60, KREUZUNG), (100, {**RADWEG, "breite": 2.0})])
+        self.assertEqual(edge["breite"], 2.0)
+
+    def test_speed_and_buffer_with_50_m(self):
+        edge = aggregate_infravelo([
+            (20, {**RADWEG, "tempolimit_nach_osm": 50, "trennstreifen": "nein"}),
+            (100, {**RADWEG, "tempolimit_nach_osm": 30, "trennstreifen": "ja"}),
+        ])
+        self.assertEqual(edge["tempolimit_nach_osm"], 30)
+        self.assertEqual(edge["trennstreifen"], "ja")
+
+    def test_usage_restriction_without_min_length(self):
+        edge = aggregate_infravelo([
+            (5, {**RADWEG, "nutz_beschr": "Physische Sperre"}), (100, {**RADWEG, "nutz_beschr": "keine"}),
+        ])
+        self.assertEqual(edge["nutz_beschr"], "Physische Sperre")
+
+    def test_direction_from_the_edge_type(self):
+        schutzstreifen = {**RADWEG, "fuehr": "Schutzstreifen", "verkehrsri": "Zweirichtungsverkehr"}
+        edge = aggregate_infravelo([(40, schutzstreifen), (60, RADWEG), (30, RADWEG)])
+        self.assertEqual(edge["fuehr"], "Radweg")
+        self.assertEqual(edge["verkehrsri"], "Einrichtungsverkehr")
+
+
+class TempolimitNachOsmTest(unittest.TestCase):
+    """Tempo je Kante und Richtung: `tempolimit_nach_osm` (höchstes Tempo der Woche), dazu aus `tilda_maxspeed_day`
+    und `tilda_maxspeed_timed` die Spalten `tempolimit_tagsueber_nach_osm` und `tempolimit_zeitweise_nach_osm`."""
+
+    def test_day_and_timed_speed_of_a_school_zone(self):
+        schule = {**RADWEG, "tempolimit_nach_osm": "50", "tilda_maxspeed_day": "30",
+                  "tilda_maxspeed_timed": "50 (night_and_weekend)"}
+        edge = aggregate_infravelo([(80, schule), (100, {**RADWEG, "tempolimit_nach_osm": "50", "tilda_maxspeed_day": "50"})])
+        self.assertEqual(edge["tempolimit_nach_osm"], 50)
+        self.assertEqual(edge["tempolimit_tagsueber_nach_osm"], 50)
+        self.assertEqual(edge["tempolimit_zeitweise_nach_osm"], "50 (night_and_weekend)")
+        self.assertNotIn("tilda_maxspeed_day", edge)
+        self.assertNotIn("tilda_maxspeed_timed", edge)
+
+    def test_single_segment_keeps_its_values(self):
+        nachts = {**RADWEG, "tempolimit_nach_osm": "50", "tilda_maxspeed_day": "50", "tilda_maxspeed_timed": "30 (night)"}
+        edge = aggregate_infravelo([(30, nachts)])
+        self.assertEqual(edge["tempolimit_tagsueber_nach_osm"], 50)
+        self.assertEqual(edge["tempolimit_zeitweise_nach_osm"], "30 (night)")
+        self.assertNotIn("tilda_maxspeed_timed", edge)
+
+    def test_timed_speed_highest_over_50_m(self):
+        edge = aggregate_infravelo([
+            (60, {**RADWEG, "tilda_maxspeed_timed": "30 (night)"}),
+            (60, {**RADWEG, "tilda_maxspeed_timed": "50 (night)"}),
+            (60, {**RADWEG, "tilda_maxspeed_timed": "50 (night_and_weekend)"}),
+            (20, {**RADWEG, "tilda_maxspeed_timed": "none (night)"}),
+        ])
+        self.assertEqual(edge["tempolimit_zeitweise_nach_osm"], "50 (night_and_weekend)")
+
+    def test_short_timed_speed_counts_only_when_it_is_the_longest(self):
+        edge = aggregate_infravelo([(20, {**RADWEG, "tilda_maxspeed_timed": "30 (night)"}), (100, RADWEG)])
+        self.assertIsNone(edge["tempolimit_zeitweise_nach_osm"])
+        edge = aggregate_infravelo([(40, {**RADWEG, "tilda_maxspeed_timed": "30 (night)"}), (20, RADWEG)])
+        self.assertEqual(edge["tempolimit_zeitweise_nach_osm"], "30 (night)")
+
+    def test_crossings_and_unknown_values_do_not_count(self):
+        edge = aggregate_infravelo([
+            (100, {**KREUZUNG, "tilda_maxspeed_day": "60", "tilda_maxspeed_timed": "60 (night)"}),
+            (60, {**RADWEG, "tilda_maxspeed_day": "30", "tilda_maxspeed_timed": "300 (night)"}),
+        ])
+        self.assertEqual(edge["tempolimit_tagsueber_nach_osm"], 30)
+        self.assertIsNone(edge["tempolimit_zeitweise_nach_osm"])
+
+
 class ZustandNachOsmTest(unittest.TestCase):
     """Attribut 23 „Zustand nach OSM“ (`zustand_nach_osm`, im Matching `tilda_smoothness`), Schema infravelo."""
 
@@ -214,6 +329,68 @@ class HauptverkehrsstrasseTest(NetzattributTests, unittest.TestCase):
     def test_reihenfolge_nach_routen_fernradweg(self):
         for order in (agg.AGGREGATED_COLUMN_ORDER, agg.TILDA_COLUMN_ORDER):
             self.assertEqual(order.index("hauptverkehrsstrasse"), order.index("routen_fernradweg_anteile") + 1)
+
+
+class KanteQuelleTest(unittest.TestCase):
+    """kante_quelle: Netzattribut ohne Anteile (eine Herkunft je Kante), in beiden Schemas."""
+
+    def rows(self, kontext):
+        return [(length, {**kontext, "kante_quelle": "Neu gezeichnet"}) for length in (30, 70)]
+
+    def test_wert_ohne_anteile(self):
+        for edge in (agg.aggregate_edge_group(segments(self.rows({"fuehr": "Radweg"}))),
+                     aggregate(self.rows({"routing_category": "cycleway"}))):
+            self.assertEqual(edge["kante_quelle"], "Neu gezeichnet")
+            self.assertNotIn("kante_quelle_anteile", edge)
+
+    def test_gemischte_werte_warnen(self):
+        rows = [(30, {"fuehr": "Radweg", "kante_quelle": "Senatsnetz"}),
+                (70, {"fuehr": "Radweg", "kante_quelle": "Neu gezeichnet"})]
+        with self.assertLogs(level="WARNING") as log:
+            edge = agg.aggregate_edge_group(segments(rows))
+        self.assertEqual(edge["kante_quelle"], "Neu gezeichnet")
+        self.assertIn("mehrere Werte", "\n".join(log.output))
+
+    def test_leer_ohne_anteile(self):
+        edge = agg.aggregate_edge_group(segments([(10, {"fuehr": "Radweg", "kante_quelle": None})]))
+        self.assertIsNone(edge["kante_quelle"])
+        self.assertNotIn("kante_quelle_anteile", edge)
+
+    def test_spaltenreihenfolge(self):
+        for order in (agg.AGGREGATED_COLUMN_ORDER, agg.TILDA_COLUMN_ORDER):
+            self.assertEqual(order.index("kante_quelle"), order.index("hauptverkehrsstrasse_anteile") + 1)
+            self.assertNotIn("kante_quelle_anteile", order)
+
+
+class NetzAenderungTest(unittest.TestCase):
+    """netz_aenderung: wie kante_quelle ein Netzattribut ohne Anteile."""
+
+    def rows(self, kontext):
+        return [(length, {**kontext, "netz_aenderung": "Neu im Radverkehrsnetz"}) for length in (30, 70)]
+
+    def test_wert_ohne_anteile(self):
+        for edge in (agg.aggregate_edge_group(segments(self.rows({"fuehr": "Radweg"}))),
+                     aggregate(self.rows({"routing_category": "cycleway"}))):
+            self.assertEqual(edge["netz_aenderung"], "Neu im Radverkehrsnetz")
+            self.assertNotIn("netz_aenderung_anteile", edge)
+
+    def test_gemischte_werte_warnen(self):
+        rows = [(30, {"fuehr": "Radweg", "netz_aenderung": "Unverändert"}),
+                (70, {"fuehr": "Radweg", "netz_aenderung": "Netzklasse geändert"})]
+        with self.assertLogs(level="WARNING") as log:
+            edge = agg.aggregate_edge_group(segments(rows))
+        self.assertEqual(edge["netz_aenderung"], "Netzklasse geändert")
+        self.assertIn("mehrere Werte", "\n".join(log.output))
+
+    def test_leer_ohne_anteile(self):
+        edge = agg.aggregate_edge_group(segments([(10, {"fuehr": "Radweg", "netz_aenderung": None})]))
+        self.assertIsNone(edge["netz_aenderung"])
+        self.assertNotIn("netz_aenderung_anteile", edge)
+
+    def test_spaltenreihenfolge(self):
+        for order in (agg.AGGREGATED_COLUMN_ORDER, agg.TILDA_COLUMN_ORDER):
+            self.assertEqual(order.index("netz_aenderung"), order.index("kante_quelle") + 1)
+            self.assertNotIn("netz_aenderung_anteile", order)
 
 
 class DatenstandardTest(unittest.TestCase):

@@ -16,7 +16,7 @@ from shapely.geometry import LineString, MultiLineString, Point
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent / "scripts"))
 import prepare_ren_netz as prn  # noqa: E402
-from helpers import netz_vertrag, routen_fernradweg  # noqa: E402
+from helpers import netz_aenderung, netz_vertrag, routen_fernradweg  # noqa: E402
 
 ID = prn.vk.ID_COLUMN
 
@@ -40,6 +40,8 @@ def vertrags_netz(**ueberschreibe):
         "radverkehrsnetz": ["Radvorrangnetz", "Kein Radverkehrsnetz vorhanden"],
         "routen_fernradweg": ["Spreeradweg", routen_fernradweg.KEIN_RADFERNWEG],
         "hauptverkehrsstrasse": ["ja", "nein"],
+        "kante_quelle": ["Senatsnetz", "Neu gezeichnet"],
+        "netz_aenderung": ["Unverändert", "Neu im Radverkehrsnetz"],
     }
     daten.update(ueberschreibe)
     geom = daten.pop("geometry", [LineString([(0, 0), (10, 0)]), MultiLineString([[(10, 0), (20, 0)]])])
@@ -141,6 +143,8 @@ class VertragTest(unittest.TestCase):
 
     def test_netzattribut(self):
         self.fehler(vertrags_netz(radverkehrsnetz=["Quatsch", "Radvorrangnetz"]), "radverkehrsnetz")
+        self.fehler(vertrags_netz(kante_quelle=["neu_gezeichnet", "Senatsnetz"]), "kante_quelle")
+        self.fehler(vertrags_netz(netz_aenderung=["neu", "Unverändert"]), "netz_aenderung")
 
     def test_crs(self):
         self.fehler(vertrags_netz().to_crs(4326), "CRS")
@@ -149,6 +153,16 @@ class VertragTest(unittest.TestCase):
     def test_geometrie(self):
         self.fehler(vertrags_netz(geometry=[Point(0, 0), LineString([(0, 0), (1, 0)])]), "Geometrietyp")
         self.fehler(vertrags_netz(geometry=[LineString(), LineString([(0, 0), (1, 0)])]), "Geometrie")
+
+    def test_pruefe_datei(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            pfad = Path(tmp) / "netz.fgb"
+            vertrags_netz().to_file(pfad, driver="FlatGeobuf")
+            netz_vertrag.pruefe_datei(pfad)
+            vertrags_netz().drop(columns=["kante_quelle"]).to_file(pfad, driver="FlatGeobuf")
+            with self.assertRaisesRegex(SystemExit, "kante_quelle.*process_radnetz.sh"):
+                netz_vertrag.pruefe_datei(pfad)
 
     def test_sammelt_alle_fehler(self):
         with self.assertRaises(ValueError) as e:
@@ -210,6 +224,39 @@ class VorbereitenTest(unittest.TestCase):
     def test_leerer_radfernweg(self):
         out = prn.vorbereiten(quelle(routen_fernradweg=[None]), self.ENDE, True)
         self.assertEqual(out["routen_fernradweg"][0], "Kein Radfernweg vorhanden")
+
+    def test_kante_quelle_aus_quelle(self):
+        erwartet = {"radnetz": "Senatsnetz", "detailnetz_radfernweg": "Detailnetz für Radfernweg (automatisch)",
+                    "detailnetz_manuell": "Detailnetz für Radfernweg (von Hand)", "neu_gezeichnet": "Neu gezeichnet"}
+        for wert, label in erwartet.items():
+            out = prn.vorbereiten(quelle(quelle=[wert]), self.ENDE, True)
+            self.assertEqual(out["kante_quelle"][0], label, wert)
+        self.assertNotIn("quelle", prn.vorbereiten(quelle(quelle=["radnetz"]), self.ENDE, True).columns)
+
+    def test_kante_quelle_ohne_spalte_quelle(self):
+        # Netz von vor Schritt 3: nur Kanten der Senatsnetze
+        self.assertEqual(prn.vorbereiten(quelle(), self.ENDE, True)["kante_quelle"][0], "Senatsnetz")
+
+    def test_netz_aenderung_aus_kanten_csv(self):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            pfad = Path(tmp) / "kanten.csv"
+            pfad.write_text("element_nr,im_netz_bis,aenderung,aenderung_seit\n"
+                            "0001_0002.01,,umgestuft,2026-12-08\n", encoding="utf-8")
+            with mock.patch.object(netz_aenderung, "KANTEN_CSV", pfad), \
+                    mock.patch.object(netz_aenderung, "standard_stand", return_value="2026-12-08"):
+                self.assertEqual(prn.vorbereiten(quelle(), self.ENDE, True)["netz_aenderung"][0], "Netzklasse geändert")
+                with mock.patch.object(netz_aenderung, "standard_stand", return_value="2026-09-29"):
+                    self.assertEqual(prn.vorbereiten(quelle(), self.ENDE, True)["netz_aenderung"][0], "Unverändert")
+            with mock.patch.object(netz_aenderung, "KANTEN_CSV", Path(tmp) / "fehlt.csv"), \
+                    self.assertLogs(level="WARNING"):
+                self.assertEqual(prn.vorbereiten(quelle(), self.ENDE, True)["netz_aenderung"][0], "Unverändert")
+
+    def test_unbekannte_quelle_bricht_ab(self):
+        for wert in ("anderswo", None):
+            with self.assertRaisesRegex(ValueError, "kante_quelle"):
+                prn.vorbereiten(quelle(quelle=[wert]), self.ENDE, True)
 
     def test_g_gedreht(self):
         out = prn.vorbereiten(quelle(verkehrsrichtung=["G"]), self.ENDE, True)

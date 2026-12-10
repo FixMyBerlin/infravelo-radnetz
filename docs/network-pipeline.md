@@ -95,13 +95,16 @@ flowchart TD
     P1["prepare_ren_netz.py<br/><i>without excluded edges, G edges turned</i>"]
     P2["Steps 1–4: matching, Schutzstreifen, aggregation<br/>B and C on the corrected lines<br/><i>*_ren_korrigiert</i>"]
     P5["<b>Step 5: back-mapping</b><br/>ren-network/map_back_to_original.py<br/><i>key element_nr; only edges with lage_korrigiert move;<br/>checks: rows, on own edge, coverage, edges without value</i>"]
-    P1 --> P2 --> P5
+    P6["<b>Step 5: Grünanlagen flag</b><br/>scripts/flag_gruenanlagen.py<br/><i>in_gruenanlage = NAME (ID) (WIDMUNG) on B and C;<br/>flag only, no check, fuehr unchanged</i>"]
+    P1 --> P2 --> P5 --> P6
   end
   KORR --> P1
   ORIG --> P5
+  GA["<b>gruenanlagen/build_gruenanlagen.py</b><br/>Grünanlagenbestand (Geoportal Berlin)<br/><i>areas the REN+ touches; by hand</i>"]
+  ORIG --> GA -.-> P6
   BC["<b>Datensatz B and C</b> on ren_netz.gpkg<br/>snapping_converted_bikelanes_ren, aggregated_rvn_final_ren<br/>+ RVN-Teilnetz, GeoJSON"]
   REP["rueckmatching_ren.json<br/>rueckmatching_ren_ohne_wert.csv"]
-  P5 --> BC
+  P6 --> BC
   P5 --> REP
   subgraph KU["For the customer"]
     K1["ren_netz.gpkg"]
@@ -131,6 +134,7 @@ flowchart TD
 - Both also come as the filtered mapping version (`…_kartierung…`, `.gpkg` and `.geojson`).
 - **Datensatz B and C** are computed on the corrected network and then mapped back onto `ren_netz.gpkg` (below). What is delivered and published (`snapping_converted_bikelanes_ren.*`, `aggregated_rvn_final_ren.*`, the RVN-Teilnetz and the GeoJSON) is on the original geometry; the versions on the corrected lines stay next to them as `*_ren_korrigiert*`.
 - **For the Mapper** (mask, Zuteilung, Befahrungsbedarf, MapRoulette tracks): only `./build_mapper_outputs.sh` builds them, by hand and on request, from `ren_netz_korrigiert.gpkg` / `ren_netz_kartierung_korrigiert.gpkg`. Uploading them to tilda-static-data and TILDA is another step by hand. The TILDA review list „Foto-Befahrung“ stays on the Befahrungsbedarf it was built from; `befahrungsbedarf/build_neue_kanten.py` adds the edges that came into the network since (befahrungsbedarf/README.md, „Nachtrag für neue Kanten“). The TILDA dataset `infravelo-ren-netz-kartierung` is a symlink in tilda-static-data; it has to point to `ren_netz_kartierung_korrigiert.geojson`.
+- **Grünanlagen flag:** after the back-mapping, step 5 writes into `in_gruenanlage` of every row of B and C that runs at least half through a public green space its name, key and dedication status (Grünanlagenbestand of the Geoportal Berlin, built by hand with `gruenanlagen/build_gruenanlagen.py`, see [gruenanlagen/README.md](../gruenanlagen/README.md)). The RVN-Teilnetz carries the column. It is a flag only: no check, no change to `fuehr`.
 - **Knotenpunkte** are built on `ren_netz.gpkg` (customer position) and rated in the Knotenpunkt app (next section). The processing reads them for the Kreuzungswege of Datensatz B.
 
 ### Knotenpunkte and the Knotenpunkt app

@@ -15,6 +15,8 @@ Siehe https://docs.google.com/spreadsheets/d/1GjvJZkBGIGyeYdw9z1yKYb7YLZZsugQgkQ
 - `radverkehrsnetz` (Radvorrangnetz, Radergänzungsnetz, Kein Radverkehrsnetz vorhanden; in C mit `radverkehrsnetz_anteile`, siehe README.md, Netzattribute)
 - `routen_fernradweg` (Routennamen aus `data/netzquellen/touristisches_radnetz.gpkg`, mehrere je Kante mit „; “ getrennt, leer = „Kein Radfernweg vorhanden“; zugeordnet in `netzanpassungen/match_cycle_routes.py` und der App Netzanpassungen; beim RVN 2025 leer; Namensabweichungen zur Leistungsbeschreibung im Docstring von `helpers/routen_fernradweg.py`; in C mit `routen_fernradweg_anteile`, siehe README.md, Netzattribute)
 - `hauptverkehrsstrasse` (ja, nein; Straßenklasse I bis III aus `data/netzquellen/hauptstrassennetz.gpkg`, bestimmt in `ren-network/merge_networks.py`; beim RVN 2025 leer; in C mit `hauptverkehrsstrasse_anteile`, siehe README.md, Netzattribute)
+- `kante_quelle` (nicht in der Leistungsbeschreibung: Herkunft der Kante, Senatsnetz, Detailnetz für Radfernweg (automatisch), Detailnetz für Radfernweg (von Hand), Neu gezeichnet; aus der Netzspalte `quelle`; ohne `_anteile`, siehe README.md, Netzattribute)
+- `netz_aenderung` (not in the Leistungsbeschreibung: what the release in use changed for the edge, Neu im Radverkehrsnetz, Netzklasse geändert, Unverändert; from `netzstaende/kanten.csv`; without `_anteile`, see README.md, Netzattribute)
 
 ## Attribute, die von TILDA Daten übertragen werden
 
@@ -200,51 +202,55 @@ Ist nur bei `Geschützter Radfahrstreifen` (`category=protectedCyclewayOnHighway
 - "Radverkehr nicht erlaubt (access_bicycle=<Wert>)" (Erweiterung 2026-11, mit infraVelo abzustimmen)
   - aus TILDA `routing.access_bicycle`: `no`, `destination`, `private`, `customers`, `delivery`, `permit`, `agricultural_or_forestry`
   - Solche Wege bleiben im Ergebnis und werden im Matching wie andere Wege behandelt, damit sichtbar wird, wo ein Weg für den Radverkehr geöffnet werden könnte.
-  - In Datensatz C gilt die Regel für den schlechtesten Fall über die ganze Kante; `nutz_beschr_anteile` zeigt, auf welchem Anteil der Kante die Beschränkung liegt (siehe unten).
+  - In Datensatz C gilt der schlechteste Fall über die ganze Kante ohne Kreuzungswege; `nutz_beschr_anteile` zeigt, auf welchem Anteil der Kante die Beschränkung liegt (siehe unten).
   - Mehrere Beschränkungen stehen nebeneinander, getrennt mit `; `.
 - "keine"
 
 ### Zusatzfelder in Datensatz C: `<attr>_anteile` (Erweiterung 2026-11)
 
-Eine Kante besteht oft aus mehreren Abschnitten mit unterschiedlicher Führungsform. `fuehr` ist die Führungsform mit der größten Länge. Die anderen Attribute werden über alle Abschnitte bestimmt und können deshalb von einer anderen Führungsform stammen, z. B. die kleinste Breite von einem Schutzstreifen an einer Kante, die als Gehweg geführt wird.
+Eine Kante besteht oft aus mehreren Abschnitten mit unterschiedlicher Führungsform. `fuehr` ist die Führungsform mit der größten Länge. Die anderen Attribute außer `verkehrsri` werden über alle Abschnitte ohne Kreuzungswege bestimmt und können deshalb von einer anderen Führungsform stammen, z. B. die Breite von einem Schutzstreifen an einer Kante, die als Gehweg geführt wird.
 
 Für `fuehr`, `verkehrsri`, `pflicht`, `breite`, `ofm`, `farbe`, `protek`, `trennstreifen`, `nutz_beschr`, `zustand_nach_osm` und `tempolimit_nach_osm` zeigt `<attr>_anteile`, woraus der Wert der Kante entsteht. Die Felder ändern keinen Wert.
 
 - Jeder Eintrag: Anteil an der Länge der Abschnitte, die Ausprägung, in Klammern die Führungsform(en) der Abschnitte mit dieser Ausprägung (nicht bei `fuehr`) und ein Zusatz. Getrennt mit `; `. Kreuzungswege (beide Arten) heißen hier „Kreuzungsbereich“.
 - Reihenfolge: Der erste Eintrag ist der Wert der Kante, danach die übrigen Ausprägungen, größter Anteil zuerst. Ist das Feld der Kante leer, gibt es keinen solchen Eintrag, und alle stehen nach Anteil.
-- Kleinstwerte: Ausprägungen unter 1 % der Länge entfallen, außer dem Wert der Kante (der dann mit 1 % steht, z. B. eine kleinste Breite auf wenigen Metern). Die Einträge ergeben deshalb nicht immer 100 %.
-- Zusatz `nicht gewertet, da Kreuzungsbereich` (ohne Führungsform): Werte von Kreuzungswegen bei `breite`, `tempolimit_nach_osm` und `zustand_nach_osm`, außer die Kante besteht nur aus Kreuzungswegen.
+- Kleinstwerte: Ausprägungen unter 1 % der Länge entfallen, außer dem Wert der Kante (der dann mit 1 % steht). Die Einträge ergeben deshalb nicht immer 100 %.
+- Zusatz `nicht gewertet, da Kreuzungsbereich` (ohne Führungsform): Werte von Kreuzungswegen bei allen Attributen außer `fuehr`, außer die Kante besteht nur aus Kreuzungswegen.
 
-Beispiel `breite_anteile` (Warschauer Straße, Hinrichtung): `8 % 0,90 m (Radweg); 86 % 1,50 m (Radweg); 6 % 2,00 m (nicht gewertet, da Kreuzungsbereich)`. Alle drei Breiten liegen an Radweg-Abschnitten; die kleinste, 0,90 m, gilt für die Kante, obwohl sie nur 8 % der Länge ausmacht.
+Beispiel `breite_anteile`: `86 % 1,50 m (Radweg); 8 % 0,90 m (Radweg); 6 % 2,00 m (nicht gewertet, da Kreuzungsbereich)`. Die 0,90 m sind kürzer als 50 m und zählen deshalb nicht; die Kante hat 1,50 m.
 
 Bei „Keine Radinfrastruktur vorhanden“ sind die Zusatzfelder leer wie die Felder selbst; `fuehr_anteile` bleibt.
 
 ### Aggregation in Datensatz C: geltende Regeln
 
-Datensatz C fasst alle Segmente einer Kante und Richtung (`element_nr`, `ri`) aus Datensatz B zu einer Kante zusammen (`processing/start_aggregation.py`). Diese Regeln gelten seit der Lieferung 2025 (die `tilda_*`-Felder kamen 2026-11 dazu). Sie bleiben unverändert, damit sich die gelieferten Daten nicht ändern (2026-11); nur `zustand_nach_osm` (bis 2026-11-30 `tilda_smoothness`) folgt seit 2026-11-24 dem längsten Abschnitt wie die Bewertung. Die Besonderheiten unten sind deshalb gewollt, keine Fehler.
+Datensatz C fasst alle Segmente einer Kante und Richtung (`element_nr`, `ri`) aus Datensatz B zu einer Kante zusammen (`processing/start_aggregation.py`). Die Regeln sind mit infraVelo abgestimmt (Verständnisdokument zur Bewertung, Kapitel 4, Rückfrage A31). Sie folgen Abschnitt 4.3.1 der Leistungsbeschreibung: Sehr kurze Abschnitte bestimmen den schlechtesten Wert einer Kante nicht.
+
+Für alle Attribute außer `fuehr` und Bezirk gilt: Kreuzungswege („Kreuzungsweg“ und „Kreuzungsweg (Konvertiert)“) zählen nicht, außer die Kante besteht nur aus ihnen. „Mindestens 50 m“ heißt: Alle Segmente mit diesem Wert zusammen sind mindestens 50 m lang, auch wenn sie nicht aneinander liegen (`MIN_SIGNIFICANT_LENGTH`). Erreicht kein Wert 50 m, gilt der Wert mit der größten Länge, bei gleicher Länge der schlechtere.
 
 | Attribut | Regel |
 | --- | --- |
 | `fuehr` | längster Abschnitt (Summe der Längen je Ausprägung), ohne „Kreuzungsweg“ und „Kreuzungsweg (Konvertiert)“, außer es gibt nur diese |
-| `pflicht`, `ofm`, `farbe`, `protek`, Bezirk | längster Abschnitt |
-| `breite` | kleinste Breite, ohne „Kreuzungsweg“ und „Kreuzungsweg (Konvertiert)“ |
-| `trennstreifen` | schlechteste Ausprägung: „nein“ vor „ja“ vor „entfällt“ |
-| `nutz_beschr` | schlechteste Ausprägung: „Physische Sperre (…)“ vor „Radverkehr nicht erlaubt (…)“ vor „Schadensschild/StVO Zusatzeichen (…)“ vor „keine“ |
-| `verkehrsri` | Wert des ersten Segments |
-| `radverkehrsnetz`, `routen_fernradweg`, `hauptverkehrsstrasse` | Netzattribute (seit 2026-11): je Kante genau ein Wert, weil `element_nr` je Netzkante eindeutig ist (Netzvertrag). Als Absicherung gilt bei mehreren Werten der Wert mit dem größten Längenanteil (bei `routen_fernradweg` die ganze Kombination, z. B. „Berlin-Dresden; Spreeradweg“, als Text), dazu `<attr>_anteile`; ohne Kreuzungsweg-Ausschluss und ohne Führungsformen in Klammern. Ist ein Attribut überall leer (RVN 2025: `routen_fernradweg`, `hauptverkehrsstrasse`), bleiben beide Spalten leer. |
+| `pflicht`, `ofm`, `farbe`, `protek` | längster Abschnitt |
+| Bezirk | längster Abschnitt über alle Segmente, auch Kreuzungswege |
+| `breite` | kleinste Breite unter den Breiten mit mindestens 50 m. Fehlt die Breite auf zusammen mindestens 50 m, steht dort „[TODO] Breite fehlt“ (Segmente ohne Kreuzungswege, Mischverkehr und „Keine Radinfrastruktur vorhanden“): Dort könnte die kleinste Breite liegen, und die Lücke ist in OSM nachzutragen. |
+| `trennstreifen` | schlechteste Ausprägung unter denen mit mindestens 50 m: „nein“ vor „ja“ vor „entfällt“; ohne Wert „entfällt“ |
+| `nutz_beschr` | schlechteste Ausprägung, ohne Mindestlänge, weil jede Änderung signifikant ist: „Physische Sperre (…)“ vor „Radverkehr nicht erlaubt (…)“ vor „Schadensschild/StVO Zusatzeichen (…)“ vor „keine“ |
+| `verkehrsri` | längster Wert unter den Segmenten mit der Führungsform der Kante (`fuehr`); gibt es dort keinen, der Wert des ersten Segments |
+| `radverkehrsnetz`, `routen_fernradweg`, `hauptverkehrsstrasse` | Netzattribute (seit 2026-11): Wert mit dem größten Längenanteil (bei `routen_fernradweg` die ganze Kombination, z. B. „Berlin-Dresden; Spreeradweg“, als Text), dazu `<attr>_anteile`; ohne Kreuzungsweg-Ausschluss und ohne Führungsformen in Klammern. Ist ein Attribut überall leer (RVN 2025: `routen_fernradweg`, `hauptverkehrsstrasse`), bleiben beide Spalten leer. `kante_quelle` und `netz_aenderung` ebenso, aber ohne `_anteile` (je ein Wert je Kante). |
 | `fuehr_nr`, `ofm_nr` | nicht aggregiert: aus dem aggregierten `fuehr`, `verkehrsri` und `ofm` abgeleitet (Zuordnung bei `fuehr` und `ofm`), nach der Leerung bei „Keine Radinfrastruktur vorhanden“; ohne `_anteile` |
 | `Länge` | Länge der zusammengefassten Geometrie in Metern, auf 10 cm gerundet (eine Nachkommastelle, laut Leistungsbeschreibung). In Datensatz B ebenso je Segment. |
 | übrige `tilda_*` | alle verschiedenen Werte, sortiert, mit `;` verbunden |
-| `tempolimit_nach_osm` | Tempolimit nach OSM (im Matching `tilda_maxspeed`, TILDA `maxspeed`): höchstes Tempo (Werte über 200 zählen nicht), ohne „Kreuzungsweg“ und „Kreuzungsweg (Konvertiert)“, außer es gibt nur diese |
-| `zustand_nach_osm` | Attribut 23 „Zustand nach OSM“ (im Matching `tilda_smoothness`, TILDA `smoothness`): längster Abschnitt (Summe der Längen je Ausprägung), bei gleicher Länge die schlechtere Fahrqualität, ohne „Kreuzungsweg“ und „Kreuzungsweg (Konvertiert)“, außer es gibt nur diese. So bewertet auch `infravelo-radnetz-bewertung` (Annahme A17). |
+| `tempolimit_nach_osm` | Tempolimit nach OSM (im Matching `tilda_maxspeed`): höchstes Tempo unter den Werten mit mindestens 50 m (Werte über 200 zählen nicht). Je Segment ist es das höchste Tempo, das in Fahrtrichtung in der Woche gilt: TILDA `maxspeed` (werktags tagsüber) oder das zweite Tempo zu einer Zeit (nachts, nachts und am Wochenende, am Wochenende, werktags zu bestimmten Zeiten), wenn es höher ist; ein zweites Tempo, das dauerhaft in einer Fahrtrichtung gilt, ersetzt dort `maxspeed`; bei Nässe, für bestimmte Fahrzeuge und unter anderen Bedingungen zählt `maxspeed` (Regel in [README.md](README.md#schritt-1-2-map-matching-map-matching-rust)) |
+| `tempolimit_tagsueber_nach_osm` | Tempo werktags tagsüber in Fahrtrichtung (im Matching `tilda_maxspeed_day`): Regel wie `tempolimit_nach_osm`, ohne `_anteile` |
+| `tempolimit_zeitweise_nach_osm` | zweites Tempo zu einer Zeit in Fahrtrichtung mit Kategorie, z. B. `30 (night)`, `50 (night_and_weekend)` (im Matching `tilda_maxspeed_timed`): höchstes Tempo unter den Werten mit mindestens 50 m, bei gleichem Tempo der größere Teil der Woche; erreicht keiner 50 m, der längste, wenn er länger ist als die Segmente ohne zweites Tempo; ohne `_anteile` |
+| `zustand_nach_osm` | Attribut 23 „Zustand nach OSM“ (im Matching `tilda_smoothness`, TILDA `smoothness`): längster Abschnitt (Summe der Längen je Ausprägung), bei gleicher Länge die schlechtere Fahrqualität. So bewertet auch `infravelo-radnetz-bewertung` (Annahme A17). |
 
 Bei „Keine Radinfrastruktur vorhanden“ sind `ofm`, `protek`, `pflicht`, `breite`, `farbe`, `verkehrsri`, `trennstreifen`, `nutz_beschr` und `Kommentar` leer.
 
-**Gewollte Besonderheiten:**
+**Besonderheiten:**
 
-- **Keine Mindestlänge.** Die Regel für signifikante Änderungen (ab 50 m, Breite ab 30 cm, siehe `start_aggregation.py`) gilt für die Erfassung, nicht für die Auswertung. Auch ein kurzes Stück geht in die Aggregation ein: Ein 10 m schmales Stück an einer Baumscheibe bestimmt die Breite der ganzen Kante, ein kurzes „nein“ den Trennstreifen. Zur Einordnung (Datensatz B des Radvorrangnetzes vom Januar 2026, 10.246 Kanten und Richtungen): Mit einer 50-m-Regel hätten 360 Kanten eine größere Breite (Median +1,0 m) und 219 einen anderen Trennstreifen. Führungsform, Oberfläche und Protektion änderten sich nicht, weil der längste Abschnitt kurze Stücke ohnehin nicht wählt.
-- **Jedes Attribut für sich.** Jedes Attribut wird unabhängig über alle Segmente bestimmt. Die Werte einer Kante können deshalb aus verschiedenen Segmenten und Führungsformen stammen, z. B. die kleinste Breite von einem kurzen Schutzstreifen an einer Kante, deren `fuehr` „Sonstige Wege“ ist. `<attr>_anteile` zeigt, woher ein Wert kommt.
-- **Kreuzungsbereich.** Kreuzungswege sind Wege der TILDA-Kategorie `crossing` (`fuehr` „Kreuzungsweg“) und Abschnitte von Radweg, Radfahrstreifen, Schutzstreifen, Busstreifen oder gemeinsamem Geh- und Radweg unter 50 m, die zu mindestens 60 % im Radius eines betrachteten Knotenpunkts liegen (`fuehr` „Kreuzungsweg (Konvertiert)“, übrige Attribute wie vorher; `helpers/convert_segments_near_intersections.py`). Nur `fuehr`, `breite`, `tempolimit_nach_osm` und `zustand_nach_osm` behandeln sie gesondert (siehe Tabelle). Bei allen anderen Attributen zählen sie voll mit, auch mit ihrer Länge beim längsten Abschnitt; `verkehrsri` kommt oft von einem Kreuzungsweg, wenn er das erste Segment ist.
+- **Jedes Attribut für sich.** Jedes Attribut außer `verkehrsri` wird unabhängig über alle Segmente ohne Kreuzungswege bestimmt. Die Werte einer Kante können deshalb aus verschiedenen Segmenten und Führungsformen stammen, z. B. die Breite von einem Schutzstreifen an einer Kante, deren `fuehr` „Sonstige Wege“ ist, wenn er mindestens 50 m lang ist. `<attr>_anteile` zeigt, woher ein Wert kommt.
+- **Kreuzungsbereich.** Kreuzungswege sind Querungen in OSM (`fuehr` „Kreuzungsweg“, `scripts/prepare_tilda_routing.py`): Wege der TILDA-Kategorie `crossing` und Wege, deren TILDA-`road` auf `_crossing` endet (auch Fußgängerüberwege `footway_crossing`, die im Routing als Weg laufen), auch wo kein betrachteter Knotenpunkt liegt, und Abschnitte von Radweg, Radfahrstreifen, Schutzstreifen, Busstreifen oder gemeinsamem Geh- und Radweg unter 50 m, die zu mindestens 60 % im Radius eines betrachteten Knotenpunkts liegen (`fuehr` „Kreuzungsweg (Konvertiert)“, übrige Attribute wie vorher; `helpers/convert_segments_near_intersections.py`).
 - **Kanten nur aus Kreuzungswegen.** Bei mehreren Segmenten bleibt `breite` leer, `Kommentar` bekommt „Breite nicht ermittelbar (nur Kreuzungswege vorhanden)“. Bei einem einzelnen Segment gilt das nur für `fuehr` genau „Kreuzungsweg“; ein einzelnes Segment „Kreuzungsweg (Konvertiert)“ behält seine Breite (111 Kanten und Richtungen im Radvorrangnetz, Stand Januar 2026).
 
 ### `Bemerkung`

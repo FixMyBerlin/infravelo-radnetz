@@ -63,12 +63,35 @@ pub struct TildaWay {
     pub traffic_sign: String,
     /// Normalisierter Straßenname (leer, wenn unbekannt).
     pub name_norm: String,
-    /// OSM `maxspeed:forward|backward` des Wegs: gilt in bzw. gegen dessen Digitalisierungsrichtung.
-    pub maxspeed_forward: Option<String>,
-    pub maxspeed_backward: Option<String>,
+    /// Zweites Tempo des Wegs aus TILDA (`maxspeed_conditional*`), siehe `ConditionalMaxspeed`.
+    pub maxspeed_conditional: Option<ConditionalMaxspeed>,
     /// Knoten am Anfang/Ende im TILDA-Routing-Netz (nur bei vorverarbeiteten Routing-Daten).
     pub from_node: Option<u64>,
     pub to_node: Option<u64>,
+}
+
+/// Zweites Tempo eines Wegs aus TILDA: `maxspeed_conditional` mit `maxspeed_conditional_category` und
+/// `maxspeed_conditional_direction`. `tilda_maxspeed` ist das Tempo werktags tagsüber.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ConditionalMaxspeed {
+    /// Tempo in km/h; leer heißt: dann gilt kein Tempolimit.
+    pub speed: Option<String>,
+    /// Wann es gilt: `night`, `night_and_weekend`, `weekend`, `day`, `direction`, `weather`, `vehicle`, `other`, `invalid`.
+    pub category: String,
+    /// `Some(true)`: nur in Linienrichtung des Wegs, `Some(false)`: nur dagegen, `None`: in beiden Richtungen.
+    pub forward: Option<bool>,
+}
+
+impl ConditionalMaxspeed {
+    /// Aus den drei Feldern des Wegs; ohne Kategorie gibt es kein zweites Tempo.
+    pub fn from_fields(speed: Option<String>, category: Option<String>, direction: Option<&str>) -> Option<ConditionalMaxspeed> {
+        let forward = match direction {
+            Some("forward") => Some(true),
+            Some("backward") => Some(false),
+            _ => None,
+        };
+        category.map(|category| ConditionalMaxspeed { speed, category, forward })
+    }
 }
 
 impl TildaWay {

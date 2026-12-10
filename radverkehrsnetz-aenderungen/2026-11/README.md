@@ -109,4 +109,4 @@ Not `kante_quelle` (that field, from commit 62ae43a, says where the geometry of 
 
 - A network attribute (`processing/helpers/netzattribut.py`) checks every value against a fixed list (`werte`); empty values are invalid unless `leer_wert` is set. So a fixed field fits, e.g. `netz_aenderung_art` with `neu` / `umgestuft` / `unverändert`. A date or a sentence goes in plain columns beside it.
 - `anteile=False` leaves out the column `<attr>_anteile` in C for an attribute with one value per `element_nr`.
-- In TILDA a field with up to 30 values becomes checkboxes (empty shows as „Ohne Angabe“); a value no edge has makes the upload fail. The field goes into `mapFilterKeys` and `keyLabels2026` in tilda-static-data `_infravelo-ren-ergebnisse-2026/buildMeta.ts`.
+- In TILDA a field with up to 30 values becomes checkboxes (empty shows as „Ohne Angabe“); the upload fails when no feature has any value for a listed field (a single value no edge has is fine; TILDA reads the values from the data). The field goes into `mapFilterKeys` and `keyLabels2026` in tilda-static-data `_infravelo-ren-ergebnisse-2026/buildMeta.ts`.

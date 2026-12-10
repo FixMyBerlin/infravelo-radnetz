@@ -20,7 +20,7 @@ use crate::eval::LinSeg;
 use crate::geom::{Polyline, angle_diff, reverse_heading};
 use crate::hmm::{self, TraceMatch};
 use crate::io::{self, FieldKind, GeomType, Value};
-use crate::model::{AttrSchema, Interval, OutSegment, TildaWay, Trace};
+use crate::model::{AttrSchema, ConditionalMaxspeed, Interval, OutSegment, TildaWay, Trace};
 use crate::network::{Network, NETZATTRIBUTE};
 use crate::trace;
 
@@ -448,7 +448,11 @@ pub fn to_linseg(p: &Prepared, cfg: &Config, segs: &[OutSegment], attributes: &[
                     if a == "fuehr" {
                         Some(fuehr_of(p, cfg, s))
                     } else {
-                        s.winner.and_then(|w| p.ways[w as usize].attr(&p.schema, a).map(str::to_string))
+                        s.winner.and_then(|w| {
+                            let way = &p.ways[w as usize];
+                            let speeds = segment_maxspeed(way, &p.schema, &p.net.edges[s.dir.edge as usize].line, s);
+                            transfer_value(way, &p.schema, &speeds, a)
+                        })
                     }
                 })
                 .collect();
@@ -463,28 +467,84 @@ pub fn output_path(cfg: &Config, suffix: &str) -> PathBuf {
     cfg.output_dir().join(format!("network_enriched_hmm{suffix}.fgb"))
 }
 
-/// Übernommene Attribute, die von der Fahrtrichtung abhängen: `maxspeed:forward|backward` des Wegs ersetzt
-/// den allgemeinen Wert (siehe `directional_maxspeed`).
+/// Übernommene Attribute, die von der Fahrtrichtung abhängen (siehe `travel_maxspeed`). `tilda_maxspeed` kommt
+/// als Tempo werktags tagsüber vom Weg und geht als höchstes Tempo der Woche in Fahrtrichtung in die Ausgabe;
+/// `tilda_maxspeed_day` und `tilda_maxspeed_timed` hat der Weg nicht, das Matching bildet sie je Teilsegment.
 const MAXSPEED: &str = "tilda_maxspeed";
-const MAXSPEED_SOURCE: &str = "tilda_maxspeed_source";
+const MAXSPEED_DAY: &str = "tilda_maxspeed_day";
+const MAXSPEED_TIMED: &str = "tilda_maxspeed_timed";
+/// Kategorien des zweiten Tempos, die eine Zeit der Woche beschreiben. Für die übrigen (`weather`, `vehicle`,
+/// `other`, `invalid`) zählt `maxspeed`; `direction` ersetzt `maxspeed` in seiner Richtung.
+const TIME_CATEGORIES: [&str; 4] = ["night", "night_and_weekend", "weekend", "day"];
+/// Höhere Werte sind Tippfehler in OSM und zählen beim Vergleich nicht.
+const MAX_PLAUSIBLE_SPEED: f64 = 200.0;
 
-/// `tilda_maxspeed` und `tilda_maxspeed_source` eines Teilsegments, wenn der gewinnende Weg für die
-/// Fahrtrichtung `maxspeed:forward|backward` hat. Die Fahrtrichtung ist die Richtung der Kante
-/// (`ri = 0`) bzw. ihre Gegenrichtung (`ri = 1`); sie gilt als `forward`, wenn sie am Teilsegment mit der
-/// Linienrichtung des TILDA-Wegs übereinstimmt. Bei Zweirichtungswegen ist das nicht aus dem Matching
-/// ablesbar, deshalb werden die Geometrien verglichen.
-fn directional_maxspeed(way: &TildaWay, edge: &Polyline, s: &OutSegment) -> Option<(String, &'static str)> {
-    if way.maxspeed_forward.is_none() && way.maxspeed_backward.is_none() {
-        return None;
+/// Tempo eines Teilsegments in seiner Fahrtrichtung.
+#[derive(Debug, Default, PartialEq)]
+struct TravelMaxspeed {
+    /// `tilda_maxspeed`: höchstes Tempo, das in der Woche gilt (werktags tagsüber oder zu einer Zeit aus `TIME_CATEGORIES`).
+    worst: Option<String>,
+    /// `tilda_maxspeed_day`: Tempo werktags tagsüber.
+    day: Option<String>,
+    /// `tilda_maxspeed_timed`: zweites Tempo mit Kategorie, z. B. `30 (night)`; `none` heißt kein Tempolimit.
+    timed: Option<String>,
+}
+
+fn plausible_speed(value: &str) -> Option<f64> {
+    value.trim().parse::<f64>().ok().filter(|v| *v <= MAX_PLAUSIBLE_SPEED)
+}
+
+/// Tempo in einer Fahrtrichtung aus `maxspeed` (werktags tagsüber) und dem zweiten Tempo des Wegs; `forward`:
+/// die Fahrtrichtung folgt der Linienrichtung des Wegs. Ein zweites Tempo mit Richtung gilt nur in dieser.
+/// - `direction`: ersetzt `maxspeed` (gilt dort immer).
+/// - Zeiten (`TIME_CATEGORIES`): `day` bleibt `maxspeed`, `worst` ist das höhere der beiden Tempi.
+/// - sonst: `maxspeed`.
+fn travel_maxspeed(maxspeed: Option<&str>, conditional: Option<&ConditionalMaxspeed>, forward: bool) -> TravelMaxspeed {
+    let conditional = conditional.filter(|c| c.forward.is_none_or(|f| f == forward));
+    let day = match conditional {
+        Some(c) if c.category == "direction" => c.speed.clone(),
+        _ => maxspeed.map(str::to_string),
+    };
+    let timed = conditional.filter(|c| TIME_CATEGORIES.contains(&c.category.as_str()));
+    let worst = match (
+        day.as_deref().and_then(plausible_speed),
+        timed.and_then(|c| c.speed.as_deref()).and_then(plausible_speed),
+    ) {
+        (Some(d), Some(t)) if t > d => timed.and_then(|c| c.speed.clone()),
+        _ => day.clone(),
+    };
+    TravelMaxspeed {
+        worst,
+        day,
+        timed: timed.map(|c| format!("{} ({})", c.speed.as_deref().unwrap_or("none"), c.category)),
     }
+}
+
+/// Fährt ein Teilsegment in Linienrichtung des Wegs? Die Fahrtrichtung ist die Richtung der Kante (`ri = 0`)
+/// bzw. ihre Gegenrichtung (`ri = 1`); sie gilt als vorwärts, wenn sie am Teilsegment mit der Linienrichtung des
+/// TILDA-Wegs übereinstimmt. Bei Zweirichtungswegen ist das nicht aus dem Matching ablesbar, deshalb werden die
+/// Geometrien verglichen.
+fn travels_forward(way: &TildaWay, edge: &Polyline, s: &OutSegment) -> bool {
     let mid = 0.5 * (s.from + s.to);
     let edge_heading = edge.heading_at(mid, 2.0);
     let travel = if s.dir.ri == 0 { edge_heading } else { reverse_heading(edge_heading) };
-    let forward = angle_diff(travel, way.line.project(edge.point_at(mid)).heading) < std::f64::consts::FRAC_PI_2;
-    if forward {
-        way.maxspeed_forward.clone().map(|v| (v, "osm_maxspeed:forward"))
-    } else {
-        way.maxspeed_backward.clone().map(|v| (v, "osm_maxspeed:backward"))
+    angle_diff(travel, way.line.project(edge.point_at(mid)).heading) < std::f64::consts::FRAC_PI_2
+}
+
+/// Tempo des Teilsegments `s` auf `edge`, das der Weg `way` gewinnt.
+fn segment_maxspeed(way: &TildaWay, schema: &AttrSchema, edge: &Polyline, s: &OutSegment) -> TravelMaxspeed {
+    let conditional = way.maxspeed_conditional.as_ref();
+    let forward = conditional.is_none_or(|c| c.forward.is_none()) || travels_forward(way, edge, s);
+    travel_maxspeed(way.attr(schema, MAXSPEED), conditional, forward)
+}
+
+/// Wert eines übernommenen Attributs am Teilsegment: das Tempo je Fahrtrichtung, sonst der Wert des Wegs.
+fn transfer_value(way: &TildaWay, schema: &AttrSchema, speeds: &TravelMaxspeed, attr: &str) -> Option<String> {
+    match attr {
+        MAXSPEED => speeds.worst.clone(),
+        MAXSPEED_DAY => speeds.day.clone(),
+        MAXSPEED_TIMED => speeds.timed.clone(),
+        _ => way.attr(schema, attr).map(str::to_string),
     }
 }
 
@@ -532,12 +592,10 @@ pub fn write_output(p: &Prepared, cfg: &Config, segs: &[OutSegment], path: &std:
             e.strassenname.as_deref().into(),
         ];
         v.extend(e.netzattribute.iter().map(|a| Value::from(a.as_deref())));
-        let maxspeed = way.and_then(|w| directional_maxspeed(w, &e.line, s));
+        let speeds = way.map(|w| segment_maxspeed(w, &p.schema, &e.line, s)).unwrap_or_default();
         for a in transfer {
             let val = match way {
-                Some(_) if a == MAXSPEED && maxspeed.is_some() => maxspeed.as_ref().map(|m| m.0.clone()),
-                Some(_) if a == MAXSPEED_SOURCE && maxspeed.is_some() => maxspeed.as_ref().map(|m| m.1.to_string()),
-                Some(w) => w.attr(&p.schema, a).map(str::to_string),
+                Some(w) => transfer_value(w, &p.schema, &speeds, a),
                 None if a == "fuehr" => Some(cfg.assemble.no_infra_fuehr.clone()),
                 None => None,
             };
@@ -569,7 +627,7 @@ mod tests {
         Polyline::new(pts.iter().map(|&(x, y)| Coord { x, y }).collect())
     }
 
-    fn way(pts: &[(f64, f64)], forward: Option<&str>, backward: Option<&str>) -> TildaWay {
+    fn way(pts: &[(f64, f64)], conditional: Option<ConditionalMaxspeed>) -> TildaWay {
         TildaWay {
             db_id: None,
             idx: 0,
@@ -585,8 +643,7 @@ mod tests {
             name_norm: String::new(),
             from_node: None,
             to_node: None,
-            maxspeed_forward: forward.map(str::to_string),
-            maxspeed_backward: backward.map(str::to_string),
+            maxspeed_conditional: conditional,
         }
     }
 
@@ -594,22 +651,90 @@ mod tests {
         OutSegment { dir: DirEdge::new(0, ri), from: 0.0, to: 100.0, winner: Some(0), ways: vec![0], rule: String::new(), score: 0.0, n_candidates: 1 }
     }
 
-    #[test]
-    fn directional_maxspeed_follows_travel_direction() {
-        let edge = line(&[(0.0, 0.0), (100.0, 0.0)]);
-        let way_same = way(&[(0.0, 2.0), (100.0, 2.0)], Some("30"), Some("50"));
-        let way_reversed = way(&[(100.0, 2.0), (0.0, 2.0)], Some("30"), Some("50"));
-        assert_eq!(directional_maxspeed(&way_same, &edge, &segment(0)), Some(("30".into(), "osm_maxspeed:forward")));
-        assert_eq!(directional_maxspeed(&way_same, &edge, &segment(1)), Some(("50".into(), "osm_maxspeed:backward")));
-        assert_eq!(directional_maxspeed(&way_reversed, &edge, &segment(0)), Some(("50".into(), "osm_maxspeed:backward")));
-        assert_eq!(directional_maxspeed(&way_reversed, &edge, &segment(1)), Some(("30".into(), "osm_maxspeed:forward")));
+    fn conditional(speed: Option<&str>, category: &str, direction: Option<&str>) -> Option<ConditionalMaxspeed> {
+        ConditionalMaxspeed::from_fields(speed.map(str::to_string), Some(category.to_string()), direction)
+    }
+
+    fn speeds(worst: Option<&str>, day: Option<&str>, timed: Option<&str>) -> TravelMaxspeed {
+        TravelMaxspeed { worst: worst.map(str::to_string), day: day.map(str::to_string), timed: timed.map(str::to_string) }
     }
 
     #[test]
-    fn directional_maxspeed_is_none_without_value_for_direction() {
+    fn travels_forward_follows_edge_direction_and_way_line() {
         let edge = line(&[(0.0, 0.0), (100.0, 0.0)]);
-        let only_forward = way(&[(0.0, 2.0), (100.0, 2.0)], Some("30"), None);
-        assert!(directional_maxspeed(&only_forward, &edge, &segment(1)).is_none());
-        assert!(directional_maxspeed(&way(&[(0.0, 2.0), (100.0, 2.0)], None, None), &edge, &segment(0)).is_none());
+        let way_same = way(&[(0.0, 2.0), (100.0, 2.0)], None);
+        let way_reversed = way(&[(100.0, 2.0), (0.0, 2.0)], None);
+        assert!(travels_forward(&way_same, &edge, &segment(0)));
+        assert!(!travels_forward(&way_same, &edge, &segment(1)));
+        assert!(!travels_forward(&way_reversed, &edge, &segment(0)));
+        assert!(travels_forward(&way_reversed, &edge, &segment(1)));
+    }
+
+    #[test]
+    fn time_categories_take_the_higher_speed() {
+        // 50, nachts 30: die Woche über höchstens 50
+        let night = conditional(Some("30"), "night", None);
+        assert_eq!(travel_maxspeed(Some("50"), night.as_ref(), true), speeds(Some("50"), Some("50"), Some("30 (night)")));
+        // Tempo 30 werktags tagsüber, sonst 50: höchstens 50
+        let school = conditional(Some("50"), "night_and_weekend", None);
+        assert_eq!(travel_maxspeed(Some("30"), school.as_ref(), false), speeds(Some("50"), Some("30"), Some("50 (night_and_weekend)")));
+        for category in ["weekend", "day"] {
+            let c = conditional(Some("50"), category, None);
+            let timed = format!("50 ({category})");
+            assert_eq!(travel_maxspeed(Some("30"), c.as_ref(), true), speeds(Some("50"), Some("30"), Some(&timed)));
+        }
+    }
+
+    #[test]
+    fn time_category_with_direction_applies_only_in_that_direction() {
+        let c = conditional(Some("50"), "night", Some("backward"));
+        assert_eq!(travel_maxspeed(Some("30"), c.as_ref(), false), speeds(Some("50"), Some("30"), Some("50 (night)")));
+        assert_eq!(travel_maxspeed(Some("30"), c.as_ref(), true), speeds(Some("30"), Some("30"), None));
+        let c = conditional(Some("30"), "day", Some("forward"));
+        assert_eq!(travel_maxspeed(Some("50"), c.as_ref(), true), speeds(Some("50"), Some("50"), Some("30 (day)")));
+        assert_eq!(travel_maxspeed(Some("50"), c.as_ref(), false), speeds(Some("50"), Some("50"), None));
+    }
+
+    #[test]
+    fn direction_category_replaces_maxspeed_in_its_direction() {
+        let c = conditional(Some("30"), "direction", Some("backward"));
+        assert_eq!(travel_maxspeed(Some("50"), c.as_ref(), false), speeds(Some("30"), Some("30"), None));
+        assert_eq!(travel_maxspeed(Some("50"), c.as_ref(), true), speeds(Some("50"), Some("50"), None));
+        // kein Tempolimit in dieser Richtung
+        let c = conditional(None, "direction", Some("forward"));
+        assert_eq!(travel_maxspeed(Some("30"), c.as_ref(), true), speeds(None, None, None));
+    }
+
+    #[test]
+    fn other_categories_keep_maxspeed() {
+        for category in ["weather", "vehicle", "other", "invalid"] {
+            let c = conditional(Some("80"), category, None);
+            assert_eq!(travel_maxspeed(Some("50"), c.as_ref(), true), speeds(Some("50"), Some("50"), None));
+        }
+        assert_eq!(travel_maxspeed(Some("50"), None, true), speeds(Some("50"), Some("50"), None));
+        assert_eq!(travel_maxspeed(None, None, true), TravelMaxspeed::default());
+    }
+
+    #[test]
+    fn no_limit_and_implausible_speeds_do_not_raise_the_speed() {
+        // nachts kein Tempolimit: bleibt beim Tempo tagsüber, die Spalte nennt es
+        let c = conditional(None, "night", None);
+        assert_eq!(travel_maxspeed(Some("120"), c.as_ref(), true), speeds(Some("120"), Some("120"), Some("none (night)")));
+        let c = conditional(Some("300"), "night", None);
+        assert_eq!(travel_maxspeed(Some("50"), c.as_ref(), true), speeds(Some("50"), Some("50"), Some("300 (night)")));
+        // ohne Tempo tagsüber bleibt es leer
+        let c = conditional(Some("30"), "night", None);
+        assert_eq!(travel_maxspeed(None, c.as_ref(), true), speeds(None, None, Some("30 (night)")));
+    }
+
+    #[test]
+    fn segment_maxspeed_uses_the_travel_direction_on_the_way() {
+        let schema = AttrSchema::new(&[MAXSPEED.to_string()]);
+        let edge = line(&[(0.0, 0.0), (100.0, 0.0)]);
+        let mut w = way(&[(100.0, 2.0), (0.0, 2.0)], conditional(Some("30"), "direction", Some("forward")));
+        w.attrs = vec![Some("50".into())];
+        // Kante ri = 1 fährt in Linienrichtung des Wegs
+        assert_eq!(segment_maxspeed(&w, &schema, &edge, &segment(1)).worst.as_deref(), Some("30"));
+        assert_eq!(segment_maxspeed(&w, &schema, &edge, &segment(0)).worst.as_deref(), Some("50"));
     }
 }

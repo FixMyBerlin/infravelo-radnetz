@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Self-test für helpers/netzattribut.py (Netzattribut, alle(), namen()) und helpers/hauptverkehrsstrasse.py.
+Self-test für helpers/netzattribut.py (Netzattribut, alle(), namen(), spalten_c()), helpers/hauptverkehrsstrasse.py
+helpers/kante_quelle.py und helpers/netz_aenderung.py.
 
     .venv/bin/python processing/test_netzattribut.py
 """
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -15,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from helpers import hauptverkehrsstrasse, netzattribut, routen_fernradweg  # noqa: E402
+from helpers import hauptverkehrsstrasse, kante_quelle, netz_aenderung, netzattribut, routen_fernradweg  # noqa: E402
 from helpers.netzattribut import Netzattribut  # noqa: E402
 
 ROUTEN = routen_fernradweg.NETZATTRIBUT
@@ -77,13 +79,111 @@ class PruefeTest(unittest.TestCase):
 
 class AlleTest(unittest.TestCase):
     def test_reihenfolge(self):
-        self.assertEqual(netzattribut.namen(), ["radverkehrsnetz", "routen_fernradweg", "hauptverkehrsstrasse"])
+        self.assertEqual(netzattribut.namen(),
+                         ["radverkehrsnetz", "routen_fernradweg", "hauptverkehrsstrasse", "kante_quelle",
+                          "netz_aenderung"])
         self.assertEqual([a.name for a in netzattribut.alle()], netzattribut.namen())
 
     def test_routen_fernradweg_definition(self):
         self.assertEqual(ROUTEN.leer_wert, KEIN)
         self.assertEqual(ROUTEN.trennzeichen, "; ")
         self.assertIn(KEIN, ROUTEN.werte)
+
+
+    def test_spalten_c(self):
+        # kante_quelle und netz_aenderung haben je element_nr nur einen Wert, deshalb keine Anteile
+        self.assertEqual(netzattribut.spalten_c("_anteile"),
+                         ["radverkehrsnetz", "radverkehrsnetz_anteile", "routen_fernradweg",
+                          "routen_fernradweg_anteile", "hauptverkehrsstrasse", "hauptverkehrsstrasse_anteile",
+                          "kante_quelle", "netz_aenderung"])
+
+
+class KanteQuelleTest(unittest.TestCase):
+    def bestimme(self, **spalten):
+        return kante_quelle.bestimme(gpd.GeoDataFrame(spalten)).tolist()
+
+    def test_jede_netzquelle_hat_einen_gueltigen_wert(self):
+        werte = self.bestimme(quelle=list(kante_quelle.AUS_NETZ))
+        self.assertEqual(werte, ["Senatsnetz", "Detailnetz für Radfernweg (automatisch)",
+                                 "Detailnetz für Radfernweg (von Hand)", "Neu gezeichnet"])
+        self.assertFalse(kante_quelle.NETZATTRIBUT.ungueltig(pd.Series(werte)).any())
+
+    def test_ohne_spalte_senatsnetz(self):
+        self.assertEqual(self.bestimme(element_nr=["a", "b"]), ["Senatsnetz", "Senatsnetz"])
+
+    def test_unbekannt_und_leer_bleiben_ungueltig(self):
+        werte = pd.Series(self.bestimme(quelle=["anderswo", None, ""]))
+        self.assertEqual(werte[0], "anderswo")
+        self.assertTrue(kante_quelle.NETZATTRIBUT.ungueltig(werte).all())
+
+
+KANTEN_CSV = """element_nr,im_netz_bis,aenderung,aenderung_seit
+0001_0002.01,,neu,2026-12-08
+0002_0003.01,,umgestuft,2026-12-08
+0003_0004.01,,,
+0004_0005.01,,neu,2026-09-29
+0005_0006.01,2026-12-08,neu,2026-12-08
+0005_0006.01,,,
+0006_0007.01,,anders,2026-12-08
+"""
+
+
+class NetzAenderungTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.pfad = Path(tmp.name) / "kanten.csv"
+        self.pfad.write_text(KANTEN_CSV, encoding="utf-8")
+        netz_aenderung._gewarnt.clear()
+
+    def bestimme(self, element_nr, **kwargs):
+        netz = gpd.GeoDataFrame({"element_nr": element_nr}, index=range(10, 10 + len(element_nr)))
+        return netz_aenderung.bestimme(netz, **{"pfad": self.pfad, "stand": "2026-12-08", **kwargs})
+
+    def test_werte_sind_gueltig_und_ohne_anteile(self):
+        self.assertEqual(netz_aenderung.WERTE, ("Neu im Radverkehrsnetz", "Netzklasse geändert", "Unverändert"))
+        self.assertFalse(netz_aenderung.NETZATTRIBUT.anteile)
+        self.assertFalse(netz_aenderung.NETZATTRIBUT.ungueltig(pd.Series(netz_aenderung.WERTE)).any())
+
+    def test_labels_je_aenderung(self):
+        ergebnis = self.bestimme(["0001_0002.01", "0002_0003.01", "0003_0004.01"])
+        self.assertEqual(ergebnis.tolist(), ["Neu im Radverkehrsnetz", "Netzklasse geändert", "Unverändert"])
+        self.assertEqual(ergebnis.index.tolist(), [10, 11, 12])
+
+    def test_aenderung_eines_anderen_stands_ist_unveraendert(self):
+        self.assertEqual(self.bestimme(["0004_0005.01"]).tolist(), ["Unverändert"])
+        # Mit dem älteren Stand als Stand der Pipeline zählt dieselbe Zeile
+        self.assertEqual(self.bestimme(["0004_0005.01", "0001_0002.01"], stand="2026-09-29").tolist(),
+                         ["Neu im Radverkehrsnetz", "Unverändert"])
+
+    def test_nur_die_aktive_zeile_zaehlt(self):
+        self.assertEqual(self.bestimme(["0005_0006.01"]).tolist(), ["Unverändert"])
+
+    def test_kante_nicht_in_der_datei(self):
+        self.assertEqual(self.bestimme(["9999_9999.01"]).tolist(), ["Unverändert"])
+
+    def test_unbekannte_aenderung_bleibt_ungueltig(self):
+        ergebnis = self.bestimme(["0006_0007.01"])
+        self.assertEqual(ergebnis.tolist(), ["anders"])
+        self.assertTrue(netz_aenderung.NETZATTRIBUT.ungueltig(ergebnis).all())
+
+    def test_ohne_datei_unveraendert_und_eine_warnung(self):
+        fehlt = self.pfad.with_name("fehlt.csv")
+        with self.assertLogs(level="WARNING") as log:
+            self.assertEqual(self.bestimme(["0001_0002.01", "x"], pfad=fehlt).tolist(), ["Unverändert"] * 2)
+            self.bestimme(["x"], pfad=fehlt)
+        self.assertEqual(len(log.records), 1)
+        self.assertIn("fehlt.csv", log.output[0])
+
+    def test_datei_ohne_spalten_bricht_ab(self):
+        self.pfad.write_text("element_nr,im_netz_bis\n0001_0002.01,\n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "aenderung, aenderung_seit"):
+            self.bestimme(["0001_0002.01"])
+
+    def test_standard_stand_ist_der_der_pipeline(self):
+        stand = netz_aenderung.standard_stand()  # puts data/ on sys.path
+        from download_inputs import RADVERKEHRSNETZ_STAND
+        self.assertEqual(stand, RADVERKEHRSNETZ_STAND)
 
 
 class HauptverkehrsstrasseTest(unittest.TestCase):

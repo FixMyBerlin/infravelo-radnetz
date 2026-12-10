@@ -21,6 +21,17 @@ SPALTEN = ["element_nr", "strassenname", "strassenklasse", "verkehrsrichtung",
            "beginnt_bei_vp", "endet_bei_vp", *netzattribut.namen()]
 
 
+def pruefe_datei(pfad):
+    """Liest das Netz unter pfad und prüft es gegen den Vertrag. Für ein Netz, das vor einer Änderung des
+    Vertrags geschrieben wurde (z. B. ohne ein neues Netzattribut): dann zuerst ./process_radnetz.sh."""
+    import geopandas as gpd
+
+    try:
+        pruefe(gpd.read_file(pfad), str(pfad))
+    except ValueError as e:
+        raise SystemExit(f"❌ {e}. Zuerst ./process_radnetz.sh ausführen.")
+
+
 def _leer(series):
     """Maske der leeren Werte: None, NaN, "" und nur Leerzeichen."""
     return series.isna() | series.astype(str).str.strip().eq("")
