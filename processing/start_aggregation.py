@@ -15,16 +15,19 @@ Signifikante Änderungen:
 - Änderung der Ausprägung von Attributen auf mindestens 50m Länge: 
   Art der RVA, Breite (>30cm), Oberflächenmaterial, Protektion, Sicherheitstrennstreifen
   Diese Erkennung schreibt nur Log-Meldungen, in eine eigene Datei im Ordner logs/ der Ausgabe
-  (logs/<Ausgabe>_signifikante_aenderungen.log).
+  (logs/<Ausgabe>_signifikante_aenderungen.log). „Auf mindestens 50 m“ heißt wie bei der Aggregation: alle Abschnitte
+  mit dem Wert zusammen (Regel 2).
 
 Aggregationsregeln (Schema infravelo):
-- Kreuzungswege (`fuehr` „Kreuzungsweg …“, aus OSM und an Knotenpunkten konvertiert) zählen bei keinem Attribut,
-  außer die Kante besteht nur aus ihnen; bei `fuehr` wie bisher (aggregate_fuehr_by_longest_section).
+- Regel 1: Kreuzungswege (`fuehr` „Kreuzungsweg …“, aus OSM und an Knotenpunkten konvertiert) zählen bei keinem
+  Attribut, außer die Kante besteht nur aus ihnen (segments_without_crossings); bei `fuehr` aggregate_fuehr_by_longest_section.
+  Ausnahme `breite`: Eine Kante nur aus Kreuzungswegen hat keine Breite (Kommentar „Breite nicht ermittelbar“); nur ein
+  einzelnes Segment „Kreuzungsweg (Konvertiert)“ behält seine.
+- Regel 2: Ein Wert zählt nur, wenn alle Abschnitte mit diesem Wert zusammen mindestens 50 m (MIN_SIGNIFICANT_LENGTH)
+  lang sind; erreicht keiner die Grenze, zählt der mit dem größten Längenanteil (worst_over_min_length).
 - Längster Abschnitt: Bezirk (alle Segmente), Art der Radverkehrsführung, Benutzungspflicht,
   Oberflächenmaterial, farbliche Beschichtung, Art der Protektion
-- Schlechteste Ausprägung unter den Werten, die zusammen mindestens 50 m (MIN_SIGNIFICANT_LENGTH) der Kante
-  ausmachen, sonst der längste Wert (worst_over_min_length): Breite (kleinste), Sicherheitstrennstreifen,
-  Tempo (höchstes)
+- Schlechteste Ausprägung nach Regel 2: Breite (kleinste), Sicherheitstrennstreifen, Tempo (höchstes)
 - Schlechteste Ausprägung ohne Mindestlänge: Nutzungsbeschränkung (physische Sperre > Schadensschild > keine),
   weil dort jede Änderung signifikant ist
 - Verkehrsrichtung: längster Wert unter den Segmenten mit der Führungsform der Kante
@@ -40,8 +43,7 @@ INPUT:
 
 OUTPUT:
 - output/aggregated_rvn_final.gpkg (finale aggregierte Netzwerkdaten als GeoPackage, ein Layer
-  `aggregated_rvn_final` mit beiden Richtungen, `ri` 0 = Hinrichtung, 1 = Gegenrichtung, wie Datensatz B;
-  bis 2026-11 zwei Layer `hinrichtung` und `gegenrichtung`)
+  `aggregated_rvn_final` mit beiden Richtungen, `ri` 0 = Hinrichtung, 1 = Gegenrichtung, wie Datensatz B)
 - Datenstandardnummern `fuehr_nr` und `ofm_nr` (Text, Leistungsbeschreibung Attribut 13 und 18): in C nicht aus B
   übernommen, sondern am Ende (derive_datenstandard_numbers, helpers/datenstandard.py) aus dem aggregierten `fuehr`,
   `verkehrsri` und `ofm` neu abgeleitet, nach der NULL-Setzung bei „Keine Radinfrastruktur vorhanden“. Nur Schema infravelo.
@@ -75,7 +77,7 @@ from helpers.tilda_link_generator import generate_aggregation_tilda_link, genera
 MIN_SIGNIFICANT_LENGTH = 50.0
 
 # Wert von `breite` in Datensatz C, wenn Segmente ohne Breite zusammen mindestens MIN_SIGNIFICANT_LENGTH lang sind
-# (missing_width_length); so fallen die Lücken in Datensatz C auf
+# (Hilfsspalte MISSING_WIDTH_COLUMN); so fallen die Lücken in Datensatz C auf
 MISSING_WIDTH = "[TODO] Breite fehlt"
 
 # Minimale Breitenänderung für Signifikanz (in Metern)
@@ -94,9 +96,9 @@ NULL_ATTRIBUTES_KEINE_RADINFRA = [
 FUEHR_ATTRIBUTES = ["breite", "trennstreifen", "ofm", "zustand_nach_osm", "tempolimit_nach_osm"]
 FUEHR_SUFFIX = "_fuehr"
 
-# Attribute für regelbasierte Aggregation
+# Attribute, die der längste Abschnitt bestimmt (ohne `fuehr` mit eigener Regel und `ofm`, siehe evaluation_values)
 LONGEST_SECTION_ATTRIBUTES = [
-    "bezirk", "fuehr", "pflicht", "ofm", "farbe", "protek"
+    "bezirk", "pflicht", "farbe", "protek"
 ]
 
 
@@ -154,7 +156,14 @@ TIMED_CATEGORY_ORDER = ["day", "weekend", "night", "night_and_weekend"]
 # Hilfsspalten, die vor der Aggregation einmal berechnet und danach gelöscht werden (siehe add_helper_columns)
 LENGTH_COLUMN = "_laenge_segment"
 CROSSING_COLUMN = "_ist_kreuzungsweg"
-HELPER_COLUMNS = [LENGTH_COLUMN, CROSSING_COLUMN]
+WIDTH_COLUMN = "_breite_zahl"  # `breite` als Zahl, NaN ohne Zahl
+MISSING_WIDTH_COLUMN = "_breite_fehlt"  # Segment ohne Kreuzungsweg, Mischverkehr und „Keine Radinfrastruktur“, ohne Breite
+# Tempo-Spalten als Zahl (ganze km/h, NaN ohne Zahl oder über 200): Spalte in B -> Hilfsspalte
+SPEED_COLUMNS = {
+    "tempolimit_nach_osm": "_tempo_zahl",
+    "tilda_maxspeed_day": "_tempo_tagsueber_zahl",
+}
+HELPER_COLUMNS = [LENGTH_COLUMN, CROSSING_COLUMN, WIDTH_COLUMN, MISSING_WIDTH_COLUMN, *SPEED_COLUMNS.values()]
 
 # ---- Schema tilda: Attribute wie in TILDA (routing, bikelanes, roads, roadsPathClasses) --
 SCHEMAS = ("infravelo", "tilda")
@@ -301,25 +310,19 @@ def lines_from_geom(g):
     raise TypeError(f"Geometry {g.geom_type} nicht unterstützt")
 
 
-def calculate_segment_length(geometry):
-    """
-    Berechnet die Länge eines Segments in Metern.
-    """
-    return geometry.length
-
-
 def rounded_length(geometry):
     """
     Länge in Metern auf 10 cm gerundet (Attribut `Länge`, laut Leistungsbeschreibung), als float.
     """
-    return round(float(calculate_segment_length(geometry)), 1)
+    return round(float(geometry.length), 1)
 
 
 def add_helper_columns(gdf, schema="infravelo"):
     """
     Berechnet Länge und Kreuzungsweg-Kennung je Segment einmal für das ganze Netz (Spalten LENGTH_COLUMN und
-    CROSSING_COLUMN), statt sie je Kante und Attribut neu zu berechnen. Die Spalten werden nach der Aggregation
-    wieder entfernt (HELPER_COLUMNS). Im Schema tilda ist ein Kreuzungsweg `category` crossing.
+    CROSSING_COLUMN), statt sie je Kante und Attribut neu zu berechnen. Im Schema infravelo dazu Breite und Tempo
+    als Zahl (WIDTH_COLUMN, SPEED_COLUMNS) und die Kennung „Breite fehlt“ (MISSING_WIDTH_COLUMN). Die Spalten werden
+    nach der Aggregation wieder entfernt (HELPER_COLUMNS). Im Schema tilda ist ein Kreuzungsweg `category` crossing.
     """
     gdf = gdf.copy()
     gdf[LENGTH_COLUMN] = gdf.geometry.length
@@ -328,8 +331,18 @@ def add_helper_columns(gdf, schema="infravelo"):
             gdf[CROSSING_COLUMN] = (gdf["category"] == TILDA_CROSSING_CATEGORY).fillna(False).astype(bool)
         else:
             gdf[CROSSING_COLUMN] = False
-    elif 'fuehr' in gdf.columns:
-        gdf[CROSSING_COLUMN] = gdf['fuehr'].map(is_kreuzungsweg).astype(bool)
+    else:
+        has_fuehr = 'fuehr' in gdf.columns
+        if has_fuehr:
+            gdf[CROSSING_COLUMN] = gdf['fuehr'].map(is_kreuzungsweg).astype(bool)
+        if 'breite' in gdf.columns:
+            gdf[WIDTH_COLUMN] = pd.to_numeric(gdf['breite'], errors='coerce').astype(float)
+            with_width = (gdf['fuehr'].map(needs_width).astype(bool) & ~gdf[CROSSING_COLUMN]) if has_fuehr else False
+            gdf[MISSING_WIDTH_COLUMN] = with_width & gdf[WIDTH_COLUMN].isna()
+        for source, column in SPEED_COLUMNS.items():
+            if source in gdf.columns:
+                speed = pd.to_numeric(gdf[source], errors='coerce').astype(float)
+                gdf[column] = np.trunc(speed.where(speed <= 200))
     return gdf
 
 
@@ -394,6 +407,8 @@ def detect_significant_changes(segments_group):
     """
     Erkennt signifikante Änderungen innerhalb einer Kantengruppe.
     Gibt eine Liste von Änderungen zurück für Logging/Debugging.
+    Bei Art der RVA, Breite, Oberflächenmaterial, Protektion und Trennstreifen zählt ein Wert, wenn alle
+    Abschnitte mit diesem Wert zusammen mindestens MIN_SIGNIFICANT_LENGTH lang sind (Regel 2, wie bei der Aggregation).
     """
     changes = []
     
@@ -407,40 +422,38 @@ def detect_significant_changes(segments_group):
     if len(nutz_values) > 1:
         changes.append(f"Nutzungsbeschränkung-Änderung: {format_values(nutz_values)}")
 
-    # Prüfe Änderungen bei anderen Attributen auf 50m+ Abschnitten
-    long_segments = segments_group[segment_lengths(segments_group) >= MIN_SIGNIFICANT_LENGTH]
+    def long_values(attribute):
+        """Werte des Attributs mit zusammen mindestens MIN_SIGNIFICANT_LENGTH."""
+        lengths = lengths_by_value(segments_group, attribute)
+        return [value for value, length in lengths.items() if length >= MIN_SIGNIFICANT_LENGTH]
 
-    if len(long_segments) > 0:
-        # Art der Radverkehrsführung
-        fuehr_values = unique_notna(long_segments['fuehr'])
-        if len(fuehr_values) > 1:
-            changes.append(f"RVA-Änderung auf {len(long_segments)} langen Segmenten: {format_values(fuehr_values)}")
+    # Art der Radverkehrsführung
+    fuehr_values = long_values('fuehr')
+    if len(fuehr_values) > 1:
+        changes.append(f"RVA-Änderung auf mindestens {MIN_SIGNIFICANT_LENGTH:.0f} m: {format_values(fuehr_values)}")
 
-        # Breite (Änderung >30cm)
-        breite_values = long_segments['breite']
-        breite_values = breite_values[~pd.isna(breite_values)]
-        if len(breite_values) > 1:
-            # Konvertiere zu numerischen Werten, falls als String gespeichert
-            numeric_breite = numeric_notna(breite_values)
-            if len(numeric_breite) > 1:
-                breite_range = numeric_breite.max() - numeric_breite.min()
-                if breite_range > MIN_SIGNIFICANT_WIDTH_CHANGE:
-                    changes.append(f"Breiten-Änderung >{MIN_SIGNIFICANT_WIDTH_CHANGE}m auf langen Segmenten: {breite_range:.2f}m")
-        
-        # Oberflächenmaterial
-        ofm_values = unique_notna(long_segments['ofm'])
-        if len(ofm_values) > 1:
-            changes.append(f"Oberflächenmaterial-Änderung: {format_values(ofm_values)}")
+    # Breite (Änderung >30cm)
+    breite_values = long_values(WIDTH_COLUMN)
+    if len(breite_values) > 1:
+        breite_range = max(breite_values) - min(breite_values)
+        if breite_range > MIN_SIGNIFICANT_WIDTH_CHANGE:
+            changes.append(f"Breiten-Änderung >{MIN_SIGNIFICANT_WIDTH_CHANGE}m auf mindestens "
+                           f"{MIN_SIGNIFICANT_LENGTH:.0f} m: {breite_range:.2f}m")
 
-        # Protektion
-        protek_values = unique_notna(long_segments['protek'])
-        if len(protek_values) > 1:
-            changes.append(f"Protektion-Änderung: {format_values(protek_values)}")
+    # Oberflächenmaterial
+    ofm_values = long_values('ofm')
+    if len(ofm_values) > 1:
+        changes.append(f"Oberflächenmaterial-Änderung: {format_values(ofm_values)}")
 
-        # Sicherheitstrennstreifen
-        trenn_values = unique_notna(long_segments['trennstreifen'])
-        if len(trenn_values) > 1:
-            changes.append(f"Trennstreifen-Änderung: {format_values(trenn_values)}")
+    # Protektion
+    protek_values = long_values('protek')
+    if len(protek_values) > 1:
+        changes.append(f"Protektion-Änderung: {format_values(protek_values)}")
+
+    # Sicherheitstrennstreifen
+    trenn_values = long_values('trennstreifen')
+    if len(trenn_values) > 1:
+        changes.append(f"Trennstreifen-Änderung: {format_values(trenn_values)}")
     
     return changes
 
@@ -458,6 +471,15 @@ def is_kreuzungsweg(fuehr_value):
     if pd.isna(fuehr_value):
         return False
     return str(fuehr_value).startswith("Kreuzungsweg")
+
+
+def needs_width(fuehr_value):
+    """
+    Prüft, ob eine Führungsform eine Breite haben sollte: alle außer Mischverkehr und „Keine Radinfrastruktur
+    vorhanden“ (Kreuzungswege schließt add_helper_columns aus). Eine fehlende Breite dort ist ein Datenfehler in OSM.
+    """
+    fuehr = '' if pd.isna(fuehr_value) else str(fuehr_value)
+    return 'mischverkehr' not in fuehr.lower() and fuehr != 'Keine Radinfrastruktur vorhanden'
 
 
 def aggregate_by_longest_section(segments_group, attribute):
@@ -607,15 +629,14 @@ def worst_over_min_length(segments_group, attribute, worst, convert=None):
     return worst(long_enough)
 
 
-def _width(value):
-    number = pd.to_numeric(value, errors='coerce')
-    return None if pd.isna(number) else float(number)
-
-
-def _speed(value):
-    """Tempo als Zahl; Werte über 200 sind Tippfehler in OSM und zählen nicht (wie highest_maxspeed)."""
-    number = pd.to_numeric(value, errors='coerce')
-    return None if pd.isna(number) or number > 200 else int(number)
+def _speed(text):
+    """Tempo aus einem Text (z. B. das Tempo in `30 (night)`) als ganze km/h; None, wenn es keine Zahl ist. Werte
+    über 200 sind Tippfehler in OSM und zählen nicht (wie highest_maxspeed und SPEED_COLUMNS)."""
+    try:
+        number = float(text)
+    except ValueError:
+        return None
+    return None if number != number or number > 200 else int(number)
 
 
 def _timed_speed(value):
@@ -655,118 +676,68 @@ def timed_maxspeed(segments_group, column="tilda_maxspeed_timed"):
     return longest if lengths[longest] > without else None
 
 
-def missing_width_length(segments_group):
-    """
-    Länge der Segmente ohne Breite, die eine Breite haben sollten: ohne Kreuzungswege, Mischverkehr und
-    „Keine Radinfrastruktur vorhanden“. Eine fehlende Breite dort ist ein Datenfehler in OSM.
-    """
-    if 'breite' not in segments_group.columns or 'fuehr' not in segments_group.columns:
-        return 0.0
-    fuehr = pd.Series(np.asarray(segments_group['fuehr'], dtype=object)).fillna('').astype(str)
-    needs_width = (~np.asarray(crossing_mask(segments_group), dtype=bool) & ~fuehr.str.contains('Mischverkehr', case=False)
-                   & (fuehr != 'Keine Radinfrastruktur vorhanden')).to_numpy()
-    missing = np.array([_width(value) is None for value in segments_group['breite']], dtype=bool)
-    return float(np.asarray(segment_lengths(segments_group))[needs_width & missing].sum())
+def worst_nutz_beschr(segments_group):
+    """Schlechteste Nutzungsbeschränkung der Segmente ohne Mindestlänge (jede Änderung ist signifikant), None ohne
+    Werte."""
+    values = notna_values(segments_group['nutz_beschr'])
+    return find_worst_nutz_beschr(values) if values else None
 
 
-def fuehr_values(without_crossings, fuehr):
+def evaluation_values(segments_group):
     """
-    Spalten `<attr>_fuehr` (FUEHR_ATTRIBUTES): dieselbe Regel wie bei der Spalte ohne Endung, aber nur über die
-    Segmente mit der Führungsform der Kante, ohne Kreuzungswege wie segments_without_crossings. Bei einer Kante nur
-    aus Kreuzungswegen gilt dasselbe wie bei der Spalte ohne Endung: `breite_fuehr` bleibt leer.
+    Werte der Attribute, die Datensatz C auch als `<attr>_fuehr` führt, für die Segmente der Gruppe (Regeln 1 und 2
+    wirkt, wer die Gruppe wählt: segments_without_crossings, bei `_fuehr` zusätzlich die Führungsform der Kante):
+    - `breite`: kleinste Breite nach Regel 2; fehlt die Breite auf zusammen mindestens MIN_SIGNIFICANT_LENGTH bei
+      Segmenten, die eine Breite haben sollten (MISSING_WIDTH_COLUMN), steht MISSING_WIDTH; None bei einer Gruppe nur
+      aus Kreuzungswegen (Kreuzungswege haben keine ermittelbare Breite)
+    - `trennstreifen`: schlechtester Wert nach Regel 2, ohne Wert „entfällt“
+    - `ofm`, `zustand_nach_osm`: längster Abschnitt (bei `zustand_nach_osm` die schlechtere Fahrqualität bei gleicher
+      Länge)
+    - `tempolimit_nach_osm`: höchstes Tempo nach Regel 2
+    Nur für Spalten, die in der Gruppe vorkommen.
+    """
+    columns = segments_group.columns
+    values = {}
+    if 'breite' in columns:
+        missing = float(np.sum(segment_lengths(segments_group)[segments_group[MISSING_WIDTH_COLUMN].astype(bool)]))
+        if bool(np.all(crossing_mask(segments_group))):
+            values['breite'] = None
+        elif missing >= MIN_SIGNIFICANT_LENGTH:
+            # Fehlt die Breite auf zusammen mindestens 50 m, könnte dort die kleinste Breite liegen
+            values['breite'] = MISSING_WIDTH
+        else:
+            width = worst_over_min_length(segments_group, WIDTH_COLUMN, min)
+            values['breite'] = None if width is None else float(width)
+    if 'trennstreifen' in columns:
+        trennstreifen = worst_over_min_length(segments_group, 'trennstreifen', find_worst_trennstreifen)
+        # Ohne Wert „entfällt“ wie find_worst_trennstreifen
+        values['trennstreifen'] = trennstreifen if trennstreifen is not None else find_worst_trennstreifen([])
+    if 'ofm' in columns:
+        values['ofm'] = aggregate_by_longest_section(segments_group, 'ofm')
+    if 'zustand_nach_osm' in columns:
+        values['zustand_nach_osm'] = longest_smoothness(segments_group)
+    if 'tempolimit_nach_osm' in columns:
+        speed = worst_over_min_length(segments_group, SPEED_COLUMNS['tempolimit_nach_osm'], max)
+        values['tempolimit_nach_osm'] = None if speed is None else int(speed)
+    return values
+
+
+def fuehr_values(without_crossings, fuehr, plain_values=None):
+    """
+    Spalten `<attr>_fuehr` (FUEHR_ATTRIBUTES): dieselbe Regel wie bei der Spalte ohne Endung (evaluation_values), aber
+    nur über die Segmente mit der Führungsform der Kante, ohne Kreuzungswege wie segments_without_crossings. Bei einer
+    Kante nur aus Kreuzungswegen gilt dasselbe wie bei der Spalte ohne Endung: `breite_fuehr` bleibt leer.
+    `plain_values` sind die schon berechneten Werte evaluation_values(without_crossings); haben alle Segmente die
+    Führungsform der Kante, sind es dieselben.
     """
     same = without_crossings[np.array([value == fuehr for value in without_crossings['fuehr']], dtype=bool)]
     values = dict.fromkeys(attr + FUEHR_SUFFIX for attr in FUEHR_ATTRIBUTES)
     if len(same) == 0:
         return values
-    columns = same.columns
-    if 'breite' in columns:
-        values['breite_fuehr'] = (MISSING_WIDTH if missing_width_length(same) >= MIN_SIGNIFICANT_LENGTH
-                                  else aggregate_breite_excluding_kreuzungsweg(same)[0])
-    if 'trennstreifen' in columns:
-        trennstreifen = worst_over_min_length(same, 'trennstreifen', find_worst_trennstreifen)
-        values['trennstreifen_fuehr'] = trennstreifen if trennstreifen is not None else find_worst_trennstreifen([])
-    if 'ofm' in columns:
-        values['ofm_fuehr'] = aggregate_by_longest_section(same, 'ofm')
-    if 'zustand_nach_osm' in columns:
-        values['zustand_nach_osm_fuehr'] = longest_smoothness(same)
-    if 'tempolimit_nach_osm' in columns:
-        values['tempolimit_nach_osm_fuehr'] = worst_over_min_length(same, 'tempolimit_nach_osm', max, _speed)
+    evaluated = plain_values if plain_values is not None and len(same) == len(without_crossings) \
+        else evaluation_values(same)
+    values.update({attr + FUEHR_SUFFIX: value for attr, value in evaluated.items()})
     return values
-
-
-def aggregate_breite_excluding_kreuzungsweg(segments_group):
-    """
-    Aggregiert die Breite (kleinster Wert mit zusammen mindestens 50 m, worst_over_min_length) unter Ausschluss
-    von Kreuzungsweg-Segmenten.
-    
-    Kreuzungswege haben oft schmale Breiten, die nicht repräsentativ für die gesamte
-    Kante sind. Daher werden sie bei der Breitenaggregation ignoriert.
-    
-    Args:
-        segments_group: DataFrame-Gruppe mit Segmenten einer Kante
-        
-    Returns:
-        tuple: (aggregierte_breite, nur_kreuzungswege)
-            - aggregierte_breite: Breite der Nicht-Kreuzungsweg-Segmente oder None
-            - nur_kreuzungswege: True wenn nur Kreuzungswege vorhanden waren
-    """
-    if 'breite' not in segments_group.columns:
-        return None, False
-    
-    if 'fuehr' not in segments_group.columns:
-        # Ohne fuehr-Spalte können wir Kreuzungswege nicht identifizieren
-        # Fallback: normale min-Aggregation
-        values = notna_values(segments_group['breite'])
-        if not values:
-            return None, False
-        numeric_values = pd.to_numeric(values, errors='coerce')
-        numeric_values = numeric_values[~pd.isna(numeric_values)]
-        return float(min(numeric_values)) if len(numeric_values) > 0 else None, False
-    
-    # Filtere Segmente die KEINE Kreuzungswege sind (inkl. konvertierte Varianten)
-    non_kreuzungsweg_mask = ~crossing_mask(segments_group)
-    non_kreuzungsweg_segments = segments_group[non_kreuzungsweg_mask]
-    
-    # Prüfe ob nur Kreuzungswege vorhanden sind
-    if len(non_kreuzungsweg_segments) == 0:
-        logging.debug("Nur Kreuzungswege vorhanden - Breite wird leer gelassen")
-        return None, True
-    
-    # Kleinste Breite unter den Breiten mit zusammen mindestens 50 m, sonst die längste
-    return worst_over_min_length(non_kreuzungsweg_segments, 'breite', min, _width), False
-
-
-def aggregate_by_worst_case(segments_group, attribute, aggregation_type):
-    """
-    Aggregiert ein Attribut basierend auf dem schlechtesten Fall.
-    
-    Hinweis: Für 'breite' wird stattdessen aggregate_breite_excluding_kreuzungsweg
-    verwendet, um Kreuzungswege auszuschließen.
-    """
-    if attribute not in segments_group.columns:
-        return None
-    
-    values = notna_values(segments_group[attribute])
-    if not values:
-        return None
-
-    if aggregation_type == "min":
-        # Kleinster numerischer Wert (für Breite)
-        # HINWEIS: Für Breite sollte aggregate_breite_excluding_kreuzungsweg verwendet werden
-        # Konvertiere zu numerischen Werten, falls als String gespeichert
-        numeric_values = pd.to_numeric(values, errors='coerce')
-        numeric_values = numeric_values[~pd.isna(numeric_values)]
-        return float(min(numeric_values)) if len(numeric_values) > 0 else None
-    
-    elif aggregation_type == "worst_nutz_beschr":
-        return find_worst_nutz_beschr(values)
-    
-    elif aggregation_type == "worst_trennstreifen":
-        return find_worst_trennstreifen(values)
-    
-    else:
-        raise ValueError(f"Unbekannter Aggregationstyp: {aggregation_type}")
 
 
 def aggregate_tilda_attributes(segments_group, attribute):
@@ -879,8 +850,8 @@ def add_shares(aggregated, edge_group, share_attributes=SHARE_ATTRIBUTES,
             aggregated[attr + SHARE_SUFFIX] = None
             continue
         chosen = aggregated.get(attr)
-        # Wie aggregate_breite_excluding_kreuzungsweg: Breiten von Kreuzungswegen zählen nicht, außer es gibt nur
-        # Kreuzungswege (dann bleibt die Breite leer, bei einem einzelnen konvertierten Segment bleibt sie stehen)
+        # Wie segments_without_crossings: Werte von Kreuzungswegen zählen nicht, außer es gibt nur Kreuzungswege
+        # (dann bleibt die Breite leer, bei einem einzelnen konvertierten Segment bleibt sie stehen)
         crossing = segment_is_crossing if attr in without_crossings_attributes else no_crossing
         if all(crossing):
             crossing = no_crossing
@@ -951,37 +922,24 @@ def first_row(edge_group):
 def aggregate_edge_group(edge_group):
     """
     Aggregiert alle Segmente einer Kante (gleiche element_nr und ri) zu einer finalen Kante.
-    Wendet die definierten Aggregationsregeln an. Gibt die Kante als dict zurück (Spalte → Wert).
-    edge_group: EdgeGroup oder (Geo)DataFrame.
+    Wendet die definierten Aggregationsregeln an, auch bei einem einzelnen Segment, damit alle Kanten gleich
+    behandelt werden. Gibt die Kante als dict zurück (Spalte → Wert).
+    edge_group: EdgeGroup oder (Geo)DataFrame; fehlen die Hilfsspalten (Aufruf ohne process), werden sie hier berechnet.
     """
+    if isinstance(edge_group, pd.DataFrame) and LENGTH_COLUMN not in edge_group.columns:
+        edge_group = add_helper_columns(edge_group, "infravelo")
     edge_group = as_edge_group(edge_group)
-    if len(edge_group) == 1:
-        # Nur ein Segment - keine Aggregation nötig
-        aggregated = first_row(edge_group)
-        
-        # Prüfe ob Einzelsegment ein Kreuzungsweg ist → Breite entfernen und Kommentar ergänzen
-        if 'fuehr' in aggregated and aggregated.get('fuehr') == "Kreuzungsweg":
-            aggregated['breite'] = None
-            existing_comment = aggregated.get('Kommentar', None)
-            aggregated['Kommentar'] = append_comment(
-                existing_comment,
-                "Breite nicht ermittelbar (nur Kreuzungswege vorhanden)"
-            )
-            logging.debug(f"Einzelsegment Kreuzungsweg: Breite entfernt, Kommentar ergänzt")
-    else:
-        # Basis-Informationen der Kante übernehmen (erste Zeile)
-        aggregated = first_row(edge_group)
-        
-        # Geometrie zusammenführen
-        
-        # Extrahiere alle LineString-Komponenten
+
+    # Basis-Informationen der Kante übernehmen (erste Zeile)
+    aggregated = first_row(edge_group)
+
+    if len(edge_group) > 1:
+        # Extrahiere alle LineString-Komponenten und führe die Geometrie zusammen
         all_lines = []
         for geom in edge_group.geometry:
             all_lines.extend(lines_from_geom(geom))
-        
-        merged_geom = linemerge(all_lines)
-        aggregated['geometry'] = merged_geom
-        
+        aggregated['geometry'] = linemerge(all_lines)
+
         # Signifikante Änderungen erkennen
         # Nur ins Log der signifikanten Änderungen (Datei), nicht ins Terminal
         if CHANGES_LOGGER.isEnabledFor(logging.INFO):
@@ -990,76 +948,63 @@ def aggregate_edge_group(edge_group):
                 element_nr = aggregated.get('element_nr', 'unknown')
                 ri = aggregated.get('ri', 'unknown')
                 CHANGES_LOGGER.info(f"Kante {element_nr} (Richtung: {ri}): {'; '.join(changes)}")
-        
-        # Spezielle Behandlung für 'fuehr' (Führungsform) mit Kreuzungsweg-Ausschluss
-        if 'fuehr' in edge_group.columns:
-            aggregated['fuehr'] = aggregate_fuehr_by_longest_section(edge_group)
-        
-        # Attribute nach "längster Abschnitt" aggregieren (außer 'fuehr', das bereits behandelt wurde), ohne
-        # Kreuzungswege; der Bezirk über alle Segmente
-        counted = segments_without_crossings(edge_group)
-        for attr in LONGEST_SECTION_ATTRIBUTES:
-            if attr in edge_group.columns and attr != 'fuehr':
-                aggregated[attr] = aggregate_by_longest_section(edge_group if attr == 'bezirk' else counted, attr)
-        
-        # Attribute nach "schlechtestem Fall" aggregieren
-        # Spezielle Behandlung für Breite: Kreuzungswege ausschließen
-        if 'breite' in edge_group.columns:
-            breite_value, nur_kreuzungswege = aggregate_breite_excluding_kreuzungsweg(edge_group)
-            aggregated['breite'] = breite_value
-            if nur_kreuzungswege:
-                # Kommentar ergänzen wenn nur Kreuzungswege vorhanden waren
-                existing_comment = aggregated.get('Kommentar', None)
-                aggregated['Kommentar'] = append_comment(
-                    existing_comment,
-                    "Breite nicht ermittelbar (nur Kreuzungswege vorhanden)"
-                )
-                logging.debug(f"Kante mit nur Kreuzungswegen: Kommentar ergänzt")
-        
-        # Sicherheitstrennstreifen: schlechtester Wert mit zusammen mindestens 50 m, ohne Kreuzungswege; ohne Wert
-        # „entfällt“ wie find_worst_trennstreifen
-        if 'trennstreifen' in edge_group.columns:
-            trennstreifen = worst_over_min_length(counted, 'trennstreifen', find_worst_trennstreifen)
-            aggregated['trennstreifen'] = trennstreifen if trennstreifen is not None else find_worst_trennstreifen([])
-        # Nutzungsbeschränkung: schlechtester Wert ohne Mindestlänge, ohne Kreuzungswege
-        if 'nutz_beschr' in edge_group.columns:
-            aggregated['nutz_beschr'] = aggregate_by_worst_case(counted, 'nutz_beschr', 'worst_nutz_beschr')
-        
+
         # TILDA-Attribute durch Semikolon-Kombination aggregieren (dynamisch erkannt)
         tilda_attributes = [col for col in edge_group.columns
                             if col.startswith('tilda_')]
         for attr in tilda_attributes:
             aggregated[attr] = aggregate_tilda_attributes(edge_group, attr)
 
-    # Ein Wert je Kante und Richtung (auch bei Einzelsegmenten), ohne Kreuzungswege wie bei `fuehr`
-    without_crossings = segments_without_crossings(edge_group)
-    if 'breite' in edge_group.columns and missing_width_length(edge_group) >= MIN_SIGNIFICANT_LENGTH:
-        # Fehlt die Breite auf zusammen mindestens 50 m, könnte dort die kleinste Breite liegen
-        aggregated['breite'] = MISSING_WIDTH
-    if 'tempolimit_nach_osm' in edge_group.columns:
-        # Höchstes Tempo unter den Werten mit zusammen mindestens 50 m
-        aggregated['tempolimit_nach_osm'] = worst_over_min_length(
-            without_crossings, 'tempolimit_nach_osm', max, _speed)
+    # Ein Wert je Kante und Richtung (auch bei Einzelsegmenten). Regel 1: Kreuzungswege zählen nicht, außer die Kante
+    # besteht nur aus ihnen; `fuehr` hat seine eigene Regel mit demselben Ergebnis.
+    only_crossings = bool(crossing_mask(edge_group).all())
+    counted = segments_without_crossings(edge_group)
+
+    raw_fuehr = aggregated.get('fuehr')
+    if 'fuehr' in edge_group.columns:
+        aggregated['fuehr'] = aggregate_fuehr_by_longest_section(edge_group)
+
+    # Längster Abschnitt, ohne Kreuzungswege; der Bezirk über alle Segmente
+    for attr in LONGEST_SECTION_ATTRIBUTES:
+        if attr in edge_group.columns:
+            aggregated[attr] = aggregate_by_longest_section(edge_group if attr == 'bezirk' else counted, attr)
+
+    # Breite, Trennstreifen, Oberflächenmaterial, Zustand und Tempo (Regel 2, siehe evaluation_values), dazu die
+    # Spalten `<attr>_fuehr`
+    raw_breite = aggregated.get('breite')
+    evaluated = evaluation_values(counted)
+    aggregated.update(evaluated)
+    if 'fuehr' in edge_group.columns:
+        aggregated.update(fuehr_values(counted, aggregated.get('fuehr'), evaluated))
+    if only_crossings and 'breite' in edge_group.columns:
+        # Eine Kante nur aus Kreuzungswegen hat keine ermittelbare Breite, der Kommentar sagt es. Ausnahme: ein einzelnes
+        # Segment „Kreuzungsweg (Konvertiert)“ behält seine Breite.
+        if len(edge_group) == 1 and raw_fuehr != 'Kreuzungsweg':
+            aggregated['breite'] = raw_breite
+        else:
+            aggregated['Kommentar'] = append_comment(
+                aggregated.get('Kommentar', None), "Breite nicht ermittelbar (nur Kreuzungswege vorhanden)")
+
+    # Nutzungsbeschränkung: schlechtester Wert ohne Mindestlänge, ohne Kreuzungswege
+    if 'nutz_beschr' in edge_group.columns:
+        aggregated['nutz_beschr'] = worst_nutz_beschr(counted)
+
     if 'tilda_maxspeed_day' in edge_group.columns:
         # Tempo werktags tagsüber: wie `tempolimit_nach_osm`
-        aggregated[MAXSPEED_COLUMNS_C['tilda_maxspeed_day']] = worst_over_min_length(
-            without_crossings, 'tilda_maxspeed_day', max, _speed)
+        speed = worst_over_min_length(counted, SPEED_COLUMNS['tilda_maxspeed_day'], max)
+        aggregated[MAXSPEED_COLUMNS_C['tilda_maxspeed_day']] = None if speed is None else int(speed)
     if 'tilda_maxspeed_timed' in edge_group.columns:
-        aggregated[MAXSPEED_COLUMNS_C['tilda_maxspeed_timed']] = timed_maxspeed(without_crossings)
+        aggregated[MAXSPEED_COLUMNS_C['tilda_maxspeed_timed']] = timed_maxspeed(counted)
     for column in MAXSPEED_COLUMNS_C:
         aggregated.pop(column, None)
     if 'verkehrsri' in edge_group.columns and 'fuehr' in edge_group.columns:
-        # Längster Wert unter den Segmenten mit der Führungsform der Kante; ohne Wert dort bleibt der erste
+        # Längster Wert unter den Segmenten mit der Führungsform der Kante; ohne Wert dort der längste Wert unter den
+        # Segmenten, die zählen (Regel 1)
         fuehr = aggregated.get('fuehr')
-        same_fuehr = without_crossings[np.array([value == fuehr for value in without_crossings['fuehr']], dtype=bool)]
+        same_fuehr = counted[np.array([value == fuehr for value in counted['fuehr']], dtype=bool)]
         verkehrsri = longest_value(same_fuehr, 'verkehrsri')
-        if verkehrsri is not None:
-            aggregated['verkehrsri'] = verkehrsri
-    if 'zustand_nach_osm' in edge_group.columns:
-        aggregated['zustand_nach_osm'] = longest_smoothness(without_crossings)
-    if 'fuehr' in edge_group.columns:
-        aggregated.update(fuehr_values(without_crossings, aggregated.get('fuehr')))
-    
+        aggregated['verkehrsri'] = verkehrsri if verkehrsri is not None else longest_value(counted, 'verkehrsri')
+
     aggregated = add_shares(aggregated, edge_group)
     aggregated = aggregate_netzattribute(aggregated, edge_group)
 
@@ -1076,12 +1021,6 @@ def aggregate_edge_group(edge_group):
     
     # Generiere tilda_link_mapillary basierend auf verfügbaren Mapillary-Attributen
     aggregated['tilda_link_mapillary'] = generate_tilda_mapillary_link(aggregated, aggregated['geometry'])
-    
-    # Zusätzliche Metadaten
-    # DEBUG 
-    # aggregated['segments_count'] = len(edge_group)
-    # aggregated['total_length'] = sum(calculate_segment_length(geom) for geom in edge_group.geometry)
-    # aggregated['has_significant_changes'] = len(changes) > 0
     
     return aggregated
 
@@ -1287,17 +1226,16 @@ def normalize_radfahrstreifen_types(gdf):
 
 def normalize_mischverkehr_types(gdf):
     """
-    Entfernt die Breite bei allen Mischverkehr-Kanten nach der Aggregation.
+    Entfernt die Breite bei allen Mischverkehr-Segmenten vor der Aggregation.
     
-    WICHTIG: Mischverkehr-Kanten sollen keine Breitenangabe haben.
-    Dies ist notwendig, da bei der Aggregation die Breite von anderen Segmenten 
-    übernommen werden könnte.
+    WICHTIG: Mischverkehr-Segmente sollen keine Breitenangabe haben; so zählt bei der Aggregation keine Breite
+    von Mischverkehr, und eine fehlende Breite dort ist kein Datenfehler (needs_width).
     
     Args:
-        gdf: GeoDataFrame mit aggregierten Kanten
+        gdf: GeoDataFrame mit den Segmenten (Datensatz B)
         
     Returns:
-        GeoDataFrame ohne Breite bei Mischverkehr-Kanten
+        GeoDataFrame ohne Breite bei Mischverkehr-Segmenten
     """
     if 'fuehr' not in gdf.columns:
         logging.warning("Spalte 'fuehr' nicht gefunden - überspringe Mischverkehr-Verarbeitung")
@@ -1306,13 +1244,12 @@ def normalize_mischverkehr_types(gdf):
     # Arbeite mit einer Kopie
     gdf = gdf.copy()
     
-    # WICHTIG: Entferne Breite bei ALLEN Mischverkehr-Kanten nach der Aggregation
-    # Dies ist notwendig, da bei der Aggregation die Breite von anderen Segmenten übernommen werden könnte
+    # Entferne die Breite bei allen Mischverkehr-Segmenten
     if 'breite' in gdf.columns:
         mischverkehr_mask = gdf['fuehr'].str.contains('Mischverkehr', case=False, na=False)
         mischverkehr_with_breite = (mischverkehr_mask & gdf['breite'].notna()).sum()
         if mischverkehr_with_breite > 0:
-            logging.info(f"Entferne Breite bei {mischverkehr_with_breite} Mischverkehr-Kanten nach Aggregation")
+            logging.info(f"Entferne Breite bei {mischverkehr_with_breite} Mischverkehr-Segmenten")
             gdf.loc[mischverkehr_mask, 'breite'] = None
     
     return gdf
@@ -1570,7 +1507,7 @@ def process(input_path, output_path, crs, clip_region=None, data_dir="./data", a
 def write_output(result_gdf, output_path, clip_region=None):
     """
     Schreibt Datensatz C in eine Datei mit genau einem Layer, wie Datensatz B: beide Richtungen zusammen, `ri`
-    unterscheidet sie (bis 2026-11 zwei Layer `hinrichtung` und `gegenrichtung`). Der Layer heißt wie die Datei
+    unterscheidet sie. Der Layer heißt wie die Datei
     ohne Endung, außer `output_path` nennt ihn (Pfad:Layer). Treiber nach Endung: .fgb FlatGeoBuf, sonst GeoPackage.
     """
     p, *layer = output_path.split(":")

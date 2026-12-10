@@ -241,6 +241,126 @@ class FuehrSpaltenTest(unittest.TestCase):
         self.assertEqual(edge["ofm_fuehr"], "Asphalt")
 
 
+class KreuzungswegRegelTest(unittest.TestCase):
+    """Regel 1: Kreuzungswege zählen bei keinem Attribut, außer die Kante besteht nur aus ihnen."""
+
+    def test_only_crossings_have_no_width(self):
+        # Eine Kante nur aus Kreuzungswegen hat keine ermittelbare Breite, auch wenn die Segmente eine haben
+        kreuzung = {**KREUZUNG, "breite": 1.2}
+        for fuehr in ("Kreuzungsweg", "Kreuzungsweg (Konvertiert)"):
+            several = aggregate_infravelo([(30, {**kreuzung, "fuehr": fuehr}), (20, {**kreuzung, "fuehr": fuehr, "breite": 2.0})])
+            self.assertIsNone(several["breite"])
+            self.assertEqual(several["Kommentar"], "Breite nicht ermittelbar (nur Kreuzungswege vorhanden)")
+        one = aggregate_infravelo([(30, kreuzung)])
+        self.assertIsNone(one["breite"])
+        self.assertEqual(one["Kommentar"], "Breite nicht ermittelbar (nur Kreuzungswege vorhanden)")
+
+    def test_single_converted_crossing_keeps_its_width(self):
+        edge = aggregate_infravelo([(30, {**KREUZUNG, "fuehr": "Kreuzungsweg (Konvertiert)", "breite": 1.2})])
+        self.assertEqual(edge["breite"], 1.2)
+        self.assertNotIn("Kommentar", edge)
+
+    def test_only_crossings_are_not_flagged_for_a_missing_width(self):
+        for fuehr in ("Kreuzungsweg", "Kreuzungsweg (Konvertiert)"):
+            edge = aggregate_infravelo([(60, {**KREUZUNG, "fuehr": fuehr, "breite": None}),
+                                        (60, {**KREUZUNG, "fuehr": fuehr, "breite": None})])
+            self.assertIsNone(edge["breite"])
+
+    def test_crossing_width_does_not_count_next_to_other_sections(self):
+        edge = aggregate_infravelo([(30, {**KREUZUNG, "breite": 0.8}), (100, {**RADWEG, "breite": 2.0})])
+        self.assertEqual(edge["breite"], 2.0)
+
+    def test_direction_ignores_crossings_in_the_fallback(self):
+        # Kein Abschnitt der Führungsform der Kante hat eine Richtung; der Kreuzungsweg zählt nicht, auch nicht als
+        # erster Abschnitt
+        radweg = {**RADWEG, "verkehrsri": None}
+        edge = aggregate_infravelo([
+            (10, KREUZUNG), (60, radweg), (30, {**RADWEG, "fuehr": "Schutzstreifen", "verkehrsri": "Zweirichtungsverkehr"}),
+        ])
+        self.assertEqual(edge["fuehr"], "Radweg")
+        self.assertEqual(edge["verkehrsri"], "Zweirichtungsverkehr")
+        edge = aggregate_infravelo([(10, KREUZUNG), (60, radweg)])
+        self.assertIsNone(edge["verkehrsri"])
+
+    def test_direction_of_a_crossing_only_edge(self):
+        edge = aggregate_infravelo([(10, KREUZUNG), (20, {**KREUZUNG, "verkehrsri": "Einrichtungsverkehr"})])
+        self.assertEqual(edge["verkehrsri"], "Einrichtungsverkehr")
+
+
+class SingleSegmentTest(unittest.TestCase):
+    """Ein einzelnes Segment bekommt dieselben Werte wie eine Kante aus mehreren gleichen Segmenten."""
+
+    def test_same_values_as_several_equal_segments(self):
+        row = {**RADWEG, "breite": "1.8", "trennstreifen": None, "nutz_beschr": None, "tempolimit_nach_osm": "30.0"}
+        one = aggregate_infravelo([(40, row)])
+        several = aggregate_infravelo([(20, row), (20, row)])
+        for attr in ("fuehr", "breite", "trennstreifen", "nutz_beschr", "ofm", "tempolimit_nach_osm", "verkehrsri"):
+            self.assertEqual(one[attr], several[attr], attr)
+        self.assertEqual(one["trennstreifen"], "entfällt")
+        self.assertEqual(one["breite"], 1.8)
+        self.assertIsInstance(one["breite"], float)
+        self.assertEqual(one["tempolimit_nach_osm"], 30)
+        self.assertIsInstance(one["tempolimit_nach_osm"], int)
+
+
+class MissingWidthTest(unittest.TestCase):
+    """„[TODO] Breite fehlt“ bei Segmenten ohne Breite, außer Kreuzungswege, Mischverkehr und „Keine Radinfrastruktur
+    vorhanden“ (bei einem einzelnen Segment wie bei mehreren)."""
+
+    def flagged(self, fuehr):
+        row = {**RADWEG, "fuehr": fuehr}
+        return aggregate_infravelo([(60, row), (100, {**row, "breite": 2.0})])["breite"] == agg.MISSING_WIDTH
+
+    def test_forms_flagged(self):
+        for fuehr in ("Radweg", "Schutzstreifen", "Fahrradstraße /-zone (Z 244)"):
+            self.assertTrue(self.flagged(fuehr), fuehr)
+
+    def test_forms_not_flagged(self):
+        for fuehr in ("Mischverkehr mit motorisiertem Verkehr", "Kreuzungsweg", "Kreuzungsweg (Konvertiert)",
+                      "Keine Radinfrastruktur vorhanden"):
+            self.assertFalse(self.flagged(fuehr), fuehr)
+
+    def test_single_segment_is_flagged_too(self):
+        self.assertEqual(aggregate_infravelo([(60, {**RADWEG, "breite": None})])["breite"], agg.MISSING_WIDTH)
+        mischverkehr = {**RADWEG, "fuehr": "Mischverkehr mit motorisiertem Verkehr", "breite": None}
+        self.assertIsNone(aggregate_infravelo([(60, mischverkehr)])["breite"])
+
+
+class SignificantChangesTest(unittest.TestCase):
+    """Das Log der signifikanten Änderungen zählt einen Wert nach Regel 2: alle Abschnitte mit dem Wert zusammen."""
+
+    def changes(self, rows):
+        return agg.detect_significant_changes(agg.EdgeGroup.from_frame(agg.add_helper_columns(segments(rows))))
+
+    def test_sections_of_one_value_count_together(self):
+        asphalt = {**RADWEG, "ofm": "Asphalt", "breite": 2.0, "nutz_beschr": None, "pflicht": None, "protek": None}
+        pflaster = {**RADWEG, "ofm": "Gepflastert", "breite": 1.0, "nutz_beschr": None, "pflicht": None, "protek": None}
+        # Je Wert zwei Abschnitte von 30 m: einzeln unter 50 m, zusammen 60 m
+        changes = self.changes([(30, asphalt), (30, pflaster), (30, asphalt), (30, pflaster)])
+        self.assertTrue(any(c.startswith("Oberflächenmaterial-Änderung") for c in changes), changes)
+        self.assertTrue(any(c.startswith("Breiten-Änderung") for c in changes), changes)
+
+    def test_short_values_do_not_count(self):
+        asphalt = {**RADWEG, "ofm": "Asphalt", "breite": 2.0, "nutz_beschr": None, "pflicht": None, "protek": None}
+        pflaster = {**RADWEG, "ofm": "Gepflastert", "breite": 1.0, "nutz_beschr": None, "pflicht": None, "protek": None}
+        self.assertEqual(self.changes([(100, asphalt), (30, pflaster), (10, pflaster)]), [])
+
+
+class HelperColumnsTest(unittest.TestCase):
+    def test_width_and_speed_as_numbers(self):
+        gdf = agg.add_helper_columns(segments([
+            (10, {"fuehr": "Radweg", "breite": "1.5", "tempolimit_nach_osm": "30"}),
+            (10, {"fuehr": "Radweg", "breite": None, "tempolimit_nach_osm": "300"}),
+            (10, {"fuehr": "Mischverkehr mit motorisiertem Verkehr", "breite": None, "tempolimit_nach_osm": "abc"}),
+        ]))
+        self.assertEqual(gdf[agg.WIDTH_COLUMN].tolist()[0], 1.5)
+        self.assertTrue(gdf[agg.WIDTH_COLUMN].isna().tolist()[1:] == [True, True])
+        self.assertEqual(gdf[agg.MISSING_WIDTH_COLUMN].tolist(), [False, True, False])
+        self.assertEqual(gdf[agg.SPEED_COLUMNS["tempolimit_nach_osm"]].tolist()[0], 30)
+        self.assertTrue(gdf[agg.SPEED_COLUMNS["tempolimit_nach_osm"]].isna().tolist()[1:] == [True, True])
+        self.assertFalse(any(c in agg.HELPER_COLUMNS for c in ("breite", "tempolimit_nach_osm")))
+
+
 class TempolimitNachOsmTest(unittest.TestCase):
     """Tempo je Kante und Richtung: `tempolimit_nach_osm` (höchstes Tempo der Woche), dazu aus `tilda_maxspeed_day`
     und `tilda_maxspeed_timed` die Spalten `tempolimit_tagsueber_nach_osm` und `tempolimit_zeitweise_nach_osm`."""
