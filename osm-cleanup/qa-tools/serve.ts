@@ -1,0 +1,96 @@
+import { join } from 'node:path'
+import { flagValue, log, today } from './lib/cli.ts'
+import { exists } from './lib/inputs.ts'
+import { localMaidUrl, maidLink, monthsBefore, type MaidView } from './lib/maid-link.ts'
+
+// Serves the two task lists on this computer and prints Maid links that open them with the view of
+// each list. Maid fetches `tasks=<address>` itself; `http:` is allowed for localhost only, and the
+// answer needs a CORS header, which this server sends.
+
+/** Months of photos shown on the map: the same window as the image choice of the lists. */
+const photoMonths = 24
+
+/** Map filters that leave the streets editable and hide or lock the rest. */
+const streetOnlyFilters = [
+  'past_future:readonly',
+  'address_points:hidden',
+  'building_parts:hidden',
+  'indoor:hidden',
+  'pistes:readonly',
+  'aerialways:hidden',
+  'power:hidden',
+  'water:hidden',
+  'area_highway:readonly',
+  'rail:readonly',
+  'buildings:readonly',
+  'landuse:readonly',
+  'shops:hidden',
+  'points:hidden',
+  'others:readonly',
+]
+
+export const lists: { name: string; file: string; view: (asOf: string) => MaidView }[] = [
+  {
+    name: 'maxspeed',
+    file: join(import.meta.dir, '../maxspeed-2026-12/maid/rvn-maxspeed-2026-12.json'),
+    // Tobias' view for the speed check: bicycle lens, Berlin aerial imagery, everything that is not
+    // the street hidden or read-only, Mapillary photos with the sign dots
+    view: (asOf) => ({
+      lens: 'bike-infrastructure',
+      photoOverlay: ['mapillary', 'mapillary-signs'],
+      photoType: 'flat,panoramic',
+      photosFrom: monthsBefore(asOf, photoMonths),
+      background: 'Berlin-2026',
+      overlays: 'none',
+      filters: streetOnlyFilters,
+      comment: 'Höchstgeschwindigkeit mit Mapillary-Bildern geprüft',
+      source: 'mapillary',
+    }),
+  },
+  {
+    name: 'smoothness',
+    file: join(import.meta.dir, '..', 'smoothness-2026-12', 'maid', 'rvn-smoothness-2026-12.json'),
+    view: (asOf) => ({
+      lens: 'bike-infrastructure',
+      photoOverlay: ['mapillary'],
+      photoType: 'flat',
+      photosFrom: monthsBefore(asOf, photoMonths),
+      comment: 'Oberflächenzustand (smoothness) mit Mapillary-Bildern bewertet',
+      source: 'mapillary',
+    }),
+  },
+]
+
+async function main() {
+  const port = Number(flagValue('port') ?? 8787)
+  const maidUrl = flagValue('maid') ?? localMaidUrl
+  const asOf = flagValue('as-of') ?? today()
+  const files = new Map<string, string>()
+  for (const list of lists) {
+    if (!(await exists(list.file))) {
+      log('serve', `${list.name}: no file yet, run bun run qa-${list.name}-tasks`)
+      continue
+    }
+    files.set(`/${list.name}.geojson`, list.file)
+  }
+  Bun.serve({
+    hostname: '127.0.0.1',
+    port,
+    fetch(request) {
+      const headers = { 'Access-Control-Allow-Origin': '*' }
+      const file = files.get(new URL(request.url).pathname)
+      if (!file) return new Response('not found', { status: 404, headers })
+      return new Response(Bun.file(file), {
+        headers: { ...headers, 'Content-Type': 'application/geo+json' },
+      })
+    },
+  })
+  for (const list of lists) {
+    if (!files.has(`/${list.name}.geojson`)) continue
+    const address = `http://localhost:${port}/${list.name}.geojson`
+    log('serve', `${list.name}: ${maidLink(maidUrl, address, list.view(asOf))}`)
+  }
+  log('serve', 'stop with Ctrl+C')
+}
+
+if (import.meta.main) await main()

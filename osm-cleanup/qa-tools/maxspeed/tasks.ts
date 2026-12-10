@@ -1,0 +1,1066 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { flagValue, log, today } from '../lib/cli.ts'
+import { openDb, query, sqlString } from '../lib/db.ts'
+import { estimate, estimateLine, type EstimateKind } from '../lib/estimate.ts'
+import { wideRoadMaxDistanceM } from '../lib/image-selection.ts'
+import {
+  imageIdsFromColumn,
+  maidFile,
+  maxImages,
+  monthYear,
+  roundCoordinates,
+  type MaidOption,
+  type MaidTask,
+} from '../lib/maid.ts'
+import { featureImages, type ImageRef } from '../lib/mapillary-images.ts'
+import { radnetzFiles, radnetzPath, toolsRoot } from '../lib/paths.ts'
+import { writeJson } from '../lib/sql.ts'
+import {
+  imageBands,
+  imagesForWays,
+  lineFromGeometry,
+  type WayImages as NearbyImages,
+  type WayQuery,
+} from '../lib/way-images.ts'
+import { isOsmCondition } from './conditions.ts'
+import { params } from './params.ts'
+
+// Maid task list "Tempo prüfen" for the Radvorrangnetz: ways where OSM and the Senate differ in
+// maxspeed or maxspeed:conditional on carriageways in mixed traffic. README: osm-cleanup/maxspeed-2026-12/README.md
+
+const dataDir = join(import.meta.dir, 'data')
+const outputDir = join(dataDir, 'output')
+export const listId = 'rvn-maxspeed-2026-12'
+/** The list is committed next to its README */
+export const listFile = join(toolsRoot, '..', 'maxspeed-2026-12', 'maid', `${listId}.json`)
+const statisticsFile = join(outputDir, `${listId}.statistik.json`)
+
+// --- Ways in mixed traffic ---
+
+/** `fuehr` of Datensatz B where cycling shares the carriageway with motor traffic. */
+export const mixedTrafficPrefix = 'Mischverkehr mit motorisiertem Verkehr'
+
+/** OSM way ids of a `tilda_ids` list; `way/<id>/cycleway/<side>` names the road `<id>`. */
+export function wayIdsOf(tildaIds: string | null) {
+  return (tildaIds ?? '').split(';').flatMap((entry) => {
+    const match = /^way\/(\d+)(?:\/|$)/.exec(entry.trim())
+    return match ? [Number(match[1])] : []
+  })
+}
+
+/**
+ * OSM ways that a segment of Datensatz B in mixed traffic names (`tilda_id`, `tilda_ids`). Only there the
+ * speed of the road is the speed cycling rides with. Bicycle roads (always 30), bus lanes and lanes are left out.
+ */
+export function mixedTrafficWays(
+  segments: { fuehr: string | null; tilda_id: string | null; tilda_ids: string | null }[],
+) {
+  const ids = new Set<number>()
+  for (const segment of segments) {
+    if (!segment.fuehr?.startsWith(mixedTrafficPrefix)) continue
+    for (const id of wayIdsOf(`${segment.tilda_id ?? ''};${segment.tilda_ids ?? ''}`)) ids.add(id)
+  }
+  return ids
+}
+
+// --- Timed values ---
+
+/** Condition status of the comparison where OSM and the Senate do not agree on `maxspeed:conditional`. */
+export const conditionMismatches = [
+  'nur_senat',
+  'nur_osm',
+  'zeit_abweichend',
+  'wert_abweichend',
+] as const
+export type ConditionMismatch = (typeof conditionMismatches)[number]
+
+export type WayCondition = {
+  osm: string | null
+  senat: string | null
+  /** null: both agree, or neither has a timed value */
+  status: ConditionMismatch | null
+}
+
+/** Timed values of a way: the pair of OSM and Senate condition that the most points of the way have. */
+export function wayCondition(
+  points: { osm: string | null; senat: string | null; status: string | null }[],
+): WayCondition {
+  const counts = new Map<string, { point: (typeof points)[number]; n: number }>()
+  for (const point of points) {
+    const key = `${point.osm ?? ''}|${point.senat ?? ''}`
+    const entry = counts.get(key) ?? { point, n: 0 }
+    entry.n++
+    counts.set(key, entry)
+  }
+  const best = [...counts.values()].toSorted((a, b) => b.n - a.n)[0]?.point
+  if (!best) return { osm: null, senat: null, status: null }
+  const status = (conditionMismatches as readonly string[]).includes(best.status ?? '')
+    ? (best.status as ConditionMismatch)
+    : null
+  return { osm: best.osm, senat: best.senat, status }
+}
+
+// --- Time per task ---
+
+export const estimateKinds: EstimateKind[] = [
+  { key: 'sign', label: 'Schild auf den Bildern', seconds: 45 },
+  { key: 'search', label: 'Bilder ohne Schild durchsehen', seconds: 90 },
+  { key: 'infra3d', label: 'ohne Bilder, infra3D', seconds: 180 },
+  { key: 'living_street', label: 'Spielstraße prüfen', seconds: 60 },
+]
+
+/** Kind of work of a task for the time estimate. */
+export function estimateKindOf(way: Way, images: Pick<WayImages, 'ids' | 'signImageCount'>) {
+  if (osmValueKind(way) === 'living_street' && way.speedDiffers !== false) return 'living_street'
+  if (images.ids.length === 0) return 'infra3d'
+  if (way.verdict !== 'keine_schilder' && images.signImageCount > 0) return 'sign'
+  return 'search'
+}
+
+// --- Sections to ways ---
+
+export type Verdict =
+  | 'stuetzt_senat'
+  | 'beide_werte'
+  | 'anderer_wert'
+  | 'stuetzt_osm'
+  | 'keine_schilder'
+/** Order of the list: ways with a sign verdict first. */
+export const verdictOrder: Verdict[] = [
+  'stuetzt_senat',
+  'beide_werte',
+  'anderer_wert',
+  'stuetzt_osm',
+  'keine_schilder',
+]
+
+export type Section = {
+  osmId: number
+  name: string | null
+  osmSpeed: number | null
+  senatSpeed: number
+  senatOrdered: boolean
+  senatReason: string | null
+  senatCondition: string | null
+  mainRoad: boolean
+  /** TILDA `maxspeed_source`: where the OSM value comes from (null without a value) */
+  osmSource: string | null
+  /** Median distance (m) of the way's points to the Detailnetz edge they matched */
+  medianDistanceM: number | null
+  /** Detailnetz `element_nr` the section matched */
+  elementNr?: string | null
+  verdict: Verdict
+  /** Sign list as in the QA output, e.g. "30 ×1; 50 ×2" */
+  signs: string | null
+  /** Mapillary map feature ids (signs), newest first */
+  featureIds: string[]
+  lastSeen: string | null
+  lengthM: number
+}
+
+export type Way = {
+  osmId: number
+  name: string | null
+  osmSpeed: number | null
+  senatSpeed: number
+  senatOrdered: boolean
+  senatReason: string | null
+  senatCondition: string | null
+  mainRoad: boolean
+  osmSource: string | null
+  medianDistanceM: number | null
+  /** Raw `maxspeed:forward` and `maxspeed:backward` of the way (from the TILDA roads export) */
+  osmForward?: string | null
+  osmBackward?: string | null
+  verdict: Verdict
+  signs: string | null
+  featureIds: string[]
+  lengthM: number
+  /** Value pairs of other sections of the same way, longest first (empty when all sections agree) */
+  otherPairs: { osmSpeed: number | null; senatSpeed: number; lengthM: number }[]
+  /** false: only the timed values differ, `maxspeed` agrees with the Senate */
+  speedDiffers?: boolean
+  /** Timed values of OSM and the Senate */
+  condition?: WayCondition
+}
+
+/** Merges sections of signs lists: "30 ×1; 50 ×2" and "30 ×2" give "30 ×3; 50 ×2". */
+export function mergeSigns(lists: (string | null)[]) {
+  const counts = new Map<string, number>()
+  for (const list of lists) {
+    for (const part of (list ?? '').split(';')) {
+      const match = /^\s*(.+?) ×(\d+)\s*$/.exec(part)
+      if (match) counts.set(match[1]!, (counts.get(match[1]!) ?? 0) + Number(match[2]))
+    }
+  }
+  if (counts.size === 0) return null
+  return [...counts]
+    .toSorted((a, b) => b[1] - a[1])
+    .map(([label, count]) => `${label} ×${count}`)
+    .join('; ')
+}
+
+/**
+ * One way from all its sections. When the value pairs differ between sections, the pair with the most
+ * length counts (and the others are kept in `otherPairs`); verdict and signs come from that pair's sections.
+ */
+export function mergeSections(sections: Section[]): Way {
+  const byPair = new Map<string, Section[]>()
+  for (const section of sections) {
+    const key = `${section.osmSpeed ?? ''}|${section.senatSpeed}`
+    byPair.set(key, [...(byPair.get(key) ?? []), section])
+  }
+  const pairs = [...byPair.values()]
+    .map((group) => ({ group, lengthM: group.reduce((sum, section) => sum + section.lengthM, 0) }))
+    .toSorted((a, b) => b.lengthM - a.lengthM)
+  const best = pairs[0]
+  if (!best) throw new Error('mergeSections needs at least one section')
+  const first = best.group[0]!
+
+  const verdictLength = new Map<Verdict, number>()
+  for (const section of best.group) {
+    verdictLength.set(section.verdict, (verdictLength.get(section.verdict) ?? 0) + section.lengthM)
+  }
+  const verdict = [...verdictLength].toSorted(
+    (a, b) => b[1] - a[1] || verdictOrder.indexOf(a[0]) - verdictOrder.indexOf(b[0]),
+  )[0]![0]
+
+  // Newest sign features first: sections with the latest sighting first
+  const featureIds = [
+    ...new Set(
+      best.group
+        .toSorted((a, b) => (b.lastSeen ?? '').localeCompare(a.lastSeen ?? ''))
+        .flatMap((section) => section.featureIds),
+    ),
+  ]
+  return {
+    osmId: first.osmId,
+    name: first.name,
+    osmSpeed: first.osmSpeed,
+    senatSpeed: first.senatSpeed,
+    senatOrdered: first.senatOrdered,
+    senatReason: first.senatReason,
+    senatCondition: best.group.find((section) => section.senatCondition)?.senatCondition ?? null,
+    mainRoad: first.mainRoad,
+    osmSource: first.osmSource,
+    medianDistanceM: first.medianDistanceM,
+    verdict,
+    signs: mergeSigns(best.group.map((section) => section.signs)),
+    featureIds,
+    lengthM: best.lengthM,
+    otherPairs: pairs.slice(1).map(({ group, lengthM }) => ({
+      osmSpeed: group[0]!.osmSpeed,
+      senatSpeed: group[0]!.senatSpeed,
+      lengthM,
+    })),
+  }
+}
+
+// --- Images ---
+
+export type SignFeature = {
+  id: string
+  tempo: number | null
+  lastSeen: string
+  /** A Zone 30 sign (`schild` "Zone 30"): backs `DE:zone30`, not `sign` */
+  zone?: boolean
+}
+
+/** Up to `limit` sign features of a way: first one for the Senate value and one for the OSM value, then the newest. */
+export function pickSignFeatures(
+  features: SignFeature[],
+  speeds: { osm: number | null; senat: number },
+  limit = 6,
+) {
+  const newest = features.toSorted((a, b) => b.lastSeen.localeCompare(a.lastSeen))
+  const picked: SignFeature[] = []
+  for (const speed of [speeds.senat, speeds.osm]) {
+    const feature = newest.find((candidate) => speed !== null && candidate.tempo === speed)
+    if (feature && !picked.includes(feature)) picked.push(feature)
+  }
+  for (const feature of newest) {
+    if (picked.length >= limit) break
+    if (!picked.includes(feature)) picked.push(feature)
+  }
+  return picked
+}
+
+export type WayImages = {
+  /** All image ids of the task: sign images newest first, then the other images of the way */
+  ids: string[]
+  /** Newest image per speed that a sign shows; an image of an ordinary sign before one of a Zone 30 sign */
+  bySpeed: Map<number, string>
+  /** Speeds of `bySpeed` where the image shows a Zone 30 sign (no ordinary sign for that speed) */
+  zoneSpeeds?: ReadonlySet<number>
+  /** Capture time (ms) of the newest sign image */
+  newestSign: number | null
+  signImageCount: number
+}
+
+/**
+ * Images for a task. Sign images come from the images that saw the picked sign features: the newest
+ * `perFeature` of each, taken round-robin, at most `maxSign` in all, newest first. Then the images found
+ * near the way (`nearby`, already chosen and ordered), then the images the TILDA columns name for the
+ * way, up to the limit of 20.
+ */
+export function collectImages(
+  picked: SignFeature[],
+  imagesOfFeature: Map<string, ImageRef[]>,
+  tildaIds: string[],
+  options: { perFeature?: number; maxSign?: number; limit?: number; nearby?: string[] } = {},
+): WayImages {
+  const { perFeature = 3, maxSign = 12, limit = maxImages, nearby = [] } = options
+  const lists = picked.map((feature) => ({
+    feature,
+    images: (imagesOfFeature.get(feature.id) ?? []).toSorted(
+      (a, b) => b.captured_at - a.captured_at,
+    ),
+  }))
+  const sign: { id: string; capturedAt: number; tempo: number | null; zone: boolean }[] = []
+  const seen = new Set<string>()
+  for (let rank = 0; rank < perFeature && sign.length < maxSign; rank++) {
+    for (const { feature, images } of lists) {
+      const image = images[rank]
+      if (!image || seen.has(image.id) || sign.length >= maxSign) continue
+      seen.add(image.id)
+      sign.push({
+        id: image.id,
+        capturedAt: image.captured_at,
+        tempo: feature.tempo,
+        zone: feature.zone === true,
+      })
+    }
+  }
+  sign.sort((a, b) => b.capturedAt - a.capturedAt)
+  // An image of an ordinary sign backs `source:maxspeed=sign`; one of a Zone 30 sign only where there is no other
+  const bySpeed = new Map<number, string>()
+  for (const image of sign) {
+    if (image.tempo !== null && !image.zone && !bySpeed.has(image.tempo)) {
+      bySpeed.set(image.tempo, image.id)
+    }
+  }
+  const zoneSpeeds = new Set<number>()
+  for (const image of sign) {
+    if (image.tempo !== null && image.zone && !bySpeed.has(image.tempo)) {
+      bySpeed.set(image.tempo, image.id)
+      zoneSpeeds.add(image.tempo)
+    }
+  }
+  const ids = sign.map((image) => image.id)
+  for (const id of [...nearby, ...tildaIds]) {
+    if (ids.length >= limit) break
+    if (!seen.has(id)) {
+      seen.add(id)
+      ids.push(id)
+    }
+  }
+  return {
+    ids: ids.slice(0, limit),
+    bySpeed,
+    zoneSpeeds,
+    newestSign: sign[0]?.capturedAt ?? null,
+    signImageCount: sign.length,
+  }
+}
+
+// --- Text ---
+
+/** 7 is walking speed (TILDA `maxspeed=walk`). */
+export function speedTag(speed: number) {
+  return speed === 7 ? 'walk' : String(speed)
+}
+
+export function speedText(speed: number) {
+  return speed === 7 ? 'Schritttempo' : String(speed)
+}
+
+/**
+ * Where the OSM value of the way sits, by TILDA `maxspeed_source`:
+ * `tag` a plain `maxspeed`, `forward`/`backward` only a directional value, `zone` a zone or type tag
+ * (`maxspeed:type`, `zone:maxspeed`, `source:maxspeed`), `living_street` derived from `highway=living_street`,
+ * `missing` no value.
+ */
+export type OsmValueKind = 'tag' | 'forward' | 'backward' | 'zone' | 'living_street' | 'missing'
+
+const kindBySource: Record<string, OsmValueKind> = {
+  inferred_from_highway: 'living_street',
+  zone: 'zone',
+  'maxspeed:forward_tag': 'forward',
+  'maxspeed:backward_tag': 'backward',
+}
+
+export function osmValueKind(way: Pick<Way, 'osmSpeed' | 'osmSource'>): OsmValueKind {
+  if (way.osmSpeed === null) return 'missing'
+  return kindBySource[way.osmSource ?? ''] ?? 'tag'
+}
+
+/** Keys the options write: a way with only a directional value gets the directional tag, not a plain `maxspeed`. */
+export function speedKeys(kind: OsmValueKind) {
+  const suffix = kind === 'forward' ? ':forward' : kind === 'backward' ? ':backward' : ''
+  return { maxspeed: `maxspeed${suffix}`, source: `source:maxspeed${suffix}` }
+}
+
+/** The sentence that says what OSM has and where the value comes from. */
+export function osmValueText(way: Way) {
+  if (way.osmSpeed === null) return 'In OSM fehlt `maxspeed` an diesem Weg.'
+  const value = speedTag(way.osmSpeed)
+  const kind = osmValueKind(way)
+  if (kind === 'living_street') {
+    return `In OSM steht kein \`maxspeed\`. Der Weg ist \`highway=living_street\`, daraus folgt ${speedText(way.osmSpeed)} (\`maxspeed=${value}\`).`
+  }
+  if (kind === 'zone') {
+    return `In OSM steht kein \`maxspeed\`. Der Wert ${speedText(way.osmSpeed)} kommt aus einer Zonen-Angabe (\`maxspeed:type\`, \`zone:maxspeed\` oder \`source:maxspeed\`).`
+  }
+  if (kind === 'forward' || kind === 'backward') {
+    const tags = [
+      way.osmForward ? `\`maxspeed:forward=${way.osmForward}\`` : null,
+      way.osmBackward ? `\`maxspeed:backward=${way.osmBackward}\`` : null,
+    ].filter((tag) => tag !== null)
+    const used = `maxspeed:${kind}`
+    const named = tags.length > 0 ? tags.join(' und ') : `\`${used}=${value}\``
+    return tags.length > 1
+      ? `In OSM steht ${named}. Verglichen wurde der höchste Wert, \`${used}=${value}\`.`
+      : `In OSM steht ${named}.`
+  }
+  return `In OSM steht \`maxspeed=${value}\`.`
+}
+
+const verdictText: Record<Verdict, (way: Way) => string> = {
+  stuetzt_senat: (way) =>
+    `Auf Mapillary-Bildern der letzten 24 Monate steht ein Schild mit ${speedText(way.senatSpeed)}. Das passt zum Senatswert.`,
+  stuetzt_osm: (way) =>
+    `Auf Mapillary-Bildern der letzten 24 Monate steht ein Schild mit ${speedText(way.osmSpeed ?? 0)}. Das passt zum OSM-Wert.`,
+  beide_werte: () =>
+    'Auf Mapillary-Bildern der letzten 24 Monate stehen Schilder für beide Werte. Vielleicht gelten sie in verschiedenen Abschnitten oder Richtungen.',
+  anderer_wert: (way) =>
+    way.osmSpeed === null
+      ? 'Auf Mapillary-Bildern der letzten 24 Monate steht ein Schild mit einem anderen Wert als dem des Senats.'
+      : 'Auf Mapillary-Bildern der letzten 24 Monate steht ein Schild mit einem dritten Wert, der weder zum OSM-Wert noch zum Senatswert passt.',
+  keine_schilder: () =>
+    'Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.',
+}
+
+/** What to do. `osmOption` is whether the task offers "OSM stimmt". */
+function todoText(way: Way, osmOption: boolean) {
+  if (osmValueKind(way) === 'living_street') {
+    return 'Dieser Weg ist in OSM als Spielstraße (`highway=living_street`) eingetragen, deshalb gilt dort Schritttempo. Prüfe, ob der Straßentyp stimmt: Steht dort das Zeichen „Verkehrsberuhigter Bereich“? Wenn nicht, ändere `highway` von Hand. Diese Aufgabe hat keine Antwort, die `maxspeed` setzt. Ist der Straßentyp richtig, überspringe die Aufgabe.'
+  }
+  const keep = osmOption
+    ? 'wähle „OSM stimmt“'
+    : 'lass den Weg unverändert und überspringe die Aufgabe'
+  switch (way.verdict) {
+    case 'stuetzt_senat':
+      return 'Schau dir das Schild auf den Bildern an. Prüfe, ob es zu diesem Weg gehört und in Fahrtrichtung steht. Wenn ja, wähle „Senat stimmt“.'
+    case 'stuetzt_osm':
+      return `Schau dir das Schild auf den Bildern an. Prüfe, ob es zu diesem Weg gehört und in Fahrtrichtung steht. Wenn ja, ${keep}.`
+    case 'beide_werte':
+      return 'Schau dir die Schilder auf den Bildern an und prüfe, welches für diesen Weg gilt. Gelten beide in verschiedenen Abschnitten, überspringe die Aufgabe und teile den Weg in OSM.'
+    case 'anderer_wert':
+      return 'Schau dir das Schild auf den Bildern an. Wenn es für diesen Weg gilt, trage den Wert von Hand ein. Sonst überspringe die Aufgabe.'
+    case 'keine_schilder':
+      return `Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.`
+  }
+}
+
+/** The sentence on the timed values, or null when OSM and the Senate agree on them. */
+export function conditionText(condition: WayCondition | undefined) {
+  if (!condition?.status) return null
+  const osm = `\`maxspeed:conditional=${condition.osm}\``
+  const senat = `\`${condition.senat}\``
+  switch (condition.status) {
+    case 'nur_senat':
+      return `**Zeitlicher Wert:** In OSM fehlt er. Der Senat ordnet zusätzlich ${senat} an.`
+    case 'nur_osm':
+      return `**Zeitlicher Wert:** In OSM steht ${osm}. Der Senat hat dort keinen zeitlichen Wert.`
+    case 'zeit_abweichend':
+    case 'wert_abweichend':
+      return `**Zeitlicher Wert:** In OSM steht ${osm}, der Senat ordnet ${senat} an.`
+  }
+}
+
+const conditionTodo =
+  'Suche auf den Bildern das Tempo-Schild mit Zusatzzeichen (zum Beispiel „Mo–Fr 7–17 h“ oder „22–6 h“). Die Schilderprüfung erkennt Zusatzzeichen nicht, deshalb gibt es dazu keinen Befund.'
+
+/** Description of a task. */
+export function describeTask(way: Way, images: WayImages, pairLengthM: number) {
+  const missing = way.osmSpeed === null
+  const speedDiffers = way.speedDiffers !== false
+  const lines: string[] = []
+  const senatPart = way.senatOrdered
+    ? `Der Senat hat dort **${speedText(way.senatSpeed)}** angeordnet${way.senatReason ? ` (${way.senatReason})` : ''}.`
+    : `Der Senat hat dort ${way.condition?.senat ? 'dauerhaft ' : ''}nichts angeordnet, es gilt die Regelgeschwindigkeit **${speedText(way.senatSpeed)}**.`
+  lines.push(
+    speedDiffers
+      ? `${osmValueText(way)} ${senatPart}`
+      : `${osmValueText(way)} ${senatPart} Das dauerhafte Tempo passt also.`,
+  )
+  const timed = conditionText(way.condition)
+  if (timed) lines.push(timed)
+  lines.push('')
+  if (speedDiffers) {
+    lines.push(`**Mapillary:** ${verdictText[way.verdict](way)}`)
+    if (way.signs) lines.push(`Gefundene Schilder: ${way.signs}.`)
+    if (images.newestSign !== null) {
+      lines.push(`Das neueste Bild mit Schild ist von ${monthYear(images.newestSign)}.`)
+    }
+  } else {
+    lines.push(`**Mapillary:** ${conditionTodo}`)
+  }
+  if (way.otherPairs.length > 0) {
+    const others = way.otherPairs
+      .map(
+        (pair) =>
+          `OSM ${pair.osmSpeed === null ? 'fehlt' : speedText(pair.osmSpeed)}, Senat ${speedText(pair.senatSpeed)}`,
+      )
+      .join('; ')
+    lines.push('')
+    lines.push(
+      `**Achtung:** Der Weg hat Abschnitte mit anderen Werten (${others}). Hier zählt das Wertepaar, das am längsten vorkommt: OSM ${missing ? 'fehlt' : speedText(way.osmSpeed!)}, Senat ${speedText(way.senatSpeed)}, zusammen ${Math.round(pairLengthM)} m.`,
+    )
+  }
+  lines.push('')
+  const options = buildOptions(way, images)
+  const osmOption = options.some((option) => option.id === 'osm-stimmt')
+  if (!speedDiffers) {
+    lines.push(`**Was zu tun ist:** ${timedTodo(way.condition, options)}`)
+  } else {
+    lines.push(`**Was zu tun ist:** ${todoText(way, osmOption)}`)
+    if (timed)
+      lines.push(`Prüfe dabei auch den zeitlichen Wert. ${timedTodo(way.condition, options)}`)
+  }
+  if (
+    speedDiffers &&
+    !osmOption &&
+    !missing &&
+    osmValueKind(way) !== 'living_street' &&
+    way.verdict !== 'stuetzt_osm'
+  ) {
+    lines.push('Stimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.')
+  }
+  if (images.ids.length === 0) {
+    lines.push('Zu diesem Weg gibt es keine Mapillary-Bilder in der Liste. Nutze infra3D.')
+  }
+  return lines.join('\n')
+}
+
+/** What to do about the timed values, by the options the task has. */
+function timedTodo(condition: WayCondition | undefined, options: MaidOption[]) {
+  const ids = new Set(options.map((option) => option.id))
+  const parts: string[] = []
+  if (ids.has('zeitlich-senat'))
+    parts.push('Passt das Zusatzzeichen zum Senat, wähle „Zeitlich wie Senat“.')
+  else if (condition?.senat)
+    parts.push(
+      'Der Wert des Senats lässt sich nicht genau als `maxspeed:conditional` schreiben; trage ihn bei Bedarf von Hand ein.',
+    )
+  if (ids.has('zeitlich-entfernen'))
+    parts.push('Steht dort kein Zusatzzeichen mit Zeiten, wähle „Kein zeitlicher Wert“.')
+  parts.push('Stimmt OSM oder ist es unklar, überspringe die Aufgabe.')
+  return parts.join(' ')
+}
+
+/** What backs the value of an option. */
+type Backing =
+  | { kind: 'sign'; image: string }
+  | { kind: 'zone'; image: string }
+  | { kind: 'urban' }
+  | { kind: 'none' }
+
+/**
+ * `source:maxspeed` and image for a value, only as far as something backs it: an image of a sign with that
+ * value (`sign`, or `DE:zone30` when only a Zone 30 sign shows it); the implicit 50 where the Senate ordered
+ * nothing (`DE:urban`). Otherwise nothing: the mapper has to check the sign in infra3D or on site.
+ */
+export function backingOf(way: Way, images: WayImages, speed: number): Backing {
+  const image = images.bySpeed.get(speed)
+  if (image)
+    return images.zoneSpeeds?.has(speed) ? { kind: 'zone', image } : { kind: 'sign', image }
+  if (!way.senatOrdered && speed === way.senatSpeed && speed === params.defaultSpeed) {
+    return { kind: 'urban' }
+  }
+  return { kind: 'none' }
+}
+
+const checkSignText =
+  'Auf den Bildern ist kein Schild mit diesem Wert zu sehen. Prüfe das Schild in infra3D oder vor Ort, bevor du das wählst.'
+
+/**
+ * Options of a task. There is no `check_date`: Maid has no placeholder for the day the mapper answers, and the
+ * day the list was made would be wrong. "OSM stimmt" has nothing to write without an image that shows the
+ * OSM value, so it is not offered then; the mapper skips the task.
+ */
+export function buildOptions(way: Way, images: WayImages): MaidOption[] {
+  const kind = osmValueKind(way)
+  // A living street has no `maxspeed` to set: the way needs another `highway` or nothing
+  if (kind === 'living_street') return []
+  const options = way.speedDiffers === false ? [] : speedOptions(way, images, kind)
+  options.push(...timedOptions(way.condition))
+  return options
+}
+
+/**
+ * Options for the timed values: the Senate value where it has an exact OSM form, and removing an OSM value
+ * the Senate does not have. "Senat stimmt" of the speed also writes the Senate's timed value then.
+ */
+export function timedOptions(condition: WayCondition | undefined): MaidOption[] {
+  if (!condition?.status) return []
+  const options: MaidOption[] = []
+  if (condition.status !== 'nur_osm' && isOsmCondition(condition.senat)) {
+    options.push({
+      id: 'zeitlich-senat',
+      label: `Zeitlich wie Senat: ${condition.senat}`,
+      description: `Setzt \`maxspeed:conditional=${condition.senat}\`. \`maxspeed\` bleibt unverändert.`,
+      set: { 'maxspeed:conditional': condition.senat! },
+    })
+  }
+  if (condition.status === 'nur_osm') {
+    options.push({
+      id: 'zeitlich-entfernen',
+      label: 'Kein zeitlicher Wert',
+      description: `Entfernt \`maxspeed:conditional=${condition.osm}\`. Wähle das nur, wenn auf aktuellen Bildern kein Tempo-Schild mit Zusatzzeichen für Zeiten steht.`,
+      remove: ['maxspeed:conditional'],
+    })
+  }
+  return options
+}
+
+function speedOptions(way: Way, images: WayImages, kind: OsmValueKind): MaidOption[] {
+  const keys = speedKeys(kind)
+  const options: MaidOption[] = []
+
+  const senat = backingOf(way, images, way.senatSpeed)
+  const senatTags: Record<string, string> = { [keys.maxspeed]: speedTag(way.senatSpeed) }
+  let senatText = `Setzt \`${keys.maxspeed}=${speedTag(way.senatSpeed)}\``
+  if (senat.kind === 'sign') {
+    senatTags[keys.source] = 'sign'
+    senatTags['maxspeed:mapillary'] = senat.image
+    senatText += ` und \`${keys.source}=sign\`. Das Bild ${senat.image} zeigt das Schild und wird als Beleg eingetragen.`
+  } else if (senat.kind === 'zone') {
+    senatTags[keys.source] = 'DE:zone30'
+    senatTags['maxspeed:mapillary'] = senat.image
+    senatText += ` und \`${keys.source}=DE:zone30\`. Auf dem Bild ${senat.image} ist das Schild der Zone 30 zu sehen; es wird als Beleg eingetragen.`
+  } else if (senat.kind === 'urban') {
+    senatTags[keys.source] = 'DE:urban'
+    senatText += ` und \`${keys.source}=DE:urban\`. Der Senat hat nichts angeordnet, es gilt die Regelgeschwindigkeit innerorts.`
+  } else {
+    senatText += `. ${checkSignText}`
+  }
+  const condition = way.condition
+  if (condition?.status && condition.status !== 'nur_osm' && isOsmCondition(condition.senat)) {
+    senatTags['maxspeed:conditional'] = condition.senat!
+    senatText += ` Setzt außerdem den zeitlichen Wert des Senats, \`maxspeed:conditional=${condition.senat}\`.`
+  }
+  options.push({
+    id: 'senat-stimmt',
+    label: `Senat stimmt: ${speedText(way.senatSpeed)}`,
+    description: senatText,
+    set: senatTags,
+  })
+
+  if (way.osmSpeed !== null) {
+    // Existing `maxspeed` and source tags stay as they are; the only thing to add is the image of the sign
+    const osm = backingOf(way, images, way.osmSpeed)
+    if (osm.kind === 'sign' || osm.kind === 'zone') {
+      options.push({
+        id: 'osm-stimmt',
+        label: `OSM stimmt: ${speedText(way.osmSpeed)}`,
+        description: `Lässt \`maxspeed\` und \`source:maxspeed\` unverändert. Das Bild ${osm.image} zeigt das Schild und wird als \`maxspeed:mapillary\` eingetragen.`,
+        set: { 'maxspeed:mapillary': osm.image },
+      })
+    }
+  }
+  return options
+}
+
+// --- List ---
+
+/** Header of the list. */
+export const listHeader = {
+  list_id: listId,
+  title: 'Tempo prüfen im Radvorrangnetz',
+  description:
+    'Straßen im Radvorrangnetz, auf denen der Radverkehr im Mischverkehr mit dem Autoverkehr fährt und bei denen OSM und die Tempolimits des Senats voneinander abweichen: beim dauerhaften Tempo (`maxspeed`) oder beim zeitlichen (`maxspeed:conditional`). ' +
+    'Schau dir die Mapillary-Bilder an und wähle, welcher Wert stimmt. Ist es unklar, überspringe die Aufgabe. ' +
+    'Mapillary-Bilder: CC BY-SA 4.0, © Mapillary. Senatsdaten: dl-de/zero-2.0. OSM-Daten: ODbL.',
+}
+
+/** Words that must not be in the list: it stays a plain data check. */
+export const privateWords = /bewertung|punkte|zustand|tabelle|zuschlag|infravelo|befahrung|ofm/i
+
+/** Throws when the list names one of `privateWords` anywhere (keys or values). */
+export function assertPublic(file: unknown) {
+  const text = JSON.stringify(file)
+  const match = privateWords.exec(text)
+  if (match) {
+    const at = Math.max(0, match.index - 60)
+    throw new Error(`The list contains "${match[0]}": …${text.slice(at, match.index + 60)}…`)
+  }
+}
+
+export function titleOf(way: Way) {
+  const name = way.name ? `, ${way.name}` : ''
+  if (way.speedDiffers === false) {
+    const osm = way.condition?.osm ?? 'fehlt'
+    const senat = way.condition?.senat ?? 'fehlt'
+    return `Zeitliches Tempo prüfen: OSM ${osm}, Senat ${senat}${name}`
+  }
+  return way.osmSpeed === null
+    ? `Tempo fehlt in OSM: Senat ${speedText(way.senatSpeed)}${name}`
+    : `Tempo prüfen: OSM ${speedText(way.osmSpeed)}, Senat ${speedText(way.senatSpeed)}${name}`
+}
+
+// --- Run ---
+
+type Props = Record<string, unknown>
+
+/** Sections of the comparison that can become tasks: Radvorrangnetz, carriageway, deviation or missing OSM value. */
+export function sectionFromProps(props: Props): Section | null {
+  if (props.netz_radverkehrsnetz !== 'Radvorrangnetz') return null
+  // Bicycle roads always have 30 and are not in the list
+  if (props.art !== 'fahrbahn') return null
+  if (props.status !== 'abweichend' && props.status !== 'osm_fehlt') return null
+  const text = (value: unknown) => (typeof value === 'string' && value !== '' ? value : null)
+  return {
+    osmId: Number(props.osm_id),
+    name: text(props.name),
+    osmSpeed: typeof props.osm_maxspeed === 'number' ? props.osm_maxspeed : null,
+    senatSpeed: Number(props.senat_maxspeed),
+    senatOrdered: props.senat_quelle === 'angeordnet',
+    senatReason: text(props.senat_grund),
+    senatCondition: text(props.senat_bedingung),
+    mainRoad: props.netz_hauptverkehrsstrasse === 'ja',
+    osmSource: text(props.osm_quelle),
+    medianDistanceM: typeof props.abstand_median_m === 'number' ? props.abstand_median_m : null,
+    elementNr: text(props.element_nr),
+    verdict: (text(props.mapillary_urteil) ?? 'keine_schilder') as Verdict,
+    signs: text(props.mapillary_schilder),
+    featureIds: (text(props.mapillary_ids) ?? '').split(';').filter(Boolean),
+    lastSeen: text(props.mapillary_zuletzt),
+    lengthM: Number(props.laenge_m),
+  }
+}
+
+/** A way whose sections differ only in the timed values, built from its sample points. */
+export function conditionOnlyWay(points: Props[], condition: WayCondition): Way {
+  const counts = new Map<string, { props: Props; n: number }>()
+  for (const props of points) {
+    const key = JSON.stringify([props.osm_maxspeed, props.senat_maxspeed])
+    const entry = counts.get(key) ?? { props, n: 0 }
+    entry.n++
+    counts.set(key, entry)
+  }
+  const props = [...counts.values()].toSorted((a, b) => b.n - a.n)[0]!.props
+  const text = (value: unknown) => (typeof value === 'string' && value !== '' ? value : null)
+  return {
+    osmId: Number(props.osm_id),
+    name: text(props.name),
+    osmSpeed: typeof props.osm_maxspeed === 'number' ? props.osm_maxspeed : null,
+    senatSpeed: Number(props.senat_maxspeed),
+    senatOrdered: props.senat_quelle === 'angeordnet',
+    senatReason: text(props.senat_grund),
+    senatCondition: condition.senat,
+    mainRoad: props.netz_hauptverkehrsstrasse === 'ja',
+    osmSource: text(props.osm_quelle),
+    medianDistanceM: null,
+    verdict: 'keine_schilder',
+    signs: null,
+    featureIds: [],
+    lengthM: points.length * params.stepM,
+    otherPairs: [],
+    speedDiffers: false,
+    condition,
+  }
+}
+
+/** Sample points that count for the timed values: Radvorrangnetz, carriageway, on a Detailnetz edge. */
+function conditionPoint(props: Props) {
+  return (
+    props.netz_radverkehrsnetz === 'Radvorrangnetz' &&
+    props.art === 'fahrbahn' &&
+    props.status !== 'kein_detailnetz'
+  )
+}
+
+async function main() {
+  const day = today()
+
+  const readGeoJson = async (name: string) =>
+    JSON.parse(await readFile(join(outputDir, name), 'utf8')) as {
+      features: { properties: Props }[]
+    }
+  const abweichungen = await readGeoJson('abweichungen.geojson')
+  const schilder = await readGeoJson('mapillary_schilder.geojson')
+  const signFeatures = new Map<string, SignFeature>()
+  for (const { properties } of schilder.features) {
+    signFeatures.set(String(properties.id), {
+      id: String(properties.id),
+      tempo: typeof properties.tempo === 'number' ? properties.tempo : null,
+      lastSeen: typeof properties.last_seen_at === 'string' ? properties.last_seen_at : '',
+      zone: properties.schild === 'Zone 30',
+    })
+  }
+
+  // Only ways in mixed traffic: type of cycle route from Datensatz B
+  const db = await openDb()
+  const datensatzB = radnetzPath(radnetzFiles.datensatzB)
+  const segments = await query<{
+    fuehr: string | null
+    tilda_id: string | null
+    tilda_ids: string | null
+  }>(db, `SELECT fuehr, tilda_id, tilda_ids FROM ST_Read(${sqlString(`/vsigzip/${datensatzB}`)})`)
+  const mixed = mixedTrafficWays(segments)
+  log(
+    'tasks',
+    `${segments.length} segments in Datensatz B, ${mixed.size} OSM ways in mixed traffic`,
+  )
+
+  const sectionsByWay = new Map<number, Section[]>()
+  let relevantSections = 0
+  let notMixed = 0
+  for (const { properties } of abweichungen.features) {
+    const section = sectionFromProps(properties)
+    if (!section) continue
+    relevantSections++
+    if (!mixed.has(section.osmId)) {
+      notMixed++
+      continue
+    }
+    sectionsByWay.set(section.osmId, [...(sectionsByWay.get(section.osmId) ?? []), section])
+  }
+  log(
+    'tasks',
+    `${relevantSections} sections in the Radvorrangnetz, ${sectionsByWay.size} ways in mixed traffic, ${notMixed} sections not in mixed traffic`,
+  )
+
+  // Timed values per way from the sample points
+  const pointsByWay = new Map<number, Props[]>()
+  for (const { properties } of (await readGeoJson('punkte.geojson')).features) {
+    const osmId = Number(properties.osm_id)
+    if (!mixed.has(osmId) || !conditionPoint(properties)) continue
+    pointsByWay.set(osmId, [...(pointsByWay.get(osmId) ?? []), properties])
+  }
+  const text = (value: unknown) => (typeof value === 'string' && value !== '' ? value : null)
+  const conditionOf = (osmId: number) =>
+    wayCondition(
+      (pointsByWay.get(osmId) ?? []).map((props) => ({
+        osm: text(props.osm_bedingung),
+        senat: text(props.senat_bedingung),
+        status: text(props.bedingung_status),
+      })),
+    )
+
+  // Geometry and image ids of the ways from the TILDA roads export
+  const conditionOnly = [...pointsByWay.keys()].filter(
+    (osmId) => !sectionsByWay.has(osmId) && conditionOf(osmId).status !== null,
+  )
+  const wayIds = [...sectionsByWay.keys(), ...conditionOnly]
+    .map((id) => sqlString(`way/${id}`))
+    .join(', ')
+  const roads = await query<{
+    id: string
+    mapillary: string | null
+    mapillary_forward: string | null
+    mapillary_backward: string | null
+    osm_maxspeed_forward: string | null
+    osm_maxspeed_backward: string | null
+    geometry: string
+  }>(
+    db,
+    `SELECT id, mapillary, mapillary_forward, mapillary_backward, osm_maxspeed_forward,
+            osm_maxspeed_backward, ST_AsGeoJSON(geom) AS geometry
+     FROM ST_Read(${sqlString(join(dataDir, 'tilda-roads.fgb'))}) WHERE id IN (${wayIds})`,
+  )
+  const roadById = new Map(roads.map((road) => [road.id, road]))
+  const directional = (way: Way): Way => {
+    const road = roadById.get(`way/${way.osmId}`)
+    return {
+      ...way,
+      osmForward: road?.osm_maxspeed_forward ?? null,
+      osmBackward: road?.osm_maxspeed_backward ?? null,
+    }
+  }
+
+  const candidates: Way[] = []
+  let withoutRoad = 0
+  let farFromEdge = 0
+  for (const sections of sectionsByWay.values()) {
+    const merged = mergeSections(sections)
+    const way = directional({ ...merged, condition: conditionOf(merged.osmId) })
+    // Far from its Detailnetz edge, and the Senate side is only the implicit 50: probably the second
+    // carriageway, which took the edge (and the 50) of the main one. Not a task.
+    if (
+      !way.senatOrdered &&
+      way.medianDistanceM !== null &&
+      way.medianDistanceM > params.farFromEdgeM
+    ) {
+      farFromEdge++
+      continue
+    }
+    if (!roadById.has(`way/${way.osmId}`)) withoutRoad++
+    candidates.push(way)
+  }
+  for (const osmId of conditionOnly) {
+    if (!roadById.has(`way/${osmId}`)) withoutRoad++
+    candidates.push(directional(conditionOnlyWay(pointsByWay.get(osmId)!, conditionOf(osmId))))
+  }
+  log(
+    'tasks',
+    `${candidates.length} ways (${conditionOnly.length} only timed values), ${farFromEdge} ways left out (median distance to the Detailnetz edge over ${params.farFromEdgeM} m, Senate side implicit 50)`,
+  )
+
+  // Images of the sign features
+  const picks = new Map<number, SignFeature[]>()
+  for (const way of candidates) {
+    const features = way.featureIds.flatMap((id) => {
+      const feature = signFeatures.get(id)
+      return feature ? [feature] : []
+    })
+    picks.set(way.osmId, pickSignFeatures(features, { osm: way.osmSpeed, senat: way.senatSpeed }))
+  }
+  const allFeatureIds = [...picks.values()].flat().map((feature) => feature.id)
+  log(
+    'tasks',
+    `${new Set(allFeatureIds).size} sign features: asking the Mapillary API for their images`,
+  )
+  const imagesOfFeature = await featureImages(allFeatureIds, join(dataDir, 'mapillary-images'))
+
+  // Images near the way (Graph API `images`) fill what the sign images leave free
+  const withRoad = candidates.filter((way) => roadById.has(`way/${way.osmId}`))
+  const signOnly = new Map(
+    withRoad.map((way) => [
+      way.osmId,
+      collectImages(picks.get(way.osmId) ?? [], imagesOfFeature, []),
+    ]),
+  )
+  const ways: WayQuery[] = withRoad.map((way) => {
+    const signIds = signOnly.get(way.osmId)!.ids
+    return {
+      key: String(way.osmId),
+      line: lineFromGeometry(roadById.get(`way/${way.osmId}`)!.geometry),
+      side: null,
+      maxDistanceM: wideRoadMaxDistanceM,
+      limit: maxImages - signIds.length,
+      exclude: new Set(signIds),
+    }
+  })
+  const asOf = new Date(`${flagValue('as-of') ?? day}T00:00:00Z`)
+  const run = await imagesForWays(ways, { cacheDir: join(dataDir, 'mapillary-coverage'), asOf })
+  const wayImages = new Map<number, WayImages>()
+  for (const way of withRoad) {
+    const road = roadById.get(`way/${way.osmId}`)!
+    wayImages.set(
+      way.osmId,
+      collectImages(
+        picks.get(way.osmId) ?? [],
+        imagesOfFeature,
+        imageIdsFromColumn(road.mapillary, road.mapillary_forward, road.mapillary_backward),
+        { nearby: (run.images.get(String(way.osmId)) as NearbyImages).ids },
+      ),
+    )
+  }
+  log(
+    'tasks',
+    `images per task: ${JSON.stringify(imageBands([...wayImages.values()].map((images) => images.ids.length)))}`,
+  )
+
+  // Order: speed before timed values only, verdict, ways with images before ways without, length
+  // (descending), way id
+  const hasImages = (osmId: number) => (wayImages.get(osmId)?.ids.length ?? 0) > 0
+  candidates.sort(
+    (a, b) =>
+      Number(a.speedDiffers === false) - Number(b.speedDiffers === false) ||
+      verdictOrder.indexOf(a.verdict) - verdictOrder.indexOf(b.verdict) ||
+      Number(hasImages(b.osmId)) - Number(hasImages(a.osmId)) ||
+      b.lengthM - a.lengthM ||
+      a.osmId - b.osmId,
+  )
+
+  const tasks: MaidTask[] = []
+  const placed: { way: Way; images: WayImages }[] = []
+  const counts = {
+    byVerdict: {} as Record<string, number>,
+    byKind: {} as Record<string, number>,
+    byCondition: {} as Record<string, number>,
+    withImages: 0,
+    withSignImages: 0,
+    metres: 0,
+  }
+  for (const way of candidates) {
+    const road = roadById.get(`way/${way.osmId}`)
+    // Without a TILDA geometry we cannot place the task
+    if (!road) continue
+    const images = wayImages.get(way.osmId)!
+    const geometry = JSON.parse(road.geometry) as { type: string; coordinates: unknown }
+    tasks.push({
+      type: 'Feature',
+      geometry: { type: geometry.type, coordinates: roundCoordinates(geometry.coordinates) },
+      properties: {
+        task_id: `way-${way.osmId}`,
+        title: titleOf(way),
+        description: describeTask(way, images, way.lengthM),
+        osm: [`way/${way.osmId}`],
+        ...(images.ids.length > 0 ? { mapillary: images.ids } : {}),
+        options: buildOptions(way, images),
+        art: way.speedDiffers === false ? 'nur_zeitlich' : 'tempo',
+        ...(way.speedDiffers === false ? {} : { urteil: way.verdict }),
+        ...(way.condition?.status ? { zeitlich: way.condition.status } : {}),
+      },
+    })
+    placed.push({ way, images })
+    const kind = way.speedDiffers === false ? 'nur_zeitlich' : 'tempo'
+    counts.byKind[kind] = (counts.byKind[kind] ?? 0) + 1
+    if (kind === 'tempo') counts.byVerdict[way.verdict] = (counts.byVerdict[way.verdict] ?? 0) + 1
+    if (way.condition?.status) {
+      counts.byCondition[way.condition.status] = (counts.byCondition[way.condition.status] ?? 0) + 1
+    }
+    if (images.ids.length > 0) counts.withImages++
+    if (images.signImageCount > 0) counts.withSignImages++
+    counts.metres += way.lengthM
+  }
+
+  const file = maidFile(listHeader, tasks)
+  assertPublic(file)
+  await writeJson(file, listFile)
+  log('tasks', `${tasks.length} tasks -> ${listFile}`)
+  log('tasks', `by verdict ${JSON.stringify(counts.byVerdict)}`)
+  log(
+    'tasks',
+    `by kind ${JSON.stringify(counts.byKind)}, timed ${JSON.stringify(counts.byCondition)}`,
+  )
+  log(
+    'tasks',
+    `${(counts.metres / 1000).toFixed(1)} km, ${farFromEdge} ways dropped (far from the Detailnetz edge, implicit 50), ${withoutRoad} ways without TILDA entry`,
+  )
+  log('tasks', `${counts.withImages} tasks with images, ${counts.withSignImages} with sign images`)
+
+  const time = estimate(
+    placed,
+    estimateKinds,
+    ({ way, images }) => estimateKindOf(way, images),
+    ({ way }) => way.lengthM,
+  )
+  log('tasks', `time: ${estimateLine(time)}`)
+  await writeJson(
+    {
+      liste: listId,
+      lauf: day,
+      aufgaben: tasks.length,
+      km: Math.round(counts.metres / 100) / 10,
+      nach_art: counts.byKind,
+      nach_urteil: counts.byVerdict,
+      zeitlich: counts.byCondition,
+      mit_bildern: counts.withImages,
+      mit_schildbildern: counts.withSignImages,
+      ausgelassen: {
+        abschnitte_nicht_mischverkehr: notMixed,
+        weit_vom_detailnetz_implizit_50: farFromEdge,
+        ohne_tilda_geometrie: withoutRoad,
+      },
+      zeit: time,
+    },
+    statisticsFile,
+  )
+}
+
+if (import.meta.main) await main()

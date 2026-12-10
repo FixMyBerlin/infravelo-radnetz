@@ -1,0 +1,635 @@
+import { readFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { flagValue, log, today } from '../lib/cli.ts'
+import { openDb, query, sqlString } from '../lib/db.ts'
+import { estimate, estimateLine, type EstimateKind } from '../lib/estimate.ts'
+import { mergeIds, sideCompass } from '../lib/image-selection.ts'
+import { exists } from '../lib/inputs.ts'
+import {
+  hashString,
+  imageIdsFromColumn,
+  maidFile,
+  maxImages,
+  roundCoordinates,
+  type MaidOption,
+  type MaidTask,
+} from '../lib/maid.ts'
+import { imageDates } from '../lib/mapillary-images.ts'
+import { toolsRoot } from '../lib/paths.ts'
+import { writeJson } from '../lib/sql.ts'
+import {
+  imageBands,
+  imagesForWays,
+  lineFromGeometry,
+  type WayImages,
+  type WayQuery,
+} from '../lib/way-images.ts'
+import { radnetzInputs, tildaPath } from './inputs.ts'
+import { cyclewayTypes, loadSegments, type Segment } from './segments.ts'
+
+// Maid task list "Oberfläche bewerten": tracks, two-way tracks and other paths of the Radvorrangnetz
+// that have no own `smoothness` tag (see README.md).
+
+const dataDir = join(import.meta.dir, 'data')
+export const listId = 'rvn-smoothness-2026-12'
+/** The list is committed next to its README; the statistics stay local. */
+export const outputFile = join(toolsRoot, '..', 'smoothness-2026-12', 'maid', `${listId}.json`)
+const statisticsFile = join(dataDir, 'output', `${listId}.statistik.json`)
+/** Optional SurfaceAI suggestions: columns `way_id`, `value`, `confidence` (0 to 1). */
+export const surfaceAiFile = join(dataDir, 'surfaceai.csv')
+export const overviewUrl = 'https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/'
+/** Share of the asphalt ways per district that gets a task. */
+export const asphaltShare = 0.1
+
+// --- Surface groups ---
+
+export type SurfaceGroup = 'prone' | 'unknown' | 'asphalt'
+
+/**
+ * OSM `surface` to the word of the title and the group of the list.
+ * `prone`: a high chance of `bad`, all of these ways get a task. `asphalt`: a sample per district.
+ * `unknown`: no surface in OSM, all ways get a task after the `prone` group.
+ */
+export const surfaceLabels: Record<string, { label: string; group: SurfaceGroup }> = {
+  asphalt: { label: 'Asphalt', group: 'asphalt' },
+  paving_stones: { label: 'Pflaster', group: 'prone' },
+  sett: { label: 'Pflaster', group: 'prone' },
+  large_sett: { label: 'Pflaster', group: 'prone' },
+  small_sett: { label: 'Pflaster', group: 'prone' },
+  mosaic_sett: { label: 'Pflaster', group: 'prone' },
+  brick: { label: 'Pflaster', group: 'prone' },
+  concrete: { label: 'Beton', group: 'prone' },
+  'concrete:plates': { label: 'Beton', group: 'prone' },
+  'concrete:lanes': { label: 'Beton', group: 'prone' },
+  cobblestone: { label: 'Kopfstein', group: 'prone' },
+  'cobblestone:flattened': { label: 'Kopfstein', group: 'prone' },
+  unhewn_cobblestone: { label: 'Kopfstein', group: 'prone' },
+  compacted: { label: 'ungebunden', group: 'prone' },
+  fine_gravel: { label: 'ungebunden', group: 'prone' },
+  gravel: { label: 'ungebunden', group: 'prone' },
+  pebblestone: { label: 'ungebunden', group: 'prone' },
+  ground: { label: 'ungebunden', group: 'prone' },
+  dirt: { label: 'ungebunden', group: 'prone' },
+  earth: { label: 'ungebunden', group: 'prone' },
+  grass: { label: 'ungebunden', group: 'prone' },
+  grass_paver: { label: 'ungebunden', group: 'prone' },
+  sand: { label: 'ungebunden', group: 'prone' },
+  mud: { label: 'ungebunden', group: 'prone' },
+  unpaved: { label: 'ungebunden', group: 'prone' },
+}
+
+export function surfaceInfo(surface: string | null | undefined) {
+  if (!surface) return { label: 'Oberfläche unbekannt', group: 'unknown' as SurfaceGroup }
+  const info = surfaceLabels[surface] ?? surfaceLabels[surface.split(':')[0]!]
+  // `paved`, `wood`, `metal` and the like: not asphalt, so no sample
+  return info ?? { label: 'andere Oberfläche', group: 'prone' as SurfaceGroup }
+}
+
+// --- Time per task ---
+
+export const estimateKinds: EstimateKind[] = [
+  { key: 'images', label: 'Bilder ansehen', seconds: 45 },
+  { key: 'infra3d', label: 'ohne Bilder, infra3D', seconds: 150 },
+]
+
+// --- Ways and sides ---
+
+export type TildaWayId = { osmId: number; prefix: string | null; side: 'left' | 'right' | null }
+
+/** `way/123` is a way of its own; `way/123/cycleway/left` is a cycleway mapped on the road way 123. */
+export function parseTildaId(id: string): TildaWayId | null {
+  const match = /^way\/(\d+)(?:\/(cycleway|sidewalk)\/(left|right))?$/.exec(id)
+  if (!match) return null
+  return {
+    osmId: Number(match[1]),
+    prefix: match[2] ?? null,
+    side: (match[3] as 'left' | 'right' | undefined) ?? null,
+  }
+}
+
+/**
+ * Keys of the answer. TILDA reads `cycleway:<side>:smoothness` (and `:both:`, and without side) for the
+ * cycleway beside a road, `sidewalk:<side>:...` for a sidewalk; a way of its own just `smoothness`.
+ */
+export function smoothnessKeys(id: TildaWayId) {
+  const smoothness = id.prefix ? `${id.prefix}:${id.side}:smoothness` : 'smoothness'
+  return {
+    smoothness,
+    mapillary: `${smoothness}:mapillary`,
+  }
+}
+
+export function taskIdOf(id: TildaWayId) {
+  return id.prefix ? `way-${id.osmId}-${id.prefix}-${id.side}` : `way-${id.osmId}`
+}
+
+export const smoothnessValues = [
+  {
+    value: 'good',
+    label: 'Gut (good)',
+    text: 'Glatt und eben, man fährt entspannt auch mit dem Rennrad.',
+  },
+  {
+    value: 'intermediate',
+    label: 'Mittel (intermediate)',
+    text: 'Leichte Unebenheiten, zum Beispiel Fugen oder kleine Risse. Mit dem Rad gut zu fahren, aber spürbar.',
+  },
+  {
+    value: 'bad',
+    label: 'Schlecht (bad)',
+    text: 'Deutliche Unebenheiten wie Wurzelaufbrüche, Schlaglöcher oder grobes Pflaster. Unbequem und langsam mit dem Rad.',
+  },
+  {
+    value: 'very_bad',
+    label: 'Sehr schlecht (very_bad)',
+    text: 'Sehr rau oder kaputt. Mit dem Rad nur mit Mühe und sehr langsam zu fahren.',
+  },
+] as const
+
+/**
+ * One option per smoothness value. `imageId` is written as `<key>:mapillary`; pass an image that shows the
+ * side of the task, or none. There is no `check_date`: Maid has no placeholder for the day the mapper answers,
+ * and the day the list was made would be wrong.
+ */
+export function buildOptions(id: TildaWayId, imageId: string | undefined) {
+  const keys = smoothnessKeys(id)
+  return smoothnessValues.map<MaidOption>((entry) => ({
+    id: entry.value,
+    label: entry.label,
+    description: entry.text,
+    set: {
+      [keys.smoothness]: entry.value,
+      ...(imageId ? { [keys.mapillary]: imageId } : {}),
+    },
+  }))
+}
+
+// --- Order and sample ---
+
+/** Per district the first `share` of the ways by hash of the key: deterministic, no random seed. */
+export function sampleByDistrict<T>(
+  items: T[],
+  share: number,
+  key: (item: T) => string,
+  district: (item: T) => string,
+) {
+  const byDistrict = new Map<string, T[]>()
+  for (const item of items) {
+    const name = district(item)
+    byDistrict.set(name, [...(byDistrict.get(name) ?? []), item])
+  }
+  const picked: T[] = []
+  for (const group of byDistrict.values()) {
+    const sorted = group.toSorted(
+      (a, b) => hashString(key(a)) - hashString(key(b)) || key(a).localeCompare(key(b)),
+    )
+    picked.push(...sorted.slice(0, Math.ceil(sorted.length * share)))
+  }
+  return picked
+}
+
+export type Suggestion = { value: string; confidence: number }
+
+/** Reads `way_id,value,confidence`; the id may be `way/1`, `way/1/cycleway/left` or just `1`. */
+export function parseSuggestions(csv: string) {
+  const result = new Map<string, Suggestion>()
+  const [header, ...rows] = csv.trim().split(/\r?\n/)
+  if (!header) return result
+  const columns = header.split(',').map((column) => column.trim())
+  const idIndex = columns.indexOf('way_id')
+  const valueIndex = columns.indexOf('value')
+  const confidenceIndex = columns.indexOf('confidence')
+  if (idIndex < 0 || valueIndex < 0) return result
+  const allowed = new Set(smoothnessValues.map((entry) => entry.value))
+  for (const row of rows) {
+    const cells = row.split(',').map((cell) => cell.trim())
+    const rawId = cells[idIndex] ?? ''
+    const value = cells[valueIndex] ?? ''
+    if (!rawId || !allowed.has(value as never)) continue
+    const id = /^\d+$/.test(rawId) ? `way/${rawId}` : rawId
+    const confidence = Number(cells[confidenceIndex] ?? '')
+    result.set(id, { value, confidence: Number.isFinite(confidence) ? confidence : 0 })
+  }
+  return result
+}
+
+export type Ranked = {
+  group: SurfaceGroup
+  hasImages: boolean
+  suggestion: Suggestion | null
+  surface: string | null
+  tildaId: string
+}
+
+const groupRank: Record<SurfaceGroup, number> = { prone: 0, unknown: 1, asphalt: 2 }
+
+/** Order of the list: group, then ways with images, then the more certain SurfaceAI suggestion, then surface and id. */
+export function compareRanked(a: Ranked, b: Ranked) {
+  return (
+    groupRank[a.group] - groupRank[b.group] ||
+    Number(b.hasImages) - Number(a.hasImages) ||
+    (b.suggestion?.confidence ?? -1) - (a.suggestion?.confidence ?? -1) ||
+    (a.surface ?? '').localeCompare(b.surface ?? '') ||
+    a.tildaId.localeCompare(b.tildaId, 'en', { numeric: true })
+  )
+}
+
+// --- Text ---
+
+const originText: Record<string, string> = {
+  surface_to_smoothness: 'aus der Oberfläche abgeleitet',
+  tracktype_to_smoothness: 'aus `tracktype` abgeleitet',
+  'mtb:scale_to_smoothness': 'aus `mtb:scale` abgeleitet',
+  parent_highway_tag: 'von der zugehörigen Straße übernommen',
+  parent_highway_tag_normalized: 'von der zugehörigen Straße übernommen',
+  parent_highway_surface_to_smoothness:
+    'von der zugehörigen Straße übernommen und aus deren Oberfläche abgeleitet',
+  parent_highway_tracktype_to_smoothness:
+    'von der zugehörigen Straße übernommen und aus `tracktype` abgeleitet',
+  'parent_highway_mtb:scale_to_smoothness':
+    'von der zugehörigen Straße übernommen und aus `mtb:scale` abgeleitet',
+}
+
+const sideText = { left: 'linken', right: 'rechten' } as const
+
+export type WayFacts = {
+  id: TildaWayId
+  type: string
+  surface: string | null
+  smoothness: string | null
+  smoothnessSource: string | null
+  imageCount: number
+  suggestion: Suggestion | null
+  /** Compass word of the side of the road, e.g. "Nordseite"; only for a cycleway beside a road */
+  compass?: string | null
+}
+
+export function describeTask(facts: WayFacts) {
+  const info = surfaceInfo(facts.surface)
+  const lines: string[] = []
+  lines.push(
+    `Dieser Weg ist ein **${facts.type}** im Radvorrangnetz. In OSM fehlt eine Angabe zum Zustand der Oberfläche (\`smoothness\`); bisher ist er höchstens aus der Oberfläche geschätzt.`,
+  )
+  lines.push(
+    facts.surface
+      ? `**Oberfläche:** \`surface=${facts.surface}\` (${info.label}).`
+      : '**Oberfläche:** In OSM ist keine `surface` eingetragen.',
+  )
+  if (facts.smoothness) {
+    const origin =
+      originText[facts.smoothnessSource ?? ''] ?? `Quelle: \`${facts.smoothnessSource ?? '?'}\``
+    lines.push(
+      `**Bisheriger Schätzwert:** \`smoothness=${facts.smoothness}\`, ${origin}. Er ist nicht im Weg selbst eingetragen.`,
+    )
+  } else {
+    lines.push('**Bisheriger Wert:** Es gibt keinen Wert und keinen Schätzwert.')
+  }
+  if (facts.suggestion) {
+    lines.push(
+      `**SurfaceAI schlägt vor:** \`${facts.suggestion.value}\` (Sicherheit ${Math.round(facts.suggestion.confidence * 100)} %). Prüfe den Vorschlag auf den Bildern.`,
+    )
+  }
+  if (facts.id.prefix) {
+    const keys = smoothnessKeys(facts.id)
+    const compass = facts.compass
+      ? `, also auf der **${facts.compass}** der Straße (in Richtung des OSM-Wegs gesehen ${facts.id.side === 'left' ? 'links' : 'rechts'})`
+      : ''
+    lines.push(
+      `Der Radweg ist an der Straße way/${facts.id.osmId} als ${facts.id.prefix === 'cycleway' ? 'Radweg' : 'Gehweg'} auf der ${sideText[facts.id.side!]} Seite eingetragen${compass}. Die Antwort schreibt deshalb \`${keys.smoothness}\` an diese Straße.`,
+    )
+    if (facts.imageCount > 0) {
+      lines.push(
+        `Die Bilder sind auf dieser Seite der Straße aufgenommen${facts.compass ? ` (${facts.compass})` : ''}. Der andere Radweg der Straße hat eine eigene Aufgabe.`,
+      )
+    }
+  }
+  lines.push('')
+  lines.push(
+    `**Was zu tun ist:** Schau dir die Oberfläche auf den Bildern an und wähle, wie gut man dort Rad fährt. Bilder und Beispiele zu jeder Stufe findest du in der [Bildübersicht surface/smoothness](${overviewUrl}). Ist es nicht zu erkennen, überspringe die Aufgabe.`,
+  )
+  if (facts.imageCount === 0) {
+    lines.push(
+      'Zu diesem Weg gibt es keine Mapillary-Bilder in der Liste. Schau zuerst in infra3D nach, danach auf älteren Mapillary-Bildern.',
+    )
+  }
+  return lines.join('\n')
+}
+
+// --- List ---
+
+export function listHeader() {
+  return {
+    list_id: listId,
+    title: 'Oberfläche bewerten im Radnetz',
+    description:
+      'Radwege und Wege im Radvorrangnetz (Hochbordradweg, Zweirichtungsradweg, Sonstige Wege), bei denen `smoothness` in OSM fehlt. ' +
+      'Zuerst kommen Pflaster, Beton, Kopfstein und ungebundene Oberflächen, danach Wege ohne Oberfläche und eine Stichprobe von Asphaltwegen. ' +
+      'Schau dir die Bilder an und wähle, wie gut man dort Rad fährt. Ist es nicht zu erkennen, überspringe die Aufgabe. ' +
+      'Mapillary-Bilder: CC BY-SA 4.0, © Mapillary. OSM-Daten: ODbL.',
+  }
+}
+
+export function titleOf(type: string, surface: string | null, name: string | null) {
+  const parts = [surfaceInfo(surface).label, type]
+  if (name) parts.push(name)
+  return `Oberfläche bewerten: ${parts.join(', ')}`
+}
+
+// --- Run ---
+
+type TildaRow = {
+  tilda_table: string
+  id: string
+  name: string | null
+  surface: string | null
+  smoothness: string | null
+  smoothness_source: string | null
+  mapillary: string | null
+  mapillary_forward: string | null
+  mapillary_backward: string | null
+  geometry: string
+}
+
+const ownSources = new Set(['tag', 'tag_normalized'])
+const tableByDataSource: Record<string, string> = {
+  streets: 'roads',
+  paths: 'roadsPathClasses',
+  bikelanes: 'bikelanes',
+}
+
+/** The row of the TILDA table that Datensatz B matched from; else the first row. */
+export function pickTildaRow<T extends { tilda_table: string }>(
+  rows: T[],
+  dataSource: string | null,
+) {
+  const table = dataSource ? tableByDataSource[dataSource] : undefined
+  return rows.find((row) => row.tilda_table === table) ?? rows[0]
+}
+
+function dominant<T>(entries: [T, number][]) {
+  const lengths = new Map<T, number>()
+  for (const [value, length] of entries) lengths.set(value, (lengths.get(value) ?? 0) + length)
+  return [...lengths].toSorted((a, b) => b[1] - a[1])[0]?.[0]
+}
+
+async function main() {
+  const day = today()
+  const db = await openDb()
+
+  const { segments, skipped } = await loadSegments(db, radnetzInputs)
+  const segmentsByWay = new Map<string, Segment[]>()
+  for (const segment of segments) {
+    segmentsByWay.set(segment.tilda_id, [...(segmentsByWay.get(segment.tilda_id) ?? []), segment])
+  }
+  log(
+    'tasks',
+    `${segments.length} segments of ${cyclewayTypes.join(', ')}, ${segmentsByWay.size} TILDA ways (${skipped} segments of another type on these edges left out)`,
+  )
+
+  // TILDA rows of these ways
+  const ids = [...segmentsByWay.keys()].map(sqlString).join(', ')
+  const tilda: TildaRow[] = []
+  for (const table of ['bikelanes', 'roads', 'roadsPathClasses']) {
+    const path = await tildaPath(table)
+    const found = await query<Omit<TildaRow, 'tilda_table'>>(
+      db,
+      `SELECT id, name, surface, smoothness, smoothness_source, mapillary, mapillary_forward, mapillary_backward,
+         ST_AsGeoJSON(geom) AS geometry
+       FROM ST_Read(${sqlString(path)}) WHERE id IN (${ids})`,
+    )
+    tilda.push(...found.map((row) => ({ ...row, tilda_table: table })))
+  }
+  const tildaById = new Map<string, TildaRow[]>()
+  for (const row of tilda) tildaById.set(row.id, [...(tildaById.get(row.id) ?? []), row])
+
+  const suggestions = (await exists(surfaceAiFile))
+    ? parseSuggestions(await readFile(surfaceAiFile, 'utf8'))
+    : new Map<string, Suggestion>()
+  log(
+    'tasks',
+    `${suggestions.size} SurfaceAI suggestions${suggestions.size ? '' : ' (no surfaceai.csv)'}`,
+  )
+
+  type Candidate = {
+    tildaId: string
+    id: TildaWayId
+    row: TildaRow
+    type: string
+    district: string
+    lengthM: number
+    imageIds: string[]
+    /** Image of the task's side for the `:mapillary` tag; for a task without a side the first image */
+    tagImage?: string
+    /** Compass word of the road side of a cycleway beside a road */
+    compass: string | null
+    ranked: Ranked
+  }
+  const candidates: Candidate[] = []
+  const dropped = { noTildaRow: 0, ownTag: 0, badId: 0 }
+  for (const [tildaId, segments] of segmentsByWay) {
+    const id = parseTildaId(tildaId)
+    if (!id) {
+      dropped.badId++
+      continue
+    }
+    const row = pickTildaRow(tildaById.get(tildaId) ?? [], segments[0]!.data_source)
+    if (!row) {
+      dropped.noTildaRow++
+      continue
+    }
+    if (row.smoothness_source !== null && ownSources.has(row.smoothness_source)) {
+      dropped.ownTag++
+      continue
+    }
+    const lengths = (pick: (segment: Segment) => string): [string, number][] =>
+      segments.map((segment) => [pick(segment), segment.length_m])
+    const imageIds = imageIdsFromColumn(
+      row.mapillary,
+      row.mapillary_forward,
+      row.mapillary_backward,
+    )
+    const info = surfaceInfo(row.surface)
+    const suggestion =
+      suggestions.get(tildaId) ?? (id.prefix ? null : (suggestions.get(`way/${id.osmId}`) ?? null))
+    candidates.push({
+      tildaId,
+      id,
+      row,
+      type: dominant(lengths((segment) => segment.type))!,
+      district: dominant(lengths((segment) => segment.bezirksnummer ?? '?'))!,
+      lengthM: segments.reduce((sum, segment) => sum + segment.length_m, 0),
+      imageIds,
+      compass: null,
+      ranked: {
+        group: info.group,
+        hasImages: imageIds.length > 0,
+        suggestion,
+        surface: row.surface,
+        tildaId,
+      },
+    })
+  }
+  log('tasks', `${candidates.length} ways without own smoothness (${JSON.stringify(dropped)})`)
+
+  // Asphalt: a sample per district
+  const asphalt = candidates.filter((candidate) => candidate.ranked.group === 'asphalt')
+  const sampled = new Set(
+    sampleByDistrict(
+      asphalt,
+      asphaltShare,
+      (candidate) => candidate.tildaId,
+      (candidate) => candidate.district,
+    ),
+  )
+  const selected = candidates.filter(
+    (candidate) => candidate.ranked.group !== 'asphalt' || sampled.has(candidate),
+  )
+
+  // Images near the way from the Graph API. A cycleway on a road is looked for along the road, in the
+  // direction of the OSM way, so that the side of the road can count.
+  const sideRoadIds = [
+    ...new Set(selected.filter((candidate) => candidate.id.prefix).map((c) => `way/${c.id.osmId}`)),
+  ]
+  const sideRoads = await query<{ id: string; geometry: string }>(
+    db,
+    `SELECT id, ST_AsGeoJSON(geom) AS geometry
+     FROM ST_Read(${sqlString(await tildaPath('roads'))})
+     WHERE id IN (${sideRoadIds.map(sqlString).join(', ') || "''"})`,
+  )
+  const sideRoadLines = new Map(sideRoads.map((road) => [road.id, lineFromGeometry(road.geometry)]))
+  const ways: WayQuery[] = selected.map((candidate) => {
+    const road = candidate.id.prefix ? sideRoadLines.get(`way/${candidate.id.osmId}`) : undefined
+    return {
+      key: candidate.tildaId,
+      line: road ?? lineFromGeometry(candidate.row.geometry),
+      side: road ? candidate.id.side : null,
+    }
+  })
+  const sideOfWay = new Map(ways.map((way) => [way.key, way.side]))
+  const asOf = new Date(`${flagValue('as-of') ?? day}T00:00:00Z`)
+  const run = await imagesForWays(ways, { cacheDir: join(dataDir, 'mapillary-coverage'), asOf })
+
+  // The ids in the TILDA columns (capture dates from the API, images that are gone left out) only fill
+  // up what the search found
+  const dates = await imageDates(
+    selected.flatMap((candidate) => (sideOfWay.get(candidate.tildaId) ? [] : candidate.imageIds)),
+    join(dataDir, 'mapillary-images'),
+  )
+  let sideTasks = 0
+  let sideImages = 0
+  let sideOnSide = 0
+  for (const candidate of selected) {
+    const found = run.images.get(candidate.tildaId) as WayImages
+    const fromTilda = candidate.imageIds
+      .filter((imageId) => dates.has(imageId))
+      .toSorted((a, b) => dates.get(b)! - dates.get(a)!)
+    const side = sideOfWay.get(candidate.tildaId)
+    // The images of the TILDA columns have no position, so the side of a cycleway beside a road is not known
+    candidate.imageIds = mergeIds([found.ids, side ? [] : fromTilda], maxImages)
+    candidate.tagImage = side ? found.sideIds[0] : candidate.imageIds[0]
+    if (side) {
+      candidate.compass = sideCompass(
+        sideRoadLines.get(`way/${candidate.id.osmId}`) ?? [],
+        candidate.id.side!,
+      )
+    }
+    candidate.ranked.hasImages = candidate.imageIds.length > 0
+    if (side) {
+      sideTasks++
+      sideImages += found.ids.length
+      sideOnSide += found.sideIds.length
+    }
+  }
+  selected.sort((a, b) => compareRanked(a.ranked, b.ranked))
+  log(
+    'tasks',
+    `images per task: ${JSON.stringify(imageBands(selected.map((candidate) => candidate.imageIds.length)))}; on a road side ${sideTasks} tasks (only images of that side), ${sideOnSide} of ${sideImages} chosen images have a known side`,
+  )
+
+  const tasks: MaidTask[] = []
+  const counts = {
+    byGroup: {} as Record<string, number>,
+    bySurface: {} as Record<string, number>,
+    withImages: 0,
+    withSide: 0,
+    metres: 0,
+    asphaltWays: asphalt.length,
+  }
+  for (const candidate of selected) {
+    const { id, row, ranked, imageIds: images } = candidate
+    const geometry = JSON.parse(row.geometry) as { type: string; coordinates: unknown }
+    const taskGeometry = {
+      type: geometry.type,
+      coordinates: roundCoordinates(geometry.coordinates),
+    }
+    const facts: WayFacts = {
+      id,
+      type: candidate.type,
+      surface: row.surface,
+      smoothness: row.smoothness,
+      smoothnessSource: row.smoothness_source,
+      imageCount: images.length,
+      suggestion: ranked.suggestion,
+      compass: candidate.compass,
+    }
+    const common = {
+      task_id: taskIdOf(id),
+      title: titleOf(candidate.type, row.surface, row.name),
+      osm: [`way/${id.osmId}`],
+      links: [overviewUrl],
+      ...(images.length > 0 ? { mapillary: images } : {}),
+      options: buildOptions(id, candidate.tagImage),
+      gruppe: ranked.group,
+      bezirk: candidate.district,
+    }
+    tasks.push({
+      type: 'Feature',
+      geometry: taskGeometry,
+      properties: {
+        ...common,
+        description: describeTask(facts),
+      },
+    })
+    counts.byGroup[ranked.group] = (counts.byGroup[ranked.group] ?? 0) + 1
+    const label = surfaceInfo(row.surface).label
+    counts.bySurface[label] = (counts.bySurface[label] ?? 0) + 1
+    if (images.length > 0) counts.withImages++
+    if (id.prefix) counts.withSide++
+    counts.metres += candidate.lengthM
+  }
+
+  const file = maidFile(listHeader(), tasks)
+  await writeJson(file, outputFile)
+  log('tasks', `${tasks.length} tasks -> ${outputFile}`)
+  log('tasks', `by group ${JSON.stringify(counts.byGroup)}`)
+  log('tasks', `by surface ${JSON.stringify(counts.bySurface)}`)
+  log(
+    'tasks',
+    `${(counts.metres / 1000).toFixed(1)} km, ${counts.withImages} with images, ${counts.withSide} on a side of a road, asphalt ways ${counts.asphaltWays}`,
+  )
+
+  const time = estimate(
+    selected,
+    estimateKinds,
+    (candidate) => (candidate.imageIds.length > 0 ? 'images' : 'infra3d'),
+    (candidate) => candidate.lengthM,
+  )
+  log('tasks', `time: ${estimateLine(time)}`)
+  await writeJson(
+    {
+      liste: listId,
+      lauf: day,
+      aufgaben: tasks.length,
+      km: Math.round(counts.metres / 100) / 10,
+      nach_gruppe: counts.byGroup,
+      nach_belag: counts.bySurface,
+      mit_bildern: counts.withImages,
+      radweg_an_strasse: counts.withSide,
+      asphalt_wege_gesamt: counts.asphaltWays,
+      zeit: time,
+    },
+    statisticsFile,
+  )
+}
+
+if (import.meta.main) await main()

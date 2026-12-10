@@ -37,3 +37,7 @@
 /sidepath-direction-2026-11/output/berlin-radweg-umdrehen.json
 /sidepath-direction-2026-11/output/summary.json
 /sidepath-direction-2026-11/output/ways.csv
+/qa-tools/smoothness/data/
+/qa-tools/maxspeed/data/
+/traffic-sign-2026-12/issue-list.md
+/traffic-sign-2026-12/data/

@@ -1,0 +1,31 @@
+{
+  "name": "infravelo-radnetz-qa-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "bun run --parallel type-check lint format test-run",
+    "check-ci": "bun run --parallel type-check lint-check format-check test-run",
+    "format": "oxfmt --write -c oxfmt.config.mjs .",
+    "format-check": "oxfmt --check -c oxfmt.config.mjs .",
+    "lint": "oxlint --fix --fix-dangerously --deny-warnings -c oxlint.config.mjs .",
+    "lint-check": "oxlint --deny-warnings -c oxlint.config.mjs .",
+    "maxspeed": "bun maxspeed/run.ts",
+    "maxspeed-tasks": "bun maxspeed/tasks.ts",
+    "serve": "bun serve.ts",
+    "smoothness": "bun smoothness/run.ts",
+    "smoothness-tasks": "bun smoothness/tasks.ts",
+    "test-run": "bun test",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@duckdb/node-api": "^2.0.0-r.1"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "oxfmt": "0.79.0",
+    "oxlint": "1.94.0",
+    "oxlint-tsgolint": "7.0.2007",
+    "typescript": "^7.0.2"
+  },
+  "packageManager": "bun@1.4.4"
+}

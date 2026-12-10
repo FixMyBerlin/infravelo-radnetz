@@ -1,0 +1,124 @@
+# maxspeed against the Senate speed limits
+
+Compares OSM `maxspeed` and `maxspeed:conditional` (via TILDA) on carriageways and bicycle roads along the REN+ network with the speed limits ordered by the Senate, looks for speed signs on Mapillary, and builds the MAID task list `osm-cleanup/maxspeed-2026-12/maid/rvn-maxspeed-2026-12.json` (README of the list: `osm-cleanup/maxspeed-2026-12/README.md`). Output columns, values and the MAID texts are German: they are read by mappers in Berlin.
+
+```bash
+cd osm-cleanup/qa-tools
+bun run maxspeed                      # comparison; inputs are reused when they are already there
+bun run maxspeed --refresh            # load routing, roads, Senate data, Detailnetz, vizsim and the Mapillary cache again
+bun run maxspeed --no-mapillary-api   # vizsim file only, no direction check through the API
+bun run maxspeed --no-mapillary       # skip Mapillary
+bun run maxspeed --no-classify        # plain comparison without `richtungsbezogen` and `zeitlich_begrenzt`
+bun run maxspeed --as-of=2026-12-02   # date for the 24-month window of the signs (default: today)
+bun run maxspeed-tasks --as-of=2026-12-02   # task list from the comparison
+# check the list in the Maid repository (absolute path)
+bun run tasks-check /path/to/infravelo-radnetz/osm-cleanup/maxspeed-2026-12/maid/rvn-maxspeed-2026-12.json
+```
+
+## Inputs
+
+All inputs end up in `maxspeed/data/` (not versioned). A file that is already there is used as it is, so a file placed there by hand pins an input. `data/sources.json` records where each loaded file came from. Keys in `osm-cleanup/qa-tools/.env`.
+
+| File                                                  | Source                                                                                |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `ren-netz.gpkg`                                       | copy of `ren-network/output/ren_netz.gpkg`                                            |
+| `tilda-roads.fgb`                                     | TILDA export `roads` for Berlin (`ATLAS_API_KEY_PRODUCTION`)                          |
+| `senat-maxspeed.geojson`                              | WFS `tempolimits:hoechstgeschwindigkeit` of the Senate                                |
+| `routing.gpkg`                                        | TILDA routing network of the region infravelo (same key)                              |
+| `detailnetz.fgb`                                      | newest `Berlin Straßenabschnitte Detailnetz <date>.fgb` in `data/` of this repository |
+| `vizsim/mapillary_traffic-signs_DE-BE_latest.parquet` | [vizsim/mapillary_trafficsigns](https://github.com/vizsim/mapillary_trafficsigns)     |
+| `mapillary/`                                          | cache of the Graph API `map_features` (`MAPILLARY_TOKEN`), one JSON file per tile     |
+
+The task list also reads Datensatz B (`processing/output/snapping_converted_bikelanes.geojson.gz`) in place.
+
+`tilda-roads.fgb` must be an export from before 2026-12-07. Since tilda-geo 614addd72 the export's `maxspeed` is the day speed on workdays (timed values included) and the raw `osm_maxspeed_*` columns are gone; comparing that with the Senate's permanent limit gives false deviations. `run.ts` refuses such an export. Before loading a new one, switch the comparison to the raw tags (from OSM or a new TILDA column).
+
+## Comparison (`run.ts`)
+
+1. Compared are carriageways (`source_table = roads`, without `service*`, `pedestrian*`, `track*`) and bicycle roads of the routing network, without `lifecycle`. `maxspeed`, `maxspeed_source` and the directional and conditional values come from the roads export (joined by `source_id`).
+2. Ways along the network: at least half of the length inside the buffers of the REN+ network (width by `strassenklasse`), at least 20 m long. The same rule as in the Befahrungsbedarf; see `lib/network.ts`.
+3. One point every 50 m, in the middle of each piece.
+4. Per point the nearest Detailnetz edge within 20 m that is turned by at most 30 degrees, and the Senate lines within 20 m, also at most 30 degrees turned. A Senate line that has an `elem_nr` belongs to the Detailnetz edge with the same `element_nr` (sanity distance 15 m, `senatElemMaxM`); the Senate draws it a few metres beside the edge. Only Senate lines without `elem_nr` are matched by distance: at most 4 m farther away than the edge (`senatExtraM`). Without a permanent Senate line the Senate value is 50.
+5. Status per point:
+
+| `status`            | Meaning                                                                                                                                                                                 |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gleich`            | `maxspeed` or a directional value is one of the Senate values (walking speed 3/5/7 counts as 7)                                                                                         |
+| `abweichend`        | no match                                                                                                                                                                                |
+| `osm_fehlt`         | no OSM value; goes to the check list like a deviation                                                                                                                                   |
+| `kein_detailnetz`   | no Detailnetz edge in reach, nothing to compare                                                                                                                                         |
+| `richtungsbezogen`  | OSM and the Senate share a value, but at least one of them has several (Senate per direction, or OSM `maxspeed:forward/backward`) and the sets differ: they agree in one direction only |
+| `zeitlich_begrenzt` | a deviation that only comes from `maxspeed:conditional`                                                                                                                                 |
+
+The last two are not errors. They stay out of `abweichungen.*`; `erfassung.*` lists them with the reason.
+
+6. Consecutive points of one way with the same status and values form a section (a section reaches 25 m beyond its first and last point).
+7. Mapillary for the sections in `abweichungen`: speed signs (limit, zone, living street, their ends) within 25 m, seen within the last 24 months. The vizsim file covers all sections. The API with `aligned_direction` (sign at most 45 degrees from the road) only replaces the result where the direction can decide: conflicting signs, and one-way roads.
+
+`mapillary_urteil`: `stuetzt_osm`, `stuetzt_senat`, `beide_werte`, `anderer_wert`, `keine_schilder`. A missing sign proves nothing, and a supporting sign is a hint, not proof.
+
+Output in `data/output/`: `abweichungen.csv|geojson` (deviating sections with the Mapillary verdict), `erfassung.csv|geojson`, `punkte.geojson` (all sample points with status), `mapillary_schilder.geojson`, `statistik.json`. `abweichungen.*` has `abstand_median_m`: the median distance of the points of the way to the Detailnetz edges they matched.
+
+## Task list (`tasks.ts`)
+
+What goes in:
+
+- Only ways in mixed traffic: a segment of Datensatz B with `fuehr` „Mischverkehr mit motorisiertem Verkehr“ names the way in `tilda_id` or `tilda_ids` (`mixedTrafficWays()`). Only there the speed of the road is the speed cycling rides with. Fahrradstraßen (always 30), bus lanes, lanes and everything beside the carriageway are left out.
+- Speed tasks (`art` `tempo`): sections of `abweichungen` in the Radvorrangnetz on the carriageway (`art` `fahrbahn`), with `status` `abweichend` or `osm_fehlt` ("Tempo fehlt in OSM").
+- Timed values: per way the pair of OSM and Senate `maxspeed:conditional` that most of its points (Radvorrangnetz, carriageway, on a Detailnetz edge) have (`wayCondition()`). When that pair is `nur_senat`, `nur_osm`, `zeit_abweichend` or `wert_abweichend`, a speed task also asks for the timed value, and a way without a speed task gets a task of its own (`art` `nur_zeitlich`, title "Zeitliches Tempo prüfen"). Conditions are compared after normalising blanks, day names and times (`normCondition()`), so `Mo-Fr06:00-18:00` and `Mo-Fr 06:00-18:00` agree. The property `zeitlich` names the status.
+- One task per OSM way, `task_id` `way-<id>`. Sections of one way are merged; when their value pairs differ, the pair with the most length counts and the description says so.
+- Not a task: a way whose points have a median distance of more than 10 m (`farFromEdgeM`) to the Detailnetz edge they matched, when the Senate side is the implicit 50. That is usually the second carriageway of a dual road that is not in the Detailnetz and took the edge, and the 50, of the main one.
+- Order: speed tasks before tasks for timed values only; then Mapillary verdict (`stuetzt_senat`, `beide_werte`, `anderer_wert`, `stuetzt_osm`, then `keine_schilder`), inside ways with images before ways without, then by length, longest first.
+- `assertPublic()` stops the run when the list contains one of `privateWords`.
+
+Options. A value gets `source:maxspeed` only as far as something backs it:
+
+- an image of a sign with that value: `maxspeed=<value>`, `source:maxspeed=sign` and `maxspeed:mapillary=<newest such image>`;
+- a value that only a Zone 30 sign backs: `source:maxspeed=DE:zone30` instead of `sign`;
+- the implicit 50 (the Senate ordered nothing) without a sign image: `maxspeed=50` and `source:maxspeed=DE:urban`;
+- otherwise only `maxspeed=<value>`, and the option text says that the sign has to be checked in infra3D or on site.
+
+"OSM stimmt" keeps `maxspeed` and the source tags and writes only `maxspeed:mapillary` with the image of a sign that shows the OSM value. Without such an image there is nothing to write, so the option is not offered and the mapper skips the task. Where only `maxspeed:forward` or `maxspeed:backward` is tagged, the options set that directional tag. A living street (walking speed from `highway=living_street`) gets no option; the text asks to check the highway type. Timed values: "Zeitlich wie Senat" sets `maxspeed:conditional` to the Senate value, offered only where that value has an exact OSM form (`isOsmCondition()`); on a speed task "Senat stimmt" writes it too. Where only OSM has a timed value, "Kein zeitlicher Wert" removes `maxspeed:conditional` (Maid `remove`); the text says to pick it only when no sign with times is on current images. The sign check does not see additional signs (Zusatzzeichen), so tasks for timed values have no verdict and the mapper looks through the images. No `check_date`: Maid has no placeholder for the day the mapper answers. "Unklar" is not an option: the mapper skips the task.
+
+Images (`mapillary`, at most 20): `mapillary_ids` in the comparison output are Mapillary map feature ids (signs), not image ids. The images that saw a sign come from the Graph API (`/<feature id>?fields=images{id,captured_at}`), cached per feature in `data/mapillary-images/` (fetched again after 90 days). Per way up to 6 sign features (one for the Senate value, one for the OSM value, then the newest) with their 3 newest images each, newest first. The slots that are left are filled with images along the way (Graph API `GET /images` with `bbox`, within 15 m of the way, in pieces of about 30 m, the last 24 months first, photos before panoramas; cache in `data/mapillary-coverage/`), then with the image ids that TILDA has for the way.
+
+Time estimate (`estimateKinds`, in `data/output/rvn-maxspeed-2026-12.statistik.json`): 45 s for a task with a sign image, 90 s for looking through images without a sign (also every task for timed values only), 180 s without images (infra3D), 60 s for a living street. These are assumptions; measure the first 50 tasks and change them.
+
+## Run of 2026-12-09
+
+Inputs: TILDA roads (before the new `maxspeed`), Senate data and REN+ network of 2026-12-02, TILDA routing export of 2026-12-02, Detailnetz 2026-10-06, Datensatz B of 2026-12-09, vizsim and Mapillary caches of 2026-11-18, `--as-of=2026-12-02`.
+
+|                                                                                |              Ways |
+| ------------------------------------------------------------------------------ | ----------------: |
+| Sections in the Radvorrangnetz on the carriageway, `abweichend` or `osm_fehlt` |    926 (sections) |
+| of these in mixed traffic                                                      |               356 |
+| left out: far from the Detailnetz edge, implicit 50                            |                19 |
+| Speed tasks                                                                    |               337 |
+| Tasks for timed values only                                                    |               187 |
+| **Tasks**                                                                      | **524** (39.0 km) |
+
+Speed tasks by verdict: 208 without signs, 66 supporting OSM, 32 supporting the Senate, 26 with both values, 5 other value. Timed values that differ (all tasks): 108 only in OSM, 79 only from the Senate, 7 different times; 7 of them on speed tasks. Normalising the blanks in the conditions took the different times from 40 ways to 7. 520 tasks have images, 130 images of a sign; 40 living streets without options. Time: about 11.3 hours by task (mean 78 s), 9.7 hours by length at 4 km per hour.
+
+## Maid view
+
+A task file cannot switch layers, photos or the background. Maid's URL parameters can, so `bun run serve` prints a link with this view: lens `bike-infrastructure`, background `Berlin-2026` without overlays, everything but the streets hidden or read-only (`filters`), Mapillary on the map with the sign dots (`photo_overlay=mapillary,mapillary-signs`), photos of the last 24 months, photos and panoramas, changeset `comment=Höchstgeschwindigkeit mit Mapillary-Bildern geprüft` and `source=mapillary`. Maid's "Next" goes to the nearest open task, so the order of the file does not decide the route on the map.
+
+## Open questions
+
+- Service roads and pedestrian zones are not compared (`roadExcludePrefixes`): the Senate rarely orders a limit there, and checking the few signs would cost much for little.
+- The Mapillary caches are from 2026-11-18; deleting `data/mapillary-coverage/` loads newer images again (hours of API requests).
+- Hashtag for the changesets: not set.
+
+## Code
+
+| File                                                     | Purpose                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------- |
+| `run.ts`                                                 | comparison, entry point                                             |
+| `spatial.ts`                                             | DuckDB spatial SQL: lines, ways, points, nearest edge, angle filter |
+| `compare.ts`, `classify.ts`, `speed.ts`, `conditions.ts` | status logic, with tests                                            |
+| `segments.ts`                                            | joins points to sections                                            |
+| `evidence.ts`, `mapillary.ts`                            | signs: vizsim file, API with cache, verdict                         |
+| `tasks.ts`                                               | MAID task list                                                      |
+| `params.ts`                                              | parameters                                                          |
+
+Mapillary: CC BY-SA 4.0, "© Mapillary". Senate data: dl-de/zero-2.0. OSM/TILDA: ODbL.

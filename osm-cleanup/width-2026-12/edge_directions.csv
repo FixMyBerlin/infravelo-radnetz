@@ -1,0 +1,354 @@
+element_nr,ri,fuehr,laenge_m,breite_c,fehlt_m,luecke_50m,osm_ways
+0001_49570001.01,1,Sonstiger Weg,199.9,[TODO] Breite fehlt,165.5,True,way/177913163;way/682521075;way/771348051
+0003_P375314-5823224.01,0,Sonstiger Weg,704.8,[TODO] Breite fehlt,697.6,True,way/106083855;way/1383519128;way/1383519129;way/1383519130;way/1385527208
+0003_P375314-5823224.01,1,Sonstiger Weg,704.8,[TODO] Breite fehlt,697.6,True,way/106083855;way/1383519128;way/1383519129;way/1383519130;way/1385527208
+0015_0023.01,0,Gemeinsamer Geh- und Radweg,80.6,3.0,28.1,False,way/31428581;way/36939836
+0015_0023.01,1,Gemeinsamer Geh- und Radweg,80.6,3.0,28.1,False,way/31428581;way/36939836
+0017_44520014.01,0,Sonstiger Weg,510.5,2.0,11.4,False,way/320114265
+0017_44520014.01,1,Sonstiger Weg,510.5,2.0,11.4,False,way/320114265
+0030_0040.01,0,Sonstiger Weg,144.0,[TODO] Breite fehlt,123.4,True,way/156972282;way/177290407;way/177290457;way/4788438
+0030_0040.01,1,Sonstiger Weg,144.0,[TODO] Breite fehlt,123.4,True,way/156972282;way/177290407;way/177290457;way/4788438
+0031_0022.01,0,Sonstiger Weg,362.1,2.5,9.5,False,way/176753793
+0031_0022.01,1,Sonstiger Weg,362.1,2.5,9.5,False,way/176753793
+0032_57570018.01,1,Gemeinsamer Geh- und Radweg,252.6,5.2,7.6,False,way/892200770
+0041_0046.01,0,Keine Radinfrastruktur vorhanden,53.8,,10.3,False,way/1558628587
+0041_0046.01,1,Keine Radinfrastruktur vorhanden,53.8,,10.3,False,way/1558628587
+0047_38450042.01,0,Keine Radinfrastruktur vorhanden,198.9,,63.8,True,way/156829078
+0047_38450042.01,1,Keine Radinfrastruktur vorhanden,198.9,,63.8,True,way/156829078
+0094_44560041.01,0,Sonstiger Weg,24.0,,24.0,False,way/33913102;way/50276534
+0094_44560041.01,1,Sonstiger Weg,24.0,,24.0,False,way/33913102;way/50276534
+0098_41580027.01,0,Sonstiger Weg,459.2,3.0,4.8,False,way/8045484
+0098_41580027.01,1,Sonstiger Weg,459.2,3.0,4.8,False,way/8045484
+0124_29580033.01,0,Sonstiger Weg,46.5,3.0,5.5,False,way/28502495
+0124_29580033.01,1,Sonstiger Weg,46.5,3.0,8.7,False,way/111415267
+0130_32560039.01,0,Mischverkehr mit motorisiertem Verkehr,133.5,,11.7,False,way/482886523
+0130_32560039.01,1,Mischverkehr mit motorisiertem Verkehr,133.5,,11.7,False,way/482886523
+0131_0130.01,0,Sonstiger Weg,31.2,,31.1,False,way/1158964332;way/1158964333;way/482886523
+0131_0130.01,1,Sonstiger Weg,31.2,,31.1,False,way/1158964332;way/1158964333;way/482886523
+0175_44610044.01,0,Keine Radinfrastruktur vorhanden,1074.1,,53.099999999999994,True,way/1305943875;way/1535052184;way/1535052185
+0175_44610044.01,1,Keine Radinfrastruktur vorhanden,1074.1,,53.099999999999994,True,way/1305943875;way/1535052184;way/1535052185
+0178_43460008.01,0,Keine Radinfrastruktur vorhanden,178.3,,70.4,True,way/618561048;way/968876621
+0178_43460008.01,1,Keine Radinfrastruktur vorhanden,178.3,,70.4,True,way/618561048;way/968876621
+0181_44610026.01,0,Sonstiger Weg,134.9,1.5,19.0,False,way/1059847333
+0181_44610026.01,1,Sonstiger Weg,134.9,1.5,27.8,False,way/1095395141
+0186_45490015.01,0,Sonstiger Weg,501.0,[TODO] Breite fehlt,141.0,True,way/351475785;way/569785892
+0186_45490015.01,1,Sonstiger Weg,501.0,3.5,20.4,False,way/280461167;way/569785891
+0194_0193.01,0,Sonstiger Weg,118.4,[TODO] Breite fehlt,118.4,True,way/346212656
+0194_0193.01,1,Sonstiger Weg,118.4,[TODO] Breite fehlt,118.4,True,way/346212656
+0194_47550058.01,0,Sonstiger Weg,106.4,[TODO] Breite fehlt,98.3,True,way/346212660
+0194_47550058.01,1,Sonstiger Weg,106.4,[TODO] Breite fehlt,98.3,True,way/346212660
+0195_0004.01,0,Sonstiger Weg,167.7,5.0,18.0,False,way/1497487316
+0195_0004.01,1,Sonstiger Weg,167.7,5.0,18.0,False,way/1497487316
+0195_0197.01,0,Sonstiger Weg,598.8,3.0,15.0,False,way/276444599
+0195_0197.01,1,Sonstiger Weg,598.8,3.0,15.0,False,way/276444599
+0221_0224.01,0,Sonstiger Weg,836.2,2.0,6.9,False,way/876435457
+0221_0224.01,1,Sonstiger Weg,836.2,2.0,6.9,False,way/876435457
+0232_52590031.01,0,Radfahrstreifen,191.0,[TODO] Breite fehlt,88.69999999999999,True,way/1426790136/cycleway/right;way/624116238/cycleway/right
+0397_31520023.01,0,Sonstiger Weg,465.9,3.0,7.3,False,way/27488713
+0397_31520023.01,1,Sonstiger Weg,465.9,3.0,7.3,False,way/27488713
+0412_0462.01,0,Sonstiger Weg,85.0,2.2,10.899999999999999,False,way/10272313;way/1089678205
+0412_0462.01,1,Sonstiger Weg,85.0,2.2,10.899999999999999,False,way/10272313;way/1089678205
+0424_36510009.01,0,Sonstiger Weg,261.0,[TODO] Breite fehlt,120.1,True,way/4752143
+0424_36510009.01,1,Sonstiger Weg,261.0,[TODO] Breite fehlt,120.1,True,way/4752143
+0428_41590023.01,0,Keine Radinfrastruktur vorhanden,332.7,,14.2,False,way/15221257
+0428_41590023.01,1,Keine Radinfrastruktur vorhanden,332.7,,14.2,False,way/15221257
+0446_49540030.01,0,Keine Radinfrastruktur vorhanden,86.0,,11.4,False,way/26958543
+0446_49540030.01,1,Keine Radinfrastruktur vorhanden,86.0,,11.4,False,way/26958543
+0462_56550008.01,0,Sonstiger Weg,397.7,2.2,11.2,False,way/707388029
+0462_56550008.01,1,Sonstiger Weg,397.7,2.2,11.2,False,way/707388029
+26430005_28440004.01,1,Radfahrstreifen,2054.1,2.0,16.1,False,way/144798693
+27410007_27410005.02,0,Mischverkehr mit motorisiertem Verkehr,78.3,,3.8,False,way/4779619
+27410007_27410005.02,1,Mischverkehr mit motorisiertem Verkehr,78.3,,3.8,False,way/4779619
+28570014_28570015.01,0,Radweg,377.3,[TODO] Breite fehlt,266.2,True,way/1363415639;way/1538518101;way/1538518102
+28570014_28570015.01,1,Radweg,377.3,[TODO] Breite fehlt,250.1,True,way/1363415649;way/1363415652
+28570015_29570021.01,0,Radweg,60.5,[TODO] Breite fehlt,56.300000000000004,True,way/1363415638;way/1363415639
+28570015_29570021.01,1,Radweg,60.5,[TODO] Breite fehlt,60.5,True,way/1363415652;way/1363415653
+29480021_29480006.01,0,Radweg,108.7,1.4,13.8,False,way/1479993420/cycleway/left
+29480021_29480006.01,1,Mischverkehr mit motorisiertem Verkehr,108.7,,13.8,False,way/1479993420/cycleway/right
+29570026_29570021.01,0,Radweg,180.1,[TODO] Breite fehlt,176.0,True,way/1363415653;way/1539506273
+29570026_29570021.01,1,Radweg,180.1,[TODO] Breite fehlt,172.8,True,way/1363415636;way/1539406883
+31520023_31520024.01,0,Sonstiger Weg,81.3,3.0,3.7,False,way/25332881
+31520023_31520024.01,1,Sonstiger Weg,81.3,3.0,3.7,False,way/25332881
+32560017_0131.01,0,Sonstiger Weg,150.4,[TODO] Breite fehlt,127.39999999999999,True,way/1158964331;way/25113570
+32560017_0131.01,1,Sonstiger Weg,150.4,[TODO] Breite fehlt,127.39999999999999,True,way/1158964331;way/25113570
+32560017_32560039.01,0,Sonstiger Weg,343.4,[TODO] Breite fehlt,53.4,True,way/1305623286;way/25113671
+32560017_32560039.01,1,Sonstiger Weg,343.4,[TODO] Breite fehlt,53.4,True,way/1305623286;way/25113671
+34440006_35440016.01,0,Radweg,509.2,1.0,17.6,False,way/1584519435
+34440006_35440016.01,1,Mischverkehr mit motorisiertem Verkehr,509.2,3.0,17.6,False,way/1584519435
+34590002_34590024.02,0,"Gehweg, Radverkehr frei",95.0,7.0,7.7,False,way/1314336669
+34590002_34590024.02,1,"Gehweg, Radverkehr frei",95.0,7.0,7.7,False,way/1314336669
+35530001_35530007.01,1,Keine Radinfrastruktur vorhanden,142.9,,8.5,False,way/1299225448
+35570001_34570003.01,1,Keine Radinfrastruktur vorhanden,204.4,,14.3,False,way/1214319177
+35570002_35570003.01,1,Keine Radinfrastruktur vorhanden,58.6,,17.0,False,way/1214319212;way/1214319213
+35570008_35570025.01,1,Keine Radinfrastruktur vorhanden,128.7,,14.6,False,way/123800762
+36450008_36450054.02,0,Sonstiger Weg,58.0,,41.5,False,way/51581742
+36450008_36450054.02,1,Sonstiger Weg,58.0,,41.5,False,way/51581742
+36480002_0396.01,0,Sonstiger Weg,552.4,3.0,24.0,False,way/25368976
+36480002_0396.01,1,Sonstiger Weg,552.4,3.0,24.0,False,way/25368976
+36570001_35570001.01,1,Keine Radinfrastruktur vorhanden,1083.8,,32.0,False,way/1214319186;way/1214319215
+36590001_37610001.03,0,"Gehweg, Radverkehr frei",2129.0,1.0,5.8,False,way/1568899519
+36590001_37610001.03,1,Radweg,2129.0,1.0,6.3,False,way/1568899521
+37540002_37540046.01,1,Keine Radinfrastruktur vorhanden,157.5,,61.1,True,way/163642016
+37540046_37540031.01,1,Mischverkehr mit motorisiertem Verkehr,71.9,,21.2,False,way/163640435
+37540052_37540002.01,1,Keine Radinfrastruktur vorhanden,87.0,,7.5,False,way/34036893
+37540058_37540052.01,1,Mischverkehr mit motorisiertem Verkehr,77.5,,19.9,False,way/34036893
+38480036_38480047.01,1,Keine Radinfrastruktur vorhanden,108.5,,42.2,False,way/311904868
+38500031_38500030.02,1,Keine Radinfrastruktur vorhanden,142.3,,38.1,False,way/1164119975
+38520033_P383368-5817704.01,0,Sonstiger Weg,110.8,[TODO] Breite fehlt,110.8,True,way/25710437
+38520033_P383368-5817704.01,1,Sonstiger Weg,110.8,[TODO] Breite fehlt,110.8,True,way/25710437
+38620016_38620017.02,1,Mischverkehr mit motorisiertem Verkehr,426.2,4.0,37.7,False,way/28000904
+38640001_39640061.01,1,Mischverkehr mit motorisiertem Verkehr,637.9,[TODO] Breite fehlt,78.2,True,way/956941791
+39580018_39580019.01,0,Keine Radinfrastruktur vorhanden,382.8,,84.3,True,way/366040392
+39580018_39580019.01,1,Keine Radinfrastruktur vorhanden,382.8,,84.3,True,way/366040392
+39640044_39640032.02,0,Sonstiger Weg,82.4,3.5,8.3,False,way/369436690
+39640044_39640032.02,1,Sonstiger Weg,82.4,3.5,8.3,False,way/369436690
+39640055_39640057.02,0,Radweg,289.4,[TODO] Breite fehlt,198.6,True,way/369436681
+39640055_39640057.02,1,Radweg,289.4,[TODO] Breite fehlt,198.6,True,way/369436681
+39640061_39640055.01,0,Mischverkehr mit motorisiertem Verkehr,362.1,[TODO] Breite fehlt,65.3,True,way/25058456
+39670039_39670029.01,1,Keine Radinfrastruktur vorhanden,45.3,,4.1,False,way/837441875
+40460014_40460012.01,1,Keine Radinfrastruktur vorhanden,294.2,,69.4,True,way/1267352092;way/26005181
+40510037_40510005.01,0,Sonstiger Weg,378.8,6.5,11.5,False,way/749896511;way/749896512
+40510037_40510005.01,1,Sonstiger Weg,378.8,6.5,11.5,False,way/749896511;way/749896512
+40540027_40540020.01,0,Fahrradstraße,167.5,12.0,19.3,False,way/1119962212
+40540027_40540020.01,1,Fahrradstraße,167.5,12.0,19.3,False,way/1119962212
+40560019_40560017.02,0,Gemeinsamer Geh- und Radweg,161.5,3.4,6.3,False,way/28210447
+40560019_40560017.02,1,Gemeinsamer Geh- und Radweg,161.5,3.4,6.3,False,way/28210447
+41490041_41490042.02,1,Bussonderfahrstreifen,106.2,5.6,13.9,False,way/1122784761;way/25396414
+41510040_41500035.01,0,Sonstiger Weg,416.6,2.5,15.0,False,way/1468026668;way/1468026669
+41510040_41500035.01,1,Sonstiger Weg,416.6,2.5,15.0,False,way/1468026668;way/1468026669
+41530011_41530027.01,0,Radfahrstreifen,258.3,[TODO] Breite fehlt,118.8,True,way/96837229/cycleway/right
+41530048_41530049.01,1,Sonstiger Weg,245.4,[TODO] Breite fehlt,130.3,True,way/465740581
+41530048_42540019.01,0,Sonstiger Weg,317.7,7.0,29.0,False,way/22792470
+41530048_42540019.01,1,Sonstiger Weg,317.7,7.0,29.0,False,way/22792470
+41530049_41530022.01,1,Keine Radinfrastruktur vorhanden,54.3,,17.2,False,way/274269282
+41540002_0167.01,0,Sonstiger Weg,80.8,[TODO] Breite fehlt,53.4,True,way/28492574
+41540002_0167.01,1,Sonstiger Weg,80.8,[TODO] Breite fehlt,53.4,True,way/28492574
+41540006_41540013.01,0,Führung unklar,77.8,,46.3,False,way/1526224860
+41540006_41540013.01,1,Führung unklar,77.8,,46.8,False,way/1526224857
+41560013_41560006.01,1,Führung unklar,130.5,[TODO] Breite fehlt,57.5,True,way/1084051787
+42440024_42440007.02,0,Mischverkehr mit motorisiertem Verkehr,100.5,,4.1,False,way/1036485969
+42440024_42440007.02,1,Mischverkehr mit motorisiertem Verkehr,100.5,,4.1,False,way/1036485969
+42450007_42450028.01,0,Sonstiger Weg,185.1,1.5,3.7,False,way/944969437
+42450007_42450028.01,1,Sonstiger Weg,185.1,1.5,3.7,False,way/944969437
+42500032_42500040.01,1,Keine Radinfrastruktur vorhanden,98.7,,21.9,False,way/464921874
+42500084_42500077.01,1,Keine Radinfrastruktur vorhanden,157.4,,32.1,False,way/374532980;way/720895634
+42510060_42510083.02,1,Sonstiger Weg,104.0,[TODO] Breite fehlt,55.5,True,way/47653485
+42510083_42510068.02,1,Sonstiger Weg,39.7,,23.0,False,way/474295618
+42530048_42530044.02,1,Keine Radinfrastruktur vorhanden,150.3,,28.2,False,way/367250367
+42540016_42540018.01,1,Sonstiger Weg,49.7,,49.7,False,way/27250281
+42540018_43540010.01,1,Radweg,110.1,2.0,20.6,False,way/27250281
+42540019_42540018.01,0,Radweg,761.3,1.8,14.4,False,way/186885713
+42560006_43560014.01,0,Schutzstreifen,189.7,1.5,11.0,False,way/1537479204
+42560011_42560024.02,1,Schutzstreifen,117.8,1.6,4.6,False,way/245189240/cycleway/right
+42610029_0433.01,0,Sonstiger Weg,93.4,3.5,16.1,False,way/1521946683
+42610029_0433.01,1,Sonstiger Weg,93.4,3.5,16.1,False,way/1521946683
+42630009_42630014.01,0,Mischverkehr mit motorisiertem Verkehr,97.3,,17.5,False,way/1458174747
+42630009_42630014.01,1,Mischverkehr mit motorisiertem Verkehr,97.3,,17.5,False,way/1458174747
+43460017_0179.01,1,Gemeinsamer Geh- und Radweg,73.9,[TODO] Breite fehlt,53.8,True,way/229990468
+43470031_0178.01,0,Radfahrstreifen,67.0,[TODO] Breite fehlt,51.7,True,way/1144623867/cycleway/right
+43470031_0178.01,1,Schutzstreifen,67.0,[TODO] Breite fehlt,51.7,True,way/1144623866/cycleway/right;way/38198021/cycleway/right;way/5363709/cycleway/right
+43510006_43510005.02,1,Radfahrstreifen,254.7,[TODO] Breite fehlt,60.5,True,way/1571288149/cycleway/right
+43520020_43520039.01,1,Keine Radinfrastruktur vorhanden,109.7,,29.1,False,way/379346475
+43520038_43520042.01,1,Sonstiger Weg,27.6,,14.1,False,way/1106126535
+43520041_43520016.01,1,Keine Radinfrastruktur vorhanden,65.1,,23.4,False,way/464749160
+43520042_43520041.01,1,Sonstiger Weg,86.9,,44.4,False,way/1106128307
+43540002_44550041.01,0,Sonstiger Weg,1110.9,1.2,9.1,False,way/222060936
+43540002_44550041.01,1,Sonstiger Weg,1110.9,1.2,9.1,False,way/222060936
+43540007_43540008.01,1,Sonstiger Weg,44.5,2.0,22.9,False,way/27250281
+43540008_43540009.01,1,Sonstiger Weg,55.9,2.0,41.0,False,way/27250281
+43540008_43540021.01,0,Radweg,600.4,1.5,18.1,False,way/186885714
+43540008_43540021.01,1,Radweg,600.4,1.6,12.4,False,way/186885714
+43540009_42540016.01,1,Radweg,113.8,2.0,43.0,False,way/27250281
+43550023_44560029.01,0,Sonstiger Weg,650.0,3.7,7.0,False,way/157606036
+43550023_44560029.01,1,Sonstiger Weg,650.0,3.7,7.0,False,way/157606036
+43610017_44610042.01,0,Sonstiger Weg,117.6,2.0,4.8,False,way/845934550
+43610017_44610042.01,1,Sonstiger Weg,117.6,2.0,4.8,False,way/845934550
+44480013_45480011.02,1,Sonstiger Weg,54.5,,35.7,False,way/311105540
+44510011_0017.01,0,Sonstiger Weg,1105.1,[TODO] Breite fehlt,85.0,True,way/128746135
+44510011_0017.01,1,Sonstiger Weg,1105.1,[TODO] Breite fehlt,85.0,True,way/128746135
+44520005_0017.01,0,Sonstiger Weg,466.5,6.0,33.2,False,way/251253488
+44520005_0017.01,1,Sonstiger Weg,466.5,6.0,33.2,False,way/251253488
+44520009_45520028.02,1,Keine Radinfrastruktur vorhanden,159.9,,32.7,False,way/694578011
+44520013_44520011.01,1,Keine Radinfrastruktur vorhanden,213.9,,8.1,False,way/1441917609
+44520016_44520017.02,0,Gemeinsamer Geh- und Radweg,193.6,[TODO] Breite fehlt,69.3,True,way/15388195;way/708891979
+44520016_44520017.02,1,Gemeinsamer Geh- und Radweg,193.6,[TODO] Breite fehlt,69.3,True,way/15388195;way/708891979
+44530025_44530064.01,1,Keine Radinfrastruktur vorhanden,86.0,,3.3,False,way/1444599144
+44530061_45520021.02,1,Sonstiger Weg,401.6,[TODO] Breite fehlt,371.6,True,way/64261748
+44540001_44540053.01,0,Sonstiger Weg,66.5,3.0,38.9,False,way/38345682
+44540001_44540053.01,1,Sonstiger Weg,66.5,3.0,38.9,False,way/38345682
+44540014_44530033.01,0,Sonstiger Weg,73.9,[TODO] Breite fehlt,52.3,True,way/1472852033
+44540014_44530033.01,1,Sonstiger Weg,73.9,[TODO] Breite fehlt,52.3,True,way/1472852033
+44540053_45540066.01,0,Mischverkehr mit motorisiertem Verkehr,118.7,,31.3,False,way/24240306
+44540053_45540066.01,1,Mischverkehr mit motorisiertem Verkehr,118.7,,31.3,False,way/24240306
+44550052_44550020.01,0,Sonstiger Weg,287.4,4.0,5.4,False,way/1279992435
+44550052_44550020.01,1,Sonstiger Weg,287.4,4.0,5.4,False,way/1279992435
+44560030_44560020.01,0,Keine Radinfrastruktur vorhanden,124.0,,23.6,False,way/1426082151
+44560030_44560020.01,1,Keine Radinfrastruktur vorhanden,124.0,,23.6,False,way/1426082151
+44580022_44580023.01,0,Radweg,190.8,[TODO] Breite fehlt,190.8,True,way/1528846622
+44580022_44580023.01,1,Radweg,190.8,[TODO] Breite fehlt,190.8,True,way/1528846621
+44580023_44580018.01,0,Radweg,204.3,[TODO] Breite fehlt,204.3,True,way/1528846622
+44580023_44580018.01,1,Radweg,204.3,[TODO] Breite fehlt,189.1,True,way/1528846621
+44610040_44610041.01,0,Sonstiger Weg,557.9,2.0,3.1,False,way/1059637283
+44610040_44610041.01,1,Sonstiger Weg,557.9,2.0,3.1,False,way/1059637283
+44610041_45610001.01,0,Radweg,369.6,[TODO] Breite fehlt,150.7,True,way/1338285041
+44610044_45610002.01,0,Radweg,1605.9,[TODO] Breite fehlt,195.7,True,way/1287194749;way/23985359
+44610044_45610002.01,1,Radweg,1605.9,[TODO] Breite fehlt,195.7,True,way/1287194749;way/23985359
+45480001_45480010.02,1,Sonstiger Weg,54.8,,41.0,False,way/311105540
+45480010_44480013.02,1,Sonstiger Weg,37.4,,21.5,False,way/311105540
+45480011_45480001.02,1,Sonstiger Weg,37.3,,19.2,False,way/311105540
+45500020_45500021.02,0,Fahrradstraße,74.4,5.0,6.5,False,way/1214362234
+45500020_45500021.02,1,Fahrradstraße,74.4,5.0,6.6,False,way/1214362236
+45500021_44500028.02,0,Fahrradstraße,53.2,5.0,7.0,False,way/1144974714
+45500021_44500028.02,1,Fahrradstraße,53.2,5.0,6.9,False,way/1144974712
+45500026_45490015.01,1,Sonstiger Weg,1195.9,22.0,32.5,False,way/280461192;way/571479252
+45520012_45520032.01,0,Keine Radinfrastruktur vorhanden,62.7,,10.8,False,way/1070339999
+45520012_45520032.01,1,Keine Radinfrastruktur vorhanden,62.7,,10.8,False,way/1070339999
+45520019_45520022.01,1,Sonstiger Weg,264.4,[TODO] Breite fehlt,237.7,True,way/64261736
+45520033_46520028.01,0,Keine Radinfrastruktur vorhanden,139.0,,40.0,False,way/329869884
+45520033_46520028.01,1,Keine Radinfrastruktur vorhanden,139.0,,40.0,False,way/329869884
+45520037_45520015.01,0,Keine Radinfrastruktur vorhanden,74.5,,8.2,False,way/24889519
+45520037_45520015.01,1,Keine Radinfrastruktur vorhanden,74.5,,8.2,False,way/24889519
+45580018_46580014.02,1,Radweg,241.8,[TODO] Breite fehlt,223.0,True,way/590865981
+45600008_45600009.02,0,Mischverkehr mit motorisiertem Verkehr,100.0,,13.0,False,way/1179799257
+46390019_46390008.03,0,Mischverkehr mit motorisiertem Verkehr,107.5,,27.2,False,way/1168938183
+46390019_46390008.03,1,Mischverkehr mit motorisiertem Verkehr,107.5,,27.2,False,way/1168938183
+46510007_46510033.01,1,Sonstiger Weg,154.7,[TODO] Breite fehlt,66.2,True,way/537239507
+46510029_46510002.01,1,Mischverkehr mit motorisiertem Verkehr,377.0,[TODO] Breite fehlt,125.2,True,way/602798196;way/851506407
+46510029_46510032.01,1,Sonstiger Weg,162.3,[TODO] Breite fehlt,135.6,True,way/537239505
+46520017_46520044.03,1,Sonstiger Weg,86.3,[TODO] Breite fehlt,55.0,True,way/1272512085;way/52582239
+46550031_46550030.01,0,"Fußgängerzone, Radverkehr frei",107.2,[TODO] Breite fehlt,92.8,True,way/1128300257
+46550031_46550030.01,1,"Fußgängerzone, Radverkehr frei",107.2,[TODO] Breite fehlt,50.6,True,way/1128300257
+46550049_46550031.01,0,"Fußgängerzone, Radverkehr frei",44.8,,28.8,False,way/475297457
+46550049_46550031.01,1,"Fußgängerzone, Radverkehr frei",44.8,,27.2,False,way/475297457
+46570024_46570025.01,0,Mischverkehr mit motorisiertem Verkehr,173.2,,4.5,False,way/1413952644
+46570024_46570025.01,1,Mischverkehr mit motorisiertem Verkehr,173.2,,4.3,False,way/1413952644
+46580023_46590016.01,0,Sonstiger Weg,433.2,0.8,3.7,False,way/1153446545
+46580023_46590016.01,1,Sonstiger Weg,433.2,0.8,3.7,False,way/1153446545
+47500010_47500025.02,1,Sonstiger Weg,65.3,[TODO] Breite fehlt,55.0,True,way/371123593
+47510005_47520021.03,0,Fahrradstraße,88.1,7.8,9.1,False,way/342996406
+47510022_47510024.01,1,Sonstiger Weg,41.4,,26.0,False,way/61408187
+47510023_47510021.01,1,Sonstiger Weg,43.8,,30.5,False,way/61408187
+47510023_47510024.01,1,Sonstiger Weg,48.5,,27.7,False,way/61408187
+47520040_47520041.03,1,Sonstiger Weg,57.4,[TODO] Breite fehlt,52.5,True,way/478218220
+47520041_47520042.03,1,Sonstiger Weg,30.8,,26.1,False,way/1061889501;way/961712023
+47520042_47520043.01,1,Sonstiger Weg,55.0,,25.799999999999997,False,way/386659481;way/386659482
+47520043_47520044.02,1,Sonstiger Weg,22.0,,13.8,False,way/386659466
+47520044_47520040.02,1,Sonstiger Weg,25.3,,13.9,False,way/386659466;way/478218216
+47530033_47530050.03,1,Sonstiger Weg,65.6,,34.7,False,way/25964682;way/25964686
+47530050_47530032.02,1,Sonstiger Weg,65.8,,33.1,False,way/25964683;way/51799152
+47550011_0194.01,0,Mischverkehr mit motorisiertem Verkehr,138.2,,16.9,False,way/1306330470
+47550011_0194.01,1,Mischverkehr mit motorisiertem Verkehr,138.2,,16.9,False,way/1306330470
+47550027_47550059.01,0,Sonstiger Weg,264.9,[TODO] Breite fehlt,117.7,True,way/687966677
+47550027_47550059.01,1,Sonstiger Weg,264.9,[TODO] Breite fehlt,117.7,True,way/687966677
+47600002_46600027.01,1,Keine Radinfrastruktur vorhanden,276.8,,102.1,True,way/1130864858
+47600009_47600002.01,1,Keine Radinfrastruktur vorhanden,215.6,,48.7,False,way/200199681
+47600009_47600043.01,1,Führung unklar,70.7,[TODO] Breite fehlt,50.4,True,way/1491157193
+47600043_47600054.01,1,Keine Radinfrastruktur vorhanden,148.6,,50.900000000000006,True,way/1353019902;way/200199681
+47600054_46600027.01,1,Keine Radinfrastruktur vorhanden,273.3,,75.2,True,way/1130864857
+48500039_49500011.02,0,Mischverkehr mit motorisiertem Verkehr,165.1,11.0,14.1,False,way/1254318679
+48500039_49500011.02,1,Mischverkehr mit motorisiertem Verkehr,165.1,11.0,14.1,False,way/1254318679
+48520012_48520025.02,1,Sonstiger Weg,190.1,[TODO] Breite fehlt,176.2,True,way/1118451340;way/196544921;way/356950620
+48520014_48520044.01,0,Mischverkehr mit motorisiertem Verkehr,18.9,,6.9,False,way/1582057501
+48530006_48530040.01,1,Sonstiger Weg,198.7,[TODO] Breite fehlt,185.6,True,way/1228388287
+48530036_48530041.02,1,Sonstiger Weg,211.5,[TODO] Breite fehlt,140.6,True,way/51735937
+48530039_48530015.01,0,Keine Radinfrastruktur vorhanden,215.5,,67.4,True,way/1002676861
+48530039_48530015.01,1,Keine Radinfrastruktur vorhanden,215.5,,67.4,True,way/1002676861
+48550021_48550023.02,0,Mischverkehr mit motorisiertem Verkehr,105.3,,11.2,False,way/358997866
+48550021_48550023.02,1,Keine Radinfrastruktur vorhanden,105.3,,11.2,False,way/358997866
+49450046_0209.01,0,Radweg,389.3,3.0,4.0,False,way/388478113
+49450046_0209.01,1,Radweg,389.3,3.0,4.0,False,way/388478113
+49510037_49510042.03,0,Mischverkehr mit motorisiertem Verkehr,61.0,,7.0,False,way/1579329261
+49510037_49510042.03,1,Mischverkehr mit motorisiertem Verkehr,61.0,,7.0,False,way/1579329261
+49510041_49510037.03,0,Fahrradstraße,167.8,4.5,5.4,False,way/1579329261
+49510041_49510037.03,1,Fahrradstraße,167.8,4.5,5.4,False,way/1579329261
+49510042_49520053.01,0,Mischverkehr mit motorisiertem Verkehr,529.7,2.3,24.1,False,way/22769102;way/927479462
+49520010_49520011.03,0,Mischverkehr mit motorisiertem Verkehr,97.8,,19.2,False,way/1171049224;way/123009129
+49520010_49520011.03,1,Mischverkehr mit motorisiertem Verkehr,97.8,,10.0,False,way/123009129
+49520015_49520052.01,0,Keine Radinfrastruktur vorhanden,94.8,,21.5,False,way/1120553296;way/55504016
+49520015_49520052.01,1,Keine Radinfrastruktur vorhanden,94.8,,21.5,False,way/1120553296;way/55504016
+49520033_49520034.01,0,Sonstiger Weg,180.7,4.6,3.3,False,way/45050630
+49520033_49520034.01,1,Sonstiger Weg,180.7,4.6,3.3,False,way/45050630
+49530027_50530065.01,1,Mischverkehr mit motorisiertem Verkehr,267.5,,12.8,False,way/1223363632/cycleway/left
+49560018_49560019.02,1,Sonstiger Weg,97.2,[TODO] Breite fehlt,84.6,True,way/187956870
+49570001_49560018.02,1,Sonstiger Weg,93.1,[TODO] Breite fehlt,82.2,True,way/187956870
+49570023_49570003.01,0,Gemeinsamer Geh- und Radweg,169.9,2.8,21.1,False,way/1202236944
+49570027_49570003.02,1,Sonstiger Weg,73.8,,49.3,False,way/1091926928;way/1094721511;way/1202236945
+49600022_49600023.01,0,Radweg,214.4,[TODO] Breite fehlt,65.7,True,way/1226262364/cycleway/left
+49600022_49600023.01,1,"Gehweg, Radverkehr frei",214.4,[TODO] Breite fehlt,65.7,True,way/1226262364/cycleway/right
+49600051_0208.01,0,Radweg,205.9,1.0,16.1,False,way/1327192916
+50430004_50440007.02,0,Radweg,120.8,2.2,16.9,False,way/26550771
+50430004_50440007.02,1,Radweg,120.8,2.2,16.9,False,way/26550771
+50440025_50440024.01,1,Radweg,79.1,1.2,10.5,False,way/1570651720
+51490020_51490041.02,1,Mischverkehr mit motorisiertem Verkehr,198.0,,5.2,False,way/86577537
+51520021_51520051.01,0,Radweg,172.7,2.5,45.4,False,way/488036422
+51520021_51520051.01,1,Radweg,172.7,2.5,45.4,False,way/488036422
+51530017_0046.01,0,Mischverkehr mit motorisiertem Verkehr,240.6,[TODO] Breite fehlt,74.7,True,way/1576571363;way/749732008;way/749775509
+51530017_0046.01,1,Mischverkehr mit motorisiertem Verkehr,240.6,[TODO] Breite fehlt,74.7,True,way/1576571363;way/749732008;way/749775509
+51550012_51540045.02,1,Keine Radinfrastruktur vorhanden,150.9,,8.3,False,way/494231691
+51630004_51630020.02,0,Mischverkehr mit motorisiertem Verkehr,148.8,,19.4,False,way/1299796019
+51630004_51630020.02,1,Mischverkehr mit motorisiertem Verkehr,148.8,,19.4,False,way/1299796019
+52530007_52520040.02,1,Keine Radinfrastruktur vorhanden,198.3,,3.5,False,way/380267138
+52530025_52530007.01,0,Sonstiger Weg,36.3,,30.6,False,way/166622530;way/166622532;way/166622533
+52530025_52530007.01,1,Sonstiger Weg,36.3,,30.6,False,way/166622530;way/166622532;way/166622533
+52580003_52590006.02,0,Radfahrstreifen,591.3,[TODO] Breite fehlt,308.2,True,way/1448027372/cycleway/right;way/624116237/cycleway/right
+52590006_0232.01,0,Radfahrstreifen,183.9,[TODO] Breite fehlt,183.89999999999998,True,way/1426790136/cycleway/right;way/637645130/cycleway/right
+52600008_53600011.01,0,Sonstiger Weg,604.8,[TODO] Breite fehlt,74.8,True,way/1134421534;way/344145936;way/344145937;way/884613615;way/998218592
+52600008_53600011.01,1,Sonstiger Weg,604.8,[TODO] Breite fehlt,74.8,True,way/1134421534;way/344145936;way/344145937;way/884613615;way/998218592
+52600020_0231.01,0,Mischverkehr mit motorisiertem Verkehr,92.8,,11.8,False,way/4788450
+52600020_0231.01,1,Mischverkehr mit motorisiertem Verkehr,92.8,,11.8,False,way/4788450
+53470046_53470054.01,0,Mischverkehr mit motorisiertem Verkehr,52.7,,6.9,False,way/169523603
+53470046_53470054.01,1,Keine Radinfrastruktur vorhanden,52.7,,21.1,False,way/169523603
+53470054_53470052.02,1,Keine Radinfrastruktur vorhanden,145.3,,6.3,False,way/1086780472
+53480007_53480002.01,1,Keine Radinfrastruktur vorhanden,107.2,,10.9,False,way/159713992
+53490017_54490001.02,1,Keine Radinfrastruktur vorhanden,273.1,,7.8,False,way/32765902
+53590005_53590007.02,0,Fahrradstraße,259.0,[TODO] Breite fehlt,259.0,True,way/1425822959;way/6081917
+53590005_53590007.02,1,Fahrradstraße,259.0,[TODO] Breite fehlt,259.0,True,way/1425822959;way/6081917
+53590053_53590005.01,0,Fahrradstraße,131.2,[TODO] Breite fehlt,131.2,True,way/1086616391;way/907205243
+53590053_53590005.01,1,Fahrradstraße,131.2,[TODO] Breite fehlt,131.2,True,way/1086616391;way/907205243
+54490014_53490017.01,1,Keine Radinfrastruktur vorhanden,273.7,,5.9,False,way/1393090600
+54530007_54530027.03,1,Keine Radinfrastruktur vorhanden,152.0,,36.1,False,way/41712230;way/891218285
+54530019_54530003.02,1,Keine Radinfrastruktur vorhanden,481.0,,9.6,False,way/43914590
+54530027_54530028.02,1,Keine Radinfrastruktur vorhanden,446.2,,48.599999999999994,False,way/195327070;way/444626877
+54530028_54530019.01,1,Keine Radinfrastruktur vorhanden,476.2,,31.099999999999998,False,way/25921141;way/60770057
+54600051_54600055.01,0,Mischverkehr mit motorisiertem Verkehr,39.6,,3.3,False,way/467748038
+54600051_54600055.01,1,Mischverkehr mit motorisiertem Verkehr,39.6,,3.3,False,way/467748038
+54610001_54610029.01,0,Mischverkehr mit motorisiertem Verkehr,132.9,,5.7,False,way/1095783284
+54610001_54610029.01,1,Mischverkehr mit motorisiertem Verkehr,132.9,,5.7,False,way/1095783284
+55560007_56560038.02,1,Keine Radinfrastruktur vorhanden,445.7,,55.3,True,way/190810577;way/190810581;way/695770877;way/695770878
+56500020_56490012.02,0,Mischverkehr mit motorisiertem Verkehr,388.6,,39.2,False,way/24920043
+56500020_56490012.02,1,Mischverkehr mit motorisiertem Verkehr,388.6,,39.2,False,way/24920043
+56550008_0247.01,0,Mischverkehr mit motorisiertem Verkehr,28.5,,3.1,False,way/1087556188
+56550008_0247.01,1,Mischverkehr mit motorisiertem Verkehr,28.5,,3.1,False,way/1087556188
+57420039_58420001.01,0,Mischverkehr mit motorisiertem Verkehr,323.2,,3.3,False,way/963376699
+57420039_58420001.01,1,Mischverkehr mit motorisiertem Verkehr,323.2,,3.3,False,way/963376699
+57420042_57420046.01,0,Mischverkehr mit motorisiertem Verkehr,113.1,1.0,13.2,False,way/1576480326
+57420042_57420046.01,1,"Gehweg, Radverkehr frei",113.1,2.3,11.5,False,way/1576480326
+57460023_58460028.02,0,Radweg,310.7,[TODO] Breite fehlt,83.9,True,way/936285892
+57550012_57550025.02,1,Mischverkehr mit motorisiertem Verkehr,85.9,2.4,3.6,False,way/1209044570
+58430045_58430004.01,0,Keine Radinfrastruktur vorhanden,331.4,,25.7,False,way/27051271
+58430045_58430004.01,1,Keine Radinfrastruktur vorhanden,331.4,,25.7,False,way/27051271
+58570005_58570036.01,0,Radweg,324.9,[TODO] Breite fehlt,267.5,True,way/1431634313
+58570024_58570005.01,0,Radweg,157.2,[TODO] Breite fehlt,157.2,True,way/1431634313
+58570031_58570032.02,0,Radweg,93.4,[TODO] Breite fehlt,93.4,True,way/1431634313
+58570032_58570024.01,0,Radweg,93.8,[TODO] Breite fehlt,93.8,True,way/1431634313
+58570035_58570031.02,0,Radweg,117.8,[TODO] Breite fehlt,105.0,True,way/1431634313
+58570036_59560011.01,0,Radweg,213.0,[TODO] Breite fehlt,150.9,True,way/1307721565
+59470019_60470006.01,0,Mischverkehr mit motorisiertem Verkehr,627.3,,3.5,False,way/589830402
+59470019_60470006.01,1,Mischverkehr mit motorisiertem Verkehr,627.3,,3.5,False,way/589830402
+59540059_59540061.01,0,Radweg,183.3,2.0,8.9,False,way/1419579104
+59560010_59560009.01,0,Radweg,177.7,[TODO] Breite fehlt,177.7,True,way/1307721565
+59560011_59560010.01,0,Radweg,130.7,[TODO] Breite fehlt,130.7,True,way/1307721565
+59570028_59570029.02,0,Mischverkehr mit motorisiertem Verkehr,115.9,,6.8,False,way/1463040155/cycleway/left
+59570028_59570029.02,1,Mischverkehr mit motorisiertem Verkehr,115.9,,6.8,False,way/1463040155/cycleway/right
+61460001_61460002.01,0,Sonstiger Weg,233.5,1.8,11.5,False,way/23446497
+61460001_61460002.01,1,Sonstiger Weg,233.5,1.8,11.5,False,way/23446497
+61460002_61460003.01,0,Sonstiger Weg,107.5,4.2,9.9,False,way/23446496
+61460002_61460003.01,1,Sonstiger Weg,107.5,4.2,9.9,False,way/23446496
+P375314-5823224_30580028.01,0,Sonstiger Weg,572.5,[TODO] Breite fehlt,436.59999999999997,True,way/113511936;way/1383519127
+P375314-5823224_30580028.01,1,Sonstiger Weg,572.5,[TODO] Breite fehlt,436.59999999999997,True,way/113511936;way/1383519127
+P383368-5817704_0153.01,0,Sonstiger Weg,2.5,,2.5,False,way/25710437
+P383368-5817704_0153.01,1,Sonstiger Weg,2.5,,2.5,False,way/25710437
+P383368-5817704_38520032.01,0,Sonstiger Weg,193.7,[TODO] Breite fehlt,174.9,True,way/14368717
+P383368-5817704_38520032.01,1,Sonstiger Weg,193.7,[TODO] Breite fehlt,174.9,True,way/14368717
+P395073-5813149_0029.01,0,Keine Radinfrastruktur vorhanden,192.1,,82.7,True,way/1344586449
+P395073-5813149_0029.01,1,Keine Radinfrastruktur vorhanden,192.1,,82.7,True,way/1344586449

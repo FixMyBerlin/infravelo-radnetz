@@ -1,0 +1,61 @@
+# Speed limits on carriageways of the Radvorrangnetz against the Senate (Berlin, December 2026)
+
+A MAID task list: streets of the Radvorrangnetz where cycling rides in mixed traffic and OSM differs from the speed limit the Senate ordered: the permanent `maxspeed` (or OSM has no value), or the timed `maxspeed:conditional`. A human looks at the Mapillary images and picks the value that is right.
+
+| List | Tasks |
+| --- | ---: |
+| `maid/rvn-maxspeed-2026-12.json` (`list_id` `rvn-maxspeed-2026-12`) | 524 (39.0 km): 337 for the speed, 187 for timed values only |
+
+## Selection
+
+- OSM ways of the Radvorrangnetz on the carriageway (`highway` roads, not service roads, pedestrian zones, footways or tracks), at least 20 m long.
+- Cycling rides in mixed traffic: a segment of Datensatz B (`processing/output/snapping_converted_bikelanes.geojson.gz`) with the type of cycle route (`fuehr`) „Mischverkehr mit motorisiertem Verkehr“ names the way. Only there the speed of the road is the speed of cycling. Fahrradstraßen (always 30), bus lanes, lanes and paths are left out.
+- Speed (property `art` `tempo`): the OSM value differs from the Senate's speed limit along the way, or OSM has no value. Without an ordered limit the Senate side is the urban default of 50. Ways that only differ in one direction are not in the list.
+- Timed values (`art` `nur_zeitlich`, title „Zeitliches Tempo prüfen“): `maxspeed:conditional` in OSM and the Senate's timed limit differ along most of the way: only the Senate has one, only OSM has one, or the times or values differ. A speed task with such a difference asks for both. Blanks and spelling of days and times do not count as a difference. The property `zeitlich` names the case.
+- Left out: ways whose points lie far (median over 10 m) from the Detailnetz edge they were matched to, when the Senate side is only the default 50; these are mostly the second carriageway of a dual road.
+- One task per OSM way (`task_id` `way-<id>`). Where a way has sections with different value pairs, the pair with the most length counts and the description says so.
+- Order: speed tasks first; among them ways where Mapillary signs back the Senate first, then signs for both values, another value, signs backing OSM, no signs; ways with images before ways without, then longest first.
+
+## Options and tags
+
+A value gets `source:maxspeed` only as far as something backs it.
+
+| Option | Tags |
+| --- | --- |
+| „Senat stimmt: <value>“ with an image of the sign | `maxspeed=<value>`, `source:maxspeed=sign`, `maxspeed:mapillary=<image id>` |
+| … with an image of a Zone 30 sign only | `maxspeed=30`, `source:maxspeed=DE:zone30`, `maxspeed:mapillary=<image id>` |
+| … default 50, nothing ordered, no sign image | `maxspeed=50`, `source:maxspeed=DE:urban` |
+| … otherwise | `maxspeed=<value>` only; the option text says to check the sign in infra3D or on site first |
+| „OSM stimmt: <value>“, only with an image of a sign showing the OSM value | `maxspeed:mapillary=<image id>`; `maxspeed` and `source:maxspeed` stay |
+| „Zeitlich wie Senat: <value>“, where the Senate value can be written exactly in OSM | `maxspeed:conditional=<value>`; on a speed task „Senat stimmt“ sets it too |
+| „Kein zeitlicher Wert“, where only OSM has one | removes `maxspeed:conditional`; only when no sign with times is on current images |
+
+- Where OSM only has `maxspeed:forward` or `maxspeed:backward`, the options write that directional key (and `source:maxspeed:forward` / `:backward`).
+- A way whose value comes from `highway=living_street` gets no option (40 tasks): the description asks to check the highway type, and the mapper changes it by hand or skips the task.
+- No `check_date`: MAID has no placeholder for the day of the answer.
+- The sign check does not see additional signs with times, so tasks for timed values have no Mapillary verdict: the mapper looks through the images.
+- Not clear: skip the task.
+
+Each task has up to 20 Mapillary images (`mapillary`): images of the speed signs found within 25 m of the way in the last 24 months first, then images along the way.
+
+## How it was made
+
+Generated on 2026-12-09 with [`qa-tools/maxspeed`](../qa-tools/maxspeed/README.md) (method, inputs and numbers there), from the TILDA exports of 2026-12-02 (OSM), the Senate speed limits, Datensatz B of 2026-12-09 and Mapillary (signs and images up to 2026-11-18, window of 24 months before 2026-12-02). Per point every 50 m along a way, the OSM value is compared with the Senate line on the same Detailnetz edge. Speed signs come from the Mapillary map features (via [vizsim/mapillary_trafficsigns](https://github.com/vizsim/mapillary_trafficsigns) and the Mapillary Graph API).
+
+```bash
+cd osm-cleanup/qa-tools
+bun run maxspeed --as-of=2026-12-02
+bun run maxspeed-tasks --as-of=2026-12-02   # writes maid/rvn-maxspeed-2026-12.json
+```
+
+Check the list with `bun run tasks-check <file>` in the [Maid](https://github.com/osm-editor-kit/maid) repository (format: `packages/tasks/FORMAT.md`). `list_id` and `task_id` stay the same across runs, so Maid keeps the progress when a regenerated list is loaded. The MAID texts are German on purpose: they are read by mappers in Berlin.
+
+## Sources and licences
+
+| Source | Licence |
+| --- | --- |
+| OpenStreetMap, via TILDA | ODbL, © OpenStreetMap contributors |
+| Senate speed limits (Geoportal Berlin, WFS `tempolimits:hoechstgeschwindigkeit`) and Straßenabschnitte Detailnetz | dl-de/zero-2.0 |
+| Mapillary images and map features | CC BY-SA 4.0, © Mapillary |
+
+Whoever passes on the list names "© Mapillary".
