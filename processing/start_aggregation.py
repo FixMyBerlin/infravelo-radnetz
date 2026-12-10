@@ -28,6 +28,10 @@ Aggregationsregeln (Schema infravelo):
 - Schlechteste Ausprägung ohne Mindestlänge: Nutzungsbeschränkung (physische Sperre > Schadensschild > keine),
   weil dort jede Änderung signifikant ist
 - Verkehrsrichtung: längster Wert unter den Segmenten mit der Führungsform der Kante
+- Spalten `*_fuehr` (`breite_fuehr`, `trennstreifen_fuehr`, `ofm_fuehr`, `zustand_nach_osm_fuehr`,
+  `tempolimit_nach_osm_fuehr`, Vorschlag 1 im Verständnisdokument zur Bewertung): dieselbe Regel wie bei der Spalte
+  ohne Endung, aber nur über die Segmente ohne Kreuzungswege mit der Führungsform der Kante. Die Spalten ohne Endung
+  bleiben unverändert; die Bewertung rechnet weiter mit ihnen.
 
 INPUT:
 - output/snapping_converted_bikelanes.fgb (konvertierte Radverkehrsanlagen mit element_nr und ri)
@@ -81,8 +85,14 @@ MIN_SIGNIFICANT_WIDTH_CHANGE = 0.3
 # (Segment-Attribute ohne 'ri' und 'fuehr')
 NULL_ATTRIBUTES_KEINE_RADINFRA = [
     'ofm', 'protek', 'pflicht', 'breite', 'farbe', 
-    'verkehrsri', 'trennstreifen', 'nutz_beschr', 'Kommentar'
+    'verkehrsri', 'trennstreifen', 'nutz_beschr', 'Kommentar',
+    'breite_fuehr', 'trennstreifen_fuehr', 'ofm_fuehr',
 ]
+
+# Attribute mit einer weiteren Spalte <attr>_fuehr: dieselbe Regel wie bei <attr>, aber nur über die Segmente ohne
+# Kreuzungswege mit der Führungsform der Kante (Vorschlag 1). Ohne _anteile.
+FUEHR_ATTRIBUTES = ["breite", "trennstreifen", "ofm", "zustand_nach_osm", "tempolimit_nach_osm"]
+FUEHR_SUFFIX = "_fuehr"
 
 # Attribute für regelbasierte Aggregation
 LONGEST_SECTION_ATTRIBUTES = [
@@ -210,6 +220,7 @@ AGGREGATED_COLUMN_ORDER = [
     "tempolimit_nach_osm",    # 17b. Tempolimit nach OSM (höchstes Tempo der Woche)
     "tempolimit_tagsueber_nach_osm",  # 17c. Tempo werktags tagsüber
     "tempolimit_zeitweise_nach_osm",  # 17d. zweites Tempo zu einer Zeit mit Kategorie, z. B. „30 (night)“
+    *[attr + FUEHR_SUFFIX for attr in FUEHR_ATTRIBUTES],  # 17e–17i. Werte nur über die Führungsform der Kante
     "Kommentar",              # 18. Kommentar
 ]
 
@@ -658,6 +669,32 @@ def missing_width_length(segments_group):
     return float(np.asarray(segment_lengths(segments_group))[needs_width & missing].sum())
 
 
+def fuehr_values(without_crossings, fuehr):
+    """
+    Spalten `<attr>_fuehr` (FUEHR_ATTRIBUTES): dieselbe Regel wie bei der Spalte ohne Endung, aber nur über die
+    Segmente mit der Führungsform der Kante, ohne Kreuzungswege wie segments_without_crossings. Bei einer Kante nur
+    aus Kreuzungswegen gilt dasselbe wie bei der Spalte ohne Endung: `breite_fuehr` bleibt leer.
+    """
+    same = without_crossings[np.array([value == fuehr for value in without_crossings['fuehr']], dtype=bool)]
+    values = dict.fromkeys(attr + FUEHR_SUFFIX for attr in FUEHR_ATTRIBUTES)
+    if len(same) == 0:
+        return values
+    columns = same.columns
+    if 'breite' in columns:
+        values['breite_fuehr'] = (MISSING_WIDTH if missing_width_length(same) >= MIN_SIGNIFICANT_LENGTH
+                                  else aggregate_breite_excluding_kreuzungsweg(same)[0])
+    if 'trennstreifen' in columns:
+        trennstreifen = worst_over_min_length(same, 'trennstreifen', find_worst_trennstreifen)
+        values['trennstreifen_fuehr'] = trennstreifen if trennstreifen is not None else find_worst_trennstreifen([])
+    if 'ofm' in columns:
+        values['ofm_fuehr'] = aggregate_by_longest_section(same, 'ofm')
+    if 'zustand_nach_osm' in columns:
+        values['zustand_nach_osm_fuehr'] = longest_smoothness(same)
+    if 'tempolimit_nach_osm' in columns:
+        values['tempolimit_nach_osm_fuehr'] = worst_over_min_length(same, 'tempolimit_nach_osm', max, _speed)
+    return values
+
+
 def aggregate_breite_excluding_kreuzungsweg(segments_group):
     """
     Aggregiert die Breite (kleinster Wert mit zusammen mindestens 50 m, worst_over_min_length) unter Ausschluss
@@ -1020,6 +1057,8 @@ def aggregate_edge_group(edge_group):
             aggregated['verkehrsri'] = verkehrsri
     if 'zustand_nach_osm' in edge_group.columns:
         aggregated['zustand_nach_osm'] = longest_smoothness(without_crossings)
+    if 'fuehr' in edge_group.columns:
+        aggregated.update(fuehr_values(without_crossings, aggregated.get('fuehr')))
     
     aggregated = add_shares(aggregated, edge_group)
     aggregated = aggregate_netzattribute(aggregated, edge_group)

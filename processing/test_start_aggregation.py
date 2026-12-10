@@ -197,6 +197,50 @@ class EinheitlicheRegelnTest(unittest.TestCase):
         self.assertEqual(edge["verkehrsri"], "Einrichtungsverkehr")
 
 
+
+class FuehrSpaltenTest(unittest.TestCase):
+    """Spalten `<attr>_fuehr`: nur Segmente mit der Führungsform der Kante; die Spalten ohne Endung bleiben gleich."""
+
+    SCHUTZSTREIFEN = {**RADWEG, "fuehr": "Schutzstreifen", "trennstreifen": "nein", "ofm": "Pflaster"}
+
+    def test_values_only_from_the_edge_type(self):
+        edge = aggregate_infravelo([
+            (100, {**RADWEG, "breite": 2.0, "tempolimit_nach_osm": 30, "zustand_nach_osm": "good"}),
+            (60, {**self.SCHUTZSTREIFEN, "breite": 1.0, "tempolimit_nach_osm": 50, "zustand_nach_osm": "bad"}),
+        ])
+        self.assertEqual(edge["fuehr"], "Radweg")
+        # Spalten ohne Endung über alle Segmente
+        self.assertEqual(edge["breite"], 1.0)
+        self.assertEqual(edge["trennstreifen"], "nein")
+        self.assertEqual(edge["tempolimit_nach_osm"], 50)
+        # Spalten mit Endung nur über den Radweg
+        self.assertEqual(edge["breite_fuehr"], 2.0)
+        self.assertEqual(edge["trennstreifen_fuehr"], "entfällt")
+        self.assertEqual(edge["ofm_fuehr"], "Asphalt")
+        self.assertEqual(edge["zustand_nach_osm_fuehr"], "good")
+        self.assertEqual(edge["tempolimit_nach_osm_fuehr"], 30)
+
+    def test_crossings_do_not_count(self):
+        edge = aggregate_infravelo([(30, {**KREUZUNG, "breite": 0.8}), (100, {**RADWEG, "breite": 2.0})])
+        self.assertEqual(edge["breite_fuehr"], 2.0)
+
+    def test_edges_of_only_crossings_like_the_plain_columns(self):
+        edge = aggregate_infravelo([(10, {**KREUZUNG, "breite": 1.5}), (20, KREUZUNG)])
+        # Wie die Spalten ohne Endung: keine Breite, die übrigen Werte von den Kreuzungswegen
+        self.assertIsNone(edge["breite"])
+        self.assertIsNone(edge["breite_fuehr"])
+        self.assertEqual(edge["ofm_fuehr"], edge["ofm"])
+
+    def test_missing_width_of_the_edge_type_marks_todo(self):
+        edge = aggregate_infravelo([(60, RADWEG), (100, {**RADWEG, "breite": 2.0})])
+        self.assertEqual(edge["breite_fuehr"], agg.MISSING_WIDTH)
+
+    def test_single_segment(self):
+        edge = aggregate_infravelo([(80, {**RADWEG, "breite": 2.0})])
+        self.assertEqual(edge["breite_fuehr"], 2.0)
+        self.assertEqual(edge["ofm_fuehr"], "Asphalt")
+
+
 class TempolimitNachOsmTest(unittest.TestCase):
     """Tempo je Kante und Richtung: `tempolimit_nach_osm` (höchstes Tempo der Woche), dazu aus `tilda_maxspeed_day`
     und `tilda_maxspeed_timed` die Spalten `tempolimit_tagsueber_nach_osm` und `tempolimit_zeitweise_nach_osm`."""

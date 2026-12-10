@@ -196,7 +196,7 @@ Außerdem setzt der Schritt `fuehr_nr` und `ofm_nr` (Datenstandardnummern, Text;
 **Ausgabe**: `output/snapping_converted_bikelanes.fgb`
 
 #### Schritt 4: Aggregation (`start_aggregation.py`)
-Aggregiert Segmente nach `element_nr` + `ri` (Fahrtrichtung). Regelbasiert: längster Abschnitt für Führungsform/Bezirk/Material, schlechteste Ausprägung für Breite/Trennstreifen/Tempo unter den Werten mit zusammen mindestens 50 m („[TODO] Breite fehlt“, wenn die Breite auf zusammen mindestens 50 m fehlt); Kreuzungswege zählen außer bei Führungsform und Bezirk nicht.
+Aggregiert Segmente nach `element_nr` + `ri` (Fahrtrichtung). Regelbasiert: längster Abschnitt für Führungsform/Bezirk/Material, schlechteste Ausprägung für Breite/Trennstreifen/Tempo unter den Werten mit zusammen mindestens 50 m („[TODO] Breite fehlt“, wenn die Breite auf zusammen mindestens 50 m fehlt); Kreuzungswege zählen außer bei Führungsform und Bezirk nicht. Dazu führt C die Spalten `breite_fuehr`, `trennstreifen_fuehr`, `ofm_fuehr`, `zustand_nach_osm_fuehr` und `tempolimit_nach_osm_fuehr`: derselbe Wert nur über die Segmente mit der Führungsform der Kante (ohne `_anteile`; die Bewertung nutzt sie nicht).
 
 Die geltenden Regeln und ihre gewollten Besonderheiten stehen in [REQUIREMENTS.md](REQUIREMENTS.md#aggregation-in-datensatz-c-geltende-regeln). Je Attribut zeigt `<attr>_anteile`, woraus der Wert entsteht, z. B. `86 % 1,50 m (Radweg); 8 % 0,90 m (Radweg); 6 % 2,00 m (nicht gewertet, da Kreuzungsbereich)` (der erste Eintrag ist der Wert der Kante). Ausprägungen unter 1 % der Länge fallen weg, außer dem Wert der Kante; die Liste ergibt dann nicht immer 100 %.
 
