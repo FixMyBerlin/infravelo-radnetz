@@ -812,7 +812,8 @@ def is_noop_correction(data):
     return data.get("coordinates") is not None and data.get("coordinates") == data.get("original_coordinates")
 
 
-# Kinds of app entries that depend on no proposal and no element_nr of step 1
+# Kinds of app entries that depend on no proposal and no element_nr of step 1 (bridge_check: removed check „Brücken und
+# Tunnel“, 2026-12-10; its old entries stay in the KV database and are ignored)
 IGNORED_APP_KINDS = ("route_check", "bridge_check", "dead_end_check", "auto_check", "parallel_check")
 
 
@@ -825,7 +826,6 @@ def app_references(entries):
     for entry in entries or []:
         data = entry.get("data") or {}
         # An OK of the route check depends on nothing: it lapses by itself when the edges of its section change.
-        # The same holds for the check of a node at a bridge or tunnel (bridge_check): it joins nothing at a proposal.
         # A pair to merge (parallel_check, zusammenlegen) names the element_nr step 1 must keep for it.
         ignored = data.get("kind") in IGNORED_APP_KINDS and not (
             data.get("kind") == "parallel_check" and data.get("ergebnis") == "zusammenlegen")

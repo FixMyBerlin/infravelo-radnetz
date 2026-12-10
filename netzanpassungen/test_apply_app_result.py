@@ -1290,11 +1290,11 @@ class TJunctionTest(unittest.TestCase):
         self.assertIn("keine Teilkante liegt ganz zwischen 0 und 50 m", reasons["tC"])
 
 
-BRIDGE_NODE = "20000002"
+CENTER_NODE = "20000002"
 
 
-def bridge_network():
-    """Edges at one node (20000002) of a bridge: A and B lie on the bridge, C and D run under it; E is far away."""
+def node_network():
+    """Four edges at one node (20000002), a fifth one far away."""
     rows = [
         ("20000001_20000002.01", MultiLineString([line((0, 3000), (100, 3000))])),
         ("20000002_20000003.01", MultiLineString([line((100, 3000), (200, 3000))])),
@@ -1317,30 +1317,20 @@ def bridge_network():
         geometry=[r[1] for r in rows], crs=imp.CRS)
 
 
-def bridge_check(node="k:" + BRIDGE_NODE, result="getrennt", lower=("ren:20000004_20000002.01", "ren:20000002_20000005.01"),
-                 **fields):
-    edges = ["ren:20000001_20000002.01", "ren:20000002_20000003.01", "ren:20000004_20000002.01", "ren:20000002_20000005.01"]
-    data = {"kind": "bridge_check", "knoten": node, "bauwerk": {"name": "Teststeg", "art": "BR"}, "ergebnis": result,
-            "kanten": edges, **fields}
-    if result == "getrennt":
-        data["unten"] = list(lower)
-    return stored(f"test:bauwerk:bw-{node.removeprefix('k:')}", data)
-
-
-class BridgeCheckTest(unittest.TestCase):
-    """The check „Brücken und Tunnel“: `getrennt` gives the ends of the lower level their own node `<id>-unten`."""
+class NodeNetworkTestCase(unittest.TestCase):
+    """Fixture: four edges meeting at one node (CENTER_NODE) and one edge elsewhere, run through step 3 (run_import)."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.dir = Path(self.tmp.name)
-        bridge_network().to_file(self.dir / "ren_netz_auto.gpkg", layer="ren_netz", driver="GPKG")
+        node_network().to_file(self.dir / "ren_netz_auto.gpkg", layer="ren_netz", driver="GPKG")
         sections = gpd.GeoDataFrame({"id": ["route-t@0-100"], "radfernweg": ["Route T"], "kanten": [""]},
                                     geometry=[line((0, 500), (100, 500))], crs=imp.CRS)
         sections.to_file(self.dir / "radfernweg_abschnitte.gpkg", layer=imp.SECTIONS_LAYER, driver="GPKG")
         part_detailnetz().to_file(self.dir / "detailnetz.gpkg", driver="GPKG")
         build_registry().to_file(self.dir / "registry.gpkg", layer=imp.VIRTUAL_NODES_LAYER, driver="GPKG")
         build_proposals().iloc[0:0].to_file(self.dir / "proposals.gpkg", layer=imp.ren.PROPOSALS_LAYER, driver="GPKG")
-        self.official = gpd.GeoDataFrame({imp.ren.NODE_ID_COLUMN: [BRIDGE_NODE]}, geometry=[Point(X0 + 100, Y0 + 3000)], crs=imp.CRS)
+        self.official = gpd.GeoDataFrame({imp.ren.NODE_ID_COLUMN: [CENTER_NODE]}, geometry=[Point(X0 + 100, Y0 + 3000)], crs=imp.CRS)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -1357,92 +1347,34 @@ class BridgeCheckTest(unittest.TestCase):
                     ("ren_netz.gpkg", "ren_netz_korrigiert.gpkg")}
         return stats, conflicts, networks
 
-    def test_split_moves_the_end_of_the_lower_level_and_marks_both_levels(self):
-        stats, conflicts, networks = self.run_import([bridge_check()])
+
+class RemovedBridgeCheckTest(NodeNetworkTestCase):
+    """The check „Brücken und Tunnel“ is gone (2026-12-10): its old entries stay in the KV database and are ignored."""
+
+    OLD_NODES = {f"2000000{n}" for n in (1, 2, 3, 4, 5)} | {"20000009", "20000010"}
+
+    def old_bridge_check(self, suffix, node="k:" + CENTER_NODE, result="getrennt", **fields):
+        data = {"kind": "bridge_check", "knoten": node, "bauwerk": {"name": "Teststeg", "art": "BR"}, "ergebnis": result,
+                "kanten": ["ren:20000001_20000002.01", "ren:20000002_20000003.01"],
+                "unten": ["ren:20000004_20000002.01", "ren:20000002_20000005.01"], **fields}
+        return stored(f"test:bauwerk:bw-{node.removeprefix('k:')}-{suffix}", data)
+
+    def test_old_entries_change_nothing_and_make_no_conflict(self):
+        _, reference_conflicts, reference = self.run_import([])
+        entries = [self.old_bridge_check("a"), self.old_bridge_check("b", result="ok"),
+                   self.old_bridge_check("c", node="k:99999999"),  # a node that does not exist: was a conflict before
+                   self.old_bridge_check("d", geloescht=True)]
+        stats, conflicts, networks = self.run_import(entries)
         self.assertEqual([c for c in conflicts if c["art"] == "bridge_check"], [])
-        self.assertEqual((stats["bauwerk_getrennt"], stats["bauwerk_getrennte_kanten"]), (1, 2))
-        new_node = f"{BRIDGE_NODE}-unten"
+        self.assertEqual(conflicts, reference_conflicts)
+        self.assertEqual([key for key in stats if key.startswith("bauwerk")], [])
         for name, network in networks.items():
-            self.assertEqual(network.loc["20000004_20000002.01", "bis_knoten"], new_node, name)
-            self.assertEqual(network.loc["20000004_20000002.01", "von_knoten"], "20000004", name)
-            self.assertEqual(network.loc["20000002_20000005.01", "von_knoten"], new_node, name)
-            self.assertEqual(network.loc["20000001_20000002.01", "bis_knoten"], BRIDGE_NODE, name)  # upper level stays
-            self.assertEqual(network.loc["20000002_20000003.01", "von_knoten"], BRIDGE_NODE, name)
-            self.assertEqual(network["bauwerk_lage"].dropna().to_dict(), {
-                "20000001_20000002.01": "oben", "20000002_20000003.01": "oben", "20000004_20000002.01": "unten",
-                "20000002_20000005.01": "unten"}, name)  # the edge elsewhere stays empty
-            self.assertEqual(network.loc["20000001_20000002.01", "bauwerk"], "Teststeg", name)
-            self.assertTrue(pd.isna(network.loc["20000009_20000010.01", "bauwerk"]), name)
-            self.assertIn("vom Knoten 20000002 getrennt", network.loc["20000004_20000002.01", "aenderung"], name)
-            self.assertIn("test:bauwerk:bw-20000002", network.loc["20000004_20000002.01", "eintrag_ids"], name)
-        # the node of the lower level lies where the node lies; the edge ends stay on it
-        nodes = gpd.read_file(self.dir / "app-output" / imp.BRIDGE_NODES_NAME, layer=imp.BRIDGE_NODES_LAYER)
-        self.assertEqual(list(nodes["id"]), [new_node])
-        self.assertEqual(list(nodes["ursprung_knoten"]), [BRIDGE_NODE])
-        self.assertLess(nodes.geometry.iloc[0].distance(Point(X0 + 100, Y0 + 3000)), 1e-6)
-        lower = networks["ren_netz.gpkg"].loc["20000004_20000002.01"].geometry.geoms[0]
-        self.assertLess(Point(lower.coords[-1]).distance(nodes.geometry.iloc[0]), 1e-6)
-
-    def test_ok_changes_nothing(self):
-        stats, conflicts, networks = self.run_import([bridge_check(result="ok")])
-        self.assertEqual(stats["bauwerk_ok"], 1)
-        self.assertEqual([c for c in conflicts if c["art"] == "bridge_check"], [])
-        for name, network in networks.items():
-            self.assertEqual(set(network["von_knoten"]) | set(network["bis_knoten"]),
-                             {f"2000000{n}" for n in (1, 2, 3, 4, 5)} | {"20000009", "20000010"}, name)
-            self.assertTrue(network["bauwerk"].isna().all() and network["bauwerk_lage"].isna().all(), name)
-        self.assertFalse((self.dir / "app-output" / imp.BRIDGE_NODES_NAME).exists())
-
-    def test_deleted_check_changes_nothing(self):
-        _, _, networks = self.run_import([bridge_check(geloescht=True)])
-        self.assertTrue(networks["ren_netz.gpkg"]["bauwerk_lage"].isna().all())
-        self.assertFalse((self.dir / "app-output" / imp.BRIDGE_NODES_NAME).exists())
-
-    def test_an_edge_that_is_gone_or_no_longer_at_the_node_is_a_conflict(self):
-        # D is fine, C does not exist, E lies elsewhere (does not end at the node)
-        entry = bridge_check(lower=("ren:20000002_20000005.01", "ren:gibt-es-nicht", "ren:20000009_20000010.01"))
-        _, conflicts, networks = self.run_import([entry])
-        reasons = [c["grund"] for c in conflicts if c["art"] == "bridge_check"]
-        self.assertEqual(len(reasons), 3, reasons)
-        self.assertTrue(any("ren:gibt-es-nicht" in reason and "gibt es nicht mehr" in reason for reason in reasons), reasons)
-        self.assertTrue(any("ren:20000009_20000010.01" in reason and "endet nicht mehr am Knoten" in reason for reason in reasons), reasons)
-        # Only D is left below: alone there it would be a dead end, so the node is not split
-        self.assertTrue(any("nur eine Kante" in reason for reason in reasons), reasons)
-        network = networks["ren_netz.gpkg"]
-        self.assertEqual(network.loc["20000002_20000005.01", "von_knoten"], BRIDGE_NODE)
-        self.assertTrue(network["bauwerk_lage"].isna().all())
-
-    def test_one_edge_alone_on_a_level_is_not_split(self):
-        # Trabener Steg 38520018 (2026-12-02): one half of a street under the bridge marked „unten“, the other not
-        for lower in (("ren:20000004_20000002.01",),
-                      ("ren:20000001_20000002.01", "ren:20000004_20000002.01", "ren:20000002_20000005.01")):
-            stats, conflicts, networks = self.run_import([bridge_check(lower=lower)])
-            reasons = [c["grund"] for c in conflicts if c["art"] == "bridge_check"]
-            self.assertEqual(len(reasons), 1, reasons)
-            self.assertIn("Sackgasse", reasons[0])
-            self.assertEqual(stats["bauwerk_getrennte_kanten"], 0)
-            self.assertTrue(networks["ren_netz.gpkg"]["bauwerk_lage"].isna().all())
-
-    def test_a_node_that_does_not_exist_is_a_conflict(self):
-        _, conflicts, networks = self.run_import([bridge_check(node="k:99999999")])
-        reasons = [c["grund"] for c in conflicts if c["art"] == "bridge_check"]
-        self.assertEqual(len(reasons), 1, reasons)
-        self.assertIn("Knoten k:99999999 gibt es nicht", reasons[0])
-        self.assertTrue(networks["ren_netz.gpkg"]["bauwerk_lage"].isna().all())
-
-    def test_an_edge_split_at_a_virtual_node_is_found_by_its_origin(self):
-        node = stored("nB", {"kind": "virtual_node", "name": "0071", "name_vorschlag": "0071", "nummer": "0071",
-                             "lngLat": lnglat(100, 3040), "traeger": {"art": "ren", "ref": "20000002_20000005.01", "station_m": 40.0}})
-        _, conflicts, networks = self.run_import([node, bridge_check()])
-        self.assertEqual([c for c in conflicts if c["art"] == "bridge_check"], [])
-        network = networks["ren_netz.gpkg"]
-        pieces = network[network["ursprung_element_nr"] == "20000002_20000005.01"]
-        self.assertEqual(len(pieces), 2)
-        at_node = pieces[pieces["von_knoten"] == f"{BRIDGE_NODE}-unten"]
-        self.assertEqual(len(at_node), 1)  # only the piece at the node changes its end
-        self.assertEqual(at_node["bauwerk_lage"].iloc[0], "unten")
-        self.assertEqual(pieces[pieces["bis_knoten"] == "20000005"]["bauwerk_lage"].isna().all(), True)
-
+            self.assertEqual(set(network["von_knoten"]) | set(network["bis_knoten"]), self.OLD_NODES, name)
+            self.assertNotIn("bauwerk", network.columns)
+            self.assertNotIn("bauwerk_lage", network.columns)
+            self.assertFalse(network["eintrag_ids"].fillna("").str.contains("bauwerk").any(), name)
+            self.assertEqual(list(network.columns), list(reference[name].columns), name)
+        self.assertFalse((self.dir / "app-output" / "bauwerk_knoten.gpkg").exists())
 
 
 def dead_end_check(node, result="sackgasse", **fields):
@@ -1451,7 +1383,7 @@ def dead_end_check(node, result="sackgasse", **fields):
     return stored(f"test:sackgasse:se-{node.removeprefix('k:')}", data)
 
 
-class DeadEndTest(BridgeCheckTest):
+class DeadEndTest(NodeNetworkTestCase):
     """Dead ends: an edge end at a node where no other edge ends gets `sackgasse = ja` with its sources."""
 
     def setUp(self):
@@ -1467,7 +1399,7 @@ class DeadEndTest(BridgeCheckTest):
         (self.dir / "detailnetz.gpkg").unlink()
         detail.to_file(self.dir / "detailnetz.gpkg", driver="GPKG")
         self.official = gpd.GeoDataFrame(
-            {imp.ren.NODE_ID_COLUMN: [BRIDGE_NODE, "20000009", "20000010"]},
+            {imp.ren.NODE_ID_COLUMN: [CENTER_NODE, "20000009", "20000010"]},
             geometry=[Point(X0 + 100, Y0 + 3000), Point(X0 + 500, Y0 + 3000), Point(X0 + 600, Y0 + 3000)], crs=imp.CRS)
 
     def test_sources_of_a_dead_end(self):
@@ -1483,7 +1415,7 @@ class DeadEndTest(BridgeCheckTest):
         self.assertEqual((stats["sackgasse_kanten"], stats["sackgasse_pruefung"], stats["sackgasse_detailnetz"]), (1, 1, 1))
 
     def test_a_confirmed_node_that_is_no_dead_end_changes_nothing(self):
-        stats, _, networks = self.run_import([dead_end_check("k:" + BRIDGE_NODE)])
+        stats, _, networks = self.run_import([dead_end_check("k:" + CENTER_NODE)])
         network = networks["ren_netz.gpkg"]
         self.assertTrue(pd.isna(network.loc["20000001_20000002.01", "sackgasse_quelle"]))
         self.assertEqual(stats["sackgasse_bestaetigt_ohne_sackgasse"], 1)
@@ -1494,7 +1426,7 @@ class DeadEndTest(BridgeCheckTest):
 
 
 
-class AttributeOnlyCorrectionTest(BridgeCheckTest):
+class AttributeOnlyCorrectionTest(NodeNetworkTestCase):
     """A correction that changes only attributes survives a new input file with another line."""
 
     def test_an_exclusion_stays_when_the_line_has_other_points(self):

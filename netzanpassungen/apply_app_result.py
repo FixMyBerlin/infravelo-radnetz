@@ -34,10 +34,8 @@ Einträge des Exports (Einträge mit geloescht = true werden übersprungen):
   einem aktiven Knoten der App ohne vorschlag_id gilt als von diesem Knoten übernommen (keine erneute Teilung).
   Eine Korrektur, die auf dem Original steht (coordinates = original_coordinates, attribute leer, z. B. nach
   „zurückgesetzt“), ändert nichts und wird übersprungen.
-- bridge_check: Prüfung „Brücken und Tunnel“ eines Knotens (Tag `bauwerk`). `ok` ändert nichts. `getrennt`: die Enden der
-  REN+-Kanten in `unten` am Knoten bekommen den neuen Knoten `<Knoten>-unten` (gleiche Lage, steht in
-  netzanpassungen/output/bauwerk_knoten.gpkg), alle Kanten am Knoten die Spalten bauwerk und bauwerk_lage (oben | unten). Wird als Letztes
-  angewendet (apply_bridge_checks); eine fehlende Kante oder ein fehlender Knoten ist ein Konflikt.
+- bridge_check (Prüfung „Brücken und Tunnel“, Tag `bauwerk`): entfernt am 2026-12-10, das Netz wird nicht mehr an Brücken und
+  Tunneln getrennt. Alte Einträge dieser Art bleiben in der KV-Datenbank und werden ignoriert.
 - dead_end_check: Prüfung „Sackgassen“ der App (Tag `sackgasse`): ein Kantenende, das als einziges an seinem Knoten endet
   und höchstens 3 m neben einer anderen Kante liegt, ist als Sackgasse bestätigt (`ergebnis = sackgasse`). Zusammen mit
   den anderen Quellen (mark_dead_ends) bekommt jede Kante mit einem Ende an einer Sackgasse `sackgasse = ja` und
@@ -96,7 +94,6 @@ OUTPUT:
   plus herkunft, app_eintrag, vorschlag_id, traeger_netz, traeger_element_nr, station_m, Bezirksnummer,
   Bezirksnummer_hinweis wie in knotenpunkte/build_knotenpunkte.py)
 - netzanpassungen/output/touristische_kanten.gpkg (Layer touristische_kanten)
-- netzanpassungen/output/bauwerk_knoten.gpkg (Layer bauwerk_knoten: die Knoten `<Knoten>-unten` der Prüfung Brücken und Tunnel)
 
 Aufruf:
     python netzanpassungen/apply_app_result.py                       # Einträge aus der KV-Datenbank, Gebiet berlin
@@ -171,11 +168,6 @@ NODE_END_SNAP_M = 3.0
 NODE_MEETING_SPREAD_M = 1.0
 NEW_EDGES_PATH = APP_OUTPUT_DIR / "touristische_kanten.gpkg"
 NEW_EDGES_LAYER = "touristische_kanten"
-# Brücken und Tunnel (bridge_check): the new node of the lower level is written to its own file, not to the registry of
-# virtual nodes (its id `<Knoten>-unten` is no four-digit number)
-BRIDGE_NODES_NAME = "bauwerk_knoten.gpkg"
-BRIDGE_NODES_LAYER = "bauwerk_knoten"
-LOWER_NODE_SUFFIX = "-unten"
 # Sources of a dead end in `sackgasse_quelle`, in this order (mark_dead_ends)
 DEAD_END_SOURCES = ("pruefung", "gezeichnet", "detailnetz")
 NODE_COLUMNS = ("von_knoten", "bis_knoten", "knoten_anfang", "knoten_ende")
@@ -183,7 +175,7 @@ NODE_COLUMNS = ("von_knoten", "bis_knoten", "knoten_anfang", "knoten_ende")
 # Spalten, die beide Ergebnisnetze zusätzlich zum Netz aus Schritt 2 tragen (Reihenfolge der Datei)
 MARK_COLUMNS = ["verkehrsrichtung_original", "verkehrsrichtung_korrigiert", "fahrbahn_typ", "fahrbahn_gruppe",
                 "ausgeschlossen", "ausschluss_grund", "eintrag_ids", "anzahl_vorgaenge", "letzte_aenderung_am",
-                "letzte_aenderung_von", "korrektur_kommentar", "aenderung", "element_nr_eingabe", "bauwerk", "bauwerk_lage",
+                "letzte_aenderung_von", "korrektur_kommentar", "aenderung", "element_nr_eingabe",
                 "sackgasse", "sackgasse_quelle"]
 # Nur im korrigierten Netz
 LAGE_COLUMNS = ["lage_korrigiert", "hausdorff_m", "max_verschiebung_m", "differenzflaeche_m2", "laenge_alt_m", "laenge_neu_m"]
@@ -346,8 +338,6 @@ def blank_correction_columns(network):
     network["letzte_aenderung_am"] = None
     network["letzte_aenderung_von"] = None
     network["korrektur_kommentar"] = None
-    network["bauwerk"] = None
-    network["bauwerk_lage"] = None
     network["sackgasse"] = None
     network["sackgasse_quelle"] = None
     for column in ("quelle", "grund_aufnahme", "routen_fernradweg", "routen_quelle"):
@@ -733,6 +723,18 @@ class AppNodes:
             if proposal:
                 self.accepted[proposal] = number
                 self.accepted_entry_ids.add(entry["id"])
+
+    def split_where_proposal_gone(self, known):
+        """A node of an accepted proposal that step 1 no longer has (a new release of the Radverkehrsnetz changed the
+        edges there): step 1 did not split the input at it, so the node splits every edge it lies on, like a node
+        drawn in the app. Returns the entry ids of these nodes."""
+        gone = set()
+        for node in self.rows:
+            if (node["status"] == vk.STATUS_ACTIVE and node["vorschlag_id"] and node["vorschlag_id"] not in known
+                    and node["app_eintrag"] in self.accepted_entry_ids):
+                self.accepted_entry_ids.discard(node["app_eintrag"])
+                gone.add(node["app_eintrag"])
+        return gone
 
     def adopt_proposals(self, proposals, tolerance=PROPOSAL_AT_NODE_M):
         """An open proposal within `tolerance` of an active node of the app without vorschlag_id counts as accepted
@@ -1447,111 +1449,6 @@ def add_drawn_edges(network, original_geometry, new_edges, entries, extra_routes
     return network, original_geometry, labels
 
 
-def bridge_conflict(entry, reason, ref=None, element_nr=None):
-    return {"grund": reason, "art": "bridge_check", "eintrag_id": entry.get("id"), "ref": ref, "element_nr": element_nr,
-            "abweichung_m": None, "bearbeitet_von": entry.get("updated_by"), "bearbeitet_am": entry.get("updated_at")}
-
-
-def apply_bridge_checks(network, entries, parts, labels_of_ref, app_nodes, node_positions, known_ids):
-    """Prüfung „Brücken und Tunnel“ (bridge_check): `getrennt` gibt den Kantenenden der unteren Ebene einen eigenen Knoten.
-
-    Jede REN+-Kante in `unten` (`ren:<ref>`), deren Ende am Knoten liegt, bekommt dort den Knoten `<Knoten>-unten` (an
-    derselben Stelle; von_knoten, bis_knoten, knoten_anfang, knoten_ende, wo sie den Knoten nennen; die element_nr bleibt).
-    Alle Kanten am Knoten bekommen `bauwerk` (Name) und `bauwerk_lage` (`oben` | `unten`). `ok` ändert nichts, ein gelöschter
-    Eintrag zählt nicht. Eine Kante, die es nicht mehr gibt oder die nicht mehr am Knoten endet, und ein Knoten, den es nicht
-    gibt, sind Konflikte; die Kante wird dann übersprungen. Das Netz ist am Ende von Schritt 3 (nach Teilung und
-    Übernahme der Vorschläge): eine geteilte Kante findet man über `ursprung_element_nr`. Bliebe auf einer Ebene nur ein
-    Kantenende (z. B. nur zwei Kanten am Knoten), wird nicht getrennt: es wäre eine Sackgasse; das ist ein Konflikt.
-    `node_positions`: Knoten-ID -> Punkt (Detailnetz, virtuelle Knoten, Vorschläge). Gibt (Netz, neue Knoten, Konflikte,
-    Zähler) zurück; neue Knoten: Zeilen mit id, ursprung_knoten, bauwerk, art, eintrag_id und geometry."""
-    network = network.copy()
-    new_nodes, conflicts = [], []
-    stats = {"ok": 0, "getrennt": 0, "getrennte_kanten": 0, "konflikte": 0}
-    checks = [entry for entry in active_entries(entries, "bridge_check") if not entry["data"].get("geloescht")]
-    if not checks:
-        return network, new_nodes, conflicts, stats
-    columns = [column for column in NODE_COLUMNS if column in network.columns]
-    by_node = defaultdict(set)  # node -> labels of the edges that name it at one of their ends
-    for label, values in zip(network.index, zip(*(network[column].map(node_text) for column in columns))):
-        for value in values:
-            if has_text(value):
-                by_node[value].add(label)
-    for entry in sorted(checks, key=lambda item: item.get("created_at") or ""):
-        data = entry["data"]
-        if data.get("ergebnis") != "getrennt":
-            stats["ok"] += 1
-            continue
-        stats["getrennt"] += 1
-        structure = data.get("bauwerk") or {}
-        name = structure.get("name") or ""
-        found = []
-
-        def report(reason, ref=None, element_nr=None):
-            found.append(bridge_conflict(entry, reason, ref, element_nr))
-
-        node = app_nodes.node_of_key(data.get("knoten") or "", known_ids)
-        node = app_nodes.accepted.get(node, node)
-        point = node_positions.get(node) if node else None
-        if point is None:
-            report(f"Brücken und Tunnel: Knoten {data.get('knoten')} gibt es nicht (mehr), die Ebenen sind dort nicht getrennt "
-                   f"({name})", ref=data.get("knoten"))
-            conflicts += found
-            continue
-        at_node = sorted(by_node.get(node, ()))
-        lower = {}  # label -> the keys of `unten` that name it
-        for key in data.get("unten") or []:
-            kind, _, ref = key.partition(":")
-            if kind != "ren":
-                continue  # Detailnetz edges are no REN+ edges: nothing to change
-            item = parts.by_ref.get(ref)
-            if item is None:
-                report(f"Brücken und Tunnel: Kante {key} unten am Knoten {node} gibt es nicht mehr ({name})", ref=ref)
-                continue
-            label = labels_of_ref[ref]
-            candidates = [label] if label in network.index else [
-                other for other in network.index if network.at[other, "ursprung_element_nr"] == item["element_nr"]]
-            ending = [other for other in candidates if other in at_node]
-            if not ending:
-                report(f"Brücken und Tunnel: Kante {key} unten endet nicht mehr am Knoten {node} ({name})",
-                       ref=ref, element_nr=item["element_nr"])
-                continue
-            for other in ending:
-                lower.setdefault(other, []).append(key)
-        if lower and (len(lower) == 1 or len(at_node) - len(lower) == 1):
-            # One edge end alone on a level would be a dead end there: e.g. only two edges meet end to end at the node,
-            # or one half of a street that runs on under the bridge (Trabener Steg 38520018, 2026-12-02)
-            alone = "unten" if len(lower) == 1 else "oben"
-            report(f"Brücken und Tunnel: am Knoten {node} bliebe {alone} nur eine Kante übrig ({len(at_node)} Kanten, "
-                   f"{len(lower)} unten): sie würde dort zur Sackgasse; nicht getrennt, bitte die Kanten unten prüfen "
-                   f"({name})", ref=node)
-            lower = {}
-        conflicts += found
-        stats["konflikte"] += len(found)
-        if not lower:
-            continue
-        new_node = f"{node}{LOWER_NODE_SUFFIX}"
-        for label in at_node:
-            network.at[label, "bauwerk"] = name
-            network.at[label, "bauwerk_lage"] = "unten" if label in lower else "oben"
-            add_entry_id(network, label, entry["id"])
-        for label in lower:
-            for column in columns:
-                if node_text(network.at[label, column]) == node:
-                    network.at[label, column] = new_node
-            by_node[node].discard(label)
-            by_node[new_node].add(label)
-            add_change(network, label, f"Am Bauwerk {name} ({structure.get('art')}) vom Knoten {node} getrennt: "
-                                       f"Ende an der unteren Ebene, neuer Knoten {new_node}")
-            stats["getrennte_kanten"] += 1
-        for label in at_node:
-            if label not in lower:
-                add_change(network, label, f"Am Bauwerk {name} ({structure.get('art')}): obere Ebene am Knoten {node}, "
-                                           f"untere Ebene getrennt (Knoten {new_node})")
-        new_nodes.append({"id": new_node, "ursprung_knoten": node, "bauwerk": name, "art": structure.get("art"),
-                          "eintrag_id": entry["id"], "geometry": point})
-    return network, new_nodes, conflicts, stats
-
-
 def detail_node_degrees(detail_path):
     """Number of Detailnetz edge ends per node id (beginnt_bei_vp, endet_bei_vp); empty without the file."""
     if detail_path is None or not Path(detail_path).exists():
@@ -1622,18 +1519,6 @@ def mark_dead_ends(network, entries, app_nodes, known_ids, detail_degrees):
     return network, counts
 
 
-def write_bridge_nodes(path, new_nodes):
-    """bauwerk_knoten.gpkg: the new nodes of the lower level; without any, an old file is removed."""
-    path = Path(path)
-    if not new_nodes:
-        path.unlink(missing_ok=True)
-        return
-    path.parent.mkdir(parents=True, exist_ok=True)
-    frame = gpd.GeoDataFrame(new_nodes, geometry="geometry", crs=CRS)
-    path.unlink(missing_ok=True)
-    frame.to_file(path, layer=BRIDGE_NODES_LAYER, driver="GPKG")
-
-
 def ren_end_cuts(network, excluded_labels):
     """T-junctions inside the REN+ network: {Indexmarke der durchgehenden Kante: [(Station, Knoten-ID, Punkt)]}.
 
@@ -1692,7 +1577,7 @@ def detail_host_label(network, point, element_nr, skip):
 
 
 def split_at_virtual_nodes(network, original_geometry, labels_of_ref, drawn_labels, entries, base_element_nrs,
-                           accepted_ids=None, numbers=None):
+                           accepted_ids=None, numbers=None, split_all_ids=()):
     """Teilt REN+-Kanten und gezeichnete Kanten an den virtuellen Knoten des Exports (wie splitEdges in der App,
     netzanpassungen/src/network/element-nr.ts im Repo knotenpunkte).
 
@@ -1736,6 +1621,13 @@ def split_at_virtual_nodes(network, original_geometry, labels_of_ref, drawn_labe
             stats["traeger_ohne_netz"] += 1
             continue
         hosts.setdefault(label, []).append(entry)
+        if entry["id"] in split_all_ids:
+            # The node of a proposal step 1 no longer has: it may sit on a crossing, so it splits every REN+ edge
+            # through it, not only its host
+            point = Point(*_to_utm.transform(*data["lngLat"]))
+            for other in network.index[network.distance(point) <= NODE_ON_EDGE_TOLERANCE_M]:
+                if other != label and other not in drawn_labels.values():
+                    hosts.setdefault(other, []).append(entry)
 
     drawn_label_set = set(drawn_labels.values())
     # T-junctions of the REN+ network: a REN+ edge that ends on the interior of another one cuts it at that node
@@ -2081,11 +1973,11 @@ def load_entries(export_path=None, gebiet=None):
 
 def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_path=VIRTUAL_NODES_PATH,
         new_edges_path=NEW_EDGES_PATH, detail_path=None, sections_path=SECTIONS_PATH, registry_path=None,
-        proposals_path=None, official_nodes=None, bridge_nodes_path=None):
+        proposals_path=None, official_nodes=None):
     """Der ganze Schritt 3. `export_path`: JSON-Datei wie der App-Export oder schon gelesene Einträge
     ({gebiet, exported_at, entries}); None: ohne App-Einträge. `official_nodes`: Detailnetzknoten (Knotenpunkt-ID,
     geometry); Kantenenden, die sie nennen, rücken wie bei virtuellen Knoten auf sie. Gibt Zähler und Konflikte zurück
-    (für Tests). `bridge_nodes_path`: bauwerk_knoten.gpkg (Standard: neben `new_edges_path`)."""
+    (für Tests)."""
     export = export_path if isinstance(export_path, dict) else load_entries(export_path)
     entries = export["entries"]
     logging.info(f"Export {export.get('gebiet')} vom {export.get('exported_at')}: {len(entries)} Einträge")
@@ -2113,6 +2005,8 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
     adopted = app_nodes.adopt_proposals(proposals)
     logging.info(f"Open proposals taken by an app node on them (within {PROPOSAL_AT_NODE_M:g} m, without vorschlag_id): "
                  f"{len(adopted)} {adopted}")
+    proposals_gone = app_nodes.split_where_proposal_gone(set(proposals["id"])) if len(proposals) else set()
+    logging.info(f"Accepted proposals step 1 no longer has, their nodes split the edges they lie on: {len(proposals_gone)}")
     accepted_ids = app_nodes.splitting_ids
     conflicts += check_nodes_on_edges(entries, corrected, parts, accepted_ids)
 
@@ -2168,7 +2062,7 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
                               "abweichung_m": None, "bearbeitet_von": None, "bearbeitet_am": None})
     corrected, original_geometry, split_conflicts, split_stats, split_ranges = split_at_virtual_nodes(
         corrected, original_geometry, {item["ref"]: (labels[item["row"]], item["part"]) for item in parts.items},
-        drawn_labels, entries, base_element_nrs, accepted_ids, app_nodes.by_entry)
+        drawn_labels, entries, base_element_nrs, accepted_ids, app_nodes.by_entry, split_all_ids=proposals_gone)
     conflicts += split_conflicts
     stats.update(split_stats)
     corrected, part_conflicts = apply_part_routes(corrected, part_routes, split_ranges, drawn_labels)
@@ -2194,19 +2088,8 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
     if official_nodes is not None:
         node_points.update(zip(official_nodes[ren.NODE_ID_COLUMN].astype(str), official_nodes.geometry))
     node_points.update(zip(active_nodes[vk.ID_COLUMN].astype(str), active_nodes.geometry))
-    # Brücken und Tunnel: runs last of the edits, so the edges and their ends are final; the node of the lower level lies
-    # where the node is, so the snapping below keeps both together
     node_positions = dict(node_points)
     node_positions.update(zip(proposals["id"].astype(str), proposals.geometry))
-    corrected, bridge_nodes, bridge_conflicts, bridge_stats = apply_bridge_checks(
-        corrected, entries, parts, {item["ref"]: labels[item["row"]] for item in parts.items}, app_nodes, node_positions,
-        known_ids | set(node_positions))
-    conflicts += bridge_conflicts
-    stats.update({f"bauwerk_{key}": value for key, value in bridge_stats.items()})
-    node_points.update({node["id"]: node["geometry"] for node in bridge_nodes})
-    logging.info(f"Brücken und Tunnel: {bridge_stats['ok']} OK, {bridge_stats['getrennt']} getrennt "
-                 f"({bridge_stats['getrennte_kanten']} Kantenenden auf den Knoten der unteren Ebene, "
-                 f"{bridge_stats['konflikte']} Konflikte)")
     corrected, original_geometry, stats["enden_auf_knoten_gelegt"], node_conflicts = snap_ends_to_virtual_nodes(
         corrected, original_geometry, node_points)
     corrected, dead_end_counts = mark_dead_ends(corrected, entries, app_nodes, known_ids | set(node_positions),
@@ -2229,8 +2112,6 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
     else:
         write_virtual_nodes(Path(virtual_nodes_path), all_nodes)
         write_new_edges(Path(new_edges_path), new_edges)
-        write_bridge_nodes(Path(bridge_nodes_path) if bridge_nodes_path else Path(new_edges_path).parent / BRIDGE_NODES_NAME,
-                           bridge_nodes)
         logging.info(f"Virtual nodes: {len(all_nodes)} ({all_nodes['herkunft'].value_counts(dropna=False).to_dict()}, "
                      f"{all_nodes['status'].value_counts().to_dict()}) to {virtual_nodes_path}; proposals: "
                      f"{stats['vorschlaege_uebernommen']} accepted, {stats['vorschlaege_offen']} open; "

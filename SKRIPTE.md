@@ -69,7 +69,6 @@ flowchart TD
   - `netzanpassungen/write_app_input.py`
     - importiert `ren-network/merge_networks.py`
     - importiert `data/virtuelle_knotenpunkte.py`
-    - importiert `netzanpassungen/bauwerke.py`
   - `netzanpassungen/apply_app_result.py`
     - importiert `netzanpassungen/kv_entries.py`
     - importiert `ren-network/merge_networks.py`
@@ -136,7 +135,6 @@ flowchart TD
 
 - `data/download_tilda.sh befahrungsbedarf`
 - `knotenpunkte/download_lsa.py`
-- `data/download_bauwerke.py`
 - `gruenanlagen/build_gruenanlagen.py` (Grünanlagen am REN+, Eingang von `processing/scripts/flag_gruenanlagen.py`)
 - `maproulette-centerline-tracks/push_challenge.sh`
 - `graph-interface/load.sh`

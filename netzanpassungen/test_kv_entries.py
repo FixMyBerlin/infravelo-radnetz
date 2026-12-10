@@ -71,11 +71,11 @@ class KvEntriesTest(unittest.TestCase):
     def test_reads_the_entries_of_every_kind_tag_of_the_area(self):
         def tagged(index, kind, tag):
             return {**entry(index, kind=kind), "id": f"berlin:{tag}:{index}", "tags": ["berlin", tag]}
-        items = [tagged(1, "route_check", "routenpruefung"), tagged(2, "bridge_check", "bauwerk"),
-                 {**tagged(3, "bridge_check", "bauwerk"), "tags": ["neukoelln", "bauwerk"]}]
+        items = [tagged(1, "route_check", "routenpruefung"), tagged(2, "dead_end_check", "sackgasse"),
+                 {**tagged(3, "dead_end_check", "sackgasse"), "tags": ["neukoelln", "sackgasse"]}]
         result = kv_entries.fetch_entries("berlin", env=ENV, get_json=FakeKv(items, 500))
         self.assertEqual([(e["id"], e["data"]["kind"]) for e in result["entries"]],
-                         [("berlin:routenpruefung:1", "route_check"), ("berlin:bauwerk:2", "bridge_check")])
+                         [("berlin:routenpruefung:1", "route_check"), ("berlin:sackgasse:2", "dead_end_check")])
 
     def test_empty_area(self):
         result = kv_entries.fetch_entries("leer", env=ENV, get_json=FakeKv([entry(1)], 500))

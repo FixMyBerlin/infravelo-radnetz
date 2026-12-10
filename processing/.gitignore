@@ -15,6 +15,9 @@
 /output/analysis/
 /output/ren-verteilung/
 /output/mm-datensatz-c/
+/output/mm-datensatz-c-zusammenhang/
+/output/ren_zusammenhang.csv
+/output/ren_zusammenhang_bauwerke.md
 /output/mm-datensatz-c-2026-11-23/
 /output/radweg-faltung/
 /output/alte-pipeline-osm-2026-11-22/

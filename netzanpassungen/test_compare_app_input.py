@@ -63,6 +63,15 @@ class CompareTest(unittest.TestCase):
         self.assertEqual([item["id"] for item in result["fehler"]], ["id-weg_x.01"])
         self.assertTrue(result["fehler"][0]["text"].startswith("[korrekturen:id-weg_x.01]"))
 
+    def test_a_queue_only_the_old_release_has_is_ignored(self):
+        # queues.json of the last release still has `bruecken` (removed 2026-12-10); the new report has no such key
+        old = report(sackgassen=[dead_end("k:1")])
+        old["queues"]["bruecken"] = [{"id": "k:9"}]
+        result = gate.compare(report(sackgassen=[dead_end("k:1")]), old, {}, {}, {})
+        self.assertEqual(result["fehler"], [])
+        self.assertNotIn("bruecken", result["queues"])
+        self.assertNotIn("Brücken und Tunnel", gate.report_markdown(result, {"path": "neu.json", "sha256": "0" * 64}, None))
+
     def test_report_names_every_queue(self):
         result = gate.compare(report(sackgassen=[dead_end("k:2")]), report(), {}, {}, {})
         text = gate.report_markdown(result, {"path": "neu.json", "sha256": "0" * 64}, None)
@@ -92,6 +101,10 @@ class EntriesAndConflictsTest(unittest.TestCase):
         problems = gate.conflict_problems(new, old)
         self.assertEqual([k for k, _ in problems], ["konflikte:knoten||27570001"])
         self.assertEqual(gate.conflict_problems(new, None), [])
+
+    def test_conflicts_of_the_removed_bridge_check_do_not_block(self):
+        new = [{"art": "bridge_check", "eintrag_id": "berlin:bauwerk:bw-1", "ref": "k:1", "grund": "Kante fehlt"}]
+        self.assertEqual(gate.conflict_problems(new, []), [])
 
     def test_error_text_names_the_key(self):
         result = gate.compare(report(sackgassen=[dead_end("k:2")]), report(), {}, {}, {})

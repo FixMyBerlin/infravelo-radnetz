@@ -10,7 +10,7 @@ The check reads the entries of the area from the KV database (read-only, kv_entr
 the queue logic of the app itself (infravelo-apps/netzanpassungen/scripts/queue-report.ts, needs `bun`) on the new
 and on the released file, with the same entries. So every difference comes from the file, not from the entries.
 
-Reported per queue of the Aufgaben tab (Lücken, Knotenvorschläge Netz, Brücken und Tunnel, Parallele Kanten,
+Reported per queue of the Aufgaben tab (Lücken, Knotenvorschläge Netz, Parallele Kanten,
 Sackgassen, Automatische Änderungen, Prüfliste, Korrekturen mit Problemen): what is new and what is gone, with ids.
 Also the REN+ edges (element_nr) that appeared or vanished, and the edges with a correction whose number of points
 changed.
@@ -66,16 +66,18 @@ REPORT_PATH = OUTPUT_DIR / "vergleich_eingabedatei.md"
 CONFLICTS_PATH = ROOT / "ren-network" / "output" / "korrekturen_konflikte.csv"
 RELEASED_CONFLICTS_NAME = "korrekturen_konflikte.csv"
 # Rows of these kinds in the conflict list of step 3 are hand work that did not apply: a new one stops the release
-BLOCKING_CONFLICT_KINDS = ("section_assignment", "virtual_node", "knoten", "edge_correction", "bridge_check")
+# (bridge_check is gone since 2026-12-10; old rows of that kind in a kept conflict list are not blocking)
+BLOCKING_CONFLICT_KINDS = ("section_assignment", "virtual_node", "knoten", "edge_correction")
 # Fewer entries than this share of the last release stop the release (a wrong area, an empty KV read or export)
 MIN_ENTRY_SHARE = 0.9
 APPS_DIR = Path(os.environ.get("INFRAVELO_APPS_DIR", ROOT.parent / "infravelo-apps"))
 QUEUE_SCRIPT = Path("netzanpassungen") / "scripts" / "queue-report.ts"
 
+# Only these queues are compared. A queue only the last released queues.json has (`bruecken`, „Brücken und Tunnel“, removed
+# 2026-12-10) is ignored, as is a queue only the new report has.
 QUEUES = {
     "luecken": "Lücken",
     "netz": "Knotenvorschläge Netz",
-    "bruecken": "Brücken und Tunnel",
     "parallel": "Parallele Kanten",
     "sackgassen": "Sackgassen",
     "automatik": "Automatische Änderungen",

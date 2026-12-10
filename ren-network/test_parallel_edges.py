@@ -325,6 +325,29 @@ class DecidedMergeTest(unittest.TestCase):
         self.assertEqual(list(result["element_nr"]), ["P388340-5822964_43570029.01"])
         self.assertEqual(result.iloc[0]["netz_quellen"], "radschnellverbindungen;radverkehrsnetz")
 
+    def test_the_edge_chosen_to_keep_wins(self):
+        entry = self.entry()
+        entry["data"]["behalten"] = "ren:P388340-5822964_P388449-5822825.01"
+        pairs = mn.decided_merges([entry])
+        self.assertEqual(pairs, [("P388340-5822964_43570029.01", "P388340-5822964_P388449-5822825.01",
+                                  "P388340-5822964_P388449-5822825.01")])
+        result = mn.merge_decided_pairs(self.pair(), pairs)
+        self.assertEqual(list(result["element_nr"]), ["P388340-5822964_P388449-5822825.01"])
+        self.assertEqual(result.iloc[0]["geometry"].length, self.pair().iloc[1]["geometry"].length)
+        self.assertEqual(result.iloc[0]["netz_quellen"], "radschnellverbindungen;radverkehrsnetz")
+
+    def test_an_edge_decided_away_twice_does_not_take_the_kept_one_along(self):
+        """Mergenthalerring: the line too many (RVN, to the wrong node) lies on the line to keep (RSV) and, at its end,
+        on a short edge; both pairs say „keep the other one“."""
+        net = network([
+            ("1_3.01", RVN, None, line((0, 0), (0, 200))),
+            ("1_2.01", RSV, None, line((0, 0), (1, 170))),
+            ("3_2.01", RVN, None, line((0, 200), (1, 170))),
+        ])
+        net["in_detailnetz"] = "nein"
+        result = mn.merge_decided_pairs(net, [("1_3.01", "1_2.01", "1_2.01"), ("3_2.01", "1_3.01", "3_2.01")])
+        self.assertEqual(sorted(result["element_nr"]), ["1_2.01", "3_2.01"])
+
     def test_valid_taken_back_or_missing_pairs_change_nothing(self):
         for entry in (self.entry("gueltig"), self.entry(geloescht=True)):
             self.assertEqual(len(mn.merge_decided_pairs(self.pair(), mn.decided_merges([entry]))), 2)

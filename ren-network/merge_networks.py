@@ -581,24 +581,32 @@ def number_edges(network, detail, nodes, nodes_2025, app_refs=frozenset(), log=N
 
 def decided_merges(entries):
     """Pairs of REN+ element_nr that a person decided to merge in the queue „Parallele Kanten“ of the app
-    (`parallel_check` with `ergebnis = zusammenlegen`, not taken back). App keys are `ren:<element_nr>`, a line of an
-    edge with several lines `ren:<element_nr>#<n>`."""
+    (`parallel_check` with `ergebnis = zusammenlegen`, not taken back), as (a, b, keep): `keep` is the element_nr the
+    person chose to keep (`behalten`), else None. App keys are `ren:<element_nr>`, a line of an edge with several lines
+    `ren:<element_nr>#<n>`."""
+    def element_nr(key):
+        return key.split(":", 1)[1].split("#")[0]
+
     pairs = []
     for entry in entries or []:
         data = entry.get("data") or {}
         if data.get("kind") != "parallel_check" or data.get("ergebnis") != "zusammenlegen" or data.get("geloescht"):
             continue
-        refs = [key.split(":", 1)[1].split("#")[0] for key in data.get("kanten") or [] if key.startswith("ren:")]
+        refs = [element_nr(key) for key in data.get("kanten") or [] if key.startswith("ren:")]
+        keep = data.get("behalten")
+        keep = element_nr(keep) if isinstance(keep, str) and keep.startswith("ren:") else None
         if len(refs) == 2 and refs[0] != refs[1]:
-            pairs.append(tuple(refs))
+            pairs.append((refs[0], refs[1], keep if keep in refs else None))
     return pairs
 
 
 def merge_decided_pairs(network, pairs, log=None):
     """One edge of each pair decided in the app (decided_merges), on every run: attributes from combine_parallel,
-    all sources in netz_quellen. The edge keeps the element_nr, end nodes and geometry of the member that is in the
-    Detailnetz, else of the one from the higher-ranked source, else of the longer one, so number, nodes and line fit
-    together. Pairs that share an edge are applied in a chain: an edge merged away stands for the one that took it.
+    all sources in netz_quellen. The edge keeps the element_nr, end nodes and geometry of the member the person chose
+    to keep (`behalten`, e.g. where the other one runs on to a wrong node), else of the one that is in the Detailnetz,
+    else of the one from the higher-ranked source, else of the longer one, so number, nodes and line fit together.
+    A pair is (a, b) or (a, b, keep). Pairs that share an edge are applied in a chain: an edge merged away stands for the one that took it,
+    except in a pair with an edge to keep whose other edge is gone already: that pair is done.
     A pair whose edges step 1 no longer has (another cut) is logged and skipped. Edges that ended at a node of the
     merged-away edge are laid onto the edge that took it (reattach_at_merged_nodes); `log` gets those moves."""
     if not pairs:
@@ -615,10 +623,17 @@ def merge_decided_pairs(network, pairs, log=None):
             position = taken_by[position]
         return position
 
-    for a, b in pairs:
+    for pair in pairs:
+        a, b = pair[:2]
+        keep = pair[2] if len(pair) > 2 else None
         members = [index.get(a), index.get(b)]
         if None in members:
             missing.append(f"{a} + {b}")
+            continue
+        # With an edge to keep, the other one only has to go: if an earlier pair merged it away already,
+        # nothing is left to do. Following it to the edge that took it would merge that one into the kept one
+        # (Mergenthalerring: a line decided twice as the one too many, with two different partners).
+        if keep and index[a if keep == b else b] in dropped:
             continue
         members = [survivor(i) for i in members]
         if members[0] == members[1]:
@@ -630,7 +645,7 @@ def merge_decided_pairs(network, pairs, log=None):
             source = min((prio.get(s, len(prio)) for s in _sources(row["netz_quellen"])), default=len(prio))
             return (row.get("in_detailnetz") != "ja", source, -row["geometry"].length)
 
-        owner = min(range(2), key=rank)
+        owner = [a, b].index(keep) if keep else min(range(2), key=rank)
         records[members[owner]] = {**combine_parallel(rows, owner), "geometry": rows[owner]["geometry"]}
         dropped.add(members[1 - owner])
         taken_by[members[1 - owner]] = members[owner]
