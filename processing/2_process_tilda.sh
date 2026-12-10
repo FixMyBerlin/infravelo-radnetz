@@ -13,7 +13,11 @@
 #                                         RVN-Teilnetz-Dateien (nur Radvorrangnetz, bisherige RVN-Namen)
 #   6. scripts/convert_to_geojson.py      GeoJSON der Datensätze A, B, C, auch die .geojson.gz des RVN-Teilnetzes
 #   7. ./run_validation.sh                Validierung des REN+
-# Bricht beim ersten Fehler ab. Schlägt nur die Validierung fehl, liegen alle Ausgaben trotzdem vor.
+#   8. ../befahrungsbedarf/download_pruefliste.py und build.py  Befahrungsbedarf aus Datensatz B und dem
+#                                         Mapillary-Fotostand, Abgleich mit der Prüfliste „Foto-Befahrung“;
+#                                         meldet am Ende, wie viele Bedarfslinien noch hochgeladen werden sollten
+# Bricht beim ersten Fehler ab. Schlägt nur die Validierung oder der Befahrungsbedarf fehl, liegen alle
+# Lieferdateien trotzdem vor; ein Fehler im Befahrungsbedarf ist nur eine Warnung und ändert den Exit-Code nicht.
 # Im Terminal zeigt die unterste Zeile den laufenden Schritt mit Spinner, Zeit und geschätzter Restzeit
 # (../tools/status_line.sh); diese Zeile landet nie in einem Log (> datei, | tee).
 # Am Ende (auch nach einem Abbruch) fasst eine Tabelle jeden Schritt mit Dauer, Vergleich zum letzten Lauf
@@ -33,7 +37,8 @@
 # Verwendung (von überall):
 #   processing/2_process_tilda.sh                  # mit Download, außer er lief heute schon (TILDA rechnet nachts neu)
 #   processing/2_process_tilda.sh --neu-laden      # Download auch, wenn heute schon geladen
-#   processing/2_process_tilda.sh --ohne-download  # mit den vorhandenen Dateien in data-raw-tilda/
+#   processing/2_process_tilda.sh --ohne-download  # mit den vorhandenen Dateien in data-raw-tilda/ und der
+#                                                  # gespeicherten Prüfliste
 #   processing/2_process_tilda.sh --neu-uebersetzen  # Schritt 2 auch, wenn seine Ausgaben aktuell sind
 #   processing/2_process_tilda.sh --clean-cache    # an execute_processing.sh durchgereicht
 
@@ -53,7 +58,7 @@ while [[ $# -gt 0 ]]; do
         --neu-laden) DOWNLOAD_ARGS+=(--neu); shift ;;
         --neu-uebersetzen) FORCE_TRANSLATE=true; shift ;;
         --clean-cache) EXECUTE_ARGS+=(--clean-cache); shift ;;
-        -h|--help) sed -n '4,38p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '4,43p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "❌ Unbekanntes Argument: $1 (erlaubt: --ohne-download, --neu-laden, --neu-uebersetzen, --clean-cache)" >&2; exit 1 ;;
     esac
 done
@@ -67,7 +72,7 @@ ROOT="$(cd .. && pwd)"
 # Statuszeile ganz unten im Terminal (tools/status_line.sh): Spinner, Schritt, Zeiten, Restzeit aus dem
 # letzten Lauf. Sie geht nur nach /dev/tty, ein Log dieses Skripts (> datei, | tee) bleibt frei davon.
 source "$ROOT/tools/status_line.sh"
-STEPS_TOTAL=7
+STEPS_TOTAL=8
 status_init 2_process_tilda "$STEPS_TOTAL"
 # Gibt die Skript-Datei eines Aufrufs (erstes Argument mit Endung .sh oder .py) relativ zum Projekt aus
 script_file() {
@@ -85,7 +90,7 @@ script_file() {
 
 # Zusammenfassung am Ende: eine Zeile je Schritt (Nummer|Bezeichnung|Dauer in s oder -|letzte Dauer oder -|Status)
 SUMMARY=()
-summary_add() {  # Nummer, Bezeichnung, Dauer, Status (ok, übersprungen, FEHLER)
+summary_add() {  # Nummer, Bezeichnung, Dauer, Status (ok, Warnung, übersprungen, FEHLER)
     SUMMARY+=("$1|$2|$3|${_SL_LAST[$1]:--}|$4")
 }
 print_summary() {
@@ -109,6 +114,7 @@ print_summary() {
         case "$state" in
             ok) ran=$((ran + 1)); state="✓" ;;
             FEHLER) failed=$((failed + 1)); state="❌ fehlgeschlagen" ;;
+            Warnung) ran=$((ran + 1)); state="⚠️  Warnung" ;;
             *) skipped=$((skipped + 1)); state="⏭ $state" ;;
         esac
         printf '%-4s %-28s %9s %9s %7s  %s\n' "$no." "$label" "$secs" "$last" "$pct" "$state"
@@ -231,18 +237,48 @@ echo ""
 echo "=== 7. Validierung"
 script_file ./run_validation.sh
 status_step_begin 7 "7. Validierung"
+VALIDATION_OK=true
 if ./run_validation.sh; then
     summary_add 7 "Validierung" "$(status_step_elapsed)" ok
     status_step_end
     echo "✓ 7. Validierung ($(status_fmt "$STATUS_STEP_SECS"))"
 else
+    VALIDATION_OK=false
     summary_add 7 "Validierung" "$(status_step_elapsed)" FEHLER
-    status_cleanup
+    status_step_end
     echo "❌ Validierung mit Fehlern (Ausgaben liegen trotzdem vor, Details oben)" >&2
-    print_summary >&2
-    exit 1
 fi
 
-print_summary
+# Befahrungsbedarf: braucht Datensatz B aus Schritt 5; ein Fehler bricht die Lieferung nicht ab
 echo ""
+echo "=== 8. Befahrungsbedarf"
+status_step_begin 8 "8. Befahrungsbedarf"
+BEFAHRUNG_LOG="$(mktemp -t befahrung.XXXXXX)"
+BEFAHRUNG_OK=true
+if [[ "$DOWNLOAD" == true ]]; then
+    "$PYTHON" ../befahrungsbedarf/download_pruefliste.py || BEFAHRUNG_OK=false
+fi
+if [[ "$BEFAHRUNG_OK" == true ]] && "$PYTHON" ../befahrungsbedarf/build.py | tee "$BEFAHRUNG_LOG"; then
+    summary_add 8 "Befahrungsbedarf" "$(status_step_elapsed)" ok
+else
+    BEFAHRUNG_OK=false
+    summary_add 8 "Befahrungsbedarf" "$(status_step_elapsed)" Warnung
+fi
+status_step_end
+BEFAHRUNG_HINT="$(tail -n 1 "$BEFAHRUNG_LOG")"
+rm -f "$BEFAHRUNG_LOG"
+
+if [[ "$VALIDATION_OK" == false ]]; then
+    status_cleanup
+    print_summary >&2
+else
+    print_summary
+fi
+echo ""
+if [[ "$BEFAHRUNG_OK" == true ]]; then
+    echo "$BEFAHRUNG_HINT"
+else
+    echo "⚠️  Befahrungsbedarf fehlgeschlagen (Details oben unter 8.), die Lieferdateien sind davon nicht betroffen"
+fi
+[[ "$VALIDATION_OK" == true ]] || exit 1
 echo "Fertig in $(status_fmt "$(status_elapsed)"). Kopie nach tilda-static-data von Hand: ./3_publish_ergebnisse_tilda.sh"

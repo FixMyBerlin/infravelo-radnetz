@@ -56,10 +56,9 @@ Maske, Zuteilung (Gebiete und Kanten je Mapper), Befahrungsbedarf und die Kartie
 |---|---|
 | `ren-network/create_mask.py` | Maske |
 | `mapping-zuteilung/update_assignment.py` | Zuteilung |
-| `befahrungsbedarf/build.py` | nur mit `--befahrung`: Befahrungsbedarf und die Strecken, die der Prüfliste „Foto-Befahrung“ fehlen (Kandidaten) |
 | `ren-kartierung-tracks/build_kartierung_tracks.py` | Kartierungs-Tracks (Radwege an der Mittellinie) |
 
-Voraussetzungen: ein Lauf von `1_build_ren_netz.sh` und der TILDA-Export `data/download_tilda.sh befahrungsbedarf` (auch für Schritt 4); mit `--befahrung` zusätzlich ein Lauf von `mapillary-abdeckung/build_coverage.py` und die gespeicherte Prüfliste `befahrungsbedarf/data/pruefliste_<datum>.geojson`. Den Ablauf im Turnus beschreibt [befahrungsbedarf/README.md](./befahrungsbedarf/README.md#turnus-etwa-alle-2-monate). Ändert die Zuteilung `mapping-zuteilung/assignment.csv`, die Datei committen. Das Skript schreibt nur in dieses Repo. Das Hochladen nach tilda-static-data und TILDA bleibt ein eigener Schritt von Hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
+Voraussetzungen: ein Lauf von `1_build_ren_netz.sh` und der TILDA-Export der Prozessierung (`data/download_tilda.sh processing`, für die Kartierungs-Tracks). Der Befahrungsbedarf gehört nicht hierher: Er braucht Datensatz B und läuft als Schritt 8 von `processing/2_process_tilda.sh` ([befahrungsbedarf/README.md](./befahrungsbedarf/README.md#turnus)). Ändert die Zuteilung `mapping-zuteilung/assignment.csv`, die Datei committen. Das Skript schreibt nur in dieses Repo. Das Hochladen nach tilda-static-data und TILDA bleibt ein eigener Schritt von Hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
 
 ## Setup
 
@@ -79,9 +78,8 @@ Für das Map-Matching wird zusätzlich Rust (`cargo`) benötigt.
 # Komplette Verarbeitung mit den neusten TILDA-Daten, nach 1_build_ren_netz.sh (Details in processing/README.md)
 processing/2_process_tilda.sh
 
-# Nur die TILDA-Exporte laden (processing: Region infravelo, befahrungsbedarf: eigene Daten)
+# Nur die TILDA-Exporte laden (Region infravelo, für Prozessierung, Befahrungsbedarf und Kartierungs-Tracks)
 data/download_tilda.sh processing
-data/download_tilda.sh befahrungsbedarf
 
 # Eingangsdaten aus dem gemeinsamen Google Drive (Link in .env, siehe .env.example; läuft auch zu Beginn von merge_networks.py)
 python data/download_inputs.py

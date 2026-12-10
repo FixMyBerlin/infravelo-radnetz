@@ -1,13 +1,12 @@
 #!/bin/bash
 # download_tilda.sh
 #
-# Lädt die TILDA-Exporte (bikelanes, roads, roadsPathClasses) aus der TILDA-API für einen Zweck:
+# Lädt die TILDA-Exporte (bikelanes, roads, roadsPathClasses) aus der TILDA-API:
 #
 #   processing        Region infravelo -> processing/data-raw-tilda/{bikelanes,roads,roadsPathClasses}.fgb,
-#                     dazu der Export routing -> data/TILDA Routing Berlin.gpkg (für prepare_tilda_routing.py)
-#   befahrungsbedarf  Region deutschland mit Berlin-Bounding-Box -> befahrungsbedarf/data/. Diese Dateien lesen
-#                     befahrungsbedarf/build.py, mapillary-abdeckung/build_coverage.py und (über den Symlink
-#                     ren-kartierung-tracks/data/bikelanes.fgb) ren-kartierung-tracks/build_kartierung_tracks.py
+#                     dazu der Export routing -> data/TILDA Routing Berlin.gpkg (für prepare_tilda_routing.py).
+#                     Denselben Export lesen befahrungsbedarf/build.py, mapillary-abdeckung/download_sequences.py
+#                     (nur die Ausdehnung) und ren-kartierung-tracks/build_kartierung_tracks.py
 #
 # Alle Dateien werden erst in einen temporären Ordner geladen und erst nach dem letzten erfolgreichen
 # Download an ihren Platz verschoben. Bricht ein Download ab, bleiben die vorhandenen Dateien unverändert.
@@ -24,8 +23,6 @@
 #
 # Verwendung (von überall):
 #   data/download_tilda.sh processing
-#   data/download_tilda.sh befahrungsbedarf
-#   data/download_tilda.sh processing befahrungsbedarf   # beide nacheinander
 #   data/download_tilda.sh --neu processing              # auch wenn heute schon geladen
 
 set -euo pipefail
@@ -36,17 +33,17 @@ API="https://tilda-geo.de/api/export"
 TABLES=(bikelanes roads roadsPathClasses)
 
 usage() {
-    sed -n '4,29p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '4,26p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 FORCE=false
 TARGETS=()
 for arg in "$@"; do
     case "$arg" in
-        processing|befahrungsbedarf) TARGETS+=("$arg") ;;
+        processing) TARGETS+=("$arg") ;;
         --neu) FORCE=true ;;
         -h|--help) usage; exit 0 ;;
-        *) echo "❌ Unbekanntes Argument: $arg (erlaubt: processing, befahrungsbedarf, --neu)" >&2; exit 1 ;;
+        *) echo "❌ Unbekanntes Argument: $arg (erlaubt: processing, --neu)" >&2; exit 1 ;;
     esac
 done
 if [[ ${#TARGETS[@]} -eq 0 ]]; then
@@ -140,30 +137,6 @@ download_processing() {
     mv -f "$TMP_DIR/tilda_export.json" "$raw_dir/tilda_export.json"
     rm -rf "$TMP_DIR"; TMP_DIR=""
     echo "✅ $raw_dir, $routing_file (Datenstände: $raw_dir/tilda_export.json)"
-}
-
-download_befahrungsbedarf() {
-    local data_dir="$REPO_DIR/befahrungsbedarf/data"
-    local bbox="minlon=13.08&minlat=52.33&maxlon=13.77&maxlat=52.68"
-    echo "=== befahrungsbedarf (Region deutschland, Berlin-Bounding-Box)"
-    if loaded_today "$data_dir"; then
-        echo "⏭️  Heute schon geladen, übersprungen (--neu lädt trotzdem): $(cat "$data_dir/tilda_export.json")"
-        return
-    fi
-    mkdir -p "$data_dir"
-    TMP_DIR="$(mktemp -d "$data_dir/.download.XXXXXX")"
-    EXPORT_JSON=""
-    for table in "${TABLES[@]}"; do
-        download_export "$table" "$API/deutschland/$table?$bbox&format=fgb&apiKey=$ATLAS_API_KEY" "$table.fgb"
-        check_export "$TMP_DIR/$table.fgb" "$data_dir/$table.fgb"
-    done
-    write_export_json
-
-    for file in "${TABLES[@]/%/.fgb}" tilda_export.json; do
-        mv -f "$TMP_DIR/$file" "$data_dir/$file"
-    done
-    rm -rf "$TMP_DIR"; TMP_DIR=""
-    echo "✅ $data_dir"
 }
 
 for target in "${TARGETS[@]}"; do

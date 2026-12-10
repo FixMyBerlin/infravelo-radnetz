@@ -46,14 +46,6 @@ class LoadReviewListTest(unittest.TestCase):
                 self.assertEqual(loaded['entry_id'].tolist(), [1, 2])
                 self.assertAlmostEqual(loaded.geometry.iloc[0].length, 100, delta=0.5)
 
-    def test_newest_list_skips_old_way_files(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            for name in ('pruefliste_2026-10-01.geojson', 'pruefliste_2026-12-09.geojson',
-                         'pruefliste_wege_2026-12-31.geojson'):
-                (Path(tmp) / name).write_text('{}')
-            self.assertEqual(pruefliste.newest_list(Path(tmp)).name, 'pruefliste_2026-12-09.geojson')
-            self.assertIsNone(pruefliste.newest_list(Path(tmp) / 'missing'))
-
 
 class MatchWaysTest(unittest.TestCase):
     def test_covered_ways_and_status(self):
@@ -117,50 +109,49 @@ class NachtragGrundTest(unittest.TestCase):
 
 
 class MatchConverted(unittest.TestCase):
-    """A centerline track drawn as its own way, beside the derived line of an earlier upload."""
+    """A centerline track drawn as its own way, beside the line of an entry (street 100, right side at y=4)."""
 
     def setUp(self):
-        crs = build.CRS
-        self.entries = gpd.GeoDataFrame({'entry_id': [5990], 'status': ['OK'], 'source': ['UPLOAD'],
-                                         'osm_ids': ['100;101']},
-                                        geometry=[LineString([(0, 4), (200, 4)])], crs=crs)
-        self.upload_ways = gpd.GeoDataFrame(
-            {'id': ['way/100/cycleway/right', 'way/100'], 'osm_id': [100, 100],
-             'category': ['cycleway_adjoining', None], 'offset': [-4, None]},
-            geometry=[LineString([(0, 4), (200, 4)]), LineString([(0, 0), (200, 0)])], crs=crs)
+        self.entries = frame({'entry_id': [5990], 'status': ['OK'], 'source': ['UPLOAD'], 'osm_ids': ['100;101'],
+                              'geometry': [LineString([(0, 4), (200, 4)])]})
+
+    def derived(self, *offsets):
+        """Derived ways of the current export, already moved to their street side."""
+        return frame({'id': [f'way/100/cycleway/{n}' for n in range(len(offsets))],
+                      'geometry': [LineString([(0, y), (200, y)]) for y in offsets]})
 
     def ways(self, category, offset=12, way_id='way/900'):
-        return gpd.GeoDataFrame({'id': [way_id], 'category': [category]},
-                                geometry=[LineString([(0, offset), (200, offset)])], crs=build.CRS)
+        return frame({'id': [way_id], 'category': [category], 'geometry': [LineString([(0, offset), (200, offset)])]})
 
-    def test_same_class_is_ignored_with_reason(self):
-        reason = pruefliste.match_converted(self.ways('footAndCyclewaySegregated_adjoining'),
-                                            self.upload_ways, self.entries, set()).iloc[0]
-        self.assertIn('way/100/cycleway/right', reason)
-        self.assertIn('5990 (Erledigt / Obsolet)', reason)
+    def match(self, ways, derived=None):
+        return pruefliste.match_converted(ways, self.derived() if derived is None else derived, self.entries).iloc[0]
 
-    def test_other_class_stays_candidate(self):
-        self.assertIsNone(pruefliste.match_converted(self.ways('footwayBicycleYes_adjoining'),
-                                                     self.upload_ways, self.entries, set()).iloc[0])
+    def test_side_path_beside_entry_is_ignored_with_reason(self):
+        reason = self.match(self.ways('footAndCyclewaySegregated_adjoining'))
+        self.assertIn('Eintrag 5990 (Erledigt / Obsolet)', reason)
 
-    def test_way_without_bike_category_stays_candidate(self):
-        self.assertIsNone(pruefliste.match_converted(self.ways(None), self.upload_ways, self.entries, set()).iloc[0])
+    def test_other_side_still_derived_is_ignored(self):
+        self.assertIsNotNone(self.match(self.ways('cycleway_adjoining'), self.derived(-4)))
 
-    def test_far_away_stays_candidate(self):
-        self.assertIsNone(pruefliste.match_converted(self.ways('cycleway_adjoining', offset=40),
-                                                     self.upload_ways, self.entries, set()).iloc[0])
+    def test_derived_way_on_same_side_is_not_converted(self):
+        self.assertIsNone(self.match(self.ways('cycleway_adjoining'), self.derived(4)))
 
-    def test_other_street_side_stays_candidate(self):
-        self.assertIsNone(pruefliste.match_converted(self.ways('cycleway_adjoining', offset=-8),
-                                                     self.upload_ways, self.entries, set()).iloc[0])
+    def test_way_without_side_path_category_stays(self):
+        self.assertIsNone(self.match(self.ways('bicycleRoad')))
+        self.assertIsNone(self.match(self.ways(None)))
 
-    def test_derived_way_still_in_export_is_not_converted(self):
-        self.assertIsNone(pruefliste.match_converted(self.ways('cycleway_adjoining'), self.upload_ways, self.entries,
-                                                     {'way/100/cycleway/right'}).iloc[0])
+    def test_far_away_stays(self):
+        self.assertIsNone(self.match(self.ways('cycleway_adjoining', offset=40)))
+
+    def test_other_street_side_stays(self):
+        self.assertIsNone(self.match(self.ways('cycleway_adjoining', offset=-8)))
 
     def test_derived_candidate_is_not_matched(self):
-        ways = self.ways('cycleway_adjoining', way_id='way/101/cycleway/right')
-        self.assertIsNone(pruefliste.match_converted(ways, self.upload_ways, self.entries, set()).iloc[0])
+        self.assertIsNone(self.match(self.ways('cycleway_adjoining', way_id='way/101/cycleway/right')))
+
+    def test_entry_without_streets_is_skipped(self):
+        self.entries['osm_ids'] = [None]
+        self.assertIsNone(self.match(self.ways('cycleway_adjoining')))
 
 
 if __name__ == '__main__':

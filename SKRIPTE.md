@@ -20,21 +20,21 @@ flowchart TD
         B3 --> B4["execute_processing.sh<br/>REN+, Grünanlagen-Flag und RVN-Teilnetz"]
         B4 --> B5[scripts/convert_to_geojson.py]
         B5 --> B6[run_validation.sh]
+        B6 --> B7["befahrungsbedarf/download_pruefliste.py<br/>befahrungsbedarf/build.py"]
     end
 
     subgraph C["build_mapper_outputs.sh (Repo-Root): Ausgaben für Mapper"]
         direction TB
         C1[ren-network/create_mask.py] --> C2[mapping-zuteilung/update_assignment.py]
-        C2 --> C3["befahrungsbedarf/build.py<br/>nur mit --befahrung"]
-        C3 --> C4[ren-kartierung-tracks/build_kartierung_tracks.py]
+        C2 --> C4[ren-kartierung-tracks/build_kartierung_tracks.py]
     end
 
-    subgraph F["Foto-Turnus (von Hand, etwa alle 2 Monate)"]
+    subgraph F["Fotostand (von Hand, etwa alle 2 Monate)"]
         direction TB
-        F1["data/download_tilda.sh befahrungsbedarf"] --> F2[mapillary-abdeckung/build_coverage.py]
+        F2[mapillary-abdeckung/download_sequences.py] --> F3["gemeinsames Drive<br/>(data/download_inputs.py)"]
     end
-    F1 -->|"Voraussetzung: befahrungsbedarf/data/*.fgb"| C4
-    F2 -->|"Voraussetzung (nur --befahrung)"| C3
+    F3 -->|"Voraussetzung: mapillary_sequenzen_&lt;stand&gt;.fgb"| B7
+    B -->|"Voraussetzung: processing/data-raw-tilda/bikelanes.fgb"| C4
 
     subgraph D["Upload nach TILDA (nur von Hand)"]
         direction TB
@@ -138,8 +138,7 @@ flowchart TD
 
 ## Eigenständige Skripte (von keinem Skript oben aufgerufen)
 
-- `data/download_tilda.sh befahrungsbedarf`
-- `mapillary-abdeckung/build_coverage.py` (Mapillary-Abdeckung mit Stichtag, Eingang von `befahrungsbedarf/build.py`; liest den Export von `data/download_tilda.sh befahrungsbedarf`)
+- `mapillary-abdeckung/download_sequences.py` (Mapillary-Fotostand mit Stichtag, über das Drive Eingang von `befahrungsbedarf/build.py`)
 - `knotenpunkte/download_lsa.py`
 - `gruenanlagen/build_gruenanlagen.py` (Grünanlagen am REN+, Eingang von `processing/scripts/flag_gruenanlagen.py`)
 - `graph-interface/load.sh`

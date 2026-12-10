@@ -4,21 +4,20 @@ pruefliste.py
 -------------
 Reads the TILDA review list "Foto-Befahrung" (Production, region infravelo) and finds the ways it already covers.
 
-The list is saved as GeoJSON into befahrungsbedarf/data/pruefliste_<date>.geojson, either as the download of the
-list in TILDA (FeatureCollection, status in tilda_status) or as the answer of the MCP tool review_entries_list
-({"featureCollection": ...}, status in status). Both work.
+download_pruefliste.py saves the list as befahrungsbedarf/data/pruefliste.geojson, the answer of the MCP tool
+review_entries_list ({"featureCollection": ...}, status in status). The download of the list in the TILDA UI
+(FeatureCollection, status in tilda_status) works as well.
 
 A way counts as covered when at least COVERED_MIN_SHARE of its length lies within COVERED_BUFFER_M of any entry,
 whatever its status: "Ungeprüft", "Zu befahren" and "Erledigt / Obsolet" all mean the list knows the place. The
 ways are compared on their street side (build.offset_to_side), like the lines of the list.
 
 Converted centerline tracks: cycle tracks mapped on the street centerline (cycleway:right=track) are derived ways
-in TILDA (id like way/123/cycleway/right) with the centerline geometry and an offset to their street side. When a
-mapper draws such a track as its own way, the derived way disappears and the new way lies a few metres beside the
-line of the list, so it is no longer covered. match_converted finds these ways: a separately drawn way that runs
-along a derived way of an earlier upload (data/pruefliste_wege_<date>.geojson, moved to its street side by the
-caller) which is gone from the current export, whose street is in an entry of the list, and whose category is of
-the same class. Such a way is no new place to photograph.
+in TILDA (id like way/123/cycleway/right) with the centerline geometry and an offset to their street side; the line
+of the list lies on that side. When a mapper draws such a track as its own way, the derived way disappears and the
+new way lies a few metres beside the line, so it is no longer covered. match_converted finds these ways: a
+separately drawn way of a side-path class that runs along an entry, where the current export has no derived way on
+that street side any more. Such a way is no new place to photograph.
 """
 
 import json
@@ -34,13 +33,12 @@ import shapely
 COVERED_BUFFER_M = 5
 COVERED_MIN_SHARE = 0.5
 
-GLOB = 'pruefliste_*.geojson'
-UPLOAD_WAYS_GLOB = 'pruefliste_wege_*.geojson'
+LIST_PATH = Path(__file__).resolve().parent / 'data' / 'pruefliste.geojson'
 
-# A drawn track lies up to a sidewalk width beyond the derived way on its street side
+# A drawn track lies up to a sidewalk width beyond the line of the list and the derived way on its street side
 CONVERTED_BUFFER_M = 10
 CONVERTED_MIN_SHARE = 0.5
-# Categories that stand for the same kind of way; others must match exactly
+# Side-path categories a derived centerline way can turn into when it is drawn as its own way
 CATEGORY_CLASSES = {
     'cycleway_adjoining': 'Radweg im Seitenraum',
     'cycleway_adjoiningOrIsolated': 'Radweg im Seitenraum',
@@ -52,12 +50,6 @@ CATEGORY_CLASSES = {
     'footwayBicycleYes_adjoiningOrIsolated': 'Gehweg, Rad frei',
 }
 STATUS_LABELS = {'OPEN': 'Ungeprüft', 'PROBLEM': 'Zu befahren', 'OK': 'Erledigt / Obsolet'}
-
-
-def newest_list(data_dir: Path) -> Path | None:
-    """Newest saved review list (the date in the file name sorts)."""
-    paths = sorted(set(data_dir.glob(GLOB)) - set(data_dir.glob(UPLOAD_WAYS_GLOB)))
-    return paths[-1] if paths else None
 
 
 def load_review_list(path: Path, crs: str) -> gpd.GeoDataFrame:
@@ -109,61 +101,50 @@ def match_ways(ways: gpd.GeoDataFrame, entries: gpd.GeoDataFrame) -> pd.DataFram
 
 
 def category_class(category) -> str | None:
-    if not isinstance(category, str):
-        return None
-    return CATEGORY_CLASSES.get(category, category)
+    return CATEGORY_CLASSES.get(category) if isinstance(category, str) else None
 
 
-def load_upload_ways(data_dir: Path, crs: str) -> gpd.GeoDataFrame:
-    """Ways of earlier uploads to the list (data/pruefliste_wege_<date>.geojson), newest first per id."""
-    paths = sorted(data_dir.glob(UPLOAD_WAYS_GLOB), reverse=True)
-    if not paths:
-        return gpd.GeoDataFrame(columns=['id', 'osm_id', 'category', 'offset', 'geometry'], geometry='geometry',
-                                crs=crs)
-    frames = [gpd.read_file(path, columns=['id', 'osm_id', 'category', 'offset']).to_crs(crs) for path in paths]
-    return gpd.GeoDataFrame(pd.concat(frames, ignore_index=True), crs=crs).drop_duplicates('id')
+def share_near(geometries, lines) -> tuple:
+    """Per geometry the length share within CONVERTED_BUFFER_M of the lines and the position of the closest line."""
+    share = pd.Series(0.0, index=range(len(geometries)))
+    best = pd.Series(-1, index=range(len(geometries)))
+    if len(lines) == 0 or len(geometries) == 0:
+        return share, best
+    buffers = shapely.buffer(lines, CONVERTED_BUFFER_M)
+    way_pos, line_pos = shapely.STRtree(buffers).query(geometries, predicate='intersects')
+    if len(way_pos) == 0:
+        return share, best
+    merged = pd.Series(buffers[line_pos], index=way_pos).groupby(level=0).agg(shapely.union_all)
+    share[merged.index] = shapely.length(shapely.intersection(geometries[merged.index], merged.values)) / \
+        shapely.length(geometries[merged.index])
+    overlap = shapely.length(shapely.intersection(geometries[way_pos], buffers[line_pos]))
+    pairs = pd.DataFrame({'way': way_pos, 'line': line_pos, 'overlap': overlap})
+    best[:] = pairs.sort_values('overlap', ascending=False).drop_duplicates('way').set_index('way')['line'] \
+        .reindex(range(len(geometries))).fillna(-1).astype(int).values
+    return share, best
 
 
-def match_converted(ways: gpd.GeoDataFrame, upload_ways: gpd.GeoDataFrame, entries: gpd.GeoDataFrame,
-                    current_ids: set) -> pd.Series:
+def match_converted(ways: gpd.GeoDataFrame, derived: gpd.GeoDataFrame, entries: gpd.GeoDataFrame) -> pd.Series:
     """
     Per way the reason why it is a converted centerline track of an entry (see module docstring), else None.
-    ways: candidate ways on their street side, with id and category. upload_ways: on their street side.
-    current_ids: ids of all ways in the current export. Index as ways.
+    ways: candidate ways on their street side, with id and category. derived: the derived ways of the current
+    export on their street side. Index as ways.
     """
     result = pd.Series([None] * len(ways), index=ways.index, dtype=object)
-    entries_by_osm_id = {}
-    for entry_id, status, osm_ids in zip(entries['entry_id'], entries['status'], entries['osm_ids']):
-        # Entries drawn by hand have no osm_ids
-        for osm_id in (osm_ids if isinstance(osm_ids, str) else '').split(';'):
-            if osm_id.strip().isdigit():
-                label = f'{entry_id} ({STATUS_LABELS.get(status, status)})'
-                entries_by_osm_id.setdefault(int(osm_id), []).append(label)
-    derived = upload_ways[(upload_ways['id'].str.count('/') == 3) & ~upload_ways['id'].isin(current_ids)]
-    derived = derived[derived['osm_id'].astype(int).isin(entries_by_osm_id)].reset_index(drop=True)
-    drawn = ways['id'].str.count('/') == 1
-    if derived.empty or not drawn.any():
+    drawn = (ways['id'].str.count('/') == 1) & ways['category'].map(category_class).notna()
+    with_streets = entries[entries['osm_ids'].map(lambda value: isinstance(value, str) and value != '')]
+    if not drawn.any() or with_streets.empty:
         return result
     candidates = ways[drawn]
     geoms = candidates.geometry.values
-    buffers = derived.geometry.buffer(CONVERTED_BUFFER_M).values
-    way_pos, ref_pos = shapely.STRtree(buffers).query(geoms, predicate='intersects')
-    if len(way_pos) == 0:
-        return result
-    merged = pd.Series(buffers[ref_pos], index=way_pos).groupby(level=0).agg(shapely.union_all)
-    share = shapely.length(shapely.intersection(geoms[merged.index], merged.values)) / shapely.length(
-        geoms[merged.index])
-    overlap = shapely.length(shapely.intersection(geoms[way_pos], buffers[ref_pos]))
-    best = (pd.DataFrame({'way': way_pos, 'ref': ref_pos, 'overlap': overlap})
-            .sort_values('overlap', ascending=False).drop_duplicates('way').set_index('way')['ref'])
-    for pos, way_share in zip(merged.index, share):
-        ref = derived.iloc[best[pos]]
-        category = candidates['category'].iloc[pos]
-        if way_share < CONVERTED_MIN_SHARE or category_class(category) is None:
+    entry_share, entry_best = share_near(geoms, with_streets.geometry.values)
+    derived_share, _ = share_near(geoms, derived.geometry.values)
+    for pos in range(len(candidates)):
+        if entry_share[pos] < CONVERTED_MIN_SHARE or derived_share[pos] >= CONVERTED_MIN_SHARE:
             continue
-        if category_class(category) != category_class(ref['category']):
-            continue
+        entry = with_streets.iloc[entry_best[pos]]
+        status = STATUS_LABELS.get(entry['status'], entry['status'])
         result[candidates.index[pos]] = (
-            f"Separat gezeichnet ({category}), vorher abgeleitet aus der Mittellinie als {ref['id']} "
-            f"({ref['category']}), Eintrag {', '.join(entries_by_osm_id[int(ref['osm_id'])])}")
+            f"Separat gezeichnet ({candidates['category'].iloc[pos]}) neben Eintrag {entry['entry_id']} ({status}); "
+            f"an dieser Straßenseite gibt es keinen abgeleiteten Mittellinien-Radweg mehr")
     return result

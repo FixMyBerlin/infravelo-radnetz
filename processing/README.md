@@ -52,7 +52,11 @@ processing/2_process_tilda.sh --neu-uebersetzen # Schritt 2 auch, wenn seine Aus
 ./execute_processing.sh                               # 5. Hauptverarbeitung, am Ende Rückmatching und RVN-Teilnetz
 ../.venv/bin/python scripts/convert_to_geojson.py     # 6. GeoJSON-Export der Datensätze A, B, C (REN+ und RVN)
 ./run_validation.sh                                   # 7. Validierung (--teilnetz rvn: nur das RVN)
+../.venv/bin/python ../befahrungsbedarf/download_pruefliste.py  # 8. Prüfliste „Foto-Befahrung“ laden (einmal am Tag)
+../.venv/bin/python ../befahrungsbedarf/build.py      #    Befahrungsbedarf aus Datensatz B, Abgleich mit der Prüfliste
 ```
+
+Schritt 8 meldet am Ende, wie viele Bedarfslinien der Prüfliste fehlen und hochgeladen werden sollten ([befahrungsbedarf/README.md](../befahrungsbedarf/README.md#turnus)). Er braucht den Mapillary-Fotostand aus dem Drive. Schlägt er fehl, ist das nur eine Warnung: Die Lieferdateien liegen dann schon vor, und der Exit-Code bleibt unverändert.
 
 Schritt 4 holt die Bewertungen der Knotenpunkt-App aus deren KV-Datenbank und schreibt `../knotenpunkte/output/knotenpunkte_abgabe.gpkg`, daraus liest Schritt 5 die Knoten für die Kreuzungswege. Vorher prüft `merge_bewertungen.py --pruefen` mit einer kleinen Anfrage, ob sich seit dem letzten Abgleich Bewertungen geändert haben. Ist alles aktuell, entfällt der Schritt. Gibt es neue Bewertungen, fragt das Skript im Terminal, ob es sie übernehmen soll (Enter = ja, `n` behält den alten Stand); ohne Terminal übernimmt es sie. Fehlt `knotenpunkte_abgabe.gpkg` oder ist `knotenpunkte_gesamt.gpkg` neuer, läuft der Abgleich ohne Rückfrage. Ohne Verbindung zur KV-Datenbank bricht der Lauf ab.
 

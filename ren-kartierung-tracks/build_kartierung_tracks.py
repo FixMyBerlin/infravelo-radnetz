@@ -23,7 +23,7 @@ Ablauf:
 5. Bearbeitungsstand und Editor-Link ergänzen, GeoJSON und Kennzahlen schreiben
 
 INPUT:
-- data/bikelanes.fgb (TILDA-Export "bikelanes")
+- processing/data-raw-tilda/bikelanes.fgb (TILDA-Export "bikelanes", data/download_tilda.sh processing)
 - ../ren-network/output/ren_netz_korrigiert.gpkg (Layer: ren_netz; step 3, netzanpassungen/apply_app_result.py;
   the corrected network the Mapper works on)
 
@@ -50,7 +50,7 @@ sys.path.append(str(BASE_DIR.parent / 'bearbeitungsstand'))
 
 from load_status import STATUS_DONE, add_status  # noqa: E402
 
-BIKELANES_PATH = BASE_DIR / 'data' / 'bikelanes.fgb'
+BIKELANES_PATH = BASE_DIR.parent / 'processing' / 'data-raw-tilda' / 'bikelanes.fgb'
 NETWORK_PATH = BASE_DIR.parent / 'ren-network' / 'output' / 'ren_netz_korrigiert.gpkg'
 OUTPUT_DIR = BASE_DIR / 'output'
 

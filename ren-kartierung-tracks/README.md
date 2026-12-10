@@ -10,11 +10,11 @@ Optionen: `--buffer` (Puffer um das Netz, Standard 25 m), `--min-share` (Mindest
 
 ## Eingangsdaten
 
-`data/` ist nicht versioniert und enthält einen Symlink auf `../../befahrungsbedarf/data/bikelanes.fgb`; den Export lädt `data/download_tilda.sh befahrungsbedarf`. Das Netz kommt aus der Netz-Pipeline:
+Den TILDA-Export teilt sich das Skript mit der Prozessierung und dem Befahrungsbedarf; ihn lädt `data/download_tilda.sh processing` (Schritt 1 von `processing/2_process_tilda.sh`). Das Netz kommt aus der Netz-Pipeline:
 
 | Datei | Inhalt |
 |---|---|
-| `data/bikelanes.fgb` | TILDA-Export `bikelanes` für Berlin |
+| `../processing/data-raw-tilda/bikelanes.fgb` | TILDA-Export `bikelanes` der Region infravelo |
 | `../ren-network/output/ren_netz_korrigiert.gpkg` | REN+-Netz mit den Lagekorrekturen (Layer `ren_netz`, Schritt 3 `netzanpassungen/apply_app_result.py`); verwendet wird nur das Kartierungs-Netz (`bearbeitet_2025` nicht `ja`) |
 
 ## Ablauf

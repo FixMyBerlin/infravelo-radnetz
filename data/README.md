@@ -78,4 +78,6 @@ Neue Eingangsdaten ins Drive bringen:
 
 `gruenanlagen.gpkg` erzeugt ein Skript aus dem Geoportal (WFS, live) und dem REN+; jeder neue Lauf ändert die Prüfsumme. Damit die Prozessierung bei allen mit denselben Flächen rechnet, liegt das Ergebnis trotzdem im Drive. Neu erzeugen heißt: `gruenanlagen/build_gruenanlagen.py`, dann Schritt 2 und 3 oben.
 
-Nicht im Drive, weil ein Skript sie lädt: die TILDA-Exporte (`data/download_tilda.sh`, für `processing` und `befahrungsbedarf`) und die Ampeln (`knotenpunkte/download_lsa.py`). Für die Knotenpunkte fehlt noch `data/netzquellen/knotenpunkte_2025.geojson.gz` (liegt bei Henri).
+Der Mapillary-Fotostand (`mapillary_sequenzen_<stand>.fgb`, `.json`) liegt im Drive, obwohl ein Skript ihn lädt: Er soll bei allen gleich sein und nur alle 2 Monate neu entstehen. Jeder Stand hat einen eigenen Namen (`MAPILLARY_STAND`), siehe [mapillary-abdeckung/README.md](../mapillary-abdeckung/README.md#fotostand-erneuern).
+
+Nicht im Drive, weil ein Skript sie lädt: die TILDA-Exporte (`data/download_tilda.sh processing`) und die Ampeln (`knotenpunkte/download_lsa.py`). Für die Knotenpunkte fehlt noch `data/netzquellen/knotenpunkte_2025.geojson.gz` (liegt bei Henri).

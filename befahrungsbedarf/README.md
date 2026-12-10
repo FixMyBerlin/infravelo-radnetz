@@ -2,21 +2,22 @@
 
 Ermittelt die OSM-Wege (TILDA) entlang des REN+-Netzes, für die es keine ausreichend aktuellen Fotos gibt und die deshalb neu befahren werden müssen. Das Ergebnis wird im [befahrungs-tracker](https://github.com/FixMyBerlin/befahrungs-tracker) weiterverwendet.
 
-Der TILDA-Export in `befahrungsbedarf/data/` ist eigener Stand für die Mapper-Daten: Ihn lesen auch [`mapillary-abdeckung/`](../mapillary-abdeckung/README.md) und [`ren-kartierung-tracks/`](../ren-kartierung-tracks/README.md). `processing/data-raw-tilda/` der Prozessierung bleibt davon unberührt.
+Bedarf haben nur Wege, die [Datensatz B](../processing/README.md) wirklich verwendet. Deshalb läuft der Befahrungsbedarf mit jeder Lieferung, auf demselben TILDA-Export wie die Prozessierung (`processing/data-raw-tilda/`).
 
-## Turnus (etwa alle 2 Monate)
+## Turnus
 
 Die Prüfliste „Foto-Befahrung“ ist der Arbeitsstand. Ein Lauf ersetzt sie nicht, er findet nur die Strecken, die ihr fehlen.
 
-1. **TILDA-Export laden**: `data/download_tilda.sh befahrungsbedarf`
-2. **Mapillary-Abdeckung rechnen**: `MAPILLARY_TOKEN=... python mapillary-abdeckung/build_coverage.py` (Fotos ab 2024-01-01)
-3. **Prüfliste speichern** nach `data/pruefliste_<datum>.geojson` und in `.gitignore` eintragen (siehe [Abgleich mit der Prüfliste](#abgleich-mit-der-prüfliste)).
-4. **Befahrungsbedarf rechnen**: `python befahrungsbedarf/build.py` oder `./build_mapper_outputs.sh --befahrung`. Die README (Abschnitt „Stand des letzten Laufs“) mit committen.
-5. **Kandidaten ansehen**: `output/kandidaten_strecken.geojson`, dazu `output/kandidaten_ignoriert.geojson`.
-6. **Nachtragen**, nur auf Anweisung: je Strecke ein Eintrag in der Prüfliste, dann die Tabelle [Stand der Nachträge](#stand-der-nachträge) ergänzen.
-7. **Aufheben**: `output/wege_alle.geojson` als `data/pruefliste_wege_<datum>.geojson` kopieren und in `.gitignore` eintragen. Der nächste Lauf erkennt damit umgezeichnete Mittellinien-Radwege. Danach die Prüfliste neu speichern.
+**Bei jeder Lieferung** (Schritt 8 von `processing/2_process_tilda.sh`):
 
-`build_mapper_outputs.sh` ruft `build.py` nur mit `--befahrung` auf, nicht bei jedem neuen Netz.
+1. `download_pruefliste.py` lädt die Prüfliste, höchstens einmal am Tag (siehe [Abgleich mit der Prüfliste](#abgleich-mit-der-prüfliste)).
+2. `build.py` rechnet den Bedarf aus Datensatz B und dem Fotostand und vergleicht ihn mit der Liste. Die README (Abschnitt „Stand des letzten Laufs“) mit committen.
+3. Am Ende meldet der Lauf, wie viele Bedarfslinien der Prüfliste fehlen. Dann `output/bedarfslinien_nicht_in_pruefliste.geojson` ansehen, dazu `output/bedarfslinien_ignoriert.geojson`.
+4. **Hochladen**, nur auf Anweisung: je Strecke ein Eintrag in der Prüfliste, dann die Tabelle [Stand der Nachträge](#stand-der-nachträge) ergänzen und `download_pruefliste.py --neu`.
+
+Allein: `python befahrungsbedarf/download_pruefliste.py && python befahrungsbedarf/build.py`, nach einem Lauf von `processing/2_process_tilda.sh`.
+
+**Etwa alle 2 Monate** den Mapillary-Fotostand erneuern ([`mapillary-abdeckung/`](../mapillary-abdeckung/README.md#fotostand-erneuern)). Er liegt im gemeinsamen Drive, damit alle mit denselben Fotos rechnen.
 
 ## Stand des letzten Laufs
 
@@ -27,19 +28,20 @@ Die Prüfliste „Foto-Befahrung“ ist der Arbeitsstand. Ein Lauf ersetzt sie n
 |---|---|
 | Lauf | 2026-12-10 |
 | Mapillary-Fotos berücksichtigt | **2024-01-01** bis 2026-12-08 |
-| Mapillary-Abgleich gerechnet | 2026-12-10 |
-| TILDA-Export | deutschland_bikelanes_2026-12-10.fgb |
+| Mapillary-Fotostand | 2026-12-10 |
+| TILDA-Export | infravelo_bikelanes_2026-12-10.fgb |
 | Netz | 2034.7 km |
 | Wege am Netz | 39498 Wege, 3599.6 km |
-| Befahrungsbedarf | 5425 Wege, 742.5 km |
-| davon Priorität 1 / 2 / 3 | 134.6 / 259.6 / 348.4 km |
+| Befahrungsbedarf | 4237 Wege, 638.0 km |
+| davon Priorität 1 / 2 / 3 | 95.2 / 238.1 / 304.7 km |
 | Wegen Busspur mit Radfreigabe entfallen | 39 Wege, 6.3 km |
 | Zwischen zwei Richtungsfahrbahnen entfallen | 117 Wege, 11.9 km |
-| Strecken zum Befahren | 1504 Strecken, 727.2 km, Median 289 m |
-| davon über Wege ohne Bedarf verbunden | 79 Strecken, 3.4 km ohne Bedarf |
-| Strecken unter 30 m entfernt | 538 Strecken, 13.0 km |
-| Strecken ohne Radinfrastruktur unter 100 m entfernt | 446 Strecken, 22.8 km |
-| Strecken quer zum Netz entfernt | 18 Strecken, 1.0 km |
+| Nicht in Datensatz B, ohne Bedarf | 1186 Wege, 103.6 km |
+| Strecken zum Befahren | 1334 Strecken, 646.8 km, Median 279 m |
+| davon über Wege ohne Bedarf verbunden | 72 Strecken, 3.1 km ohne Bedarf |
+| Strecken unter 30 m entfernt | 125 Strecken, 3.0 km |
+| Strecken ohne Radinfrastruktur unter 100 m entfernt | 135 Strecken, 8.0 km |
+| Strecken quer zum Netz entfernt | 2 Strecken, 0.1 km |
 <!-- stand:end -->
 
 Fotos zählen ab dem festen Stichtag der Leistungsbeschreibung (siehe [Fotos](#fotos)).
@@ -49,28 +51,30 @@ Fotos zählen ab dem festen Stichtag der Leistungsbeschreibung (siehe [Fotos](#f
 | Datei | Inhalt | Herkunft |
 |---|---|---|
 | `../ren-network/output/ren_netz_korrigiert.gpkg` | REN+-Netz mit den Lagekorrekturen, auf dem die Mapper arbeiten; verwendet wird nur das Kartierungs-Netz (`bearbeitet_2025` nicht `ja`). Wird direkt aus `ren-network/output/` gelesen, nicht aus `data/` | Schritt 3, [`netzanpassungen/apply_app_result.py`](../ren-network/README.md#ergebnisnetze-schritt-3) |
-| `bikelanes.fgb`, `roads.fgb`, `roadsPathClasses.fgb` | TILDA-Wege für die Berlin-Bounding-Box | TILDA-Export, `data/download_tilda.sh befahrungsbedarf` |
-| `tilda_export.json` | Datenstände der Exporte | `data/download_tilda.sh befahrungsbedarf` |
-| `pruefliste_<datum>.geojson` | gespeicherte Prüfliste „Foto-Befahrung“ | TILDA, siehe [Abgleich mit der Prüfliste](#abgleich-mit-der-prüfliste) |
-| `pruefliste_wege_<datum>.geojson` | Wege eines Uploads in die Prüfliste (Kopie von `wege_alle.geojson`) | Turnus, Schritt 7 |
-| `../mapillary-abdeckung/output/mapillary_abdeckung.csv`, `.json` | Mapillary-Abdeckung je OSM-Weg mit Fotos ab dem Stichtag | [`mapillary-abdeckung/build_coverage.py`](../mapillary-abdeckung/README.md) |
+| `../processing/data-raw-tilda/bikelanes.fgb`, `roads.fgb`, `roadsPathClasses.fgb`, `tilda_export.json` | TILDA-Wege der Region infravelo und ihre Datenstände | `data/download_tilda.sh processing`, Schritt 1 der Lieferung |
+| `../processing/output/snapping_converted_bikelanes_ren_korrigiert.fgb` | Datensatz B auf dem korrigierten Netz: `tilda_id`, `tilda_ids` je Netzkante | Schritt 5 der Lieferung |
+| `../mapillary-abdeckung/data/mapillary_sequenzen_<stand>.fgb`, `.json` | Mapillary-Fotostand: Sequenzen ab dem Stichtag | gemeinsames Drive (`data/download_inputs.py`), erzeugt von [`mapillary-abdeckung/download_sequences.py`](../mapillary-abdeckung/README.md) |
+| `pruefliste.geojson`, `pruefliste.json` | Prüfliste „Foto-Befahrung“ und wann sie geladen wurde | `download_pruefliste.py` |
 
-`data/download_tilda.sh` braucht den TILDA-API-Key: Umgebungsvariable `ATLAS_API_KEY` oder `ATLAS_API_KEY_PRODUCTION` aus der `.env` des tilda-geo Repos (`TILDA_GEO_REPO`, Standard `../tilda-geo`). Dasselbe Skript lädt mit `processing` die Exporte der Prozessierung (Region `infravelo`) in andere Ordner; die Daten hier bleiben davon unberührt.
+`download_pruefliste.py` braucht ein TILDA-API-Token eines Admins (`TILDA_ADMIN_API_TOKEN` in der `.env`, siehe `.env.example`). Ohne Token rechnet `build.py` mit der zuletzt gespeicherten Liste.
 
 ## Fotos
 
-- **Mapillary**: `mapillary_coverage` (`pano`, `regular` oder leer) aus [`mapillary-abdeckung/`](../mapillary-abdeckung/README.md). Gezählt werden alle Fotos ab dem 2024-01-01. Das Verfahren ist das des [Mapillary-Abgleichs von vizsim](https://github.com/vizsim/mapillary_coverage), aus dem das gleichnamige TILDA-Attribut stammt. vizsim zählt aber nur die letzten 30 Monate, deshalb wird das TILDA-Attribut hier nicht verwendet. Ein Weg gilt als abgedeckt, wenn mindestens 60 % seiner Länge im 10-m-Puffer einer Sequenz liegen. Ein Aufnahmedatum je Weg gibt es nicht.
+- **Mapillary**: `mapillary_coverage` (`pano`, `regular` oder leer), bei jedem Lauf aus dem Fotostand gerechnet (`mapillary-abdeckung/coverage.py`). Gezählt werden alle Fotos ab dem 2024-01-01. Das Verfahren ist das des [Mapillary-Abgleichs von vizsim](https://github.com/vizsim/mapillary_coverage), aus dem das gleichnamige TILDA-Attribut stammt. vizsim zählt aber nur die letzten 30 Monate, deshalb wird das TILDA-Attribut hier nicht verwendet. Ein Weg gilt als abgedeckt, wenn mindestens 60 % seiner Länge im 10-m-Puffer einer Sequenz liegen. Ein Aufnahmedatum je Weg gibt es nicht.
 - **Kfz-Befahrung 2025**: Fotos aller öffentlichen Straßen aus einer anderen Quelle. Dazu gibt es keinen Datensatz; die Sichtbarkeit wird aus den TILDA-Attributen abgeleitet (siehe Regeln).
 
 ## Ablauf
 
-1. **Laden** der drei TILDA-Layer. Wege, die in mehreren Layern stehen, werden einmal übernommen (bikelanes vor roads vor roadsPathClasses). Jeder Weg bekommt `mapillary_coverage` über seine `osm_id` aus `mapillary-abdeckung`.
-2. **Wege am Netz**: Ein Weg bleibt, wenn mindestens 50 % seiner Länge im Puffer um die Netzkanten liegen (Pufferbreiten siehe unten). Wege unter 20 m entfallen. Die Richtung wird hier nicht geprüft; Strecken quer zum Netz entfallen erst nach dem Verbinden (siehe [Strecken](#strecken)).
-3. **Netzattribute** der Kante, die dem Wegmittelpunkt am nächsten liegt.
-4. **Klassifizierung** nach den Regeln unten, danach die Busspur-Regel und die Regel für Wege zwischen zwei Richtungsfahrbahnen.
-5. **Strecken**: Wege mit Bedarf werden zu möglichst langen, geraden Strecken verbunden, kurze Reste entfallen (siehe [Strecken](#strecken)).
-6. **Abgleich mit der Prüfliste**, wenn eine gespeichert ist: Kandidaten für neue Einträge (siehe [Abgleich mit der Prüfliste](#abgleich-mit-der-prüfliste)).
-7. **Ausgabe** als GeoJSON (WGS84), Geometrie mit 1 m Toleranz vereinfacht.
+1. **Laden** der drei TILDA-Layer. Wege, die in mehreren Layern stehen, werden einmal übernommen (bikelanes vor roads vor roadsPathClasses).
+2. **Datensatz B prüfen**: die Weg-IDs, die B auf den Kanten des Kartierungsnetzes verwendet (`tilda_id`, `tilda_ids`, nicht die Kandidaten des Matchings). Stehen weniger als 99,9 % davon im geladenen Export, gehören Export und B nicht zum selben Lauf, und `build.py` bricht ab.
+3. **Wege am Netz**: Ein Weg bleibt, wenn mindestens 50 % seiner Länge im Puffer um die Netzkanten liegen (Pufferbreiten siehe unten). Wege unter 20 m entfallen. Die Richtung wird hier nicht geprüft; Strecken quer zum Netz entfallen erst nach dem Verbinden (siehe [Strecken](#strecken)).
+4. **Fotos**: `mapillary_coverage` je Weg aus dem Fotostand, gemessen an der Geometrie des Wegs.
+5. **Netzattribute** der Kante, die dem Wegmittelpunkt am nächsten liegt.
+6. **Klassifizierung** nach den Regeln unten, danach die Busspur-Regel und die Regel für Wege zwischen zwei Richtungsfahrbahnen. Diese beiden Regeln brauchen die Nachbarwege am Netz, deshalb kommt der Filter auf B erst danach.
+7. **Nur Wege aus B**: Wege mit Bedarf, die B nicht verwendet, bekommen `bedarf=nein` und den Grund „nicht in Datensatz B“. Sie stehen zur Kontrolle in `output/wege_nicht_in_datensatz_b.geojson`, vor allem Gehwege und Pfade neben dem Netz. Fehlt dort ein Weg, den B hätte verwenden sollen, ist das ein Fall für die QA des Matchings.
+8. **Strecken**: Wege mit Bedarf werden zu möglichst langen, geraden Strecken verbunden, kurze Reste entfallen (siehe [Strecken](#strecken)).
+9. **Abgleich mit der Prüfliste**, wenn eine gespeichert ist: Bedarfslinien, die ihr fehlen (siehe [Abgleich mit der Prüfliste](#abgleich-mit-der-prüfliste)).
+10. **Ausgabe** als GeoJSON (WGS84), Geometrie mit 1 m Toleranz vereinfacht.
 
 Die Stellschrauben (`BUFFER_M_BY_CLASS`, `MIN_SHARE`, `MIN_LENGTH_M`, `SIMPLIFY_M`) und die Regel-Listen stehen oben in `build.py`.
 
@@ -166,8 +170,9 @@ Die übrigen Attribute je Weg stehen in `wege_alle.geojson`.
 | `strecken_entfernt.geojson` | Strecken, die nach dem Verbinden entfallen, mit `grund` (kürzer als 30 m, quer zum Netz, ohne Radinfrastruktur und kürzer als 100 m) |
 | `wege_mit_bedarf.geojson` | Einzelne Wege mit `bedarf=ja` |
 | `wege_alle.geojson` | alle Wege am Netz inkl. Klassifizierung |
+| `wege_nicht_in_datensatz_b.geojson` | Wege mit fehlenden Fotos, die B nicht verwendet (ohne Bedarf, zur Kontrolle) |
 | `statistik.json` | Kilometer je Klasse, Parameter und Datenstände |
-| `kandidaten_*.geojson` | nur mit gespeicherter Prüfliste, siehe [Abgleich mit der Prüfliste](#abgleich-mit-der-prüfliste) |
+| `bedarfslinien_*.geojson` | nur mit gespeicherter Prüfliste, siehe [Abgleich mit der Prüfliste](#abgleich-mit-der-prüfliste) |
 
 Attribute je Weg:
 
@@ -186,29 +191,28 @@ Attribute je Weg:
 
 ## Abgleich mit der Prüfliste
 
-Die TILDA-Prüfliste „Foto-Befahrung“ (Region infravelo, Production, Liste 1) ist der Stand, mit dem gearbeitet wird: Die Einträge haben einen Prüfstatus und Kommentare, ein neuer Lauf von `build.py` ersetzt sie deshalb nicht. Stattdessen vergleicht jeder Lauf alle Wege mit Bedarf mit der Liste und schreibt die Strecken, die ihr fehlen, als Kandidaten für neue Einträge.
+Die TILDA-Prüfliste „Foto-Befahrung“ (Region infravelo, Production, Liste 1) ist der Stand, mit dem gearbeitet wird: Die Einträge haben einen Prüfstatus und Kommentare, ein neuer Lauf von `build.py` ersetzt sie deshalb nicht. Stattdessen vergleicht jeder Lauf alle Wege mit Bedarf mit der Liste und schreibt die Strecken, die ihr fehlen, als Bedarfslinien zum Hochladen.
 
-1. **Prüfliste speichern** nach `data/pruefliste_<datum>.geojson` (nicht versioniert, in `.gitignore` eintragen; die Wege eines Uploads als `data/pruefliste_wege_<datum>.geojson` ebenfalls aufheben): in TILDA als GeoJSON herunterladen oder mit dem MCP-Tool `review_entries_list` (TILDA-Admin, Production, `regionSlug` infravelo, `listId` 1) abrufen. `pruefliste.py` liest beide Formate. `build.py` nimmt die neueste Datei, `--pruefliste` eine andere.
+1. **Prüfliste laden**: `download_pruefliste.py` holt sie über das Werkzeug `review_entries_list` des TILDA-MCP-Endpunkts (eine Anfrage) nach `data/pruefliste.geojson`. Es lädt höchstens einmal am Tag, `--neu` erzwingt es. `build.py --pruefliste` nimmt eine andere Datei, z. B. einen Download aus der TILDA-Oberfläche; `pruefliste.py` liest beide Formate.
 2. **`build.py` laufen lassen.** Ein Weg gilt als bekannt, wenn mindestens 50 % seiner Länge im 5-m-Puffer um einen Eintrag liegen, egal mit welchem Status („Ungeprüft“, „Zu befahren“, „Erledigt / Obsolet“): Auch erledigte und verworfene Stellen kommen nicht wieder. Verglichen wird auf der Straßenseite (versetzte Wege wie in den Strecken), damit die andere Straßenseite nicht als bekannt zählt. Der Puffer ist schmaler als eine Straße breit ist; am Lauf vom 2026-10-09 gemessen findet er alle hochgeladenen Wege wieder.
 3. **Umgezeichnete Mittellinien-Radwege ignorieren.** Radwege, die in OSM an der Straßen-Mittellinie erfasst sind (`cycleway:right=track`), sind in TILDA abgeleitete Wege (`id` wie `way/123/cycleway/right`), die Linie der Prüfliste liegt um die halbe Straßenbreite versetzt. Werden sie als eigener Weg gezeichnet, verschwindet der abgeleitete Weg, und der neue Weg liegt einige Meter neben der Linie der Liste. Er wird ignoriert, wenn alle Bedingungen gelten:
-   - Er läuft zu mindestens 50 % im 10-m-Puffer um einen abgeleiteten Weg eines früheren Uploads (`data/pruefliste_wege_<datum>.geojson`), auf dessen Straßenseite versetzt. Die andere Straßenseite zählt nicht.
-   - Dieser abgeleitete Weg fehlt im aktuellen TILDA-Export.
-   - Die Straße dieses Wegs steht in einem Eintrag der Liste (`osm_ids`).
-   - Beide Kategorien gehören zur selben Klasse: „Radweg im Seitenraum“ (`cycleway_adjoining`, `footAndCyclewaySegregated_adjoining`, `footAndCyclewayShared_adjoining`) oder „Gehweg, Rad frei“ (`footwayBicycleYes_adjoining`); andere Kategorien müssen gleich sein. Wege ohne Radinfrastruktur-Kategorie bleiben Kandidaten.
+   - Es ist ein eigener Weg (`id` wie `way/123`) der Klasse „Radweg im Seitenraum“ (`cycleway_adjoining`, `footAndCyclewaySegregated_adjoining`, `footAndCyclewayShared_adjoining`, auch `_adjoiningOrIsolated`) oder „Gehweg, Rad frei“ (`footwayBicycleYes_adjoining`, auch `_adjoiningOrIsolated`).
+   - Er läuft zu mindestens 50 % im 10-m-Puffer um einen Eintrag, der Straßen nennt (`osm_ids`, also aus einem Upload).
+   - Auf seiner Straßenseite gibt es keinen abgeleiteten Weg mehr: Höchstens 50 % seiner Länge liegen im 10-m-Puffer um die abgeleiteten Wege des aktuellen Exports, auf ihre Straßenseite versetzt. Ist nur eine Seite umgezeichnet, zählt der abgeleitete Weg der anderen Seite nicht.
 
-   Die ignorierten Wege stehen mit Grund (`pruefliste_ignoriert`: neue und alte Kategorie, alter Weg, Eintrag mit Status) in `output/kandidaten_ignoriert.geojson`. Fehlen die Upload-Dateien, entfällt dieser Schritt mit Warnung.
-4. **Kandidaten**: Die Wege mit Bedarf, die die Liste nicht kennt, werden wie im Hauptlauf zu Strecken verbunden (mit denselben Regeln für kurze Reste, Strecken quer zum Netz und ohne Radinfrastruktur). Die Ausgabe bekommt `nachtrag` (Datum, `--nachtrag`, Standard heute) und `nachtrag_grund` aus der nächsten Netzkante: ihre Herkunft (`Radfernweg/Radroute`, `Radroute, manuell ergänzt`, `Radroute, neu gezeichnet`), sonst was der Netzstand geändert hat (`Neu im Radverkehrsnetz`, `Netzklasse geändert`, aus `netzstaende/kanten.csv`), sonst `bestehendes Netz` (z. B. ein neuer Weg in OSM oder Fotos, die aus dem Zeitfenster gefallen sind).
-5. **Ansehen**, z. B. in PlacemarkPlay: `output/kandidaten_strecken.geojson`. Erst danach und nur auf Anweisung kommen sie in die Liste: je Strecke ein Eintrag mit dem MCP-Tool `review_entries_create` (vorher `env_info` prüfen). Die Einträge erscheinen als „Ungeprüft“ und manuell angelegt; vorhandene Einträge bleiben unverändert. Danach die Liste neu speichern, damit der nächste Lauf die neuen Einträge kennt.
+   Die ignorierten Wege stehen mit Grund (`pruefliste_ignoriert`: Kategorie, Eintrag mit Status) in `output/bedarfslinien_ignoriert.geojson`. Die alte Kategorie vergleicht die Regel nicht, weil die Liste nur die Linie und die Straßen kennt.
+4. **Bedarfslinien**: Die Wege mit Bedarf, die die Liste nicht kennt, werden wie im Hauptlauf zu Strecken verbunden (mit denselben Regeln für kurze Reste, Strecken quer zum Netz und ohne Radinfrastruktur). Die Ausgabe bekommt `nachtrag` (Datum, `--nachtrag`, Standard heute) und `nachtrag_grund` aus der nächsten Netzkante: ihre Herkunft (`Radfernweg/Radroute`, `Radroute, manuell ergänzt`, `Radroute, neu gezeichnet`), sonst was der Netzstand geändert hat (`Neu im Radverkehrsnetz`, `Netzklasse geändert`, aus `netzstaende/kanten.csv`), sonst `bestehendes Netz` (z. B. ein neuer Weg in OSM oder Fotos, die aus dem Zeitfenster gefallen sind).
+5. **Meldung und Ansehen**: Am Ende nennt `build.py` die Zahl der fehlenden Bedarfslinien mit den Datenständen von Prüfliste, Fotostand und TILDA-Export. Ansehen, z. B. in PlacemarkPlay: `output/bedarfslinien_nicht_in_pruefliste.geojson`. Erst danach und nur auf Anweisung kommen sie in die Liste: je Strecke ein Eintrag mit dem MCP-Tool `review_entries_create` (vorher `env_info` prüfen). Die Einträge erscheinen als „Ungeprüft“ und manuell angelegt; vorhandene Einträge bleiben unverändert. Danach `download_pruefliste.py --neu`, sonst meldet ein zweiter Lauf am selben Tag dieselben Linien noch einmal.
 
-Gibt es keine Kandidaten, schreibt `build.py` keine Kandidaten-Dateien. Kandidaten eines früheren Laufs löscht es vorher, damit nichts zweimal in die Liste kommt. `wege_alle.geojson` zeigt je Weg `anteil_pruefliste` und `pruefliste_status` (Status des Eintrags, der ihn kennt). `statistik.json` nennt unter `pruefliste` die Kandidaten je `nachtrag_grund`.
+Fehlt der Liste nichts, schreibt `build.py` keine Bedarfslinien-Dateien. Die Dateien eines früheren Laufs löscht es vorher, damit nichts zweimal in die Liste kommt. `wege_alle.geojson` zeigt je Weg `anteil_pruefliste` und `pruefliste_status` (Status des Eintrags, der ihn kennt). `statistik.json` nennt unter `pruefliste` die fehlenden Bedarfslinien je `nachtrag_grund`.
 
 Die Prüfliste bietet Properties mit höchstens 12 Werten, die sich wiederholen, als Filter mit Checkboxen an; eine fehlende Property zählt als leer. `nachtrag` trennt deshalb die Nachträge (Datum) von den Einträgen des ursprünglichen Uploads (leer), `nachtrag_grund` die Herkunft.
 
 | Datei | Inhalt |
 |---|---|
-| `kandidaten_strecken.geojson` | Strecken, die der Prüfliste fehlen, Attribute wie `strecken.geojson` plus `nachtrag`, `nachtrag_grund` |
-| `kandidaten_strecken_entfernt.geojson` | entfallene Kandidaten-Strecken mit `grund` |
-| `kandidaten_ignoriert.geojson` | Wege mit Bedarf, die als umgezeichnete Mittellinien-Radwege ignoriert werden, mit `pruefliste_ignoriert` |
+| `bedarfslinien_nicht_in_pruefliste.geojson` | Strecken, die der Prüfliste fehlen, Attribute wie `strecken.geojson` plus `nachtrag`, `nachtrag_grund` |
+| `bedarfslinien_nicht_in_pruefliste_entfernt.geojson` | entfallene Strecken davon mit `grund` |
+| `bedarfslinien_ignoriert.geojson` | Wege mit Bedarf, die als umgezeichnete Mittellinien-Radwege ignoriert werden, mit `pruefliste_ignoriert` |
 
 ### Stand der Nachträge
 
@@ -221,7 +225,9 @@ Staging hat keine Liste „Foto-Befahrung“; die Nachträge stehen nur auf Prod
 
 ## Entscheidungen
 
-- **Eigener Ordner, eigene Daten**: Die Auswertung hängt fachlich am Projekt, soll aber unabhängig neu laufen können. Der TILDA-Export der Prozessierung bleibt davon unberührt.
+- **Auswahl über Datensatz B**: Bedarf haben nur Wege, die das Matching einer Netzkante zugeordnet hat. Der Puffer um das Netz bleibt für die Nachbarregeln und die Kontrolldatei; die Wege daraus, die B nicht verwendet (am 2026-12-10 rund 104 km), sind vor allem Gehwege und Pfade neben dem Netz.
+- **Ein TILDA-Export**: Befahrungsbedarf, Fotostand und Kartierung-Tracks lesen den Export der Prozessierung. Nur so passen die IDs zu Datensatz B.
+- **Fotostand als Datei im Drive**: Die Sequenzen ändern sich nur mit neuen Fotos, die Wege mit jedem Export. Deshalb liegt der Fotostand fest im Drive und die Abdeckung je Weg wird bei jedem Lauf gerechnet; so bekommen auch neu gezeichnete Wege (neue OSM-IDs) ihre Fotos.
 - **Fotos ab 2024**: Fester Stichtag 2024-01-01, nachgerechnet in `mapillary-abdeckung/`. Das rollierende 30-Monats-Fenster von vizsim würde Fotos aus 2024 nach und nach verlieren.
 - **Panoramen zählen, einfache Fotos nicht**: Nur `pano` gilt als abgedeckt. Wege mit `regular` bleiben mit niedrigster Priorität (3) im Bedarf, damit sie später ebenfalls befahren werden können.
 - **Kfz-Befahrung 2025**: Befahren wurden öffentliche Straßen, keine Zufahrten, Wirtschaftswege oder Privatstraßen. Führungen direkt auf der Fahrbahn sind auf den Fotos sichtbar. Im Seitenraum (z. B. Hochbordradweg, gemeinsamer Geh- und Radweg) hängt die Sicht von parkenden Fahrzeugen ab, deshalb `unsicher` und Priorität 2.
@@ -238,4 +244,4 @@ Staging hat keine Liste „Foto-Befahrung“; die Nachträge stehen nur auf Prod
 
 - Datum der letzten Aufnahme je Weg (bräuchte die Mapillary-API), bewusst zurückgestellt.
 - Schwelle für die Auswahl am Netz (50 % im Puffer; eine niedrigere Schwelle bringt vor allem abzweigende Gehwege und Zufahrten).
-- Auswahl über Datensatz B statt über den Puffer: B nennt je Netzkante und Richtung die OSM-Wege, die das Matching zugeordnet hat (`tilda_id`, `tilda_ids`). Auf dem Lauf vom 2026-12-10 liegen 641 der 742 km mit Bedarf auf Wegen aus B; die übrigen 102 km sind vor allem Gehwege und Pfade ohne Radinfrastruktur neben dem Netz (60 km) und Gehwege „Rad frei“ (29 km).
+- Die Straßenseite in den Einträgen: Schreibt ein Upload `tilda_ids` in die Einträge, kann die Regel für umgezeichnete Mittellinien-Radwege die IDs vergleichen statt der Geometrie.

@@ -1,5 +1,6 @@
 # Mapillary tiles cache, refreshed after 7 days
 /data/tiles/
 
-/output/mapillary_abdeckung.csv
-/output/mapillary_abdeckung.json
+# Mapillary photo state (download_sequences.py, shared Drive via data/download_inputs.py)
+/data/mapillary_sequenzen_2026-12-10.fgb
+/data/mapillary_sequenzen_2026-12-10.json

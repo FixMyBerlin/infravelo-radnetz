@@ -46,11 +46,19 @@ ENV_KEY = 'INPUTS_DRIVE_FOLDER_URL'
 RADVERKEHRSNETZ_STAENDE = ('2026-09-29', '2026-12-08')
 RADVERKEHRSNETZ_STAND = '2026-12-08'
 
+# Mapillary-Fotostand (mapillary-abdeckung/download_sequences.py), benannt nach dem Tag des Abrufs. Ein neuer Stand
+# ist eine neue Datei; befahrungsbedarf/build.py rechnet mit MAPILLARY_STAND.
+MAPILLARY_STAND = '2026-12-10'
+
 
 def radverkehrsnetz_path(stand: str = RADVERKEHRSNETZ_STAND) -> Path:
     if stand not in RADVERKEHRSNETZ_STAENDE:
         raise SystemExit(f"Unbekannter Stand des Radverkehrsnetzes: {stand} (bekannt: {', '.join(RADVERKEHRSNETZ_STAENDE)})")
     return ROOT / 'data' / 'netzquellen' / f'radverkehrsnetz_{stand}.gpkg'
+
+
+def mapillary_path(stand: str = MAPILLARY_STAND) -> Path:
+    return ROOT / 'mapillary-abdeckung' / 'data' / f'mapillary_sequenzen_{stand}.fgb'
 
 
 # Eingangsdaten, die weder im Repo liegen noch von einem Skript geladen werden:
@@ -66,6 +74,8 @@ INPUT_FILES = {
     'detailnetz_verbindungspunkte.fgb': 'data/Berlin Verbindungspunkte Detailnetz.fgb',
     'lor_planungsraeume_2021.geojson': 'mapping-zuteilung/data/lor_plr_2021.geojson',
     'gruenanlagen.gpkg': 'gruenanlagen/output/gruenanlagen.gpkg',
+    f'mapillary_sequenzen_{MAPILLARY_STAND}.fgb': f'mapillary-abdeckung/data/mapillary_sequenzen_{MAPILLARY_STAND}.fgb',
+    f'mapillary_sequenzen_{MAPILLARY_STAND}.json': f'mapillary-abdeckung/data/mapillary_sequenzen_{MAPILLARY_STAND}.json',
 }
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO,

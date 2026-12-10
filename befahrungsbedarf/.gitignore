@@ -1,13 +1,6 @@
-# TILDA export (data/download_tilda.sh befahrungsbedarf)
-/data/bikelanes.fgb
-/data/roads.fgb
-/data/roadsPathClasses.fgb
-/data/tilda_export.json
-# Review list "Foto-Befahrung" saved from TILDA, build.py reads the newest
-/data/pruefliste_2026-12-09.geojson
-# Ways of earlier uploads to the review list; build.py reads them to find converted centerline tracks
-/data/pruefliste_wege_2026-10-09.geojson
-/data/pruefliste_wege_2026-12-04.geojson
+# Review list "Foto-Befahrung" from TILDA (download_pruefliste.py)
+/data/pruefliste.geojson
+/data/pruefliste.json
 
 # Output of build.py
 /output/statistik.json
@@ -15,6 +8,7 @@
 /output/strecken_entfernt.geojson
 /output/wege_alle.geojson
 /output/wege_mit_bedarf.geojson
-/output/kandidaten_strecken.geojson
-/output/kandidaten_strecken_entfernt.geojson
-/output/kandidaten_ignoriert.geojson
+/output/wege_nicht_in_datensatz_b.geojson
+/output/bedarfslinien_nicht_in_pruefliste.geojson
+/output/bedarfslinien_nicht_in_pruefliste_entfernt.geojson
+/output/bedarfslinien_ignoriert.geojson
