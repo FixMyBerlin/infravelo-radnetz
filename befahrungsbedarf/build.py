@@ -21,6 +21,8 @@ Ausgabe (befahrungsbedarf/output/):
 - statistik.json            Kilometer je Klasse und Datenstände
 - kandidaten_strecken.geojson  Strecken aus Wegen mit Bedarf, die die Prüfliste „Foto-Befahrung“ noch nicht
   kennt: Kandidaten für neue Einträge, mit nachtrag und nachtrag_grund (nur mit gespeicherter Prüfliste)
+- kandidaten_ignoriert.geojson  Wege mit Bedarf, die keine Kandidaten werden, weil sie separat gezeichnete
+  Mittellinien-Radwege an einer Stelle der Prüfliste sind, mit Grund in pruefliste_ignoriert
 
 Abgleich mit der Prüfliste: die neueste befahrungsbedarf/data/pruefliste_<datum>.geojson (pruefliste.py), oder
 --pruefliste. Ohne gespeicherte Prüfliste entfällt der Abgleich.
@@ -501,6 +503,8 @@ NACHTRAG_GRUND_BY_NETZ_AENDERUNG = {
 # Weg an einer Kante, die schon im Netz war: z. B. neu in OSM, oder seine Fotos sind aus dem Zeitfenster gefallen
 NACHTRAG_GRUND_DEFAULT = 'bestehendes Netz'
 CANDIDATE_OUTPUTS = ['kandidaten_strecken', 'kandidaten_strecken_entfernt']
+IGNORED_OUTPUT = 'kandidaten_ignoriert'
+IGNORED_COLUMNS = ['id', 'osm_id', 'name', 'category', 'laenge_m', 'prioritaet', 'pruefliste_ignoriert', 'geometry']
 
 
 def nachtrag_grund(lines: gpd.GeoDataFrame, network: gpd.GeoDataFrame) -> pd.Series:
@@ -520,8 +524,17 @@ def compare_with_review_list(ways: gpd.GeoDataFrame, network: gpd.GeoDataFrame,
     Markiert je Weg, ob die Prüfliste ihn kennt (anteil_pruefliste, pruefliste_status), und verbindet die Wege mit
     Bedarf, die sie nicht kennt, zu Kandidaten-Strecken. Gibt Wege, Kandidaten und entfallene Kandidaten zurück.
     """
-    ways = ways.join(pruefliste.match_ways(offset_to_side(ways), entries))
-    unknown = ways['pruefliste_status'].isna()
+    on_side = offset_to_side(ways)
+    ways = ways.join(pruefliste.match_ways(on_side, entries))
+    open_ways = ways['pruefliste_status'].isna() & (ways['bedarf'] == 'ja')
+    upload_ways = pruefliste.load_upload_ways(DATA_DIR, CRS)
+    if upload_ways.empty:
+        logging.warning(f'Keine data/{pruefliste.UPLOAD_WAYS_GLOB}: umgezeichnete Mittellinien-Radwege nicht geprüft')
+    ways['pruefliste_ignoriert'] = pruefliste.match_converted(on_side[open_ways], upload_ways, entries).reindex(
+        ways.index)
+    logging.info(f"{ways['pruefliste_ignoriert'].notna().sum()} Wege ignoriert: separat gezeichnete "
+                 f"Mittellinien-Radwege, deren Stelle die Prüfliste schon kennt")
+    unknown = ways['pruefliste_status'].isna() & ways['pruefliste_ignoriert'].isna()
     candidates = ways[unknown | (ways['bedarf'] == 'nein')]
     logging.info(f"Prüfliste kennt {(~unknown & (ways['bedarf'] == 'ja')).sum()} Wege mit Bedarf, "
                  f"{(unknown & (ways['bedarf'] == 'ja')).sum()} nicht")
@@ -547,7 +560,7 @@ def main():
     args = parse_args()
     OUTPUT_DIR.mkdir(exist_ok=True)
     # Kandidaten eines früheren Laufs dürfen nicht stehen bleiben und noch einmal hochgeladen werden
-    for name in CANDIDATE_OUTPUTS:
+    for name in CANDIDATE_OUTPUTS + [IGNORED_OUTPUT]:
         (OUTPUT_DIR / f'{name}.geojson').unlink(missing_ok=True)
 
     network = load_network()
@@ -621,6 +634,8 @@ def main():
             'kandidaten': {'anzahl': len(candidates),
                            'km': round(candidates['laenge_m'].sum() / 1000, 1) if len(candidates) else 0,
                            'km_je_grund': km_by(candidates, 'nachtrag_grund') if len(candidates) else {}},
+            'ignoriert': {'anzahl': int(ways['pruefliste_ignoriert'].notna().sum()),
+                          'km': round(ways.loc[ways['pruefliste_ignoriert'].notna(), 'laenge_m'].sum() / 1000, 1)},
         },
         'km_je_kfz_bild': km_by(ways, 'kfz_bild'),
         'km_je_mapillary_coverage': km_by(ways, 'mapillary_coverage'),
@@ -647,6 +662,11 @@ def main():
             gdf.to_crs('EPSG:4326').to_file(path, driver='GeoJSON', COORDINATE_PRECISION=6)
             logging.info(f'{path.name}: {len(gdf)} Features')
         logging.info(json.dumps(statistik['pruefliste'], indent=2, ensure_ascii=False))
+    if candidates is not None and ways['pruefliste_ignoriert'].notna().any():
+        ignored = ways[ways['pruefliste_ignoriert'].notna()][IGNORED_COLUMNS]
+        path = OUTPUT_DIR / f'{IGNORED_OUTPUT}.geojson'
+        ignored.to_crs('EPSG:4326').to_file(path, driver='GeoJSON', COORDINATE_PRECISION=6)
+        logging.info(f'{path.name}: {len(ignored)} Features')
 
     logging.info(json.dumps(statistik['strecken'], indent=2, ensure_ascii=False))
     logging.info(json.dumps(statistik['befahrungsbedarf'], indent=2, ensure_ascii=False))

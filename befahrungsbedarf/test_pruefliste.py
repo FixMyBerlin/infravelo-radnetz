@@ -115,5 +115,45 @@ class NachtragGrundTest(unittest.TestCase):
         self.assertEqual(grund.tolist(), ['Radroute, neu gezeichnet', 'Neu im Radverkehrsnetz', 'bestehendes Netz'])
 
 
+
+class MatchConverted(unittest.TestCase):
+    """A centerline track drawn as its own way, beside the derived line of an earlier upload."""
+
+    def setUp(self):
+        crs = build.CRS
+        self.entries = gpd.GeoDataFrame({'entry_id': [5990], 'status': ['OK'], 'source': ['UPLOAD'],
+                                         'osm_ids': ['100;101']},
+                                        geometry=[LineString([(0, 4), (200, 4)])], crs=crs)
+        self.upload_ways = gpd.GeoDataFrame(
+            {'id': ['way/100/cycleway/right', 'way/100'], 'osm_id': [100, 100],
+             'category': ['cycleway_adjoining', None]},
+            geometry=[LineString([(0, 4), (200, 4)]), LineString([(0, 0), (200, 0)])], crs=crs)
+
+    def ways(self, category, offset=12, way_id='way/900'):
+        return gpd.GeoDataFrame({'id': [way_id], 'category': [category]},
+                                geometry=[LineString([(0, offset), (200, offset)])], crs=build.CRS)
+
+    def test_same_class_is_ignored_with_reason(self):
+        reason = pruefliste.match_converted(self.ways('footAndCyclewaySegregated_adjoining'),
+                                            self.upload_ways, self.entries).iloc[0]
+        self.assertIn('way/100/cycleway/right', reason)
+        self.assertIn('5990 (Erledigt / Obsolet)', reason)
+
+    def test_other_class_stays_candidate(self):
+        self.assertIsNone(pruefliste.match_converted(self.ways('footwayBicycleYes_adjoining'),
+                                                     self.upload_ways, self.entries).iloc[0])
+
+    def test_way_without_bike_category_stays_candidate(self):
+        self.assertIsNone(pruefliste.match_converted(self.ways(None), self.upload_ways, self.entries).iloc[0])
+
+    def test_far_away_stays_candidate(self):
+        self.assertIsNone(pruefliste.match_converted(self.ways('cycleway_adjoining', offset=40),
+                                                     self.upload_ways, self.entries).iloc[0])
+
+    def test_derived_candidate_is_not_matched(self):
+        self.assertIsNone(pruefliste.match_converted(
+            self.ways('cycleway_adjoining', way_id='way/101/cycleway/right'), self.upload_ways, self.entries).iloc[0])
+
+
 if __name__ == '__main__':
     unittest.main()

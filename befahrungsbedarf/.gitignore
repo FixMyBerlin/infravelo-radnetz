@@ -7,7 +7,7 @@
 /data/osm_metadata.json
 # Review list "Foto-Befahrung" saved from TILDA, build.py reads the newest
 /data/pruefliste_2026-12-09.geojson
-# Ways the review list knew before it was saved from TILDA; build.py does not read them
+# Ways of earlier uploads to the review list; build.py reads them to find converted centerline tracks
 /data/pruefliste_wege_2026-10-09.geojson
 /data/pruefliste_wege_2026-12-04.geojson
 
@@ -19,3 +19,4 @@
 /output/wege_mit_bedarf.geojson
 /output/kandidaten_strecken.geojson
 /output/kandidaten_strecken_entfernt.geojson
+/output/kandidaten_ignoriert.geojson

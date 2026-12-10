@@ -22,17 +22,17 @@ python befahrungsbedarf/build.py
 | Lauf | 2026-12-10 |
 | Mapillary-Fotos berücksichtigt | **2024-01-01** bis 2026-12-08 |
 | Mapillary-Abgleich gerechnet | 2026-12-10 |
-| TILDA-Export | deutschland_bikelanes_2026-12-02.fgb |
+| TILDA-Export | deutschland_bikelanes_2026-12-10.fgb |
 | Netz | 2034.7 km |
-| Wege am Netz | 39518 Wege, 3597.5 km |
-| Befahrungsbedarf | 5433 Wege, 742.0 km |
-| davon Priorität 1 / 2 / 3 | 135.1 / 260.0 / 346.9 km |
-| Wegen Busspur mit Radfreigabe entfallen | 31 Wege, 5.3 km |
-| Zwischen zwei Richtungsfahrbahnen entfallen | 116 Wege, 11.9 km |
-| Strecken zum Befahren | 1514 Strecken, 726.5 km, Median 291 m |
-| davon über Wege ohne Bedarf verbunden | 79 Strecken, 3.3 km ohne Bedarf |
-| Strecken unter 30 m entfernt | 536 Strecken, 12.9 km |
-| Strecken ohne Radinfrastruktur unter 100 m entfernt | 448 Strecken, 23.0 km |
+| Wege am Netz | 39498 Wege, 3599.6 km |
+| Befahrungsbedarf | 5425 Wege, 742.5 km |
+| davon Priorität 1 / 2 / 3 | 134.6 / 259.6 / 348.4 km |
+| Wegen Busspur mit Radfreigabe entfallen | 39 Wege, 6.3 km |
+| Zwischen zwei Richtungsfahrbahnen entfallen | 117 Wege, 11.9 km |
+| Strecken zum Befahren | 1504 Strecken, 727.2 km, Median 289 m |
+| davon über Wege ohne Bedarf verbunden | 79 Strecken, 3.4 km ohne Bedarf |
+| Strecken unter 30 m entfernt | 538 Strecken, 13.0 km |
+| Strecken ohne Radinfrastruktur unter 100 m entfernt | 446 Strecken, 22.8 km |
 | Strecken quer zum Netz entfernt | 18 Strecken, 1.0 km |
 <!-- stand:end -->
 
@@ -180,10 +180,16 @@ Attribute je Weg:
 
 Die TILDA-Prüfliste „Foto-Befahrung“ (Region infravelo, Production, Liste 1) ist der Stand, mit dem gearbeitet wird: Die Einträge haben einen Prüfstatus und Kommentare, ein neuer Lauf von `build.py` ersetzt sie deshalb nicht. Stattdessen vergleicht jeder Lauf alle Wege mit Bedarf mit der Liste und schreibt die Strecken, die ihr fehlen, als Kandidaten für neue Einträge.
 
-1. **Prüfliste speichern** nach `data/pruefliste_<datum>.geojson` (nicht versioniert, in `.gitignore` eintragen): in TILDA als GeoJSON herunterladen oder mit dem MCP-Tool `review_entries_list` (TILDA-Admin, Production, `regionSlug` infravelo, `listId` 1) abrufen. `pruefliste.py` liest beide Formate. `build.py` nimmt die neueste Datei, `--pruefliste` eine andere.
+1. **Prüfliste speichern** nach `data/pruefliste_<datum>.geojson` (nicht versioniert, in `.gitignore` eintragen; die Wege eines Uploads als `data/pruefliste_wege_<datum>.geojson` ebenfalls aufheben): in TILDA als GeoJSON herunterladen oder mit dem MCP-Tool `review_entries_list` (TILDA-Admin, Production, `regionSlug` infravelo, `listId` 1) abrufen. `pruefliste.py` liest beide Formate. `build.py` nimmt die neueste Datei, `--pruefliste` eine andere.
 2. **`build.py` laufen lassen.** Ein Weg gilt als bekannt, wenn mindestens 50 % seiner Länge im 5-m-Puffer um einen Eintrag liegen, egal mit welchem Status („Ungeprüft“, „Zu befahren“, „Erledigt / Obsolet“): Auch erledigte und verworfene Stellen kommen nicht wieder. Verglichen wird auf der Straßenseite (versetzte Wege wie in den Strecken), damit die andere Straßenseite nicht als bekannt zählt. Der Puffer ist schmaler als eine Straße breit ist; am Lauf vom 2026-10-09 gemessen findet er alle hochgeladenen Wege wieder.
-3. **Kandidaten**: Die Wege mit Bedarf, die die Liste nicht kennt, werden wie im Hauptlauf zu Strecken verbunden (mit denselben Regeln für kurze Reste, Strecken quer zum Netz und ohne Radinfrastruktur). Die Ausgabe bekommt `nachtrag` (Datum, `--nachtrag`, Standard heute) und `nachtrag_grund` aus der nächsten Netzkante: ihre Herkunft (`Radfernweg/Radroute`, `Radroute, manuell ergänzt`, `Radroute, neu gezeichnet`), sonst was der Netzstand geändert hat (`Neu im Radverkehrsnetz`, `Netzklasse geändert`, aus `netzstaende/kanten.csv`), sonst `bestehendes Netz` (z. B. ein neuer Weg in OSM oder Fotos, die aus dem Zeitfenster gefallen sind).
-4. **Ansehen**, z. B. in PlacemarkPlay: `output/kandidaten_strecken.geojson`. Erst danach und nur auf Anweisung kommen sie in die Liste: je Strecke ein Eintrag mit dem MCP-Tool `review_entries_create` (vorher `env_info` prüfen). Die Einträge erscheinen als „Ungeprüft“ und manuell angelegt; vorhandene Einträge bleiben unverändert. Danach die Liste neu speichern, damit der nächste Lauf die neuen Einträge kennt.
+3. **Umgezeichnete Mittellinien-Radwege ignorieren.** Radwege, die in OSM an der Straßen-Mittellinie erfasst sind (`cycleway:right=track`), hatten im Upload eine abgeleitete Geometrie, um die halbe Straßenbreite versetzt. Werden sie inzwischen als eigener Weg gezeichnet, liegt der neue Weg einige Meter daneben und gilt nicht als bekannt. Er wird ignoriert, wenn alle drei Bedingungen gelten:
+   - Er läuft zu mindestens 50 % im 15-m-Puffer um einen abgeleiteten Weg eines früheren Uploads (`data/pruefliste_wege_<datum>.geojson`, `id` wie `way/123/cycleway/right`).
+   - Die Straße dieses Wegs steht in einem Eintrag der Liste (`osm_ids`).
+   - Beide Kategorien gehören zur selben Klasse: „Radweg im Seitenraum“ (`cycleway_adjoining`, `footAndCyclewaySegregated_adjoining`, `footAndCyclewayShared_adjoining`) oder „Gehweg, Rad frei“ (`footwayBicycleYes_adjoining`); andere Kategorien müssen gleich sein. Wege ohne Radinfrastruktur-Kategorie bleiben Kandidaten.
+
+   Die ignorierten Wege stehen mit Grund (`pruefliste_ignoriert`: neue und alte Kategorie, alter Weg, Eintrag mit Status) in `output/kandidaten_ignoriert.geojson`. Fehlen die Upload-Dateien, entfällt dieser Schritt mit Warnung.
+4. **Kandidaten**: Die Wege mit Bedarf, die die Liste nicht kennt, werden wie im Hauptlauf zu Strecken verbunden (mit denselben Regeln für kurze Reste, Strecken quer zum Netz und ohne Radinfrastruktur). Die Ausgabe bekommt `nachtrag` (Datum, `--nachtrag`, Standard heute) und `nachtrag_grund` aus der nächsten Netzkante: ihre Herkunft (`Radfernweg/Radroute`, `Radroute, manuell ergänzt`, `Radroute, neu gezeichnet`), sonst was der Netzstand geändert hat (`Neu im Radverkehrsnetz`, `Netzklasse geändert`, aus `netzstaende/kanten.csv`), sonst `bestehendes Netz` (z. B. ein neuer Weg in OSM oder Fotos, die aus dem Zeitfenster gefallen sind).
+5. **Ansehen**, z. B. in PlacemarkPlay: `output/kandidaten_strecken.geojson`. Erst danach und nur auf Anweisung kommen sie in die Liste: je Strecke ein Eintrag mit dem MCP-Tool `review_entries_create` (vorher `env_info` prüfen). Die Einträge erscheinen als „Ungeprüft“ und manuell angelegt; vorhandene Einträge bleiben unverändert. Danach die Liste neu speichern, damit der nächste Lauf die neuen Einträge kennt.
 
 Gibt es keine Kandidaten, schreibt `build.py` keine Kandidaten-Dateien. Kandidaten eines früheren Laufs löscht es vorher, damit nichts zweimal in die Liste kommt. `wege_alle.geojson` zeigt je Weg `anteil_pruefliste` und `pruefliste_status` (Status des Eintrags, der ihn kennt). `statistik.json` nennt unter `pruefliste` die Kandidaten je `nachtrag_grund`.
 
@@ -193,6 +199,7 @@ Die Prüfliste bietet Properties mit höchstens 12 Werten, die sich wiederholen,
 |---|---|
 | `kandidaten_strecken.geojson` | Strecken, die der Prüfliste fehlen, Attribute wie `strecken.geojson` plus `nachtrag`, `nachtrag_grund` |
 | `kandidaten_strecken_entfernt.geojson` | entfallene Kandidaten-Strecken mit `grund` |
+| `kandidaten_ignoriert.geojson` | Wege mit Bedarf, die als umgezeichnete Mittellinien-Radwege ignoriert werden, mit `pruefliste_ignoriert` |
 
 ### Stand der Nachträge
 
