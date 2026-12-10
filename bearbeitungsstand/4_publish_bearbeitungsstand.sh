@@ -64,7 +64,7 @@ if [[ -n "$(git -C "$REPO_DIR" status --porcelain -- "$ASSIGNMENT")" ]]; then
     echo "Neue Kanten in $ASSIGNMENT aufgenommen. Bitte committen und pushen, dann erneut starten."
     exit 1
 fi
-"$PYTHON" maproulette-centerline-tracks/extract_centerline_tracks.py
+"$PYTHON" ren-kartierung-tracks/build_kartierung_tracks.py
 
 # Zeitpunkt des Abrufs, wie ihn bearbeitungsstand/load_status.py im Cache ablegt (YYYY-MM-DDTHH:MM).
 fetched_at() {

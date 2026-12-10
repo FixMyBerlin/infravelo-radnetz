@@ -7,7 +7,7 @@ Der Editor speichert die Markierung „Done“ je Linie in der [key-value-db](ht
 | Aufgabe | Projekt in der key-value-db | id des Eintrags | Skript |
 |---|---|---|---|
 | Kartierung des Netzes | `infravelo-tracker` | `lfd_nr` der Netzkante | `mapping-zuteilung/assign_accounts.py` |
-| Radwege an der Mittellinie (`track`) | `infravelo-track-tracker` | `id` des Wegs, z. B. `way/123/cycleway/right` | `maproulette-centerline-tracks/extract_centerline_tracks.py` |
+| Radwege an der Mittellinie (`track`) | `infravelo-track-tracker` | `id` des Wegs, z. B. `way/123/cycleway/right` | `ren-kartierung-tracks/build_kartierung_tracks.py` |
 
 ## Attribute
 

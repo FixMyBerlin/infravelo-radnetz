@@ -20,8 +20,9 @@ Gemeinsam genutzt: `assignment_output.py` (Tabellen der Zuteilung, Bearbeitungss
 
 1. **Kanten zuordnen.** Jede Kante des aktuellen Kartierungsnetzes bekommt über ihre `element_nr` die `lfd_nr`, den Account und den Planungsraum aus `assignment.csv`. Was so nicht passt, wird mit den Zeilen ohne `element_nr` verglichen: Anfangs- und Endpunkt liegen höchstens 3 m auseinander, in beliebiger Richtung. Ändert sich die `element_nr` einer Kante, gilt sie als neu.
 2. **Neue Kanten einflechten.** Eine Kante ohne Gegenstück bekommt den Account ihres Planungsraums aus `assignment_plr.csv` und eine neue `lfd_nr` hinter der höchsten. Sie wird in `assignment.csv` aufgenommen (`aufgenommen` = Datum des Laufs). **Danach `assignment.csv` committen**, sonst vergibt der nächste Lauf die Nummer an einer anderen Stelle neu.
-3. **Entfallene Kanten.** Zeilen von `assignment.csv`, deren Kante nicht mehr im Netz ist, fehlen in der Ausgabe; ihre Nummer wird nicht wieder vergeben. Hatten sie eine Markierung, meldet das Log das.
-4. **Bearbeitungsstand** aus dem Editor übertragen, siehe [`bearbeitungsstand/`](../bearbeitungsstand/README.md).
+3. **Umland.** Eine Kante, deren Mittelpunkt außerhalb Berlins liegt, gehört zum Gebiet „Umland (außerhalb Berlins)“: Ihr Planungsraum ist die Zusatzfläche ihres Bezirks aus `data/Berlin Bezirke Zusatzflächen.gpkg` (`plr_id` `umland_<Bezirksnummer>`), der Account steht wie bei den PLR in `assignment_plr.csv`. Das gilt auch für Kanten, die `assignment.csv` noch einem PLR in Berlin zuordnet; die `lfd_nr` bleibt. Ein Mapper kümmert sich so um die langen Wege außerhalb, statt dass sie an mehrere Gebiete gehen.
+4. **Entfallene Kanten.** Zeilen von `assignment.csv`, deren Kante nicht mehr im Netz ist, fehlen in der Ausgabe; ihre Nummer wird nicht wieder vergeben. Hatten sie eine Markierung, meldet das Log das.
+5. **Bearbeitungsstand** aus dem Editor übertragen, siehe [`bearbeitungsstand/`](../bearbeitungsstand/README.md).
 
 Die `lfd_nr` der Zuteilung ist damit eine eigene Nummer. Sie ist anfangs gleich der `lfd_nr` des REN+-Netzes vom 2026-10-26, weicht aber ab, sobald `ren-network/merge_networks.py` das Netz neu nummeriert (dort ist `lfd_nr` nur eine laufende Nummer nach `element_nr`).
 

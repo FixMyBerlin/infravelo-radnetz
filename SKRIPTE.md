@@ -25,9 +25,8 @@ flowchart TD
     subgraph C["build_mapper_outputs.sh (Repo-Root): Ausgaben für Mapper"]
         direction TB
         C1[ren-network/create_mask.py] --> C2[mapping-zuteilung/update_assignment.py]
-        C2 --> C3[befahrungsbedarf/build.py]
-        C3 --> C5[befahrungsbedarf/build_neue_kanten.py]
-        C5 --> C4[maproulette-centerline-tracks/extract_centerline_tracks.py]
+        C2 --> C3["befahrungsbedarf/build.py<br/>nur mit --befahrung"]
+        C3 --> C4[ren-kartierung-tracks/build_kartierung_tracks.py]
     end
 
     subgraph D["Upload nach TILDA (nur von Hand)"]
@@ -38,7 +37,6 @@ flowchart TD
 
     A -->|"Voraussetzung: ren_netz*.gpkg"| B
     A -->|"Voraussetzung: ren_netz_korrigiert.gpkg"| C
-    B -->|"Voraussetzung: Datensatz B für build_neue_kanten.py"| C
     E["gruenanlagen/build_gruenanlagen.py (von Hand)<br/>Grünanlagen am REN+"]
     A -->|"Voraussetzung: ren_netz.gpkg"| E
     E -->|"Voraussetzung: gruenanlagen.gpkg"| B
@@ -112,9 +110,9 @@ flowchart TD
     - importiert `mapping-zuteilung/assignment_output.py`
   - `befahrungsbedarf/build.py`
     - importiert `befahrungsbedarf/merge_lines.py`
-  - `befahrungsbedarf/build_neue_kanten.py`
-    - importiert `befahrungsbedarf/build.py`
-  - `maproulette-centerline-tracks/extract_centerline_tracks.py`
+    - importiert `befahrungsbedarf/pruefliste.py`
+    - importiert `processing/helpers/netz_aenderung.py`
+  - `ren-kartierung-tracks/build_kartierung_tracks.py`
     - importiert `bearbeitungsstand/load_status.py`
 
 ## Upload nach TILDA (nur von Hand)
@@ -129,14 +127,14 @@ flowchart TD
   - `tilda-pseudo-tags/build_csv.py`
 - `bearbeitungsstand/4_publish_bearbeitungsstand.sh`
   - `mapping-zuteilung/update_assignment.py`
-  - `maproulette-centerline-tracks/extract_centerline_tracks.py`
+  - `ren-kartierung-tracks/build_kartierung_tracks.py`
 
 ## Eigenständige Skripte (von keinem Skript oben aufgerufen)
 
 - `data/download_tilda.sh befahrungsbedarf`
+- `mapillary-abdeckung/build_coverage.py` (Mapillary-Abdeckung mit Stichtag, Eingang von `befahrungsbedarf/build.py`)
 - `knotenpunkte/download_lsa.py`
 - `gruenanlagen/build_gruenanlagen.py` (Grünanlagen am REN+, Eingang von `processing/scripts/flag_gruenanlagen.py`)
-- `maproulette-centerline-tracks/push_challenge.sh`
 - `graph-interface/load.sh`
 - `graph-interface/bikegraph/graph.sh`
   - `graph-interface/bikegraph/osm_nodes.py`

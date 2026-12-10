@@ -26,7 +26,7 @@ flowchart TD
   CHK["Check parallel edges<br/><i>warning only, parallele_kanten.csv</i>"]
   OUT["Customer and matching<br/><i>see Outputs</i>"]
   MM["Matching (Rust)"]
-  MAP["<b>build_mapper_outputs.sh</b><br/>mask, Zuteilung, Befahrungsbedarf, MapRoulette<br/><i>only by hand, on request</i>"]
+  MAP["<b>build_mapper_outputs.sh</b><br/>mask, Zuteilung, Befahrungsbedarf, Kartierung tracks<br/><i>only by hand, on request</i>"]
   UP["Upload to tilda-static-data and TILDA<br/><i>own scripts, only by hand</i>"]
   IN --> S1 --> S2 --> AE --> APP
   S1 -. "node proposals" .-> AE
@@ -45,7 +45,7 @@ flowchart TD
   end
 ```
 
-Steps 1 to 3 run with one command: `./1_build_ren_netz.sh` (options `--gebiet`, `--export`, `--akzeptieren`, `--ohne-freigabe`; see the comment at its top). It never builds the outputs for TILDA and the Mapper (mask, Zuteilung of areas and edges, Befahrungsbedarf, MapRoulette tracks): they run only by hand, on request, with `./build_mapper_outputs.sh` on the corrected network of step 3. The processing of the TILDA data (`processing/2_process_tilda.sh`) matches on the corrected network and maps datasets B and C back onto `ren_netz.gpkg` (see Outputs). Neither script writes to tilda-static-data or uploads to TILDA; that is a third step by hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
+Steps 1 to 3 run with one command: `./1_build_ren_netz.sh` (options `--gebiet`, `--export`, `--akzeptieren`, `--ohne-freigabe`; see the comment at its top). It never builds the outputs for TILDA and the Mapper (mask, Zuteilung of areas and edges, Befahrungsbedarf, Kartierung tracks): they run only by hand, on request, with `./build_mapper_outputs.sh` on the corrected network of step 3. The processing of the TILDA data (`processing/2_process_tilda.sh`) matches on the corrected network and maps datasets B and C back onto `ren_netz.gpkg` (see Outputs). Neither script writes to tilda-static-data or uploads to TILDA; that is a third step by hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
 
 ## Virtual nodes
 
@@ -118,8 +118,8 @@ flowchart TD
   subgraph TI["For the Mapper: ./build_mapper_outputs.sh, only by hand"]
     T2["mask (create_mask.py)"]
     T3["zuteilung_gebiete.geojson, zuteilung_netz.geojson"]
-    T4["befahrungsbedarf: strecken.geojson,<br/>neue_kanten_strecken.geojson (addition to the review list)"]
-    T5["centerline_tracks_maproulette.json"]
+    T4["befahrungsbedarf (--befahrung): strecken.geojson,<br/>kandidaten_strecken.geojson (missing in the review list)"]
+    T5["kartierung_tracks_pruefliste.geojson"]
   end
   KORR --> T2
   KORR --> T3
@@ -133,7 +133,7 @@ flowchart TD
 - **`ren_netz_korrigiert.gpkg` (working):** the same rows plus the position corrections (`lage_korrigiert = ja`). Matching and everything for the Mapper use it.
 - Both also come as the filtered mapping version (`…_kartierung…`, `.gpkg` and `.geojson`).
 - **Datensatz B and C** are computed on the corrected network and then mapped back onto `ren_netz.gpkg` (below). What is delivered and published (`snapping_converted_bikelanes_ren.*`, `aggregated_rvn_final_ren.*`, the RVN-Teilnetz and the GeoJSON) is on the original geometry; the versions on the corrected lines stay next to them as `*_ren_korrigiert*`.
-- **For the Mapper** (mask, Zuteilung, Befahrungsbedarf, MapRoulette tracks): only `./build_mapper_outputs.sh` builds them, by hand and on request, from `ren_netz_korrigiert.gpkg` / `ren_netz_kartierung_korrigiert.gpkg`. Uploading them to tilda-static-data and TILDA is another step by hand. The TILDA review list „Foto-Befahrung“ stays on the Befahrungsbedarf it was built from; `befahrungsbedarf/build_neue_kanten.py` adds the edges that came into the network since (befahrungsbedarf/README.md, „Nachtrag für neue Kanten“). The TILDA dataset `infravelo-ren-netz-kartierung` is a symlink in tilda-static-data; it has to point to `ren_netz_kartierung_korrigiert.geojson`.
+- **For the Mapper** (mask, Zuteilung, Befahrungsbedarf, Kartierung tracks): only `./build_mapper_outputs.sh` builds them, by hand and on request, from `ren_netz_korrigiert.gpkg` / `ren_netz_kartierung_korrigiert.gpkg`. Uploading them to tilda-static-data and TILDA is another step by hand. The Befahrungsbedarf runs only with `--befahrung`. The TILDA review list „Foto-Befahrung“ keeps its entries; `befahrungsbedarf/build.py` compares all ways with need against the saved list and writes the lines it lacks as candidates (befahrungsbedarf/README.md, „Abgleich mit der Prüfliste“). The TILDA dataset `infravelo-ren-netz-kartierung` is a symlink in tilda-static-data; it has to point to `ren_netz_kartierung_korrigiert.geojson`.
 - **Grünanlagen flag:** after the back-mapping, step 5 writes into `in_gruenanlage` of every row of B and C that runs at least half through a public green space its name, key and dedication status (Grünanlagenbestand of the Geoportal Berlin, built by hand with `gruenanlagen/build_gruenanlagen.py`, see [gruenanlagen/README.md](../gruenanlagen/README.md)). The RVN-Teilnetz carries the column. It is a flag only: no check, no change to `fuehr`.
 - **Knotenpunkte** are built on `ren_netz.gpkg` (customer position) and rated in the Knotenpunkt app (next section). The processing reads them for the Kreuzungswege of Datensatz B.
 

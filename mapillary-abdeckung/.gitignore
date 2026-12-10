@@ -1,0 +1,5 @@
+# Mapillary tiles cache, refreshed after 7 days
+/data/tiles/
+
+/output/mapillary_abdeckung.csv
+/output/mapillary_abdeckung.json

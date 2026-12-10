@@ -5,33 +5,37 @@ set -euo pipefail
 # Runs only by hand, on request: 1_build_ren_netz.sh never calls it.
 #   1. ren-network/create_mask.py                                  mask of the network
 #   2. mapping-zuteilung/update_assignment.py                     Zuteilung: areas and edges per Mapper
-#   3. befahrungsbedarf/build.py                                   Befahrungsbedarf
-#   4. befahrungsbedarf/build_neue_kanten.py                       Befahrungsbedarf of edges the review list lacks
-#   5. maproulette-centerline-tracks/extract_centerline_tracks.py MapRoulette tracks
+#   3. befahrungsbedarf/build.py                                   only with --befahrung: Befahrungsbedarf and the
+#                                                                  candidates the review list "Foto-Befahrung" lacks
+#   4. ren-kartierung-tracks/build_kartierung_tracks.py            Kartierung tracks (TILDA dataset infravelo-ren-kartierung-tracks)
 # Stops at the first error.
 #
 # Usage (repo root):
-#   ./build_mapper_outputs.sh
+#   ./build_mapper_outputs.sh               steps 1, 2 and 4
+#   ./build_mapper_outputs.sh --befahrung   also step 3 (TILDA export and saved review list, befahrungsbedarf/README.md)
 #
 # All of them read the corrected network of step 3 (ren-network/output/ren_netz_korrigiert.gpkg,
 # ren_netz_kartierung_korrigiert.gpkg): the Mapper maps on the position corrections, closer to OSM. The customer
-# network ren_netz.gpkg is not used here. Also needs the inputs of the single scripts: befahrungsbedarf/data/
-# (data/download_tilda.sh befahrungsbedarf, plus the base of the review list pruefliste_wege_*.geojson), dataset B
-# of processing/2_process_tilda.sh and maproulette-centerline-tracks/data/bikelanes.fgb (symlink).
+# network ren_netz.gpkg is not used here. Also needs the inputs of the single scripts:
+# ren-kartierung-tracks/data/bikelanes.fgb (symlink) and, with --befahrung, befahrungsbedarf/data/
+# (data/download_tilda.sh befahrungsbedarf, plus the saved review list pruefliste_<date>.geojson) and
+# mapillary-abdeckung/output/ (mapillary-abdeckung/build_coverage.py).
 # Writes only into this repo. Nothing goes to tilda-static-data or TILDA; that stays a separate step
 # (bearbeitungsstand/4_publish_bearbeitungsstand.sh, processing/3_publish_ergebnisse_tilda.sh).
 
 REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 PYTHON="${PYTHON:-$REPO_DIR/.venv/bin/python}"
 
+BEFAHRUNG=0
 case "${1:-}" in
     "") ;;
+    --befahrung) BEFAHRUNG=1 ;;
     -h|--help)
-        sed -n '4,22p' "$0"
+        sed -n '4,24p' "$0"
         exit 0
         ;;
     *)
-        echo "Unknown argument: $1 (this script takes none)" >&2
+        echo "Unknown argument: $1 (only --befahrung)" >&2
         exit 1
         ;;
 esac
@@ -60,9 +64,12 @@ run() {
 
 run "Mask" "$PYTHON" ren-network/create_mask.py
 run "Zuteilung" "$PYTHON" mapping-zuteilung/update_assignment.py
-run "Befahrungsbedarf" "$PYTHON" befahrungsbedarf/build.py
-run "Befahrungsbedarf, new edges" "$PYTHON" befahrungsbedarf/build_neue_kanten.py
-run "MapRoulette tracks" "$PYTHON" maproulette-centerline-tracks/extract_centerline_tracks.py
+if [[ "$BEFAHRUNG" == 1 ]]; then
+    run "Befahrungsbedarf and candidates for the review list" "$PYTHON" befahrungsbedarf/build.py
+fi
+run "Kartierung tracks" "$PYTHON" ren-kartierung-tracks/build_kartierung_tracks.py
 echo ""
 echo "Done. If mapping-zuteilung/assignment.csv changed (new edges), commit it."
-echo "If befahrungsbedarf/output/neue_kanten_strecken.geojson exists, add it to the review list (befahrungsbedarf/README.md)."
+if [[ "$BEFAHRUNG" == 1 ]]; then
+    echo "If befahrungsbedarf/output/kandidaten_strecken.geojson exists, look at it before anything goes into the review list (befahrungsbedarf/README.md)."
+fi

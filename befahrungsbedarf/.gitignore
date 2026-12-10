@@ -5,7 +5,9 @@
 /data/tilda_export.json
 /data/ml_metadata.json
 /data/osm_metadata.json
-# Base of the review list "Foto-Befahrung": the ways it already knows, one file per upload or addition
+# Review list "Foto-Befahrung" saved from TILDA, build.py reads the newest
+/data/pruefliste_2026-12-09.geojson
+# Ways the review list knew before it was saved from TILDA; build.py does not read them
 /data/pruefliste_wege_2026-10-09.geojson
 /data/pruefliste_wege_2026-12-04.geojson
 
@@ -15,9 +17,5 @@
 /output/strecken_entfernt.geojson
 /output/wege_alle.geojson
 /output/wege_mit_bedarf.geojson
-
-# Output of build_neue_kanten.py
-/output/neue_kanten.geojson
-/output/neue_kanten_strecken.geojson
-/output/neue_kanten_strecken_entfernt.geojson
-/output/neue_kanten_wege.geojson
+/output/kandidaten_strecken.geojson
+/output/kandidaten_strecken_entfernt.geojson

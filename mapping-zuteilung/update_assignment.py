@@ -21,9 +21,13 @@ Die Zuteilung steht in zwei eingecheckten Tabellen:
    die lfd_nr (bei Teilung das längste Stück; die anderen Stücke bekommen eine neue
    lfd_nr mit vorgaenger_lfd_nr, ihre Erledigt-Markierung erben sie). Die Zeile in
    assignment.csv bekommt die neue element_nr.
-3. Kanten aus assignment.csv, die nicht mehr im Netz sind, fehlen in der Ausgabe;
+3. Kanten außerhalb Berlins (Mittelpunkt außerhalb der Bezirke) gehören zum Gebiet
+   Umland: Planungsraum ist die Zusatzfläche ihres Bezirks aus
+   data/Berlin Bezirke Zusatzflächen.gpkg (plr_id umland_<Bezirksnummer>), der Account
+   steht wie bei den PLR in assignment_plr.csv. Die lfd_nr bleibt.
+4. Kanten aus assignment.csv, die nicht mehr im Netz sind, fehlen in der Ausgabe;
    ihre Nummer wird nicht wieder vergeben.
-4. Bearbeitungsstand aus dem Editor, Statistik und Ausgabe wie bei der Ersterfassung
+5. Bearbeitungsstand aus dem Editor, Statistik und Ausgabe wie bei der Ersterfassung
    (assignment_output.py).
 
 Gebiete, Accounts und die Nummern vorhandener Kanten ändern sich dabei nie.
@@ -55,6 +59,12 @@ MATCH_DISTANCE_M = 3
 # Relations of netzstaende/kanten.csv in which the successors lie on the old edge, so its lfd_nr (and its done mark)
 # carries over
 INHERITING_RELATIONS = (kanten_historie.UMBENANNT, kanten_historie.GETEILT, kanten_historie.GEKUERZT)
+
+# Gebiet außerhalb Berlins: je Bezirk mit Außengrenze eine Zusatzfläche als Planungsraum
+DISTRICTS_PATH = Path(__file__).resolve().parent.parent / 'data' / 'Berlin Bezirke.gpkg'
+EXTENSIONS_PATH = Path(__file__).resolve().parent.parent / 'data' / 'Berlin Bezirke Zusatzflächen.gpkg'
+UMLAND_BEZIRK = 'Umland (außerhalb Berlins)'
+UMLAND_PLR_PREFIX = 'umland_'
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO,
                     format='%(asctime)s - %(levelname)s - %(message)s')
@@ -116,6 +126,33 @@ def follow_history(network: gpd.GeoDataFrame, assignment: pd.DataFrame) -> int:
     return len(changed)
 
 
+def umland_plr(lor: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Die Zusatzflächen außerhalb Berlins als Planungsräume des Bezirks UMLAND_BEZIRK, Spalten wie lor."""
+    extensions = gpd.read_file(EXTENSIONS_PATH).to_crs(CRS_METRIC)
+    number = extensions['gem'].str[-2:]
+    # bez in den LOR-Daten: "12 - Reinickendorf"
+    districts = lor['bez'].drop_duplicates()
+    district_name = pd.Series(districts.str[5:].values, index=districts.str[:2].values)
+    return gpd.GeoDataFrame({
+        'plr_id': UMLAND_PLR_PREFIX + number,
+        'plr_name': 'Umland ' + number.map(district_name).fillna(number),
+        'bez': UMLAND_BEZIRK,
+    }, geometry=extensions.geometry.values, crs=CRS_METRIC)
+
+
+def outside_berlin(network: gpd.GeoDataFrame, umland: gpd.GeoDataFrame) -> pd.Series:
+    """plr_id der Zusatzfläche für Kanten, deren Mittelpunkt außerhalb Berlins liegt, sonst leer."""
+    berlin = gpd.read_file(DISTRICTS_PATH).to_crs(CRS_METRIC).geometry.union_all()
+    midpoints = network.geometry.interpolate(0.5, normalized=True)
+    outside = ~midpoints.within(berlin)
+    result = pd.Series(pd.NA, index=network.index, dtype=object)
+    if outside.any():
+        joined = gpd.sjoin_nearest(gpd.GeoDataFrame(geometry=midpoints[outside], crs=CRS_METRIC),
+                                   umland[['plr_id', 'geometry']], how='left')
+        result[outside] = joined[~joined.index.duplicated()]['plr_id']
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0],
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -155,6 +192,25 @@ def main():
     network.loc[new.index, 'plr_id'] = attach_plr(new[['geometry']], lor)['plr_id']
     network.loc[new.index, 'account'] = network.loc[new.index, 'plr_id'].map(plr_account)
     network['lfd_nr'] = network['lfd_nr'].astype(int)
+
+    # Kanten außerhalb Berlins gehören zum Umland, auch wenn assignment.csv sie einem PLR in Berlin zuordnet
+    umland = umland_plr(lor)
+    umland_id = outside_berlin(network, umland)
+    moved = umland_id.notna() & (network['plr_id'] != umland_id)
+    account_before = network['account'].copy()
+    network.loc[umland_id.notna(), 'plr_id'] = umland_id[umland_id.notna()]
+    network.loc[umland_id.notna(), 'account'] = umland_id[umland_id.notna()].map(plr_account)
+    moved_known = network[moved & known]
+    if len(moved_known):
+        changes = zip(moved_known['lfd_nr'], account_before[moved_known.index], moved_known['account'])
+        logging.info(f"{len(moved_known)} Kanten außerhalb Berlins ins Umland verschoben: "
+                     f"{', '.join(f'lfd_nr {n} ({before} → {after})' for n, before, after in changes)}")
+        rows = assignment['lfd_nr'].isin(moved_known['lfd_nr'])
+        by_number = moved_known.set_index('lfd_nr')
+        assignment.loc[rows, 'plr_id'] = assignment.loc[rows, 'lfd_nr'].map(by_number['plr_id'])
+        assignment.loc[rows, 'account'] = assignment.loc[rows, 'lfd_nr'].map(by_number['account'])
+    berlin_lor = lor
+    lor = pd.concat([lor, umland[umland['plr_id'].isin(network['plr_id'])]], ignore_index=True)
     without_account = network['account'].isna()
     if without_account.any():
         raise SystemExit(f"Planungsraum ohne Account in {PLR_ASSIGNMENT_PATH.name}: "
@@ -166,7 +222,9 @@ def main():
     if network['bezirk'].isna().any():
         raise SystemExit(f"Planungsraum fehlt in den LOR-Daten: "
                          f"{sorted(network.loc[network['bezirk'].isna(), 'plr_id'].unique())}")
-    network['reihenfolge'] = network['bezirk'].map(district_order(lor, START_DISTRICT))
+    order = district_order(berlin_lor, START_DISTRICT)
+    order[UMLAND_BEZIRK] = max(order.values()) + 1
+    network['reihenfolge'] = network['bezirk'].map(order)
     new = network.loc[new.index]
 
     gone =assignment[~assignment['lfd_nr'].isin(network['lfd_nr'])]
@@ -179,9 +237,10 @@ def main():
         logging.info(f"  nicht mehr im Netz: lfd_nr {', '.join(map(str, sorted(gone['lfd_nr'])[:30]))}"
                      f"{' …' if len(gone) > 30 else ''}")
 
-    if (len(new) or renumbered) and not args.dry_run:
+    if (len(new) or renumbered or len(moved_known)) and not args.dry_run:
         write_assignment(pd.concat([assignment, assignment_rows(new, date.today().isoformat())]), plr_account)
-        logging.info(f"{len(new)} neue Kanten aufgenommen, {renumbered} Zeilen mit neuer element_nr: "
+        logging.info(f"{len(new)} neue Kanten aufgenommen, {renumbered} Zeilen mit neuer element_nr, "
+                     f"{len(moved_known)} ins Umland verschoben: "
                      f"{ASSIGNMENT_PATH} (committen!)")
 
     lor['account'] = lor['plr_id'].map(plr_account)

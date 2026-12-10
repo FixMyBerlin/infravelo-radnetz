@@ -14,7 +14,7 @@ Jeder Abruf wird in cache/<tracker>.json abgelegt. Ist die API nicht
 erreichbar, wird der letzte Stand aus dem Cache verwendet.
 
 Wird von mapping-zuteilung/assign_accounts.py und
-maproulette-centerline-tracks/extract_centerline_tracks.py aufgerufen.
+ren-kartierung-tracks/build_kartierung_tracks.py aufgerufen.
 """
 
 import json

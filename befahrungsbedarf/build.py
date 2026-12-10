@@ -10,6 +10,8 @@ Eingabe:
 - ren-network/output/ren_netz_korrigiert.gpkg  (step 3, netzanpassungen/apply_app_result.py; the corrected network
   the Mapper works on)
 - befahrungsbedarf/data/ (siehe data/download_tilda.sh befahrungsbedarf): bikelanes.fgb, roads.fgb, roadsPathClasses.fgb  (TILDA-Export)
+- mapillary-abdeckung/output/mapillary_abdeckung.csv  (mapillary-abdeckung/build_coverage.py: Mapillary-Abdeckung je
+  OSM-Weg mit Fotos ab dem Stichtag; ersetzt das TILDA-Attribut mapillary_coverage)
 
 Ausgabe (befahrungsbedarf/output/):
 - strecken.geojson           Ergebnis: Wege mit Befahrungsbedarf, zu Strecken verbunden (merge_lines.py)
@@ -17,26 +19,36 @@ Ausgabe (befahrungsbedarf/output/):
 - wege_mit_bedarf.geojson    einzelne Wege mit Befahrungsbedarf
 - wege_alle.geojson          alle Wege am Netz inkl. Klassifizierung
 - statistik.json            Kilometer je Klasse und Datenstände
+- kandidaten_strecken.geojson  Strecken aus Wegen mit Bedarf, die die Prüfliste „Foto-Befahrung“ noch nicht
+  kennt: Kandidaten für neue Einträge, mit nachtrag und nachtrag_grund (nur mit gespeicherter Prüfliste)
+
+Abgleich mit der Prüfliste: die neueste befahrungsbedarf/data/pruefliste_<datum>.geojson (pruefliste.py), oder
+--pruefliste. Ohne gespeicherte Prüfliste entfällt der Abgleich.
 
 Zusätzlich wird der Abschnitt "Stand des letzten Laufs" in der README.md aktualisiert.
 
 Verwendung:
     python befahrungsbedarf/build.py
+    python befahrungsbedarf/build.py --pruefliste befahrungsbedarf/data/pruefliste_2026-12-09.geojson
 """
 
+import argparse
 import json
 import logging
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import pruefliste
 import shapely
+from merge_lines import BRIDGE_MAX_M, MAX_ANGLE_DEG, MAX_GAP_M, MAX_LATERAL_M, merge_lines
+from merge_lines import MIN_LENGTH_M as MIN_LINE_LENGTH_M
 
-from merge_lines import (BRIDGE_MAX_M, MAX_ANGLE_DEG, MAX_GAP_M, MAX_LATERAL_M, MIN_LENGTH_M as MIN_LINE_LENGTH_M,
-                         merge_lines)
+sys.path.append(str(Path(__file__).resolve().parent.parent / 'processing'))
+from helpers import netz_aenderung  # noqa: E402
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO,
                     format='%(asctime)s - %(levelname)s - %(message)s')
@@ -105,9 +117,7 @@ MIN_LINE_LENGTH_WITHOUT_BIKE_INFRA_M = 100
 # Vereinfachung der Ausgabegeometrie (Douglas-Peucker, in Metern)
 SIMPLIFY_M = 1.0
 
-# Der Mapillary-Abgleich (vizsim) zählt Sequenzen der letzten 30 Monate vor
-# dem Verarbeitungstag (freshness_lookback_months in dessen config/default.toml).
-MAPILLARY_LOOKBACK_MONTHS = 30
+MAPILLARY_PATH = BASE_DIR.parent / 'mapillary-abdeckung' / 'output' / 'mapillary_abdeckung.csv'
 
 README_PATH = BASE_DIR / 'README.md'
 README_START = '<!-- stand:start -->'
@@ -166,7 +176,17 @@ def load_ways() -> gpd.GeoDataFrame:
     # Eigenständige Wege stehen in mehreren Layern; der erste Layer gewinnt.
     ways = ways.drop_duplicates(subset='id', keep='first').reset_index(drop=True)
     logging.info(f'{len(ways)} TILDA-Wege geladen')
+    ways['mapillary_coverage'] = ways['osm_id'].map(load_mapillary_coverage())
     return ways
+
+
+def load_mapillary_coverage() -> pd.Series:
+    """Mapillary-Abdeckung je osm_id mit Fotos ab dem Stichtag (mapillary-abdeckung/build_coverage.py)."""
+    if not MAPILLARY_PATH.exists():
+        sys.exit(f'{MAPILLARY_PATH} fehlt: zuerst mapillary-abdeckung/build_coverage.py ausführen')
+    coverage = pd.read_csv(MAPILLARY_PATH, usecols=['osm_id', 'mapillary_coverage'])
+    logging.info(f'Mapillary-Abdeckung: {len(coverage)} Wege aus {MAPILLARY_PATH.name}')
+    return coverage.set_index('osm_id')['mapillary_coverage']
 
 
 def select_ways_along_network(ways: gpd.GeoDataFrame, network: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -387,13 +407,11 @@ def read_json(path: Path):
     return json.loads(path.read_text()) if path.exists() else None
 
 
-def mapillary_window(ml_data_from: str | None) -> dict | None:
-    """Zeitraum der berücksichtigten Mapillary-Fotos für diesen Datenstand."""
-    if not ml_data_from:
+def mapillary_window(meta: dict | None) -> dict | None:
+    """Zeitraum der berücksichtigten Mapillary-Fotos laut mapillary_abdeckung.json."""
+    if not meta:
         return None
-    until = pd.Timestamp(ml_data_from).tz_localize(None).normalize()
-    since = until - pd.DateOffset(months=MAPILLARY_LOOKBACK_MONTHS)
-    return {'von': since.date().isoformat(), 'bis': until.date().isoformat()}
+    return {'von': meta.get('fotos_ab'), 'bis': meta.get('juengstes_foto')}
 
 
 def update_readme(statistik: dict):
@@ -409,7 +427,7 @@ def update_readme(statistik: dict):
         '|---|---|',
         f"| Lauf | {statistik['erstellt'][:10]} |",
         f"| Mapillary-Fotos berücksichtigt | **{fotos['von']}** bis {fotos['bis']} |",
-        f"| OSM-Stand des Mapillary-Abgleichs | {(stand['osm_mapillary_abgleich'] or 'unbekannt')[:10]} |",
+        f"| Mapillary-Abgleich gerechnet | {(stand['mapillary'] or 'unbekannt')[:10]} |",
         f"| TILDA-Export | {tilda} |",
         f"| Netz | {statistik['netz_km']} km |",
         f"| Wege am Netz | {statistik['wege_am_netz']['anzahl']} Wege, {statistik['wege_am_netz']['km']} km |",
@@ -466,8 +484,71 @@ def build_lines(ways: gpd.GeoDataFrame, network: gpd.GeoDataFrame) -> tuple[gpd.
     return lines, removed_lines
 
 
+# --- Abgleich mit der Prüfliste „Foto-Befahrung“ -----------------------------
+# nachtrag_grund der Kandidaten aus der Netzkante, die der Streckenmitte am nächsten
+# liegt: erst ihre Herkunft (Spalte quelle), dann was der Netzstand geändert hat
+# (netz_aenderung aus netzstaende/kanten.csv, processing/helpers/netz_aenderung.py).
+# Die Prüfliste bietet Properties mit wenigen, sich wiederholenden Werten als Filter an.
+NACHTRAG_GRUND_BY_QUELLE = {
+    'detailnetz_radfernweg': 'Radfernweg/Radroute',
+    'detailnetz_manuell': 'Radroute, manuell ergänzt',
+    'neu_gezeichnet': 'Radroute, neu gezeichnet',
+}
+NACHTRAG_GRUND_BY_NETZ_AENDERUNG = {
+    netz_aenderung.NEU: 'Neu im Radverkehrsnetz',
+    netz_aenderung.KLASSE_GEAENDERT: 'Netzklasse geändert',
+}
+# Weg an einer Kante, die schon im Netz war: z. B. neu in OSM, oder seine Fotos sind aus dem Zeitfenster gefallen
+NACHTRAG_GRUND_DEFAULT = 'bestehendes Netz'
+CANDIDATE_OUTPUTS = ['kandidaten_strecken', 'kandidaten_strecken_entfernt']
+
+
+def nachtrag_grund(lines: gpd.GeoDataFrame, network: gpd.GeoDataFrame) -> pd.Series:
+    """nachtrag_grund je Strecke aus der Netzkante, die der Streckenmitte am nächsten liegt."""
+    grund = network['quelle'].map(NACHTRAG_GRUND_BY_QUELLE)
+    grund = grund.fillna(netz_aenderung.bestimme(network).map(NACHTRAG_GRUND_BY_NETZ_AENDERUNG))
+    grund = grund.fillna(NACHTRAG_GRUND_DEFAULT)
+    midpoints = gpd.GeoDataFrame(geometry=lines.geometry.interpolate(0.5, normalized=True), crs=CRS)
+    nearest = gpd.sjoin_nearest(midpoints, gpd.GeoDataFrame({'grund': grund}, geometry=network.geometry, crs=CRS),
+                                how='left')
+    return nearest[~nearest.index.duplicated(keep='first')]['grund']
+
+
+def compare_with_review_list(ways: gpd.GeoDataFrame, network: gpd.GeoDataFrame,
+                             entries: gpd.GeoDataFrame, nachtrag: str) -> tuple:
+    """
+    Markiert je Weg, ob die Prüfliste ihn kennt (anteil_pruefliste, pruefliste_status), und verbindet die Wege mit
+    Bedarf, die sie nicht kennt, zu Kandidaten-Strecken. Gibt Wege, Kandidaten und entfallene Kandidaten zurück.
+    """
+    ways = ways.join(pruefliste.match_ways(offset_to_side(ways), entries))
+    unknown = ways['pruefliste_status'].isna()
+    candidates = ways[unknown | (ways['bedarf'] == 'nein')]
+    logging.info(f"Prüfliste kennt {(~unknown & (ways['bedarf'] == 'ja')).sum()} Wege mit Bedarf, "
+                 f"{(unknown & (ways['bedarf'] == 'ja')).sum()} nicht")
+    if not (candidates['bedarf'] == 'ja').any():
+        empty = gpd.GeoDataFrame(geometry=[], crs=CRS)
+        return ways, empty, empty
+    lines, removed_lines = build_lines(candidates, network)
+    lines['nachtrag'] = nachtrag
+    lines['nachtrag_grund'] = nachtrag_grund(lines, network) if not lines.empty else None
+    return ways, lines, removed_lines
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument('--pruefliste', type=Path, default=pruefliste.newest_list(DATA_DIR),
+                        help=f'gespeicherte Prüfliste (Standard: neueste data/{pruefliste.GLOB})')
+    parser.add_argument('--nachtrag', default=date.today().isoformat(),
+                        help='Wert für nachtrag in den Kandidaten, das Datum des Nachtrags (Standard: heute)')
+    return parser.parse_args()
+
+
 def main():
+    args = parse_args()
     OUTPUT_DIR.mkdir(exist_ok=True)
+    # Kandidaten eines früheren Laufs dürfen nicht stehen bleiben und noch einmal hochgeladen werden
+    for name in CANDIDATE_OUTPUTS:
+        (OUTPUT_DIR / f'{name}.geojson').unlink(missing_ok=True)
 
     network = load_network()
 
@@ -479,7 +560,16 @@ def main():
     lines, removed_lines = build_lines(ways, network)
     removed = {key: removed_lines[removed_lines['grund'].str.startswith(key)] for key in ('kürzer', 'quer', 'ohne')}
     with_bridge = lines[lines['prioritaet_stats'].str.contains('ohne Bedarf')]
-    ml_data_from = (read_json(DATA_DIR / 'ml_metadata.json') or {}).get('ml_data_from')
+    mapillary_meta = read_json(MAPILLARY_PATH.with_suffix('.json'))
+
+    candidates = removed_candidates = None
+    if args.pruefliste:
+        entries = pruefliste.load_review_list(args.pruefliste, CRS)
+        logging.info(f'Prüfliste: {len(entries)} Einträge aus {args.pruefliste.name}')
+        ways, candidates, removed_candidates = compare_with_review_list(ways, network, entries, args.nachtrag)
+    else:
+        logging.warning(f'Keine Prüfliste in data/{pruefliste.GLOB}: kein Abgleich, keine Kandidaten')
+
     statistik = {
         'erstellt': datetime.now().isoformat(timespec='seconds'),
         'parameter': {'buffer_m_by_class': BUFFER_M_BY_CLASS, 'buffer_m_default': BUFFER_M_DEFAULT,
@@ -490,9 +580,8 @@ def main():
                                    'along_min_share': ALONG_MIN_SHARE}},
         'datenstand': {
             'tilda_export': read_json(DATA_DIR / 'tilda_export.json'),
-            'mapillary': ml_data_from,
-            'mapillary_fotos': mapillary_window(ml_data_from),
-            'osm_mapillary_abgleich': (read_json(DATA_DIR / 'osm_metadata.json') or {}).get('osm_data_from'),
+            'mapillary': (mapillary_meta or {}).get('erstellt'),
+            'mapillary_fotos': mapillary_window(mapillary_meta),
         },
         'netz_km': round(network.length.sum() / 1000, 1),
         'wege_am_netz': {'anzahl': len(ways), 'km': round(ways['laenge_m'].sum() / 1000, 1)},
@@ -526,6 +615,13 @@ def main():
                                        'km': round(removed['ohne']['laenge_m'].sum() / 1000, 1)},
             },
         },
+        'pruefliste': None if candidates is None else {
+            'datei': args.pruefliste.name,
+            'wege_mit_bedarf_bekannt': int((needed['id'].isin(ways.loc[ways['pruefliste_status'].notna(), 'id'])).sum()),
+            'kandidaten': {'anzahl': len(candidates),
+                           'km': round(candidates['laenge_m'].sum() / 1000, 1) if len(candidates) else 0,
+                           'km_je_grund': km_by(candidates, 'nachtrag_grund') if len(candidates) else {}},
+        },
         'km_je_kfz_bild': km_by(ways, 'kfz_bild'),
         'km_je_mapillary_coverage': km_by(ways, 'mapillary_coverage'),
     }
@@ -544,6 +640,13 @@ def main():
         path = OUTPUT_DIR / f'{name}.geojson'
         gdf.to_crs('EPSG:4326').to_file(path, driver='GeoJSON', COORDINATE_PRECISION=6)
         logging.info(f'{path.name}: {len(gdf)} Features')
+
+    if candidates is not None and len(candidates):
+        for name, gdf in zip(CANDIDATE_OUTPUTS, [candidates, removed_candidates]):
+            path = OUTPUT_DIR / f'{name}.geojson'
+            gdf.to_crs('EPSG:4326').to_file(path, driver='GeoJSON', COORDINATE_PRECISION=6)
+            logging.info(f'{path.name}: {len(gdf)} Features')
+        logging.info(json.dumps(statistik['pruefliste'], indent=2, ensure_ascii=False))
 
     logging.info(json.dumps(statistik['strecken'], indent=2, ensure_ascii=False))
     logging.info(json.dumps(statistik['befahrungsbedarf'], indent=2, ensure_ascii=False))

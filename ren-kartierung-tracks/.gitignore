@@ -1,0 +1,7 @@
+# TILDA export (symlink, see README)
+/data/bikelanes.fgb
+
+# Output of the last run
+/output/kartierung_tracks.geojson
+/output/kartierung_tracks_pruefliste.geojson
+/output/kartierung_tracks_stats.json

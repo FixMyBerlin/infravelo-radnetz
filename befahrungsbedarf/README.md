@@ -6,8 +6,11 @@ Die Verarbeitung ist vom restlichen Projekt getrennt und kann jederzeit neu ausg
 
 ```bash
 data/download_tilda.sh befahrungsbedarf
+MAPILLARY_TOKEN=... python mapillary-abdeckung/build_coverage.py
 python befahrungsbedarf/build.py
 ```
+
+`build_mapper_outputs.sh` ruft `build.py` nur mit `--befahrung` auf: Der Abgleich mit den Mapillary-Daten läuft auf Wunsch, nicht bei jedem neuen Netz.
 
 ## Stand des letzten Laufs
 
@@ -16,24 +19,24 @@ python befahrungsbedarf/build.py
 <!-- stand:start -->
 | | |
 |---|---|
-| Lauf | 2026-10-09 |
-| Mapillary-Fotos berücksichtigt | **2024-04-05** bis 2026-10-05 |
-| OSM-Stand des Mapillary-Abgleichs | 2026-10-03 |
-| TILDA-Export | bikelanes_2026-10-05.fgb |
-| Netz | 1996.4 km |
-| Wege am Netz | 39257 Wege, 3531.6 km |
-| Befahrungsbedarf | 5854 Wege, 783.3 km |
-| davon Priorität 1 / 2 / 3 | 140.5 / 294.5 / 348.3 km |
-| Wegen Busspur mit Radfreigabe entfallen | 21 Wege, 3.3 km |
-| Zwischen zwei Richtungsfahrbahnen entfallen | 116 Wege, 11.7 km |
-| Strecken zum Befahren | 1664 Strecken, 770.6 km, Median 286 m |
-| davon über Wege ohne Bedarf verbunden | 95 Strecken, 4.0 km ohne Bedarf |
-| Strecken unter 30 m entfernt | 533 Strecken, 12.9 km |
-| Strecken ohne Radinfrastruktur unter 100 m entfernt | 453 Strecken, 23.1 km |
-| Strecken quer zum Netz entfernt | 21 Strecken, 1.0 km |
+| Lauf | 2026-12-10 |
+| Mapillary-Fotos berücksichtigt | **2024-01-01** bis 2026-12-08 |
+| Mapillary-Abgleich gerechnet | 2026-12-10 |
+| TILDA-Export | deutschland_bikelanes_2026-12-02.fgb |
+| Netz | 2034.7 km |
+| Wege am Netz | 39518 Wege, 3597.5 km |
+| Befahrungsbedarf | 5433 Wege, 742.0 km |
+| davon Priorität 1 / 2 / 3 | 135.1 / 260.0 / 346.9 km |
+| Wegen Busspur mit Radfreigabe entfallen | 31 Wege, 5.3 km |
+| Zwischen zwei Richtungsfahrbahnen entfallen | 116 Wege, 11.9 km |
+| Strecken zum Befahren | 1514 Strecken, 726.5 km, Median 291 m |
+| davon über Wege ohne Bedarf verbunden | 79 Strecken, 3.3 km ohne Bedarf |
+| Strecken unter 30 m entfernt | 536 Strecken, 12.9 km |
+| Strecken ohne Radinfrastruktur unter 100 m entfernt | 448 Strecken, 23.0 km |
+| Strecken quer zum Netz entfernt | 18 Strecken, 1.0 km |
 <!-- stand:end -->
 
-Das Startdatum der Mapillary-Fotos wandert mit jedem Abgleich weiter (siehe [Fotos](#fotos)). Wir dürfen Fotos ab 2024 verwenden; liegt das Startdatum in 2024 oder später, ist das erfüllt.
+Fotos zählen ab dem festen Stichtag der Leistungsbeschreibung (siehe [Fotos](#fotos)).
 
 ## Eingangsdaten (`data/`, nicht versioniert)
 
@@ -42,12 +45,13 @@ Das Startdatum der Mapillary-Fotos wandert mit jedem Abgleich weiter (siehe [Fot
 | `../ren-network/output/ren_netz_korrigiert.gpkg` | REN+-Netz mit den Lagekorrekturen, auf dem die Mapper arbeiten; verwendet wird nur das Kartierungs-Netz (`bearbeitet_2025` nicht `ja`). Wird direkt aus `ren-network/output/` gelesen, nicht aus `data/` | Schritt 3, [`netzanpassungen/apply_app_result.py`](../ren-network/README.md#ergebnisnetze-schritt-3) |
 | `bikelanes.fgb`, `roads.fgb`, `roadsPathClasses.fgb` | TILDA-Wege für die Berlin-Bounding-Box | TILDA-Export, `data/download_tilda.sh befahrungsbedarf` |
 | `tilda_export.json`, `ml_metadata.json`, `osm_metadata.json` | Datenstände | `data/download_tilda.sh befahrungsbedarf` |
+| `../mapillary-abdeckung/output/mapillary_abdeckung.csv`, `.json` | Mapillary-Abdeckung je OSM-Weg mit Fotos ab dem Stichtag | [`mapillary-abdeckung/build_coverage.py`](../mapillary-abdeckung/README.md) |
 
 `data/download_tilda.sh` braucht den TILDA-API-Key: Umgebungsvariable `ATLAS_API_KEY` oder `ATLAS_API_KEY_PRODUCTION` aus der `.env` des tilda-geo Repos (`TILDA_GEO_REPO`, Standard `../tilda-geo`). Dasselbe Skript lädt mit `processing` die Exporte der Prozessierung (Region `infravelo`) in andere Ordner; die Daten hier bleiben davon unberührt.
 
 ## Fotos
 
-- **Mapillary**: TILDA-Attribut `mapillary_coverage` (`pano`, `regular` oder leer) aus dem [Mapillary-Abgleich von vizsim](https://github.com/vizsim/mapillary_coverage). Gezählt werden Sequenzen der letzten 30 Monate vor dem Verarbeitungstag (`freshness_lookback_months = 30` in dessen `config/default.toml`), das Fenster ist also rollierend. Die TILDA-Attributbeschreibung nennt noch „ca. 2 Jahre“, das ist veraltet. Ein Weg gilt als abgedeckt, wenn mindestens 60 % seiner Länge im 10-m-Puffer einer Sequenz liegen. Ein Aufnahmedatum je Weg gibt es nicht.
+- **Mapillary**: `mapillary_coverage` (`pano`, `regular` oder leer) aus [`mapillary-abdeckung/`](../mapillary-abdeckung/README.md). Gezählt werden alle Fotos ab dem 2024-01-01. Das Verfahren ist das des [Mapillary-Abgleichs von vizsim](https://github.com/vizsim/mapillary_coverage), aus dem das gleichnamige TILDA-Attribut stammt. vizsim zählt aber nur die letzten 30 Monate, deshalb wird das TILDA-Attribut hier nicht verwendet. Ein Weg gilt als abgedeckt, wenn mindestens 60 % seiner Länge im 10-m-Puffer einer Sequenz liegen. Ein Aufnahmedatum je Weg gibt es nicht.
 - **Kfz-Befahrung 2025**: Fotos aller öffentlichen Straßen aus einer anderen Quelle. Dazu gibt es keinen Datensatz; die Sichtbarkeit wird aus den TILDA-Attributen abgeleitet (siehe Regeln).
 
 ## Ablauf
@@ -172,52 +176,39 @@ Attribute je Weg:
 
 `id` ist der eindeutige Schlüssel. `osm_id` ist es nicht: Eine Straße (`way/123`) und ihre Radwege links und rechts (`way/123/cycleway/left`, `way/123/cycleway/right`) teilen sich dieselbe OSM-ID.
 
-## Nachtrag für neue Kanten
+## Abgleich mit der Prüfliste
 
-Die TILDA-Prüfliste „Foto-Befahrung“ (Region infravelo, Production) beruht auf den Strecken des Laufs vom 2026-10-09 und bleibt dabei: Ein neuer Lauf von `build.py` ersetzt sie nicht. Kommen danach Kanten ins Netz (z. B. Radfernwege und Radrouten), ermittelt `build_neue_kanten.py` den Befahrungsbedarf nur für diese Kanten, damit die Strecken als neue Einträge in dieselbe Liste kommen. `build_mapper_outputs.sh` ruft es nach `build.py` auf; allein:
+Die TILDA-Prüfliste „Foto-Befahrung“ (Region infravelo, Production, Liste 1) ist der Stand, mit dem gearbeitet wird: Die Einträge haben einen Prüfstatus und Kommentare, ein neuer Lauf von `build.py` ersetzt sie deshalb nicht. Stattdessen vergleicht jeder Lauf alle Wege mit Bedarf mit der Liste und schreibt die Strecken, die ihr fehlen, als Kandidaten für neue Einträge.
 
-```bash
-data/download_tilda.sh befahrungsbedarf
-python befahrungsbedarf/build_neue_kanten.py
-```
+1. **Prüfliste speichern** nach `data/pruefliste_<datum>.geojson` (nicht versioniert, in `.gitignore` eintragen): in TILDA als GeoJSON herunterladen oder mit dem MCP-Tool `review_entries_list` (TILDA-Admin, Production, `regionSlug` infravelo, `listId` 1) abrufen. `pruefliste.py` liest beide Formate. `build.py` nimmt die neueste Datei, `--pruefliste` eine andere.
+2. **`build.py` laufen lassen.** Ein Weg gilt als bekannt, wenn mindestens 50 % seiner Länge im 5-m-Puffer um einen Eintrag liegen, egal mit welchem Status („Ungeprüft“, „Zu befahren“, „Erledigt / Obsolet“): Auch erledigte und verworfene Stellen kommen nicht wieder. Verglichen wird auf der Straßenseite (versetzte Wege wie in den Strecken), damit die andere Straßenseite nicht als bekannt zählt. Der Puffer ist schmaler als eine Straße breit ist; am Lauf vom 2026-10-09 gemessen findet er alle hochgeladenen Wege wieder.
+3. **Kandidaten**: Die Wege mit Bedarf, die die Liste nicht kennt, werden wie im Hauptlauf zu Strecken verbunden (mit denselben Regeln für kurze Reste, Strecken quer zum Netz und ohne Radinfrastruktur). Die Ausgabe bekommt `nachtrag` (Datum, `--nachtrag`, Standard heute) und `nachtrag_grund` aus der nächsten Netzkante: ihre Herkunft (`Radfernweg/Radroute`, `Radroute, manuell ergänzt`, `Radroute, neu gezeichnet`), sonst was der Netzstand geändert hat (`Neu im Radverkehrsnetz`, `Netzklasse geändert`, aus `netzstaende/kanten.csv`), sonst `bestehendes Netz` (z. B. ein neuer Weg in OSM oder Fotos, die aus dem Zeitfenster gefallen sind).
+4. **Ansehen**, z. B. in PlacemarkPlay: `output/kandidaten_strecken.geojson`. Erst danach und nur auf Anweisung kommen sie in die Liste: je Strecke ein Eintrag mit dem MCP-Tool `review_entries_create` (vorher `env_info` prüfen). Die Einträge erscheinen als „Ungeprüft“ und manuell angelegt; vorhandene Einträge bleiben unverändert. Danach die Liste neu speichern, damit der nächste Lauf die neuen Einträge kennt.
 
-- **Grundlage der Prüfliste**: die Wege, die sie schon kennt, in `data/pruefliste_wege_<datum>.geojson`, eine Datei je Upload oder Nachtrag (nicht versioniert, `.gitignore`). `build.py` überschreibt `output/wege_alle.geojson` bei jedem Lauf, deshalb liegt die Grundlage in `data/`. `--basis` wählt andere Dateien.
-- **Neue Kante**: weniger als 50 % ihrer Länge liegen im 15-m-Puffer um die Wege der Grundlage. Neu nummerierte Kanten an derselben Stelle zählen damit nicht als neu.
-- **Wege**: wie in `build.py` über den Puffer um die neuen Kanten, dazu die Wege, die Datensatz B (`processing/output/snapping_converted_bikelanes_ren.fgb`, `tilda_ids`) diesen Kanten zuordnet. Wege der Grundlage entfallen, damit keine Strecke doppelt in die Liste kommt.
-- **Klassifizierung und Strecken** wie in `build.py`, mit den aktuellen TILDA-Daten und der aktuellen Mapillary-Abdeckung.
-- Jede Strecke bekommt `nachtrag` (Datum des Nachtrags, `--nachtrag`, Standard heute) und `nachtrag_grund` aus der Herkunft (`quelle`) der nächsten Netzkante: `Radfernweg/Radroute` (`detailnetz_radfernweg`), `Radroute, manuell ergänzt` (`detailnetz_manuell`), `Radroute, neu gezeichnet` (`neu_gezeichnet`) oder `sonstige Netzänderung` (übrige Kanten, vor allem neu nummerierte Kanten an Knotenvorschlägen und Radschnellverbindungen).
-- Gibt es keine neuen Wege, schreibt das Skript nichts. Ausgaben eines früheren Laufs löscht es vorher, damit nichts zweimal hochgeladen wird.
+Gibt es keine Kandidaten, schreibt `build.py` keine Kandidaten-Dateien. Kandidaten eines früheren Laufs löscht es vorher, damit nichts zweimal in die Liste kommt. `wege_alle.geojson` zeigt je Weg `anteil_pruefliste` und `pruefliste_status` (Status des Eintrags, der ihn kennt). `statistik.json` nennt unter `pruefliste` die Kandidaten je `nachtrag_grund`.
 
-Die Prüfliste bietet Properties mit höchstens 12 Werten, die sich wiederholen, als Filter mit Checkboxen an; eine fehlende Property zählt als leer. `nachtrag` trennt deshalb die Nachträge (Datum) von den Einträgen des ursprünglichen Uploads (leer), `nachtrag_grund` die Herkunft. Ein weiterer Nachtrag bekommt ein neues Datum.
+Die Prüfliste bietet Properties mit höchstens 12 Werten, die sich wiederholen, als Filter mit Checkboxen an; eine fehlende Property zählt als leer. `nachtrag` trennt deshalb die Nachträge (Datum) von den Einträgen des ursprünglichen Uploads (leer), `nachtrag_grund` die Herkunft.
 
 | Datei | Inhalt |
 |---|---|
-| `neue_kanten.geojson` | die neuen Kanten mit `anteil_alt` |
-| `neue_kanten_strecken.geojson` | Strecken zum Befahren, Attribute wie `strecken.geojson` plus `nachtrag`, `nachtrag_grund` |
-| `neue_kanten_strecken_entfernt.geojson` | entfallene Strecken mit `grund` |
-| `neue_kanten_wege.geojson` | alle Wege an den neuen Kanten inkl. Klassifizierung |
-
-Einen Nachtrag in die Liste bringen:
-
-1. `neue_kanten_strecken.geojson` ansehen.
-2. Die Strecken mit dem MCP-Tool `review_entries_create` (TILDA-Admin, Production) anlegen, eine je Strecke. Vorher `env_info` prüfen und die `id` der Strecken gegen die Liste abgleichen. Die Einträge erscheinen als „Ungeprüft“ und manuell angelegt, ohne `importId`; vorhandene Einträge bleiben unverändert.
-3. `output/neue_kanten_wege.geojson` nach `data/pruefliste_wege_<nachtrag>.geojson` kopieren, die Datei in `.gitignore` eintragen und den Nachtrag unten festhalten. Erst dann kennt der nächste Lauf diese Wege.
+| `kandidaten_strecken.geojson` | Strecken, die der Prüfliste fehlen, Attribute wie `strecken.geojson` plus `nachtrag`, `nachtrag_grund` |
+| `kandidaten_strecken_entfernt.geojson` | entfallene Kandidaten-Strecken mit `grund` |
 
 ### Stand der Nachträge
 
-| `nachtrag` | Prüfliste | Grundlage | Einträge |
-|---|---|---|---|
-| – | Production, Liste 1 „Foto-Befahrung“, 1664 Einträge | Lauf 2026-10-09 (`data/pruefliste_wege_2026-10-09.geojson` = dessen `wege_alle.geojson`) | ursprünglicher Upload, 1664 Strecken, 770,6 km |
-| 2026-12-04 | Production, Liste 1 (vorher 1730 Einträge inkl. 66 von Hand, danach 1920) | `data/pruefliste_wege_2026-10-09.geojson`; Netz `ren_netz_korrigiert.gpkg` vom 2026-12-03 (Kartierungs-Netz 2033 km); TILDA-Export 2026-12-02, Mapillary-Abgleich 2026-11-30 | 190 Strecken, 85,7 km: Radroute, neu gezeichnet 74 (40,3 km); sonstige Netzänderung 71 (26,3 km); Radfernweg/Radroute 36 (16,4 km); Radroute, manuell ergänzt 9 (2,7 km) |
+| `nachtrag` | Prüfliste | Einträge |
+|---|---|---|
+| – | Production, Liste 1 „Foto-Befahrung“, 1664 Einträge | ursprünglicher Upload aus dem Lauf vom 2026-10-09, 1664 Strecken, 770,6 km |
+| 2026-12-04 | Production, Liste 1 (vorher 1730 Einträge inkl. 66 von Hand, danach 1920) | 190 Strecken, 85,7 km an den Kanten, die seit dem 2026-10-09 ins Netz kamen: Radroute, neu gezeichnet 74 (40,3 km); sonstige Netzänderung 71 (26,3 km); Radfernweg/Radroute 36 (16,4 km); Radroute, manuell ergänzt 9 (2,7 km) |
 
-Die neuen Kanten des Nachtrags 2026-12-04: 392 Kanten, 125 km; seine Wege stehen in `data/pruefliste_wege_2026-12-04.geojson`. Staging hat keine Liste „Foto-Befahrung“; der Nachtrag steht nur auf Production.
+Staging hat keine Liste „Foto-Befahrung“; die Nachträge stehen nur auf Production.
 
 ## Entscheidungen
 
 Stand 2026-10-06.
 
 - **Eigener Ordner, eigene Daten**: Die Auswertung hängt fachlich am Projekt, soll aber unabhängig neu laufen können. Die TILDA-Daten des Hauptprojekts (`data/`, Stand 2025) bleiben vorerst unverändert.
-- **Fotos ab 2024**: Das rollierende 30-Monats-Fenster des Mapillary-Abgleichs reicht dafür aus. Ein fester Stichtag 2024-01-01 wird nicht nachgerechnet.
+- **Fotos ab 2024**: Fester Stichtag 2024-01-01, nachgerechnet in `mapillary-abdeckung/`. Das rollierende 30-Monats-Fenster von vizsim würde Fotos aus 2024 nach und nach verlieren.
 - **Panoramen zählen, einfache Fotos nicht**: Nur `pano` gilt als abgedeckt. Wege mit `regular` bleiben mit niedrigster Priorität (3) im Bedarf, damit sie später ebenfalls befahren werden können.
 - **Kfz-Befahrung 2025**: Befahren wurden öffentliche Straßen, keine Zufahrten, Wirtschaftswege oder Privatstraßen. Führungen direkt auf der Fahrbahn sind auf den Fotos sichtbar. Im Seitenraum (z. B. Hochbordradweg, gemeinsamer Geh- und Radweg) hängt die Sicht von parkenden Fahrzeugen ab, deshalb `unsicher` und Priorität 2.
 - **Querungen** gelten als sichtbar, weil sie auf der Fahrbahn liegen.

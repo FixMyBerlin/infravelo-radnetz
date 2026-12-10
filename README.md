@@ -12,7 +12,8 @@ Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 - [`netzanpassungen/`](./netzanpassungen/README.md) – Eingabedatei für die App „Netzanpassungen“ (neue Kanten entlang der Radfernwege, virtuelle Knoten, Korrekturen am REN+) und Anwenden ihrer Einträge (direkt aus ihrer KV-Datenbank).
 - [`gruenanlagen/`](./gruenanlagen/README.md) – Öffentliche Grünanlagen am REN+ (Grünanlagenbestand des Geoportals) für das Flag `in_gruenanlage` in Datensatz B und C.
 - [`befahrungsbedarf/`](./befahrungsbedarf/README.md) – OSM-Wege am REN+-Netz ohne aktuelle Fotos, die neu befahren werden müssen.
-- [`maproulette-centerline-tracks/`](./maproulette-centerline-tracks/README.md) – Aufgabenliste für MapRoulette: Radwege, die an der Straßen-Mittellinie erfasst sind.
+- [`mapillary-abdeckung/`](./mapillary-abdeckung/README.md) – Mapillary-Abdeckung je OSM-Weg mit Fotos ab dem Stichtag 2024-01-01, Eingabe für den Befahrungsbedarf.
+- [`ren-kartierung-tracks/`](./ren-kartierung-tracks/README.md) – Liste der Radwege, die in OSM nur an der Straßen-Mittellinie erfasst sind (TILDA-Datensatz „Radwege an der Mittellinie“ und Editor).
 - [`mapping-zuteilung/`](./mapping-zuteilung/README.md) – Aufteilung des REN+-Netzes auf die Mapping-Accounts; die Zuteilung steht seit 2026-11-03 in `assignment.csv`, regelmäßig läuft nur das Update.
 - [`tilda-pseudo-tags/`](./tilda-pseudo-tags/README.md) – CSV für den TILDA-Pseudo-Tag `infravelo_netz` (welche OSM-Wege zum Radnetz gehören), eingecheckt und von TILDA aus dem Repo geladen.
 - [`bearbeitungsstand/`](./bearbeitungsstand/README.md) – Liest aus dem Mapping-Editor, welche Linien erledigt sind; genutzt von den beiden Ordnern darüber.
@@ -45,7 +46,7 @@ Voraussetzungen: `.env` mit `INPUTS_DRIVE_FOLDER_URL` (Eingangsdaten) und `VITE_
 
 ### Ausgaben für TILDA und die Mapper: nur von Hand
 
-Maske, Zuteilung (Gebiete und Kanten je Mapper), Befahrungsbedarf und MapRoulette-Aufgaben baut `1_build_ren_netz.sh` nicht. Sie laufen nur auf Anweisung, mit einem eigenen Skript auf dem Ergebnis von Schritt 3:
+Maske, Zuteilung (Gebiete und Kanten je Mapper), Befahrungsbedarf und die Kartierungs-Tracks baut `1_build_ren_netz.sh` nicht. Sie laufen nur auf Anweisung, mit einem eigenen Skript auf dem Ergebnis von Schritt 3:
 
 ```sh
 ./build_mapper_outputs.sh
@@ -55,11 +56,10 @@ Maske, Zuteilung (Gebiete und Kanten je Mapper), Befahrungsbedarf und MapRoulett
 |---|---|
 | `ren-network/create_mask.py` | Maske |
 | `mapping-zuteilung/update_assignment.py` | Zuteilung |
-| `befahrungsbedarf/build.py` | Befahrungsbedarf |
-| `befahrungsbedarf/build_neue_kanten.py` | Befahrungsbedarf der Kanten, die der Prüfliste „Foto-Befahrung“ fehlen (Nachtrag) |
-| `maproulette-centerline-tracks/extract_centerline_tracks.py` | MapRoulette-Aufgaben |
+| `befahrungsbedarf/build.py` | nur mit `--befahrung`: Befahrungsbedarf und die Strecken, die der Prüfliste „Foto-Befahrung“ fehlen (Kandidaten) |
+| `ren-kartierung-tracks/build_kartierung_tracks.py` | Kartierungs-Tracks (Radwege an der Mittellinie) |
 
-Voraussetzungen: ein Lauf von `1_build_ren_netz.sh`, Datensatz B aus `processing/2_process_tilda.sh`, die eigenen Eingangsdaten der Skripte (`data/download_tilda.sh befahrungsbedarf`, die Grundlage der Prüfliste `befahrungsbedarf/data/pruefliste_wege_*.geojson`, Symlinks in `maproulette-centerline-tracks/data/`). Ändert die Zuteilung `mapping-zuteilung/assignment.csv`, die Datei committen. Das Skript schreibt nur in dieses Repo. Das Hochladen nach tilda-static-data und TILDA bleibt ein eigener Schritt von Hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
+Voraussetzungen: ein Lauf von `1_build_ren_netz.sh`, die eigenen Eingangsdaten der Skripte (Symlinks in `ren-kartierung-tracks/data/`; mit `--befahrung` `data/download_tilda.sh befahrungsbedarf`, ein Lauf von `mapillary-abdeckung/build_coverage.py` und die gespeicherte Prüfliste `befahrungsbedarf/data/pruefliste_<datum>.geojson`). Ändert die Zuteilung `mapping-zuteilung/assignment.csv`, die Datei committen. Das Skript schreibt nur in dieses Repo. Das Hochladen nach tilda-static-data und TILDA bleibt ein eigener Schritt von Hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
 
 ## Setup
 

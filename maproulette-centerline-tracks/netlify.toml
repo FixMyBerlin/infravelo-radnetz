@@ -1,8 +1,0 @@
-# Stellt die MapRoulette-Daten des letzten Laufs unter einer festen URL bereit.
-[build]
-  publish = "public"
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    Access-Control-Allow-Origin = "*"
