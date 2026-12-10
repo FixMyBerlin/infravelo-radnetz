@@ -199,6 +199,7 @@ Die Prüfliste bietet Properties mit höchstens 12 Werten, die sich wiederholen,
 |---|---|---|
 | – | Production, Liste 1 „Foto-Befahrung“, 1664 Einträge | ursprünglicher Upload aus dem Lauf vom 2026-10-09, 1664 Strecken, 770,6 km |
 | 2026-12-04 | Production, Liste 1 (vorher 1730 Einträge inkl. 66 von Hand, danach 1920) | 190 Strecken, 85,7 km an den Kanten, die seit dem 2026-10-09 ins Netz kamen: Radroute, neu gezeichnet 74 (40,3 km); sonstige Netzänderung 71 (26,3 km); Radfernweg/Radroute 36 (16,4 km); Radroute, manuell ergänzt 9 (2,7 km) |
+| 2026-12-10 | Production, Liste 1 (vorher 1926 Einträge, danach 2012) | 86 Strecken, 21,7 km nach dem Abgleich über Datensatz B: bestehendes Netz 82 (21,4 km); Neu im Radverkehrsnetz 3 (0,3 km); Radroute, neu gezeichnet 1 (< 0,1 km). Jeder Eintrag hat einen Kommentar zur Herkunft und steht auf „Ungeprüft“ |
 
 Staging hat keine Liste „Foto-Befahrung“; die Nachträge stehen nur auf Production.
 
