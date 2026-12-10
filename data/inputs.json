@@ -42,9 +42,5 @@
   "mapillary_sequenzen.fgb": {
     "size": 26811728,
     "sha256": "1bab98ebf3ada6656f754c73af505c9a0c29319759fb3cb8d7f61188da316d1a"
-  },
-  "mapillary_sequenzen.json": {
-    "size": 217,
-    "sha256": "46cb71bf610c9acb6fcceb6a34bdf19e8aa3f37b44daa7d369416d557ac751dd"
   }
 }

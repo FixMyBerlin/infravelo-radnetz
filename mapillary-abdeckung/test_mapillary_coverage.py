@@ -1,4 +1,4 @@
-"""Tests for coverage.py and the tile maths: .venv/bin/python -m unittest mapillary-abdeckung/test_coverage.py"""
+"""Tests for mapillary_coverage.py and the tile maths: .venv/bin/python -m unittest mapillary-abdeckung/test_mapillary_coverage.py"""
 import sys
 import unittest
 from pathlib import Path
@@ -8,8 +8,8 @@ import pandas as pd
 import shapely
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import coverage as cv  # noqa: E402
 import download_sequences as ds  # noqa: E402
+import mapillary_coverage as cv  # noqa: E402
 
 
 class TileMath(unittest.TestCase):

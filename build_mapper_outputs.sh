@@ -47,6 +47,10 @@ for input in ren-network/output/ren_netz_korrigiert.gpkg ren-network/output/ren_
         exit 1
     fi
 done
+if [[ ! -f processing/data-raw-tilda/bikelanes.fgb ]]; then
+    echo "Missing processing/data-raw-tilda/bikelanes.fgb: run data/download_tilda.sh processing first." >&2
+    exit 1
+fi
 echo "Corrected network of step 3 from $(date -r ren-network/output/ren_netz_korrigiert.gpkg '+%Y-%m-%d %H:%M')."
 
 run() {

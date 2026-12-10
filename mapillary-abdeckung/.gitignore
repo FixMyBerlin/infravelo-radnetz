@@ -3,4 +3,3 @@
 
 # Mapillary photo state (download_sequences.py, shared Drive via data/download_inputs.py)
 /data/mapillary_sequenzen.fgb
-/data/mapillary_sequenzen.json

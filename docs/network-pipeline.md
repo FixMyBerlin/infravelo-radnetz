@@ -26,7 +26,7 @@ flowchart TD
   CHK["Check parallel edges<br/><i>warning only, parallele_kanten.csv</i>"]
   OUT["Customer and matching<br/><i>see Outputs</i>"]
   MM["Matching (Rust)"]
-  MAP["<b>build_mapper_outputs.sh</b><br/>mask, Zuteilung, Befahrungsbedarf, Kartierung tracks<br/><i>only by hand, on request</i>"]
+  MAP["<b>build_mapper_outputs.sh</b><br/>mask, Zuteilung, Kartierung tracks<br/><i>only by hand, on request</i>"]
   UP["Upload to tilda-static-data and TILDA<br/><i>own scripts, only by hand</i>"]
   IN --> S1 --> S2 --> AE --> APP
   S1 -. "node proposals" .-> AE
@@ -45,7 +45,7 @@ flowchart TD
   end
 ```
 
-Steps 1 to 3 run with one command: `./1_build_ren_netz.sh` (options `--gebiet`, `--export`, `--akzeptieren`, `--ohne-freigabe`; see the comment at its top). It never builds the outputs for TILDA and the Mapper (mask, Zuteilung of areas and edges, Befahrungsbedarf, Kartierung tracks): they run only by hand, on request, with `./build_mapper_outputs.sh` on the corrected network of step 3. The processing of the TILDA data (`processing/2_process_tilda.sh`) matches on the corrected network and maps datasets B and C back onto `ren_netz.gpkg` (see Outputs). Neither script writes to tilda-static-data or uploads to TILDA; that is a third step by hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
+Steps 1 to 3 run with one command: `./1_build_ren_netz.sh` (options `--gebiet`, `--export`, `--akzeptieren`, `--ohne-freigabe`; see the comment at its top). It never builds the outputs for TILDA and the Mapper (mask, Zuteilung of areas and edges, Kartierung tracks): they run only by hand, on request, with `./build_mapper_outputs.sh` on the corrected network of step 3. The processing of the TILDA data (`processing/2_process_tilda.sh`) matches on the corrected network and maps datasets B and C back onto `ren_netz.gpkg` (see Outputs). Neither script writes to tilda-static-data or uploads to TILDA; that is a third step by hand (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, `processing/3_publish_ergebnisse_tilda.sh`).
 
 ## Virtual nodes
 

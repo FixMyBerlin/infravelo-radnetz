@@ -14,7 +14,7 @@ Eingabe:
 - processing/output/snapping_converted_bikelanes_ren_korrigiert.fgb  (Datensatz B auf dem korrigierten Netz): Bedarf
   haben nur Wege, die B verwendet (tilda_ids)
 - mapillary-abdeckung/data/mapillary_sequenzen.fgb  (Fotostand aus dem gemeinsamen Drive, data/download_inputs.py;
-  Abdeckung je Weg mit mapillary-abdeckung/coverage.py, ersetzt das TILDA-Attribut mapillary_coverage)
+  Abdeckung je Weg mit mapillary-abdeckung/mapillary_coverage.py, ersetzt das TILDA-Attribut mapillary_coverage)
 - befahrungsbedarf/data/pruefliste.geojson  (Prüfliste „Foto-Befahrung“, download_pruefliste.py)
 
 Ausgabe (befahrungsbedarf/output/):
@@ -33,7 +33,7 @@ Ausgabe (befahrungsbedarf/output/):
 Abgleich mit der Prüfliste: befahrungsbedarf/data/pruefliste.geojson (pruefliste.py), oder --pruefliste. Ohne
 gespeicherte Prüfliste entfällt der Abgleich.
 
-Zusätzlich wird der Abschnitt "Stand des letzten Laufs" in der README.md aktualisiert.
+Dazu output/stand.md: Datenstände und Kennzahlen des Laufs als Tabelle.
 
 Verwendung:
     python befahrungsbedarf/build.py
@@ -56,8 +56,8 @@ from merge_lines import BRIDGE_MAX_M, MAX_ANGLE_DEG, MAX_GAP_M, MAX_LATERAL_M, m
 from merge_lines import MIN_LENGTH_M as MIN_LINE_LENGTH_M
 
 sys.path.append(str(Path(__file__).resolve().parent.parent / 'processing'))
-sys.path.append(str(Path(__file__).resolve().parent.parent / 'mapillary-abdeckung'))
-import coverage  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'mapillary-abdeckung'))
+import mapillary_coverage  # noqa: E402
 from helpers import netz_aenderung  # noqa: E402
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO,
@@ -133,9 +133,6 @@ MIN_LINE_LENGTH_WITHOUT_BIKE_INFRA_M = 100
 SIMPLIFY_M = 1.0
 
 
-README_PATH = BASE_DIR / 'README.md'
-README_START = '<!-- stand:start -->'
-README_END = '<!-- stand:end -->'
 
 # Reihenfolge = Priorität beim Entfernen doppelter IDs zwischen den Layern
 LAYERS = ['bikelanes', 'roads', 'roadsPathClasses']
@@ -193,12 +190,14 @@ def load_ways() -> gpd.GeoDataFrame:
     return ways
 
 
-def add_mapillary_coverage(ways: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-    """Mapillary-Abdeckung je Weg aus dem Fotostand, Fotos ab coverage.SINCE."""
+def add_mapillary_coverage(ways: gpd.GeoDataFrame) -> tuple[gpd.GeoDataFrame, str | None]:
+    """Mapillary-Abdeckung je Weg aus dem Fotostand, Fotos ab mapillary_coverage.SINCE; dazu das jüngste Foto."""
     ways = ways.copy()
-    ways['mapillary_coverage'] = coverage.coverage(ways, coverage.load_sequences())['mapillary_coverage']
+    sequences = mapillary_coverage.load_sequences()
+    ways['mapillary_coverage'] = mapillary_coverage.coverage(ways, sequences)['mapillary_coverage']
     logging.info(f"Mapillary-Abdeckung: {ways['mapillary_coverage'].value_counts().astype(int).rename(str).to_dict()}")
-    return ways
+    newest = sequences['captured_at'].max()
+    return ways, (newest.date().isoformat() if pd.notna(newest) else None)
 
 
 def dataset_b_ids(network: gpd.GeoDataFrame, export_ids: set) -> set:
@@ -450,13 +449,13 @@ def read_json(path: Path):
     return json.loads(path.read_text()) if path.exists() else None
 
 
-def mapillary_window(meta: dict | None) -> dict:
+def mapillary_window(newest: str | None) -> dict:
     """Zeitraum der berücksichtigten Mapillary-Fotos: ab dem Stichtag bis zum jüngsten Foto des Fotostands."""
-    return {'von': coverage.SINCE, 'bis': (meta or {}).get('juengstes_foto')}
+    return {'von': mapillary_coverage.SINCE, 'bis': newest}
 
 
-def update_readme(statistik: dict):
-    """Schreibt Datenstände und Kennzahlen des Laufs in die README.md."""
+def write_stand(statistik: dict):
+    """Schreibt Datenstände und Kennzahlen des Laufs nach output/stand.md."""
     stand = statistik['datenstand']
     fotos = stand['mapillary_fotos'] or {'von': 'unbekannt', 'bis': 'unbekannt'}
     tilda = (stand['tilda_export'] or {}).get('bikelanes', 'unbekannt')
@@ -468,7 +467,6 @@ def update_readme(statistik: dict):
         '|---|---|',
         f"| Lauf | {statistik['erstellt'][:10]} |",
         f"| Mapillary-Fotos berücksichtigt | **{fotos['von']}** bis {fotos['bis']} |",
-        f"| Mapillary-Fotostand | {stand['mapillary'] or 'unbekannt'} |",
         f"| TILDA-Export | {tilda} |",
         f"| Netz | {statistik['netz_km']} km |",
         f"| Wege am Netz | {statistik['wege_am_netz']['anzahl']} Wege, {statistik['wege_am_netz']['km']} km |",
@@ -484,10 +482,7 @@ def update_readme(statistik: dict):
         f"| Strecken ohne Radinfrastruktur unter {MIN_LINE_LENGTH_WITHOUT_BIKE_INFRA_M} m entfernt | {strecken['entfernt']['ohne_radinfra_kurz']['anzahl']} Strecken, {strecken['entfernt']['ohne_radinfra_kurz']['km']} km |",
         f"| Strecken quer zum Netz entfernt | {strecken['entfernt']['quer']['anzahl']} Strecken, {strecken['entfernt']['quer']['km']} km |",
     ]
-    readme = README_PATH.read_text()
-    start = readme.index(README_START) + len(README_START)
-    end = readme.index(README_END)
-    README_PATH.write_text(readme[:start] + '\n' + '\n'.join(lines) + '\n' + readme[end:])
+    (OUTPUT_DIR / 'stand.md').write_text('# Befahrungsbedarf: Stand des letzten Laufs\n\n' + '\n'.join(lines) + '\n')
 
 
 GRUND_BUS_LANE = 'Busspur mit Radfreigabe'
@@ -610,7 +605,7 @@ def main():
 
     all_ways = load_ways()
     b_ids = dataset_b_ids(network, set(all_ways['id']))
-    ways = add_mapillary_coverage(select_ways_along_network(all_ways, network))
+    ways, newest_photo = add_mapillary_coverage(select_ways_along_network(all_ways, network))
     # Klassifiziert wird mit allen Wegen am Netz, weil die Busspur- und Mittelstreifen-Regel Nachbarwege brauchen
     ways, not_in_b = restrict_to_dataset_b(classify_ways(add_network_attributes(ways, network)), b_ids)
     beside_bus_lane = ways['grund'] == GRUND_BUS_LANE
@@ -619,7 +614,6 @@ def main():
     lines, removed_lines = build_lines(ways, network)
     removed = {key: removed_lines[removed_lines['grund'].str.startswith(key)] for key in ('kürzer', 'quer', 'ohne')}
     with_bridge = lines[lines['prioritaet_stats'].str.contains('ohne Bedarf')]
-    mapillary_meta = read_json(coverage.mapillary_path().with_suffix('.json'))
 
     candidates = removed_candidates = None
     review_list_meta = None
@@ -642,8 +636,7 @@ def main():
                                    'along_min_share': ALONG_MIN_SHARE}},
         'datenstand': {
             'tilda_export': read_json(EXPORT_DIR / 'tilda_export.json'),
-            'mapillary': (mapillary_meta or {}).get('stand'),
-            'mapillary_fotos': mapillary_window(mapillary_meta),
+            'mapillary_fotos': mapillary_window(newest_photo),
         },
         'netz_km': round(network.length.sum() / 1000, 1),
         'wege_am_netz': {'anzahl': len(ways), 'km': round(ways['laenge_m'].sum() / 1000, 1)},
@@ -692,7 +685,7 @@ def main():
         'km_je_mapillary_coverage': km_by(ways, 'mapillary_coverage'),
     }
     (OUTPUT_DIR / 'statistik.json').write_text(json.dumps(statistik, indent=2, ensure_ascii=False))
-    update_readme(statistik)
+    write_stand(statistik)
 
     outputs = [('wege_alle', ways), ('wege_mit_bedarf', ways[ways['bedarf'] == 'ja'])]
     for name, gdf in outputs:
@@ -733,7 +726,7 @@ def upload_hint(candidates, statistik: dict) -> str:
     """Meldung am Ende: ob der Prüfliste „Foto-Befahrung“ Strecken mit Befahrungsbedarf fehlen, mit Datenständen."""
     stand = statistik['datenstand']
     sources = (f"Prüfliste „Foto-Befahrung“ geladen {(statistik['pruefliste'] or {}).get('geladen') or 'unbekannt'}, "
-               f"Mapillary-Fotostand {stand['mapillary']}, "
+               f"Mapillary-Fotos bis {stand['mapillary_fotos']['bis']}, "
                f"TILDA-Export {(stand['tilda_export'] or {}).get('geladen', '?')}")
     if candidates is None:
         return (f'⚠️  Kein Abgleich mit der Prüfliste „Foto-Befahrung“ (befahrungsbedarf/download_pruefliste.py). '

@@ -18,22 +18,21 @@ INPUT:
 - Umgebungsvariable MAPILLARY_TOKEN (Client-Token von mapillary.com/dashboard/developers)
 
 OUTPUT:
-- data/mapillary_sequenzen.fgb: Linien mit captured_at (UTC) und is_pano, ersetzt den vorigen Stand
-- data/mapillary_sequenzen.json: Stand (Tag des Abrufs), Stichtag, jüngstes Foto, Kacheln
-- die Prüfsummen beider Dateien in data/inputs.json
+- data/mapillary_sequenzen.fgb: Linien mit captured_at (UTC) und is_pano, ersetzt den vorigen Stand. Der Stand
+  ist das jüngste Aufnahmedatum darin.
+- ihre Prüfsumme in data/inputs.json
 
-Danach beide Dateien im Drive ersetzen und data/inputs.json committen (README.md, "Fotostand erneuern").
+Danach die Datei im Drive ersetzen und data/inputs.json committen (README.md, "Fotostand erneuern").
 """
 
 import argparse
-import json
 import logging
 import math
 import os
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date, datetime, timezone
+from datetime import date
 from pathlib import Path
 
 import geopandas as gpd
@@ -43,8 +42,8 @@ import pandas as pd
 import pyogrio
 import requests
 import shapely
-from coverage import SINCE
 from download_inputs import MAPILLARY_FILES, mapillary_path, write_manifest
+from mapillary_coverage import SINCE
 from shapely.geometry import shape
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -184,23 +183,14 @@ def main():
     sequences = sequences[sequences['captured_at'] >= since].reset_index(drop=True)
     sequences['captured_at'] = sequences['captured_at'].dt.strftime('%Y-%m-%dT%H:%M:%SZ')
 
-    stand = date.today().isoformat()
     path = mapillary_path()
     DATA_DIR.mkdir(exist_ok=True)
     sequences.to_file(path, driver='FlatGeobuf')
-    meta = {
-        'stand': stand,
-        'erstellt': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-        'fotos_ab': since.date().isoformat(),
-        'juengstes_foto': sequences['captured_at'].max()[:10] if len(sequences) else None,
-        'kacheln': len(tiles),
-        'sequenzstuecke': {'pano': int(sequences['is_pano'].sum()), 'regular': int((~sequences['is_pano']).sum())},
-    }
-    path.with_suffix('.json').write_text(json.dumps(meta, indent=2, ensure_ascii=False) + '\n')
-    logging.info(f'Geschrieben: {path} ({path.stat().st_size / 1e6:.1f} MB)')
+    pano = int(sequences['is_pano'].sum())
+    logging.info(f"Geschrieben: {path} ({path.stat().st_size / 1e6:.1f} MB), Fotos ab {since.date()} bis "
+                 f"{sequences['captured_at'].max()[:10]}, {pano} Panorama- und {len(sequences) - pano} andere Stücke")
     write_manifest(MAPILLARY_FILES)
-    logging.info(f"Nächste Schritte: {', '.join(MAPILLARY_FILES)} aus {DATA_DIR} im Drive ersetzen, dann "
-                 "data/inputs.json committen")
+    logging.info(f'Nächste Schritte: {path.name} im Drive ersetzen, dann data/inputs.json committen')
 
 
 if __name__ == '__main__':

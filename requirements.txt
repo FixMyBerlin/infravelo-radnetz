@@ -18,6 +18,6 @@ osmium
 # Routing-Matcher zur Qualitätssicherung (graph-interface/bikegraph/routing, Teil 2s: MILP mit scipy, Datenbank mit psycopg2)
 psycopg2-binary
 
-# Mapillary-Coverage-Tiles laden und lesen (mapillary-abdeckung/build_coverage.py)
+# Mapillary-Coverage-Tiles laden und lesen (mapillary-abdeckung/download_sequences.py)
 mapbox-vector-tile
 requests

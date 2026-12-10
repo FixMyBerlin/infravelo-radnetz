@@ -4,7 +4,8 @@ Lädt die Prüfliste „Foto-Befahrung“ von TILDA Production nach befahrungsbe
 
 Höchstens einmal am Tag: Liegt schon eine Prüfliste von heute vor, lädt das Skript nichts (--neu erzwingt es,
 etwa direkt nach dem Hochladen neuer Einträge). Ohne Token oder bei einem Fehler bleibt die gespeicherte Liste
-stehen und das Skript endet mit einer Warnung, nicht mit einem Fehler, damit der Lieferlauf weiterläuft.
+stehen und das Skript endet mit einer Warnung, nicht mit einem Fehler, damit der Lieferlauf weiterläuft. Eine
+Antwort mit deutlich weniger Einträgen als die gespeicherte Liste ersetzt sie nicht (MIN_SHARE_PERCENT).
 
 Quelle: das Werkzeug review_entries_list des TILDA-MCP-Endpunkts (https://tilda-geo.de/mcp), eine einzelne
 JSON-RPC-Anfrage. Der Endpunkt braucht das MCP-Token eines Admins (TILDA_MCP_TOKEN in .env, siehe
@@ -37,6 +38,9 @@ MCP_URL = 'https://tilda-geo.de/mcp'
 REGION = 'infravelo'
 LIST_ID = 1  # Prüfliste „Foto-Befahrung“
 ENV_KEY = 'TILDA_MCP_TOKEN'
+# Die neue Liste ersetzt die gespeicherte nur, wenn sie mindestens so viele Prozent ihrer Einträge hat; Einträge
+# werden kaum gelöscht, eine viel kürzere Antwort ist ein Fehler. MIN_SHARE_PERCENT=0 schaltet die Prüfung ab.
+MIN_SHARE_PERCENT = int(os.environ.get('MIN_SHARE_PERCENT', '95'))
 
 
 def read_token() -> str | None:
@@ -49,10 +53,24 @@ def read_token() -> str | None:
     return None
 
 
+def read_meta() -> dict:
+    """pruefliste.json; leer, wenn sie fehlt oder kaputt ist."""
+    try:
+        meta = json.loads(META_PATH.read_text())
+        return meta if isinstance(meta, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def loaded_today() -> bool:
-    if not (LIST_PATH.exists() and META_PATH.exists()):
-        return False
-    return json.loads(META_PATH.read_text()).get('geladen', '')[:10] == date.today().isoformat()
+    return LIST_PATH.exists() and str(read_meta().get('geladen', ''))[:10] == date.today().isoformat()
+
+
+def write_atomic(path: Path, text: str):
+    """Schreibt erst eine Datei daneben und benennt sie dann um, damit nie eine halbe Datei stehen bleibt."""
+    tmp = path.with_name(f'.{path.name}.tmp')
+    tmp.write_text(text)
+    tmp.replace(path)
 
 
 def fetch_entries(token: str) -> dict:
@@ -75,11 +93,18 @@ def fetch_entries(token: str) -> dict:
 
 
 def main():
+    """Endet nie mit einem Fehler: Was auch schiefgeht, der Abgleich rechnet mit der gespeicherten Liste."""
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     parser.add_argument('--neu', action='store_true', help='auch laden, wenn heute schon geladen')
     args = parser.parse_args()
+    try:
+        download(args.neu)
+    except Exception as error:  # noqa: BLE001 - jeder Fehler lässt die gespeicherte Liste stehen
+        print(f'⚠️  Prüfliste nicht geladen ({type(error).__name__}): der Abgleich nutzt die gespeicherte Liste')
 
-    if not args.neu and loaded_today():
+
+def download(force: bool):
+    if not force and loaded_today():
         print(f'Prüfliste ist von heute ({META_PATH.name}), nicht neu geladen (--neu erzwingt es)')
         return
     token = read_token()
@@ -91,11 +116,16 @@ def main():
     except (requests.RequestException, RuntimeError, ValueError) as error:
         print(f'⚠️  Prüfliste nicht geladen ({error}): der Abgleich nutzt die gespeicherte Liste')
         return
+    count, old = len(collection['features']), int(read_meta().get('eintraege') or 0)
+    if count < 1 or count * 100 < old * MIN_SHARE_PERCENT:
+        print(f'⚠️  Prüfliste nicht ersetzt: {count} statt bisher {old} Einträge (unter {MIN_SHARE_PERCENT} %). Der '
+              'Abgleich nutzt die gespeicherte Liste; MIN_SHARE_PERCENT=0 erzwingt es.')
+        return
     LIST_PATH.parent.mkdir(exist_ok=True)
-    LIST_PATH.write_text(json.dumps(collection, ensure_ascii=False))
-    meta = {'geladen': datetime.now().isoformat(timespec='seconds'), 'eintraege': len(collection['features']),
+    write_atomic(LIST_PATH, json.dumps(collection, ensure_ascii=False))
+    meta = {'geladen': datetime.now().isoformat(timespec='seconds'), 'eintraege': count,
             'quelle': f'{MCP_URL} review_entries_list region={REGION} listId={LIST_ID}'}
-    META_PATH.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + '\n')
+    write_atomic(META_PATH, json.dumps(meta, indent=2, ensure_ascii=False) + '\n')
     print(f"Prüfliste geladen: {meta['eintraege']} Einträge → {LIST_PATH}")
 
 

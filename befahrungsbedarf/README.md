@@ -11,7 +11,7 @@ Die Prüfliste „Foto-Befahrung“ ist der Arbeitsstand. Ein Lauf ersetzt sie n
 **Bei jeder Lieferung** (Schritt 8 von `processing/2_process_tilda.sh`):
 
 1. `download_pruefliste.py` lädt die Prüfliste, höchstens einmal am Tag (siehe [Abgleich mit der Prüfliste](#abgleich-mit-der-prüfliste)).
-2. `build.py` rechnet den Bedarf aus Datensatz B und dem Fotostand und vergleicht ihn mit der Liste. Die README (Abschnitt „Stand des letzten Laufs“) mit committen.
+2. `build.py` rechnet den Bedarf aus Datensatz B und dem Fotostand und vergleicht ihn mit der Liste.
 3. Am Ende meldet der Lauf, wie viele Strecken mit Befahrungsbedarf der Prüfliste „Foto-Befahrung“ fehlen. Dann `output/strecken_fehlen_in_foto_befahrung.geojson` ansehen, dazu `output/wege_ignoriert_foto_befahrung.geojson`.
 4. **Hochladen**, nur auf Anweisung: je Strecke ein Eintrag in der Prüfliste, dann die Tabelle [Stand der Nachträge](#stand-der-nachträge) ergänzen und `download_pruefliste.py --neu`.
 
@@ -21,28 +21,7 @@ Allein: `python befahrungsbedarf/download_pruefliste.py && python befahrungsbeda
 
 ## Stand des letzten Laufs
 
-`build.py` aktualisiert diesen Abschnitt bei jedem Lauf. Nach einem neuen Lauf die README mit committen.
-
-<!-- stand:start -->
-| | |
-|---|---|
-| Lauf | 2026-12-10 |
-| Mapillary-Fotos berücksichtigt | **2024-01-01** bis 2026-12-08 |
-| Mapillary-Fotostand | 2026-12-10 |
-| TILDA-Export | infravelo_bikelanes_2026-12-10.fgb |
-| Netz | 2033.0 km |
-| Wege am Netz | 39491 Wege, 3598.5 km |
-| Befahrungsbedarf | 4237 Wege, 638.0 km |
-| davon Priorität 1 / 2 / 3 | 95.2 / 238.1 / 304.7 km |
-| Wegen Busspur mit Radfreigabe entfallen | 39 Wege, 6.3 km |
-| Zwischen zwei Richtungsfahrbahnen entfallen | 117 Wege, 11.9 km |
-| Nicht in Datensatz B, ohne Bedarf | 1185 Wege, 103.4 km |
-| Strecken zum Befahren | 1334 Strecken, 646.8 km, Median 279 m |
-| davon über Wege ohne Bedarf verbunden | 72 Strecken, 3.1 km ohne Bedarf |
-| Strecken unter 30 m entfernt | 125 Strecken, 3.0 km |
-| Strecken ohne Radinfrastruktur unter 100 m entfernt | 135 Strecken, 8.0 km |
-| Strecken quer zum Netz entfernt | 2 Strecken, 0.1 km |
-<!-- stand:end -->
+`build.py` schreibt die Datenstände und Kennzahlen jedes Laufs nach `output/stand.md` (nicht versioniert), die Zahlen ausführlicher nach `output/statistik.json`.
 
 Fotos zählen ab dem festen Stichtag der Leistungsbeschreibung (siehe [Fotos](#fotos)).
 
@@ -53,14 +32,14 @@ Fotos zählen ab dem festen Stichtag der Leistungsbeschreibung (siehe [Fotos](#f
 | `../ren-network/output/ren_netz_korrigiert.gpkg` | REN+-Netz mit den Lagekorrekturen, auf dem die Mapper arbeiten; verwendet wird nur das Kartierungs-Netz (`bearbeitet_2025` nicht `ja`). Wird direkt aus `ren-network/output/` gelesen, nicht aus `data/` | Schritt 3, [`netzanpassungen/apply_app_result.py`](../ren-network/README.md#ergebnisnetze-schritt-3) |
 | `../processing/data-raw-tilda/bikelanes.fgb`, `roads.fgb`, `roadsPathClasses.fgb`, `tilda_export.json` | TILDA-Wege der Region infravelo und ihre Datenstände | `data/download_tilda.sh processing`, Schritt 1 der Lieferung |
 | `../processing/output/snapping_converted_bikelanes_ren_korrigiert.fgb` | Datensatz B auf dem korrigierten Netz: `tilda_id`, `tilda_ids` je Netzkante | Schritt 5 der Lieferung |
-| `../mapillary-abdeckung/data/mapillary_sequenzen.fgb`, `.json` | Mapillary-Fotostand: Sequenzen ab dem Stichtag | gemeinsames Drive (`data/download_inputs.py`), erzeugt von [`mapillary-abdeckung/download_sequences.py`](../mapillary-abdeckung/README.md) |
+| `../mapillary-abdeckung/data/mapillary_sequenzen.fgb` | Mapillary-Fotostand: Sequenzen ab dem Stichtag | gemeinsames Drive, `build.py` lädt ihn selbst (`data/download_inputs.py --mapillary`), erzeugt von [`mapillary-abdeckung/download_sequences.py`](../mapillary-abdeckung/README.md) |
 | `pruefliste.geojson`, `pruefliste.json` | Prüfliste „Foto-Befahrung“ und wann sie geladen wurde | `download_pruefliste.py` |
 
 `download_pruefliste.py` braucht das MCP-Token für TILDA Production (`TILDA_MCP_TOKEN` in der `.env`, siehe `.env.example`). Ohne Token rechnet `build.py` mit der zuletzt gespeicherten Liste.
 
 ## Fotos
 
-- **Mapillary**: `mapillary_coverage` (`pano`, `regular` oder leer), bei jedem Lauf aus dem Fotostand gerechnet (`mapillary-abdeckung/coverage.py`). Gezählt werden alle Fotos ab dem 2024-01-01. Das Verfahren ist das des [Mapillary-Abgleichs von vizsim](https://github.com/vizsim/mapillary_coverage), aus dem das gleichnamige TILDA-Attribut stammt. vizsim zählt aber nur die letzten 30 Monate, deshalb wird das TILDA-Attribut hier nicht verwendet. Ein Weg gilt als abgedeckt, wenn mindestens 60 % seiner Länge im 10-m-Puffer einer Sequenz liegen. Ein Aufnahmedatum je Weg gibt es nicht.
+- **Mapillary**: `mapillary_coverage` (`pano`, `regular` oder leer), bei jedem Lauf aus dem Fotostand gerechnet (`mapillary-abdeckung/mapillary_coverage.py`). Gezählt werden alle Fotos ab dem 2024-01-01. Das Verfahren ist das des [Mapillary-Abgleichs von vizsim](https://github.com/vizsim/mapillary_coverage), aus dem das gleichnamige TILDA-Attribut stammt. vizsim zählt aber nur die letzten 30 Monate, deshalb wird das TILDA-Attribut hier nicht verwendet. Ein Weg gilt als abgedeckt, wenn mindestens 60 % seiner Länge im 10-m-Puffer einer Sequenz liegen. Ein Aufnahmedatum je Weg gibt es nicht.
 - **Kfz-Befahrung 2025**: Fotos aller öffentlichen Straßen aus einer anderen Quelle. Dazu gibt es keinen Datensatz; die Sichtbarkeit wird aus den TILDA-Attributen abgeleitet (siehe Regeln).
 
 ## Ablauf

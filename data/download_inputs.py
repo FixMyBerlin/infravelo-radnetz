@@ -17,7 +17,8 @@ Weicht eine heruntergeladene Datei ab, bricht es ebenfalls ab, bevor es etwas
 überschreibt.
 
 Aufruf (im Projekt-Root):
-    .venv/bin/python data/download_inputs.py                    # herunterladen und prüfen
+    .venv/bin/python data/download_inputs.py                    # herunterladen und prüfen (ohne Mapillary-Fotostand)
+    .venv/bin/python data/download_inputs.py --mapillary        # nur den Mapillary-Fotostand
     .venv/bin/python data/download_inputs.py --stage <ordner>   # Dateien zum Hochladen ins Drive sammeln
     .venv/bin/python data/download_inputs.py --write-manifest   # inputs.json aus den lokalen Dateien schreiben
 
@@ -56,8 +57,9 @@ def radverkehrsnetz_path(stand: str = RADVERKEHRSNETZ_STAND) -> Path:
 
 # Mapillary-Fotostand (mapillary-abdeckung/download_sequences.py): eine Datei, die jeder neue Stand ersetzt. Das
 # Skript trägt ihre Prüfsumme gleich in inputs.json ein (write_manifest mit Namen), damit dieser Download den neuen
-# Stand nicht mit dem alten aus dem Drive überschreibt.
-MAPILLARY_FILES = ('mapillary_sequenzen.fgb', 'mapillary_sequenzen.json')
+# Stand nicht mit dem alten aus dem Drive überschreibt. Nur der Befahrungsbedarf braucht sie: download() ohne Namen
+# (Netz-Pipeline) lässt sie aus, mapillary-abdeckung/mapillary_coverage.py lädt sie mit download(MAPILLARY_FILES).
+MAPILLARY_FILES = ('mapillary_sequenzen.fgb',)
 
 
 def mapillary_path() -> Path:
@@ -126,13 +128,15 @@ def stage(target: Path):
     logging.info(f"{len(INPUT_FILES)} Dateien in {target}; den Inhalt dieses Ordners ins Drive kopieren")
 
 
-def download():
+def download(names=None):
+    """Lädt die Eingangsdaten names (Standard: alle außer dem Mapillary-Fotostand)."""
+    names = list(names or [name for name in INPUT_FILES if name not in MAPILLARY_FILES])
     manifest = json.loads(MANIFEST_PATH.read_text(encoding='utf-8'))
     # Nur laden, was lokal fehlt oder von inputs.json abweicht
-    outdated = [name for name, relative in INPUT_FILES.items()
-                if not (ROOT / relative).exists() or file_info(ROOT / relative) != manifest.get(name)]
+    outdated = [name for name in names
+                if not (ROOT / INPUT_FILES[name]).exists() or file_info(ROOT / INPUT_FILES[name]) != manifest.get(name)]
     if not outdated:
-        logging.info(f"{len(INPUT_FILES)} Eingangsdaten lokal vorhanden und wie in data/inputs.json")
+        logging.info(f"{len(names)} Eingangsdaten lokal vorhanden und wie in data/inputs.json")
         return
 
     import gdown
@@ -154,7 +158,7 @@ def download():
             destination = ROOT / INPUT_FILES[name]
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(found[name], destination)
-    logging.info(f"{len(outdated)} von {len(INPUT_FILES)} Eingangsdaten aus dem Drive geladen und geprüft")
+    logging.info(f"{len(outdated)} von {len(names)} Eingangsdaten aus dem Drive geladen und geprüft")
 
 
 def main():
@@ -162,8 +166,11 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--stage', type=Path, help='Dateien zum Hochladen in diesen Ordner kopieren')
     parser.add_argument('--write-manifest', action='store_true', help='data/inputs.json neu schreiben')
+    parser.add_argument('--mapillary', action='store_true', help='nur den Mapillary-Fotostand laden')
     args = parser.parse_args()
-    if args.write_manifest:
+    if args.mapillary:
+        download(MAPILLARY_FILES)
+    elif args.write_manifest:
         write_manifest()
     elif args.stage:
         stage(args.stage)

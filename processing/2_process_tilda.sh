@@ -255,10 +255,11 @@ echo "=== 8. Befahrungsbedarf"
 status_step_begin 8 "8. Befahrungsbedarf"
 BEFAHRUNG_LOG="$(mktemp -t befahrung.XXXXXX)"
 BEFAHRUNG_OK=true
+# Ohne neue Prüfliste rechnet build.py mit der gespeicherten (download_pruefliste.py warnt dann nur)
 if [[ "$DOWNLOAD" == true ]]; then
-    "$PYTHON" ../befahrungsbedarf/download_pruefliste.py || BEFAHRUNG_OK=false
+    "$PYTHON" ../befahrungsbedarf/download_pruefliste.py || true
 fi
-if [[ "$BEFAHRUNG_OK" == true ]] && "$PYTHON" ../befahrungsbedarf/build.py | tee "$BEFAHRUNG_LOG"; then
+if "$PYTHON" ../befahrungsbedarf/build.py | tee "$BEFAHRUNG_LOG"; then
     summary_add 8 "Befahrungsbedarf" "$(status_step_elapsed)" ok
 else
     BEFAHRUNG_OK=false

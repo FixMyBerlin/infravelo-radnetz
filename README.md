@@ -12,7 +12,7 @@ Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 - [`netzanpassungen/`](./netzanpassungen/README.md) – Eingabedatei für die App „Netzanpassungen“ (neue Kanten entlang der Radfernwege, virtuelle Knoten, Korrekturen am REN+) und Anwenden ihrer Einträge (direkt aus ihrer KV-Datenbank).
 - [`gruenanlagen/`](./gruenanlagen/README.md) – Öffentliche Grünanlagen am REN+ (Grünanlagenbestand des Geoportals) für das Flag `in_gruenanlage` in Datensatz B und C.
 - [`befahrungsbedarf/`](./befahrungsbedarf/README.md) – OSM-Wege am REN+-Netz ohne aktuelle Fotos, die neu befahren werden müssen.
-- [`mapillary-abdeckung/`](./mapillary-abdeckung/README.md) – Mapillary-Abdeckung je OSM-Weg mit Fotos ab dem Stichtag 2024-01-01, Eingabe für den Befahrungsbedarf.
+- [`mapillary-abdeckung/`](./mapillary-abdeckung/README.md) – Mapillary-Fotostand mit Fotos ab dem Stichtag 2024-01-01 (eine Datei im gemeinsamen Drive), Eingabe für den Befahrungsbedarf.
 - [`ren-kartierung-tracks/`](./ren-kartierung-tracks/README.md) – Liste der Radwege, die in OSM nur an der Straßen-Mittellinie erfasst sind (TILDA-Datensatz „Radwege an der Mittellinie“ und Editor).
 - [`mapping-zuteilung/`](./mapping-zuteilung/README.md) – Aufteilung des REN+-Netzes auf die Mapping-Accounts; die Zuteilung steht in `assignment.csv`, regelmäßig läuft nur das Update.
 - [`tilda-pseudo-tags/`](./tilda-pseudo-tags/README.md) – CSV für den TILDA-Pseudo-Tag `infravelo_netz` (welche OSM-Wege zum Radnetz gehören), eingecheckt und von TILDA aus dem Repo geladen.
@@ -46,7 +46,7 @@ Voraussetzungen: `.env` mit `INPUTS_DRIVE_FOLDER_URL` (Eingangsdaten) und `VITE_
 
 ### Ausgaben für TILDA und die Mapper: nur von Hand
 
-Maske, Zuteilung (Gebiete und Kanten je Mapper), Befahrungsbedarf und die Kartierungs-Tracks baut `1_build_ren_netz.sh` nicht. Sie laufen nur auf Anweisung, mit einem eigenen Skript auf dem Ergebnis von Schritt 3:
+Maske, Zuteilung (Gebiete und Kanten je Mapper) und die Kartierungs-Tracks baut `1_build_ren_netz.sh` nicht. Sie laufen nur auf Anweisung, mit einem eigenen Skript auf dem Ergebnis von Schritt 3:
 
 ```sh
 ./build_mapper_outputs.sh

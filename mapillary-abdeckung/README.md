@@ -7,7 +7,7 @@ Der Ordner hält den **Mapillary-Fotostand**: alle Mapillary-Sequenzen in Berlin
 | Datei | Aufgabe |
 |---|---|
 | `download_sequences.py` | lädt die Sequenzen und schreibt den Fotostand, etwa alle 2 Monate |
-| `coverage.py` | Abdeckung je Weg aus dem Fotostand, von `befahrungsbedarf/build.py` bei jedem Lauf genutzt |
+| `mapillary_coverage.py` | Abdeckung je Weg aus dem Fotostand, von `befahrungsbedarf/build.py` bei jedem Lauf genutzt |
 
 ## Fotostand erneuern
 
@@ -17,11 +17,11 @@ Etwa alle 2 Monate, damit neue Fotos zählen. Der Fotostand liegt im gemeinsamen
    ```bash
    MAPILLARY_TOKEN=... .venv/bin/python mapillary-abdeckung/download_sequences.py
    ```
-   Das ersetzt `data/mapillary_sequenzen.fgb` und `.json` und trägt ihre Prüfsummen in `data/inputs.json` ein.
-2. Im Drive-Ordner die beiden Dateien `mapillary_sequenzen.fgb` und `mapillary_sequenzen.json` durch die neuen ersetzen (gleicher Name, im Drive gibt es immer nur einen Stand).
-3. `data/inputs.json` committen. Erst pushen, wenn die Dateien im Drive ersetzt sind, sonst bricht bei den anderen `data/download_inputs.py` ab.
+   Das ersetzt `data/mapillary_sequenzen.fgb` und trägt ihre Prüfsumme in `data/inputs.json` ein.
+2. Im Drive-Ordner `mapillary_sequenzen.fgb` durch die neue Datei ersetzen (gleicher Name, im Drive gibt es immer nur einen Stand).
+3. `data/inputs.json` committen. Erst pushen, wenn die Datei im Drive ersetzt ist, sonst bricht bei den anderen der Befahrungsbedarf ab.
 
-Die anderen bekommen den neuen Stand mit `.venv/bin/python data/download_inputs.py` (läuft auch zu Beginn von `1_build_ren_netz.sh`): Ihre Datei weicht dann von `inputs.json` ab, also lädt es die aus dem Drive. Weil `download_sequences.py` die Prüfsumme sofort einträgt, ersetzt diese Abfrage einen frisch geladenen Stand nie durch den alten aus dem Drive. Welcher Stand es ist, steht in `mapillary_sequenzen.json` (`stand`).
+Die anderen bekommen den neuen Stand beim nächsten Lauf von `befahrungsbedarf/build.py` (oder mit `.venv/bin/python data/download_inputs.py --mapillary`): Ihre Datei weicht dann von `inputs.json` ab, also lädt es die aus dem Drive. Die Netz-Pipeline (`1_build_ren_netz.sh`) lädt den Fotostand nicht. Weil `download_sequences.py` die Prüfsumme sofort einträgt, ersetzt die Abfrage einen frisch geladenen Stand nie durch den alten aus dem Drive. Der Stand ist das jüngste Aufnahmedatum in der Datei; `build.py` nennt es in `output/stand.md`.
 
 `MAPILLARY_TOKEN` ist ein Client-Token von [mapillary.com/dashboard/developers](https://www.mapillary.com/dashboard/developers) (Bitwarden). Das Token steht nie im Repo und nie in einer Fehlermeldung.
 
@@ -41,7 +41,7 @@ Der Fotostand speichert Sequenzen, keine Abdeckung je Weg: Die Fotos ändern sic
 2. **Kacheln**: die Mapillary-Coverage-Tiles (`mly1_computed_public`, Zoom 14, Layer `sequence`), die das Gebiet berühren, etwa 920 Stück. Jede Sequenz hat ein Aufnahmedatum (`captured_at`) und die Kennung `is_pano`. Die Kacheln liegen danach in `data/tiles/` und werden nach 7 Tagen neu geladen.
 3. **Filter**: Sequenzen ab dem Stichtag (`--since`, Standard 2024-01-01). Eine Sequenz, die über mehrere Kacheln läuft, steht als ein Stück je Kachel in der Datei.
 
-`coverage.py`, je Weg:
+`mapillary_coverage.py`, je Weg:
 
 4. **Puffer**: 10 m um die Sequenzen, getrennt nach Panorama und normal.
 5. **Abdeckung**: der Längenanteil des Wegs in den Puffern. Ab 60 % gilt der Weg als abgedeckt. Liegt er über beiden Schwellen, gewinnt `pano`.
@@ -56,7 +56,6 @@ Gemessen wird an der Geometrie des TILDA-Wegs. Bei Radwegen, die TILDA aus der S
 | `../data/Berlin Bezirke.gpkg`, `../data/Berlin Bezirke Zusatzflächen.gpkg` | Gebiet |
 | `data/tiles/` | zwischengespeicherte Kacheln (nicht versioniert) |
 | `data/mapillary_sequenzen.fgb` | Fotostand: Linien mit `captured_at` (UTC) und `is_pano`, etwa 27 MB; im Drive, nicht versioniert |
-| `data/mapillary_sequenzen.json` | Stand, Stichtag (`fotos_ab`), jüngstes Foto, Kacheln, Zahl der Stücke; im Drive, nicht versioniert |
 
 ## Prüfung gegen vizsim
 
@@ -71,5 +70,5 @@ Mit dem Stichtag von vizsim (2024-05-30, gegen dessen Lauf vom 2026-11-30) stimm
 ## Tests
 
 ```bash
-.venv/bin/python -m unittest mapillary-abdeckung/test_coverage.py
+.venv/bin/python -m unittest mapillary-abdeckung/test_mapillary_coverage.py
 ```

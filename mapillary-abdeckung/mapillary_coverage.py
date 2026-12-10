@@ -19,7 +19,7 @@ import shapely
 
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE_DIR.parent / 'data'))
-from download_inputs import mapillary_path  # noqa: E402
+from download_inputs import MAPILLARY_FILES, download, mapillary_path  # noqa: E402
 
 # Leistungsbeschreibung: Fotos nicht älter als aus 2024
 SINCE = '2024-01-01'
@@ -30,10 +30,10 @@ CRS = 'EPSG:25833'
 
 
 def load_sequences(path: Path | None = None) -> gpd.GeoDataFrame:
-    """Sequenzen des Fotostands aus dem gemeinsamen Drive (data/download_inputs.py)."""
-    path = path or mapillary_path()
-    if not path.exists():
-        sys.exit(f'{path} fehlt: .venv/bin/python data/download_inputs.py lädt den Fotostand aus dem Drive')
+    """Sequenzen des Fotostands; lädt ihn vorher aus dem gemeinsamen Drive, wenn er fehlt oder veraltet ist."""
+    if path is None:
+        download(MAPILLARY_FILES)
+        path = mapillary_path()
     sequences = gpd.read_file(path)
     sequences['captured_at'] = pd.to_datetime(sequences['captured_at'], utc=True)
     return sequences

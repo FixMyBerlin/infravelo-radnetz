@@ -27,8 +27,9 @@ set -euo pipefail
 #                                            netzanpassungen/output/released/ („freigegeben“). The app imports
 #                                            only that copy. Report: netzanpassungen/output/vergleich_eingabedatei.md
 #                                            With --ohne-freigabe it only compares and writes the report.
-# The outputs for TILDA and the Mapper (mask, Zuteilung, Befahrungsbedarf, Kartierung tracks) are not part
-# of it: they run only by hand with ./build_mapper_outputs.sh, after this script.
+# The outputs for TILDA and the Mapper (mask, Zuteilung, Kartierung tracks) are not part of it: they run only
+# by hand with ./build_mapper_outputs.sh, after this script. The Befahrungsbedarf is step 8 of
+# processing/2_process_tilda.sh.
 # Stops at the first error. In a terminal the bottom line shows the running step with a spinner, its time and
 # the estimated remaining time (tools/status_line.sh); that line never ends up in a log (> file, | tee).
 #
@@ -74,7 +75,7 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         -h|--help)
-            sed -n '4,45p' "$0"
+            sed -n '4,46p' "$0"
             exit 0
             ;;
         *)
