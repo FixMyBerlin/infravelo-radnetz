@@ -32,7 +32,10 @@ SELECT e.id, e.source, e.target,
        CASE WHEN e.way_fwd THEN e.len ELSE -1 END AS cost, CASE WHEN e.way_bwd THEN e.len ELSE -1 END AS reverse_cost,
        NULL::text AS match_key, e.geom, ('fahrbahn/' || e.id || '/1')::text AS element_nr, 1 AS part,
        NULL::varchar AS beginnt_bei_vp, NULL::varchar AS endet_bei_vp, NULL::varchar AS strassenname,
-       NULL::varchar AS verkehrsrichtung, 'fahrbahn'::varchar AS edge_source, e.id AS edge_id
+       NULL::varchar AS verkehrsrichtung,
+       -- network attributes the matcher reads from every reference table (map-matching NETZATTRIBUTE), empty here
+       NULL::varchar AS radverkehrsnetz, NULL::varchar AS routen_fernradweg, NULL::varchar AS hauptverkehrsstrasse,
+       NULL::varchar AS kante_quelle, NULL::varchar AS netz_aenderung, 'fahrbahn'::varchar AS edge_source, e.id AS edge_id
 FROM bikegraph.edges e JOIN routing_strasse r ON r.routing_id = e.routing_id
 WHERE e.herkunft = 'fahrbahn' AND e.len > 0 AND (e.way_fwd OR e.way_bwd) AND NOT r.tunnel;
 ALTER TABLE bikegraph.bl_strassen1 ADD PRIMARY KEY (id);
@@ -73,14 +76,15 @@ SELECT n.id, n.source, n.target,
        CASE WHEN (n.cost < 0) <> (n.reverse_cost < 0) AND NOT r.dual AND NOT r.kreis THEN n.reverse_cost ELSE n.cost END AS cost,
        CASE WHEN (n.cost < 0) <> (n.reverse_cost < 0) AND NOT r.dual AND NOT r.kreis THEN n.cost ELSE n.reverse_cost END AS reverse_cost,
        n.match_key, n.geom, n.element_nr, n.part, n.beginnt_bei_vp, n.endet_bei_vp, n.strassenname, n.verkehrsrichtung,
-       n.edge_source, n.edge_id
+       n.radverkehrsnetz, n.routen_fernradweg, n.hauptverkehrsstrasse, n.kante_quelle, n.netz_aenderung, n.edge_source, n.edge_id
 FROM bikegraph.bl_strassen1 n JOIN bikegraph.edges e ON e.id = n.edge_id JOIN routing_strasse r ON r.routing_id = e.routing_id;
 ALTER TABLE bikegraph.bl_strassen2 ADD PRIMARY KEY (id);
 CREATE INDEX ON bikegraph.bl_strassen2 USING gist (geom);
 
 CREATE TABLE bikegraph.bl_strassen_beide AS
 SELECT id, source, target, ST_Length(geom) AS cost, ST_Length(geom) AS reverse_cost, match_key, geom, element_nr, part,
-       beginnt_bei_vp, endet_bei_vp, strassenname, verkehrsrichtung, edge_source, edge_id
+       beginnt_bei_vp, endet_bei_vp, strassenname, verkehrsrichtung, radverkehrsnetz, routen_fernradweg,
+       hauptverkehrsstrasse, kante_quelle, netz_aenderung, edge_source, edge_id
 FROM bikegraph.bl_strassen1;
 ALTER TABLE bikegraph.bl_strassen_beide ADD PRIMARY KEY (id);
 CREATE INDEX ON bikegraph.bl_strassen_beide USING gist (geom);

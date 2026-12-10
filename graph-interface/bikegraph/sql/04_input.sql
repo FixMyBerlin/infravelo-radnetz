@@ -35,6 +35,7 @@ SELECT :'schritt' IN ('alles', 'vorbereiten') AS s_vorbereiten, :'schritt' IN ('
 SET max_parallel_workers_per_gather = 0;
 
 \if :s_vorbereiten
+CREATE SCHEMA IF NOT EXISTS bikegraph;
 DROP TABLE IF EXISTS bikegraph.input_raw_ungeordnet;
 CREATE UNLOGGED TABLE bikegraph.input_raw_ungeordnet (reihe int, id text, gruppe text, geom_hex text, attrs jsonb);
 
