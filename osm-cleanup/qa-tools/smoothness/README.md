@@ -1,6 +1,6 @@
 # smoothness: surface condition of cycleways
 
-Two scripts on the surface and smoothness of the OSM ways along the network. The list and what it asks of the mapper: [`../../smoothness-2026-12/README.md`](../../smoothness-2026-12/README.md).
+Two scripts on the surface and smoothness of the OSM ways of the network. The list and what it asks of the mapper: [`../../smoothness-2026-12/README.md`](../../smoothness-2026-12/README.md).
 
 ```bash
 cd osm-cleanup/qa-tools
@@ -43,7 +43,7 @@ Time per task (`estimateKinds`): 45 s with images, 150 s without (infra3D). Meas
 For all OSM ways along the REN+ network: whether `surface` and `smoothness` are missing and whether TILDA took them from OSM, from the road, or only derived them. Output columns and values are German.
 
 1. All ways of the three TILDA tables; a way in several tables counts once (bikelanes before roads before roadsPathClasses).
-2. Ways along the network: at least half of the length inside the buffers of the REN+ network (`ren-network/output/ren_netz.gpkg`, width by `strassenklasse`), at least 20 m long (`lib/network.ts`). Every way gets the attributes of the nearest network edge, prefix `netz_`.
+2. Ways of the network: the ways Datensatz B of the REN+ names (`tilda_id`, `tilda_ids`; `lib/network.ts`). Every way gets the attributes of B with the most length on it, prefix `netz_`.
 3. Origin (`origin.ts`) per value: `osm`, `von_strasse`, `abgeleitet`, `von_strasse_abgeleitet`, `fehlt`, `unbekannt`; traffic light `ampel`: `gruen` (both on the way), `blau` (one from the road), `gelb` (smoothness missing or derived), `rot` (surface missing).
 
 Output in `data/output/`: `wege.geojson`, `smoothness_aus_surface.geojson` and `statistik.json` (km per traffic light, origin, layer, network and district).

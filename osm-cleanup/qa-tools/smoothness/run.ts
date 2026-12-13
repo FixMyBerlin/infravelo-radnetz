@@ -1,8 +1,8 @@
 import { join } from 'node:path'
 import { log, today } from '../lib/cli.ts'
 import { openDb, query, sqlString, type Db } from '../lib/db.ts'
-import { renNetzSpec, resolveInput, tildaSpec } from '../lib/inputs.ts'
-import { loadNetwork, waysAlongNetwork } from '../lib/network.ts'
+import { resolveInput, tildaSpec } from '../lib/inputs.ts'
+import { waysInDatensatzB } from '../lib/network.ts'
 import { crs } from '../lib/params.ts'
 import {
   count,
@@ -46,14 +46,10 @@ const outputColumns = [
   'smoothness_confidence',
   'mapillary_coverage',
   'laenge_m',
-  'anteil_am_netz',
-  'netz_lfd_nr',
   'netz_element_nr',
   'netz_radverkehrsnetz',
-  'netz_strassenklasse',
   'netz_bezirksnummer',
   'netz_strassenname',
-  'netz_bearbeitet_2025',
   'osm_link',
 ]
 
@@ -202,18 +198,16 @@ async function totalKm(db: Db, table: string) {
 export async function run() {
   const db = await openDb()
   const inputs = {
-    network: await resolveInput(dataDir, renNetzSpec),
     bikelanes: await resolveInput(dataDir, tildaSpec('bikelanes')),
     roads: await resolveInput(dataDir, tildaSpec('roads')),
     roadsPathClasses: await resolveInput(dataDir, tildaSpec('roadsPathClasses')),
   }
-  await loadNetwork(db, inputs.network.path)
   await loadWays(db, {
     bikelanes: inputs.bikelanes.path,
     roads: inputs.roads.path,
     roadsPathClasses: inputs.roadsPathClasses.path,
   })
-  await waysAlongNetwork(db, 'ways', 'along')
+  await waysInDatensatzB(db, 'ways', 'along')
   await addOrigins(db)
 
   const select = `SELECT ${outputColumns.join(', ')}, geom FROM result ORDER BY way_id`

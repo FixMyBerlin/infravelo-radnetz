@@ -4,15 +4,15 @@ A MAID task list: streets of the Radvorrangnetz where cycling rides in mixed tra
 
 | List | Tasks |
 | --- | ---: |
-| `maid/rvn-maxspeed-2026-12.json` (`list_id` `rvn-maxspeed-2026-12`) | 523 (38.7 km): 337 for the speed, 186 for timed values only |
+| `maid/rvn-maxspeed-2026-12.json` (`list_id` `rvn-maxspeed-2026-12`) | 897 (48.5 km): 620 for the speed, 277 for timed values only |
 
 ## Work package
 
-The list is one package of work: about 11.3 hours by task (45 s with a sign image, 90 s for looking through images without a sign, 60 s for a living street, 180 s without images), about 3 workdays of 4 hours. These times are assumptions: measure the first 50 tasks. Maid's "Next" goes to the nearest open task, so the work runs area by area anyway.
+The list is one package of work: about 19.3 hours by task (45 s with a sign image, 90 s for looking through images without a sign, 60 s for a living street, 180 s without images), about 5 workdays of 4 hours. These times are assumptions: measure the first 50 tasks. Maid's "Next" goes to the nearest open task, so the work runs area by area anyway.
 
 ## Selection
 
-- OSM ways of the Radvorrangnetz on the carriageway (`highway` roads, not service roads, pedestrian zones, footways or tracks), at least 20 m long.
+- OSM ways of the Radvorrangnetz on the carriageway (`highway` roads, not service roads, pedestrian zones, footways or tracks). The ways of the network are the ways Datensatz B names (`qa-tools/lib/network.ts`), as in the delivery; until 2026-12-13 a buffer around the REN+ network with a minimum length of 20 m chose them, which left out 375 ways that are now in the list.
 - Cycling rides in mixed traffic: a segment of Datensatz B (`processing/output/snapping_converted_bikelanes.geojson.gz`) with the type of cycle route (`fuehr`) „Mischverkehr mit motorisiertem Verkehr“ names the way. Only there the speed of the road is the speed of cycling. Fahrradstraßen (always 30), bus lanes, lanes and paths are left out.
 - Speed (property `art` `tempo`): the OSM value differs from the Senate's speed limit along the way, or OSM has no value. Without an ordered limit the Senate side is the urban default of 50. Ways that only differ in one direction are not in the list.
 - Timed values (`art` `nur_zeitlich`, title „Zeitliches Tempo prüfen“): `maxspeed:conditional` in OSM and the Senate's timed limit differ along most of the way: only the Senate has one, only OSM has one, or the times or values differ. A speed task with such a difference asks for both. Blanks and spelling of days and times do not count as a difference. The property `zeitlich` names the case.
@@ -36,7 +36,7 @@ A value gets `source:maxspeed` only as far as something backs it.
 | „Kein zeitlicher Wert“, where only OSM has one | removes `maxspeed:conditional`; only when no sign with times is on current images |
 
 - Where OSM only has `maxspeed:forward` or `maxspeed:backward`, the options write that directional key (and `source:maxspeed:forward` / `:backward`).
-- A way whose value comes from `highway=living_street` gets no option (40 tasks): the description asks to check the highway type, and the mapper changes it by hand or skips the task.
+- A way whose value comes from `highway=living_street` gets no option (62 tasks): the description asks to check the highway type, and the mapper changes it by hand or skips the task.
 - No `check_date`: MAID has no placeholder for the day of the answer.
 - The sign check does not see additional signs with times, so tasks for timed values have no Mapillary verdict: the mapper looks through the images.
 - Not clear: skip the task.

@@ -16,8 +16,10 @@ export const radnetzFiles = {
   datensatzC: 'processing/output/aggregated_rvn_final.geojson.gz',
   /** Datensatz B: the snapped segments with their TILDA way */
   datensatzB: 'processing/output/snapping_converted_bikelanes.geojson.gz',
-  /** REN+ network: StEP class (`strassenklasse`) per `element_nr` */
-  renNetz: 'ren-network/output/ren_netz.gpkg',
+  /** Datensatz B of the whole REN+; its ways are the ways of the network (lib/network.ts) */
+  datensatzBRen: 'processing/output/snapping_converted_bikelanes_ren.fgb',
+  /** Districts of Berlin with number, name and delivery (Abgabe); the table of processing/helpers/bezirke.py */
+  districts: 'data/Berlin Bezirke.gpkg',
   /** Folder with `Berlin Straßenabschnitte Detailnetz <date>.fgb` */
   detailnetzFolder: 'data',
 } as const

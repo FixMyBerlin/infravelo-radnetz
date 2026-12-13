@@ -36,7 +36,7 @@ The task list also reads Datensatz B (`processing/output/snapping_converted_bike
 ## Comparison (`run.ts`)
 
 1. Compared are carriageways (`source_table = roads`, without `service*`, `pedestrian*`, `track*`) and bicycle roads of the routing network, without `lifecycle`. `maxspeed`, `maxspeed_source` and the directional and conditional values come from the roads export (joined by `source_id`).
-2. Ways along the network: at least half of the length inside the buffers of the REN+ network (width by `strassenklasse`), at least 20 m long. The same rule as in the Befahrungsbedarf; see `lib/network.ts`.
+2. Ways of the network: the ways Datensatz B of the REN+ names (`tilda_id`, `tilda_ids`; `lib/network.ts`), with the attributes of B with the most length on the way (prefix `netz_`).
 3. One point every 50 m, in the middle of each piece.
 4. Per point the nearest Detailnetz edge within 20 m that is turned by at most 30 degrees, and the Senate lines within 20 m, also at most 30 degrees turned. A Senate line that has an `elem_nr` belongs to the Detailnetz edge with the same `element_nr` (sanity distance 15 m, `senatElemMaxM`); the Senate draws it a few metres beside the edge. Only Senate lines without `elem_nr` are matched by distance: at most 4 m farther away than the edge (`senatExtraM`). Without a permanent Senate line the Senate value is 50.
 5. Status per point:
@@ -84,7 +84,11 @@ Images (`mapillary`, at most 20): `mapillary_ids` in the comparison output are M
 
 Time estimate (`estimateKinds`, in `data/output/rvn-maxspeed-2026-12.statistik.json`): 45 s for a task with a sign image, 90 s for looking through images without a sign (also every task for timed values only), 180 s without images (infra3D), 60 s for a living street. These are assumptions; measure the first 50 tasks and change them.
 
-## Run of 2026-12-13
+## Run of 2026-12-13, ways from Datensatz B
+
+Same inputs as below, but the comparison ran again with the ways of the network taken from Datensatz B of the REN+ (`lib/network.ts`) instead of the buffer around `ren_netz.gpkg` with 20 m minimum length: 24,938 carriageway ways, 42,137 points, 2,587 deviating sections. **897 tasks** (48.5 km): 620 speed, 277 timed values only; 522 of the 523 earlier tasks stay, 375 are new (mostly short ways at junctions that the 20 m rule had left out). 887 tasks have images, 247 images of a sign; 62 living streets without options; 32 ways left out far from the Detailnetz edge. Time: about 19.3 hours by task. Two Mapillary boxes did not answer; a new run fills them from the API.
+
+## Run of 2026-12-13 (buffer selection, replaced)
 
 Inputs: TILDA roads (before the new `maxspeed`), Senate data and REN+ network of 2026-12-02, TILDA routing export of 2026-12-02, Detailnetz 2026-10-06, Datensatz B of 2026-12-13, vizsim and Mapillary caches of 2026-11-18, `--as-of=2026-12-02`. Only `maxspeed-tasks` ran again; the comparison is the one of 2026-12-09.
 

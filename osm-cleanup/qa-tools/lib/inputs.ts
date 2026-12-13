@@ -1,4 +1,4 @@
-import { copyFile, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 import { log, refresh } from './cli.ts'
 import { config } from './config.ts'
@@ -9,7 +9,6 @@ import {
   tildaExportUrl,
   wfsUrl,
 } from './download.ts'
-import { radnetzFiles, radnetzPath } from './paths.ts'
 
 export type InputInfo = { source: string; loadedAt: string }
 
@@ -74,16 +73,6 @@ export async function loadTildaTable(table: string, target: string) {
 }
 
 export { exportFileName, tildaApiKey }
-
-export async function copyRenNetz(target: string) {
-  await copyFile(radnetzPath(radnetzFiles.renNetz), target)
-  return radnetzFiles.renNetz
-}
-
-export const renNetzSpec: InputSpec = {
-  name: 'ren-netz.gpkg',
-  load: copyRenNetz,
-}
 
 export function tildaSpec(table: string): InputSpec {
   return {

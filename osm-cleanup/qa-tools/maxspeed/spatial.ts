@@ -1,6 +1,6 @@
 import { log } from '../lib/cli.ts'
 import { query, sqlString, type Db } from '../lib/db.ts'
-import { waysAlongNetwork } from '../lib/network.ts'
+import { waysInDatensatzB } from '../lib/network.ts'
 import { geometryInWorkingCrs, km } from '../lib/sql.ts'
 import type { SenatLine } from './compare.ts'
 import { bicycleRoadPrefix, params, roadExcludePrefixes } from './params.ts'
@@ -95,9 +95,9 @@ export async function loadRoadWays(db: Db, routingPath: string, roadsPath: strin
     FROM _joined WHERE lifecycle IS NULL`)
 }
 
-/** Ways along the network, split into line pieces (`parts`) with the network attributes. */
+/** Ways of the network (named in Datensatz B), split into line pieces (`parts`) with the network attributes. */
 export async function loadParts(db: Db) {
-  await waysAlongNetwork(db, 'ways', 'along')
+  await waysInDatensatzB(db, 'ways', 'along')
   await db.run(`
     CREATE OR REPLACE TABLE parts AS
     SELECT row_number() OVER (ORDER BY way_id) AS part, * EXCLUDE (d), d.geom AS geom, ST_Length(d.geom) AS len
@@ -107,7 +107,7 @@ export async function loadParts(db: Db) {
     db,
     'SELECT count(*)::INTEGER AS n, sum(len)::DOUBLE AS metres FROM parts',
   )
-  log('maxspeed', `${row?.n} carriageway pieces along the network, ${km(row?.metres ?? 0)} km`)
+  log('maxspeed', `${row?.n} carriageway pieces of the network, ${km(row?.metres ?? 0)} km`)
 }
 
 /** One point every `stepM` metres in the middle of each piece; short pieces get one point in the middle. */
@@ -182,10 +182,8 @@ export type PointRecord = {
   art: string
   oneway: string | null
   maxspeed_source: string | null
-  netz_lfd_nr: number | null
   netz_radverkehrsnetz: string | null
   netz_bezirksnummer: number | null
-  netz_bearbeitet_2025: string | null
   netz_hauptverkehrsstrasse: string | null
 }
 
@@ -195,8 +193,8 @@ export async function readPoints(db: Db) {
     `SELECT p.pt_id::INTEGER AS pt_id, p.part::INTEGER AS part, p.dist, b.dist AS edge_dist, d.element_nr,
             w.maxspeed, w.osm_maxspeed_forward AS forward, w.osm_maxspeed_backward AS backward,
             w.osm_maxspeed_conditional AS conditional, w.id, w.osm_id::DOUBLE AS osm_id, w.name, w.road, w.art,
-            w.oneway, w.maxspeed_source, w.netz_lfd_nr::DOUBLE AS netz_lfd_nr, w.netz_radverkehrsnetz,
-            w.netz_bezirksnummer::DOUBLE AS netz_bezirksnummer, w.netz_bearbeitet_2025,
+            w.oneway, w.maxspeed_source, w.netz_radverkehrsnetz,
+            TRY_CAST(w.netz_bezirksnummer AS DOUBLE) AS netz_bezirksnummer,
             w.netz_hauptverkehrsstrasse
      FROM points p
      JOIN parts w USING (part)

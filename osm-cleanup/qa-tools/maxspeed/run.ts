@@ -6,7 +6,6 @@ import {
   exists,
   fetchToFile,
   newestDated,
-  renNetzSpec,
   resolveInput,
   senatSpec,
   tildaApiKey,
@@ -14,7 +13,6 @@ import {
   exportFileName,
   type InputSpec,
 } from '../lib/inputs.ts'
-import { loadNetwork } from '../lib/network.ts'
 import { crs } from '../lib/params.ts'
 import { radnetzFiles, radnetzPath } from '../lib/paths.ts'
 import {
@@ -123,10 +121,8 @@ const segmentColumns = {
   element_nr: 'VARCHAR',
   diff_kmh: 'INTEGER',
   erfassung: 'VARCHAR',
-  netz_lfd_nr: 'BIGINT',
   netz_radverkehrsnetz: 'VARCHAR',
   netz_bezirksnummer: 'BIGINT',
-  netz_bearbeitet_2025: 'VARCHAR',
   netz_hauptverkehrsstrasse: 'VARCHAR',
   abstand_median_m: 'DOUBLE',
 }
@@ -203,10 +199,8 @@ async function comparePoints(db: Db, classify: boolean) {
         element_nr: record.element_nr,
         diff_kmh: comparison.diffKmh,
         erfassung,
-        netz_lfd_nr: record.netz_lfd_nr,
         netz_radverkehrsnetz: record.netz_radverkehrsnetz,
         netz_bezirksnummer: record.netz_bezirksnummer,
-        netz_bearbeitet_2025: record.netz_bearbeitet_2025,
         netz_hauptverkehrsstrasse: record.netz_hauptverkehrsstrasse,
         abstand_median_m: edgeMedian.get(String(record.osm_id ?? record.id)) ?? null,
       },
@@ -238,8 +232,8 @@ async function createSegments(db: Db, rows: PointRow[]) {
     CREATE OR REPLACE TABLE segments AS
     SELECT s.seg, s.punkte, s.status, s.tilda_id, s.osm_id, s.name, s.road, s.art, s.oneway, s.osm_maxspeed,
            s.osm_quelle, s.osm_bedingung, s.senat_maxspeed, s.senat_quelle, s.senat_grund, s.senat_bedingung,
-           s.senat_gisid, s.element_nr, s.diff_kmh, s.erfassung, s.netz_lfd_nr, s.netz_radverkehrsnetz,
-           s.netz_bezirksnummer, s.netz_bearbeitet_2025, s.netz_hauptverkehrsstrasse, s.abstand_median_m,
+           s.senat_gisid, s.element_nr, s.diff_kmh, s.erfassung, s.netz_radverkehrsnetz,
+           s.netz_bezirksnummer, s.netz_hauptverkehrsstrasse, s.abstand_median_m,
            round(ST_Length(g.geom)) AS laenge_m,
            s.tilda_id || '@' || CAST(CAST(floor(s.von) AS INTEGER) AS VARCHAR) AS id,
            'https://www.openstreetmap.org/way/' || CAST(s.osm_id AS VARCHAR) AS osm_link,
@@ -260,7 +254,7 @@ async function createSegments(db: Db, rows: PointRow[]) {
 const segmentOutput = `
   punkte, status, tilda_id, osm_id, name, road, art, oneway, osm_maxspeed, osm_quelle, osm_bedingung,
   senat_maxspeed, senat_quelle, senat_grund, senat_bedingung, senat_gisid, element_nr, diff_kmh,
-  netz_lfd_nr, netz_radverkehrsnetz, netz_bezirksnummer, netz_bearbeitet_2025, netz_hauptverkehrsstrasse,
+  netz_radverkehrsnetz, netz_bezirksnummer, netz_hauptverkehrsstrasse,
   abstand_median_m, laenge_m, id, osm_link, mapillary_link`
 
 const evidenceOutput = `
@@ -412,7 +406,6 @@ export async function run() {
   const asOf = new Date(flagValue('as-of') ?? today())
 
   const inputs = {
-    network: await resolveInput(dataDir, renNetzSpec),
     roads: await resolveInput(dataDir, tildaSpec('roads')),
     senat: await resolveInput(dataDir, senatSpec),
     routing: await resolveInput(dataDir, routingSpec),
@@ -422,7 +415,6 @@ export async function run() {
 
   const db = await openDb()
   await defineMacros(db)
-  await loadNetwork(db, inputs.network.path)
   await loadLines(db, 'senat', inputs.senat.path, [
     'gisid',
     'elem_nr',
@@ -475,8 +467,8 @@ export async function run() {
     SELECT r.status, r.status_einfach, r.erfassung, r.osm_maxspeed, r.senat_maxspeed, r.diff_kmh, r.senat_quelle,
            r.senat_werte, r.senat_grund, r.osm_bedingung, r.senat_bedingung, r.bedingung_status,
            w.maxspeed_source AS osm_quelle, w.id AS tilda_id, w.osm_id, w.name, w.road, w.art, b.element_nr,
-           r.senat_gisid, w.netz_lfd_nr, w.netz_radverkehrsnetz, w.netz_hauptverkehrsstrasse,
-           w.netz_bezirksnummer, w.netz_bearbeitet_2025, p.geom
+           r.senat_gisid, w.netz_radverkehrsnetz, w.netz_hauptverkehrsstrasse,
+           w.netz_bezirksnummer, p.geom
     FROM points p
     JOIN point_results r USING (pt_id)
     JOIN parts w USING (part)
