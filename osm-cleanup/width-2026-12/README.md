@@ -2,9 +2,15 @@
 
 A MAID task list: OSM ways of the Radvorrangnetz without `width`. A human measures the width (infra3D, aerial image or on site) and enters it.
 
-| List | Tasks |
-| --- | ---: |
-| `maid/rvn-width-2026-12.json` (`list_id` `rvn-width-2026-12`) | 297 (19.1 km of pieces) |
+346 tasks, 23.4 km of pieces, in three packages of neighbouring districts, one MAID list each. The estimate is 6 minutes per task (measure, enter width and source, check), so a package is about 12 hours of work: three workdays at 4 hours.
+
+| Package | Districts | Tasks | of these on a 50 m gap | Estimate |
+| --- | --- | ---: | ---: | ---: |
+| `maid/rvn-width-2026-12-1-west.json` | Spandau, Charlottenburg-Wilmersdorf, Steglitz-Zehlendorf, Tempelhof-Schöneberg | 107 | 42 | 10.7 h |
+| `maid/rvn-width-2026-12-2-mitte-suedost.json` | Mitte, Friedrichshain-Kreuzberg, Neukölln, Treptow-Köpenick | 128 | 55 | 12.8 h |
+| `maid/rvn-width-2026-12-3-nord-ost.json` | Reinickendorf, Pankow, Lichtenberg, Marzahn-Hellersdorf | 111 | 56 | 11.1 h |
+
+A task belongs to the district of its first edge (`bezirk`). The packages and the estimate are `PACKAGES` and `MINUTES_PER_TASK` in `scripts/build_maid.py`.
 
 ## Selection
 
@@ -16,21 +22,23 @@ A piece of Datensatz B on an edge direction of the Radvorrangnetz needs a width,
 
 Each OSM way of a piece without `width` in TILDA is one task (`task_id` `way-<id>`, or `way-<id>-cycleway-<side>` for a cycleway mapped on the road line, tag `cycleway:<side>:width`).
 
-Order: first the 120 ways on an edge direction where pieces without width add up to 50 m or more (property `luecke_50m`). Datensatz C writes "[TODO] Breite fehlt" there instead of a width. Then the other ways; inside each group by district and street name.
+50 tasks are cycleways mapped on the road line, mostly Radfahrstreifen and Schutzstreifen.
+
+Order in each package: first the 153 ways on an edge direction where pieces without width add up to 50 m or more (property `luecke_50m`). Datensatz C writes "[TODO] Breite fehlt" there instead of a width. Then the other ways; inside each group by district and street name.
 
 | Kind of way of the piece | Ways | Length | of these on a 50 m gap |
 | --- | ---: | ---: | ---: |
-| Sonstige Wege | 211 | 12.1 km | 78 |
-| Radweg | 34 | 4.2 km | 20 |
-| Fahrradstraße | 10 | 0.9 km | 4 |
-| Radfahrstreifen | 9 | 0.8 km | 8 |
-| Schutzstreifen | 5 | 0.1 km | 2 |
+| Sonstige Wege | 213 | 12.1 km | 77 |
+| Radweg | 39 | 4.4 km | 21 |
+| Radfahrstreifen | 25 | 2.7 km | 23 |
+| Schutzstreifen | 21 | 1.4 km | 16 |
+| Gemeinsamer Geh- und Radweg | 11 | 0.9 km | 8 |
+| Fahrradstraße | 10 | 0.8 km | 4 |
 | Fußgängerzone or Gehweg, Radverkehr frei | 7 | 0.3 km | 1 |
-| Gemeinsamer Geh- und Radweg | 4 | 0.2 km | 3 |
 | Bussonderfahrstreifen | 1 | 0.1 km | 1 |
-| Führung unklar (`[TODO]` in B) | 16 | 0.5 km | 3 |
+| Führung unklar (`[TODO]` in B) | 19 | 0.5 km | 2 |
 
-`edge_directions.csv` lists the 353 edge directions (234 edges) with a piece without width: `fehlt_m` is the length without width, `luecke_50m` whether it reaches 50 m (114 edge directions), `osm_ways` the ways of the list.
+`edge_directions.csv` lists the 396 edge directions (262 edges) with a piece without width: `fehlt_m` is the length without width, `luecke_50m` whether it reaches 50 m (131 edge directions), `osm_ways` the ways of the list.
 
 ## Tags
 
@@ -40,13 +48,13 @@ Only 9 tasks have Mapillary images (from TILDA); the description points to infra
 
 ## How it was made
 
-Generated on 2026-12-10 from the TILDA export of 2026-12-09 (`processing/data-raw-tilda/`) and Datensatz B and C of the run of 2026-12-09 (`processing/output/`), run from the repository root:
+Generated on 2026-12-13 from the TILDA export of 2026-12-09 (`processing/data-raw-tilda/`) and Datensatz B and C of the run of 2026-12-13 on the Radvorrangnetz of 2026-12-08 (`processing/output/`), run from the repository root:
 
 ```bash
 .venv/bin/python -I osm-cleanup/width-2026-12/scripts/build_maid.py processing osm-cleanup/width-2026-12/maid
 ```
 
-Check the list with `bun run tasks-check <file>` in the [Maid](https://github.com/osm-editor-kit/maid) repository (format: `packages/tasks/FORMAT.md`). `list_id` and `task_id` stay the same across runs, so Maid keeps the progress when a regenerated list is loaded. The MAID texts are German on purpose: they are read by mappers in Berlin.
+Check each list with `bun run tasks-check <file>` in the [Maid](https://github.com/osm-editor-kit/maid) repository (format: `packages/tasks/FORMAT.md`). `list_id` (`rvn-width-2026-12-<package>`) and `task_id` stay the same across runs, so Maid keeps the progress when a regenerated list is loaded. The MAID texts are German on purpose: they are read by mappers in Berlin.
 
 ## Sources and licences
 

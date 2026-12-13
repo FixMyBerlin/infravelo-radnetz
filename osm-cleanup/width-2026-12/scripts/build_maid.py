@@ -9,6 +9,9 @@ carriageway or "Keine Radinfrastruktur vorhanden" (no OSM way). Each OSM way of 
 TILDA becomes one task. Ways on an edge direction with 50 m or more without width come first: Datensatz C writes
 "[TODO] Breite fehlt" there.
 
+The tasks are split into packages of neighbouring Bezirke, each about 12 hours of work at MINUTES_PER_TASK, one
+MAID list per package.
+
     .venv/bin/python -I osm-cleanup/width-2026-12/scripts/build_maid.py processing osm-cleanup/width-2026-12/maid
 
 Next to the out folder it writes `edge_directions.csv`, the edge directions with a missing width.
@@ -24,7 +27,28 @@ import pandas as pd
 import pyogrio
 
 LIST_ID = "rvn-width-2026-12"
-FILE_NAME = f"{LIST_ID}.json"
+# Measure in infra3D or the aerial image, enter width and source, check the next way
+MINUTES_PER_TASK = 6
+# Packages of neighbouring Bezirke (Bezirksnummer), about 12 hours each
+PACKAGES = [
+    ("west", "West", ["05", "04", "06", "07"]),
+    ("mitte-suedost", "Mitte und Südost", ["01", "02", "08", "09"]),
+    ("nord-ost", "Nord und Ost", ["12", "03", "11", "10"]),
+]
+BEZIRK_NAMES = {
+    "01": "Mitte",
+    "02": "Friedrichshain-Kreuzberg",
+    "03": "Pankow",
+    "04": "Charlottenburg-Wilmersdorf",
+    "05": "Spandau",
+    "06": "Steglitz-Zehlendorf",
+    "07": "Tempelhof-Schöneberg",
+    "08": "Neukölln",
+    "09": "Treptow-Köpenick",
+    "10": "Marzahn-Hellersdorf",
+    "11": "Lichtenberg",
+    "12": "Reinickendorf",
+}
 TILDA_TABLES = ["bikelanes", "roads", "roadsPathClasses"]
 MAX_IMAGES = 20
 # Same threshold as MIN_SIGNIFICANT_LENGTH in processing/start_aggregation.py
@@ -208,33 +232,55 @@ def build(processing: Path):
     return tasks, causes, stats
 
 
+def packages(tasks):
+    """Split the tasks into the PACKAGES, in task order."""
+    known = {b for _, _, bezirke in PACKAGES for b in bezirke}
+    unknown = {t["properties"]["bezirk"] for t in tasks} - known
+    if unknown:
+        sys.exit(f"Tasks without a package, Bezirk {sorted(unknown)}")
+    for number, (slug, title, bezirke) in enumerate(PACKAGES, start=1):
+        package = [t for t in tasks if t["properties"]["bezirk"] in bezirke]
+        hours = len(package) * MINUTES_PER_TASK / 60
+        names = ", ".join(BEZIRK_NAMES[b] for b in bezirke)
+        header = {
+            "version": 1,
+            "list_id": f"{LIST_ID}-{number}",
+            "title": f"Radvorrangnetz Berlin: fehlende Breiten, Paket {number} {title}",
+            "description": (
+                f"Wege im Radvorrangnetz Berlin ({names}), für die OSM keine Breite hat. "
+                f"{len(package)} Aufgaben, etwa {hours:.0f} Stunden. Je Aufgabe ein OSM-Weg: "
+                "Breite messen (infra3D, Luftbild) und eintragen, dann „Erledigt“. Lässt sich keine Breite "
+                "ermitteln, „Ignorieren“. Zuerst kommen Wege an Abschnitten, denen auf "
+                f"{GAP_M:.0f} m oder mehr die Breite fehlt.\n\n"
+                "Am Ende im Menü „⋯“ der Liste die ignorierten Aufgaben herunterladen und an das Ticket hängen."
+            ),
+        }
+        yield f"{LIST_ID}-{number}-{slug}.json", header, package, hours
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[1])
     parser.add_argument("processing", type=Path, help="processing/ folder of infravelo-radnetz")
     parser.add_argument("out_dir", type=Path)
     args = parser.parse_args()
     tasks, causes, stats = build(args.processing)
-    header = {
-        "version": 1,
-        "list_id": LIST_ID,
-        "title": "Radvorrangnetz Berlin: fehlende Breiten",
-        "description": (
-            "Wege im Radvorrangnetz Berlin, für die OSM keine Breite hat. Je Aufgabe ein OSM-Weg: "
-            "Breite messen (infra3D, Luftbild) und eintragen, dann „Erledigt“. Lässt sich keine Breite ermitteln, "
-            "„Ignorieren“. Zuerst kommen Wege an Abschnitten, denen auf "
-            f"{GAP_M:.0f} m oder mehr die Breite fehlt.\n\n"
-            "Am Ende im Menü „⋯“ der Liste die ignorierten Aufgaben herunterladen und an das Ticket hängen."
-        ),
-    }
     args.out_dir.mkdir(parents=True, exist_ok=True)
     causes.to_csv(args.out_dir.parent / "edge_directions.csv", index=False)
-    out = args.out_dir / FILE_NAME
-    out.write_text(
-        json.dumps({"type": "FeatureCollection", "maid_tasks": header, "features": tasks}, ensure_ascii=False, indent=1)
-        + "\n"
-    )
+    stats["packages"] = {}
+    for file_name, header, package, hours in packages(tasks):
+        out = args.out_dir / file_name
+        out.write_text(
+            json.dumps({"type": "FeatureCollection", "maid_tasks": header, "features": package},
+                       ensure_ascii=False, indent=1)
+            + "\n"
+        )
+        stats["packages"][file_name] = {
+            "tasks": len(package),
+            "tasks_gap_50m": sum(t["properties"]["luecke_50m"] for t in package),
+            "hours": round(hours, 1),
+        }
     json.dump(stats, sys.stdout, ensure_ascii=False, indent=1)
-    print(f"\n{len(tasks)} tasks -> {out}")
+    print(f"\n{len(tasks)} tasks in {len(PACKAGES)} packages -> {args.out_dir}")
 
 
 if __name__ == "__main__":

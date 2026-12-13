@@ -1,0 +1,6997 @@
+{
+ "type": "FeatureCollection",
+ "maid_tasks": {
+  "version": 1,
+  "list_id": "rvn-width-2026-12-2",
+  "title": "Radvorrangnetz Berlin: fehlende Breiten, Paket 2 Mitte und Südost",
+  "description": "Wege im Radvorrangnetz Berlin (Mitte, Friedrichshain-Kreuzberg, Neukölln, Treptow-Köpenick), für die OSM keine Breite hat. 128 Aufgaben, etwa 13 Stunden. Je Aufgabe ein OSM-Weg: Breite messen (infra3D, Luftbild) und eintragen, dann „Erledigt“. Lässt sich keine Breite ermitteln, „Ignorieren“. Zuerst kommen Wege an Abschnitten, denen auf 50 m oder mehr die Breite fehlt.\n\nAm Ende im Menü „⋯“ der Liste die ignorierten Aufgaben herunterladen und an das Ticket hängen."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4029568,
+      52.5232208
+     ],
+     [
+      13.4034816,
+      52.523048
+     ],
+     [
+      13.4035229,
+      52.5230344
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1128300257",
+    "title": "An der Spandauer Brücke: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Fußgängerzone\n- Führung im Netz: Fußgängerzone, Radverkehr frei\n- Länge im Netz: 166 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1128300257"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "pedestrian",
+    "fuehr": "Fußgängerzone, Radverkehr frei",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "46550031_46550030.01"
+    ],
+    "laenge_m": 165.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.422153,
+      52.5051518
+     ],
+     [
+      13.4221795,
+      52.5051498
+     ],
+     [
+      13.4225202,
+      52.5051236
+     ],
+     [
+      13.4228137,
+      52.5051114
+     ],
+     [
+      13.4231462,
+      52.5051129
+     ],
+     [
+      13.4235309,
+      52.5051248
+     ],
+     [
+      13.4237751,
+      52.5051446
+     ],
+     [
+      13.4240697,
+      52.5051702
+     ],
+     [
+      13.4244371,
+      52.5052207
+     ],
+     [
+      13.4247246,
+      52.5052698
+     ],
+     [
+      13.4250517,
+      52.5053445
+     ],
+     [
+      13.425338,
+      52.5054217
+     ],
+     [
+      13.4256106,
+      52.5055029
+     ],
+     [
+      13.4258341,
+      52.5055819
+     ],
+     [
+      13.4260303,
+      52.5056569
+     ],
+     [
+      13.4262022,
+      52.505729
+     ],
+     [
+      13.426357,
+      52.5058044
+     ],
+     [
+      13.4263657,
+      52.5058087
+     ],
+     [
+      13.4263699,
+      52.5058107
+     ],
+     [
+      13.4263764,
+      52.5058139
+     ],
+     [
+      13.426409,
+      52.5058301
+     ],
+     [
+      13.426442,
+      52.5058465
+     ],
+     [
+      13.4264728,
+      52.5058618
+     ],
+     [
+      13.4264899,
+      52.5058696
+     ],
+     [
+      13.4265004,
+      52.5058745
+     ],
+     [
+      13.42651,
+      52.505879
+     ],
+     [
+      13.4267157,
+      52.5059851
+     ],
+     [
+      13.4269419,
+      52.506122
+     ],
+     [
+      13.427116,
+      52.50624
+     ],
+     [
+      13.4272979,
+      52.506373
+     ],
+     [
+      13.4273525,
+      52.5064193
+     ],
+     [
+      13.4274642,
+      52.5065141
+     ],
+     [
+      13.4276291,
+      52.5066673
+     ],
+     [
+      13.4277743,
+      52.5068251
+     ],
+     [
+      13.4278995,
+      52.5069922
+     ],
+     [
+      13.4280344,
+      52.5071813
+     ],
+     [
+      13.4280963,
+      52.5072682
+     ],
+     [
+      13.4281063,
+      52.5072822
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-51735937",
+    "title": "Bethaniendamm: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 144 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/51735937"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "48530036_48530041.02"
+    ],
+    "laenge_m": 143.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3862816,
+      52.5494037
+     ],
+     [
+      13.3860756,
+      52.5492665
+     ],
+     [
+      13.3859208,
+      52.5491578
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1396838523-cycleway-right",
+    "title": "Böttgerstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radfahrstreifen (OSM:Kurzer Schutzstreifen)\n- Länge im Netz: 37 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1396838523"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Radfahrstreifen (OSM:Kurzer Schutzstreifen)",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45580039_45580008.01"
+    ],
+    "laenge_m": 36.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3859208,
+      52.5491578
+     ],
+     [
+      13.3858389,
+      52.5491316
+     ],
+     [
+      13.3857858,
+      52.5491208
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1396838524-cycleway-right",
+    "title": "Böttgerstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radfahrstreifen\n- Länge im Netz: 10 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1396838524"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Radfahrstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45580039_45580008.01"
+    ],
+    "laenge_m": 10.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3857858,
+      52.5491208
+     ],
+     [
+      13.3857351,
+      52.5491104
+     ],
+     [
+      13.3856176,
+      52.5490996
+     ],
+     [
+      13.3854237,
+      52.5490647
+     ],
+     [
+      13.3849431,
+      52.5489613
+     ],
+     [
+      13.3843787,
+      52.5488088
+     ],
+     [
+      13.3840149,
+      52.548697
+     ],
+     [
+      13.3835442,
+      52.5486004
+     ],
+     [
+      13.3835006,
+      52.5485798
+     ],
+     [
+      13.3834373,
+      52.5485318
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-42732311-cycleway-left",
+    "title": "Böttgerstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:left:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radfahrstreifen\n- Länge im Netz: 168 m auf 2 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:left:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/42732311"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Radfahrstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45580020_45580039.01",
+     "45580039_45580008.01"
+    ],
+    "laenge_m": 168.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3834373,
+      52.5485318
+     ],
+     [
+      13.3835006,
+      52.5485798
+     ],
+     [
+      13.3835442,
+      52.5486004
+     ],
+     [
+      13.3840149,
+      52.548697
+     ],
+     [
+      13.3843787,
+      52.5488088
+     ],
+     [
+      13.3849431,
+      52.5489613
+     ],
+     [
+      13.3854237,
+      52.5490647
+     ],
+     [
+      13.3856176,
+      52.5490996
+     ],
+     [
+      13.3857351,
+      52.5491104
+     ],
+     [
+      13.3857858,
+      52.5491208
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-42732311-cycleway-right",
+    "title": "Böttgerstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radfahrstreifen\n- Länge im Netz: 230 m auf 2 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/42732311"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Radfahrstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45580020_45580039.01",
+     "45580039_45580008.01"
+    ],
+    "laenge_m": 229.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4113896,
+      52.5217017
+     ],
+     [
+      13.4115173,
+      52.5216243
+     ],
+     [
+      13.4119355,
+      52.5213665
+     ],
+     [
+      13.412235,
+      52.5211878
+     ],
+     [
+      13.4124106,
+      52.521083
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-687966677",
+    "title": "Dircksenstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Fußgängerzone\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 235 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/687966677"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "mapillary": [
+     "507239815701223"
+    ],
+    "road": "pedestrian",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "47550027_47550059.01"
+    ],
+    "laenge_m": 235.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4277189,
+      52.5074361
+     ],
+     [
+      13.4277096,
+      52.5074229
+     ],
+     [
+      13.4274912,
+      52.5071133
+     ],
+     [
+      13.427293,
+      52.5068772
+     ],
+     [
+      13.427133,
+      52.506721
+     ],
+     [
+      13.4269483,
+      52.5065619
+     ],
+     [
+      13.4267186,
+      52.5063911
+     ],
+     [
+      13.426529,
+      52.5062718
+     ],
+     [
+      13.4263514,
+      52.5061706
+     ],
+     [
+      13.426205,
+      52.5060922
+     ],
+     [
+      13.4261999,
+      52.5060895
+     ],
+     [
+      13.426195,
+      52.5060868
+     ],
+     [
+      13.4261489,
+      52.5060622
+     ],
+     [
+      13.4261197,
+      52.5060467
+     ],
+     [
+      13.4260889,
+      52.5060302
+     ],
+     [
+      13.4260842,
+      52.5060277
+     ],
+     [
+      13.4260781,
+      52.5060251
+     ],
+     [
+      13.4260689,
+      52.5060212
+     ],
+     [
+      13.4257554,
+      52.5058872
+     ],
+     [
+      13.4253799,
+      52.5057464
+     ],
+     [
+      13.4250697,
+      52.5056525
+     ],
+     [
+      13.4247722,
+      52.505578
+     ],
+     [
+      13.4244268,
+      52.5055091
+     ],
+     [
+      13.4241201,
+      52.5054632
+     ],
+     [
+      13.4238091,
+      52.505429
+     ],
+     [
+      13.4234814,
+      52.5054045
+     ],
+     [
+      13.4232358,
+      52.5053928
+     ],
+     [
+      13.422924,
+      52.5053937
+     ],
+     [
+      13.4225649,
+      52.5054047
+     ],
+     [
+      13.4223657,
+      52.5054122
+     ],
+     [
+      13.422338,
+      52.5054133
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1228388287",
+    "title": "Engeldamm: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 186 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1228388287"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "48530006_48530040.01"
+    ],
+    "laenge_m": 185.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3770867,
+      52.5541439
+     ],
+     [
+      13.376997,
+      52.554049
+     ],
+     [
+      13.3769264,
+      52.553903
+     ],
+     [
+      13.3768777,
+      52.5538146
+     ],
+     [
+      13.3768562,
+      52.5537859
+     ],
+     [
+      13.3768264,
+      52.5537613
+     ],
+     [
+      13.3767969,
+      52.5537425
+     ],
+     [
+      13.3767645,
+      52.5537269
+     ],
+     [
+      13.3767284,
+      52.5537146
+     ],
+     [
+      13.3766956,
+      52.5537062
+     ],
+     [
+      13.3766482,
+      52.553699
+     ],
+     [
+      13.3765973,
+      52.5536959
+     ],
+     [
+      13.3765621,
+      52.5536966
+     ],
+     [
+      13.3765252,
+      52.5537001
+     ],
+     [
+      13.3764733,
+      52.553708
+     ],
+     [
+      13.3763985,
+      52.5537319
+     ],
+     [
+      13.3763475,
+      52.5537468
+     ],
+     [
+      13.3759893,
+      52.553793
+     ],
+     [
+      13.3758973,
+      52.5537856
+     ],
+     [
+      13.3758232,
+      52.553794
+     ],
+     [
+      13.3753908,
+      52.5538456
+     ],
+     [
+      13.3750888,
+      52.5538831
+     ],
+     [
+      13.374671,
+      52.5539338
+     ],
+     [
+      13.374305,
+      52.5539813
+     ],
+     [
+      13.3742559,
+      52.5539874
+     ],
+     [
+      13.3741158,
+      52.5540043
+     ],
+     [
+      13.373819,
+      52.5540438
+     ],
+     [
+      13.3734502,
+      52.5540891
+     ],
+     [
+      13.3732636,
+      52.5541124
+     ],
+     [
+      13.3729184,
+      52.5541578
+     ],
+     [
+      13.3725863,
+      52.5541993
+     ],
+     [
+      13.3724883,
+      52.5542125
+     ],
+     [
+      13.3724052,
+      52.5542196
+     ],
+     [
+      13.3723154,
+      52.5542256
+     ],
+     [
+      13.3722271,
+      52.5542271
+     ],
+     [
+      13.3721388,
+      52.5542223
+     ],
+     [
+      13.3720421,
+      52.5542125
+     ],
+     [
+      13.3719629,
+      52.5542027
+     ],
+     [
+      13.3719362,
+      52.5541997
+     ],
+     [
+      13.3718546,
+      52.5541901
+     ],
+     [
+      13.3717863,
+      52.5541783
+     ],
+     [
+      13.3717097,
+      52.5541624
+     ],
+     [
+      13.3716642,
+      52.5541494
+     ],
+     [
+      13.3716411,
+      52.554143
+     ],
+     [
+      13.3715609,
+      52.554126
+     ],
+     [
+      13.3714291,
+      52.5540773
+     ],
+     [
+      13.371288,
+      52.5540232
+     ],
+     [
+      13.3712068,
+      52.5539878
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1528846621",
+    "title": "Exerzierstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Radweg\n- Länge im Netz: 380 m auf 2 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1528846621"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "cycleway",
+    "fuehr": "Radweg",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "44580022_44580023.01",
+     "44580023_44580018.01"
+    ],
+    "laenge_m": 379.9
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3714297,
+      52.5537927
+     ],
+     [
+      13.371589,
+      52.5538519
+     ],
+     [
+      13.3717094,
+      52.553893
+     ],
+     [
+      13.3717785,
+      52.553918
+     ],
+     [
+      13.3718142,
+      52.5539284
+     ],
+     [
+      13.3718735,
+      52.5539431
+     ],
+     [
+      13.3720273,
+      52.553969
+     ],
+     [
+      13.3721755,
+      52.5539917
+     ],
+     [
+      13.3723404,
+      52.5540128
+     ],
+     [
+      13.3724496,
+      52.5540211
+     ],
+     [
+      13.3725545,
+      52.554025
+     ],
+     [
+      13.3727427,
+      52.5540285
+     ],
+     [
+      13.3728824,
+      52.5540306
+     ],
+     [
+      13.3731012,
+      52.5540046
+     ],
+     [
+      13.3734901,
+      52.5539563
+     ],
+     [
+      13.3740782,
+      52.5538804
+     ],
+     [
+      13.3741543,
+      52.5538705
+     ],
+     [
+      13.3742437,
+      52.5538602
+     ],
+     [
+      13.3744775,
+      52.5538313
+     ],
+     [
+      13.3746394,
+      52.5538111
+     ],
+     [
+      13.3747559,
+      52.5537962
+     ],
+     [
+      13.3752848,
+      52.5537285
+     ],
+     [
+      13.3754337,
+      52.5537092
+     ],
+     [
+      13.3763602,
+      52.5535943
+     ],
+     [
+      13.3765709,
+      52.5535417
+     ],
+     [
+      13.3766067,
+      52.5535326
+     ],
+     [
+      13.3767157,
+      52.5535213
+     ],
+     [
+      13.3767749,
+      52.5535245
+     ],
+     [
+      13.3768951,
+      52.5535363
+     ],
+     [
+      13.3771032,
+      52.5535724
+     ],
+     [
+      13.3771511,
+      52.5535917
+     ],
+     [
+      13.3771904,
+      52.5536074
+     ],
+     [
+      13.3772159,
+      52.5536312
+     ],
+     [
+      13.3772322,
+      52.553655
+     ],
+     [
+      13.377258,
+      52.5536975
+     ],
+     [
+      13.3772767,
+      52.5537287
+     ],
+     [
+      13.3772844,
+      52.5537581
+     ],
+     [
+      13.3772949,
+      52.5537991
+     ],
+     [
+      13.3772938,
+      52.5538783
+     ],
+     [
+      13.3772829,
+      52.5539458
+     ],
+     [
+      13.3772356,
+      52.5540155
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1528846622",
+    "title": "Exerzierstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Radweg\n- Länge im Netz: 395 m auf 2 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1528846622"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "cycleway",
+    "fuehr": "Radweg",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "44580022_44580023.01",
+     "44580023_44580018.01"
+    ],
+    "laenge_m": 395.1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4143859,
+      52.5215946
+     ],
+     [
+      13.414224,
+      52.5217118
+     ],
+     [
+      13.414206,
+      52.5217248
+     ],
+     [
+      13.4141802,
+      52.5217435
+     ],
+     [
+      13.4141473,
+      52.5217673
+     ],
+     [
+      13.4140751,
+      52.5218196
+     ],
+     [
+      13.41361,
+      52.521516
+     ],
+     [
+      13.4130967,
+      52.5212706
+     ],
+     [
+      13.4128402,
+      52.521147
+     ],
+     [
+      13.4126501,
+      52.5211164
+     ],
+     [
+      13.4124583,
+      52.5210856
+     ],
+     [
+      13.4124106,
+      52.521083
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-346212656",
+    "title": "Fußgängerzone: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Fußgängerzone\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 237 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/346212656"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "mapillary": [
+     "507239815701223"
+    ],
+    "road": "pedestrian",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "0194_0193.01"
+    ],
+    "laenge_m": 236.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4150324,
+      52.5210155
+     ],
+     [
+      13.4149926,
+      52.5210402
+     ],
+     [
+      13.4147235,
+      52.5211431
+     ],
+     [
+      13.4143859,
+      52.5215946
+     ],
+     [
+      13.4151681,
+      52.5220092
+     ],
+     [
+      13.4154894,
+      52.5221949
+     ],
+     [
+      13.4155455,
+      52.5222227
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-346212660",
+    "title": "Fußgängerzone: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Fußgängerzone\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 197 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/346212660"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "pedestrian",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "0194_47550058.01"
+    ],
+    "laenge_m": 196.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3755477,
+      52.5096972
+     ],
+     [
+      13.3755768,
+      52.5096961
+     ],
+     [
+      13.375604,
+      52.5099078
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1472852033",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 105 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1472852033"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "44540014_44530033.01"
+    ],
+    "laenge_m": 104.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3827169,
+      52.5479546
+     ],
+     [
+      13.3825989,
+      52.5478656
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1120678942-cycleway-left",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:left:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 25 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:left:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1120678942"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45570009_45580026.01"
+    ],
+    "laenge_m": 24.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3764117,
+      52.5430798
+     ],
+     [
+      13.376552,
+      52.5431878
+     ],
+     [
+      13.3765918,
+      52.5432191
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1143843530-cycleway-right",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 21 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1143843530"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "44570024_45570009.01"
+    ],
+    "laenge_m": 20.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3785973,
+      52.5447626
+     ],
+     [
+      13.3787034,
+      52.5448442
+     ],
+     [
+      13.37874,
+      52.5448738
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1143843700-cycleway-right",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 17 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1143843700"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45570009_45580026.01"
+    ],
+    "laenge_m": 16.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.37684,
+      52.5434046
+     ],
+     [
+      13.3768321,
+      52.5433985
+     ],
+     [
+      13.3767997,
+      52.5433735
+     ],
+     [
+      13.3765918,
+      52.5432191
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1396822304-cycleway-left",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:left:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 46 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:left:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1396822304"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "44570024_45570009.01"
+    ],
+    "laenge_m": 46.3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3827169,
+      52.5479546
+     ],
+     [
+      13.3828281,
+      52.5480384
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1396828379-cycleway-right",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 12 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1396828379"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45570009_45580026.01"
+    ],
+    "laenge_m": 12.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3807239,
+      52.5464116
+     ],
+     [
+      13.3806136,
+      52.5463269
+     ],
+     [
+      13.3804447,
+      52.5461984
+     ],
+     [
+      13.3804142,
+      52.5461739
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1396828391-cycleway-left",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:left:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 44 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:left:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1396828391"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45570009_45580026.01"
+    ],
+    "laenge_m": 43.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3804142,
+      52.5461739
+     ],
+     [
+      13.3804447,
+      52.5461984
+     ],
+     [
+      13.3806136,
+      52.5463269
+     ],
+     [
+      13.3807239,
+      52.5464116
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1396828391-cycleway-right",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 34 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1396828391"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45570009_45580026.01"
+    ],
+    "laenge_m": 33.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3797704,
+      52.5456691
+     ],
+     [
+      13.3797519,
+      52.545655
+     ],
+     [
+      13.3797102,
+      52.5456228
+     ],
+     [
+      13.3793414,
+      52.5453381
+     ],
+     [
+      13.3792732,
+      52.5452854
+     ],
+     [
+      13.3791498,
+      52.5451902
+     ],
+     [
+      13.378883,
+      52.5449842
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1396828400-cycleway-left",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:left:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 168 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:left:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1396828400"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45570009_45580026.01"
+    ],
+    "laenge_m": 168.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.378883,
+      52.5449842
+     ],
+     [
+      13.3791498,
+      52.5451902
+     ],
+     [
+      13.3792732,
+      52.5452854
+     ],
+     [
+      13.3793414,
+      52.5453381
+     ],
+     [
+      13.3797102,
+      52.5456228
+     ],
+     [
+      13.3797519,
+      52.545655
+     ],
+     [
+      13.3797704,
+      52.5456691
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1396828400-cycleway-right",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 184 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1396828400"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45570009_45580026.01"
+    ],
+    "laenge_m": 183.9
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.378883,
+      52.5449842
+     ],
+     [
+      13.37874,
+      52.5448738
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1396828407-cycleway-left",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:left:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 32 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:left:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1396828407"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45570009_45580026.01"
+    ],
+    "laenge_m": 32.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3779676,
+      52.5442744
+     ],
+     [
+      13.3779416,
+      52.5442554
+     ],
+     [
+      13.3779069,
+      52.5442291
+     ],
+     [
+      13.3776862,
+      52.5440543
+     ],
+     [
+      13.377639,
+      52.5440177
+     ],
+     [
+      13.3776137,
+      52.5439959
+     ],
+     [
+      13.3774057,
+      52.543832
+     ],
+     [
+      13.3773098,
+      52.543761
+     ],
+     [
+      13.37728,
+      52.5437378
+     ],
+     [
+      13.3770848,
+      52.5435916
+     ],
+     [
+      13.3770768,
+      52.5435855
+     ],
+     [
+      13.3769492,
+      52.5434888
+     ],
+     [
+      13.37684,
+      52.5434046
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-27927583-cycleway-left",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:left:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 122 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:left:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/27927583"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "44570024_45570009.01"
+    ],
+    "laenge_m": 121.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.37684,
+      52.5434046
+     ],
+     [
+      13.3769492,
+      52.5434888
+     ],
+     [
+      13.3770768,
+      52.5435855
+     ],
+     [
+      13.3770848,
+      52.5435916
+     ],
+     [
+      13.37728,
+      52.5437378
+     ],
+     [
+      13.3773098,
+      52.543761
+     ],
+     [
+      13.3774057,
+      52.543832
+     ],
+     [
+      13.3776137,
+      52.5439959
+     ],
+     [
+      13.377639,
+      52.5440177
+     ],
+     [
+      13.3776862,
+      52.5440543
+     ],
+     [
+      13.3779069,
+      52.5442291
+     ],
+     [
+      13.3779416,
+      52.5442554
+     ],
+     [
+      13.3779676,
+      52.5442744
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-27927583-cycleway-right",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 147 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/27927583"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "44570024_45570009.01"
+    ],
+    "laenge_m": 147.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3829698,
+      52.5481522
+     ],
+     [
+      13.3828281,
+      52.5480384
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-378331292-cycleway-left",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:left:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radfahrstreifen\n- Länge im Netz: 5 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:left:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/378331292"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Radfahrstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45570009_45580026.01"
+    ],
+    "laenge_m": 5.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3828281,
+      52.5480384
+     ],
+     [
+      13.3829698,
+      52.5481522
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-378331292-cycleway-right",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radfahrstreifen\n- Länge im Netz: 5 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/378331292"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Radfahrstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45570009_45580026.01"
+    ],
+    "laenge_m": 5.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3825989,
+      52.5478656
+     ],
+     [
+      13.3822095,
+      52.5475612
+     ],
+     [
+      13.3821471,
+      52.5475129
+     ],
+     [
+      13.3820488,
+      52.5474369
+     ],
+     [
+      13.3816006,
+      52.5470893
+     ],
+     [
+      13.3815037,
+      52.5470142
+     ],
+     [
+      13.3814228,
+      52.5469514
+     ],
+     [
+      13.3810396,
+      52.5466569
+     ],
+     [
+      13.3809127,
+      52.5465581
+     ],
+     [
+      13.3808158,
+      52.5464815
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-42690514-cycleway-left",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:left:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 196 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:left:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/42690514"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45570009_45580026.01"
+    ],
+    "laenge_m": 195.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3808158,
+      52.5464815
+     ],
+     [
+      13.3809127,
+      52.5465581
+     ],
+     [
+      13.3810396,
+      52.5466569
+     ],
+     [
+      13.3814228,
+      52.5469514
+     ],
+     [
+      13.3815037,
+      52.5470142
+     ],
+     [
+      13.3816006,
+      52.5470893
+     ],
+     [
+      13.3820488,
+      52.5474369
+     ],
+     [
+      13.3821471,
+      52.5475129
+     ],
+     [
+      13.3822095,
+      52.5475612
+     ],
+     [
+      13.3825989,
+      52.5478656
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-42690514-cycleway-right",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 218 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/42690514"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45570009_45580026.01"
+    ],
+    "laenge_m": 218.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3785973,
+      52.5447626
+     ],
+     [
+      13.3784913,
+      52.5446803
+     ],
+     [
+      13.3784616,
+      52.5446564
+     ],
+     [
+      13.3784144,
+      52.5446189
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-983380995-cycleway-left",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:left:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radfahrstreifen\n- Länge im Netz: 19 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:left:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/983380995"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Radfahrstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "44570024_45570009.01"
+    ],
+    "laenge_m": 19.3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3784144,
+      52.5446189
+     ],
+     [
+      13.3784616,
+      52.5446564
+     ],
+     [
+      13.3784913,
+      52.5446803
+     ],
+     [
+      13.3785973,
+      52.5447626
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-983380995-cycleway-right",
+    "title": "Hochstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 19 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/983380995"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "44570024_45570009.01"
+    ],
+    "laenge_m": 19.3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3833606,
+      52.5484681
+     ],
+     [
+      13.383197,
+      52.5483314
+     ],
+     [
+      13.3829698,
+      52.5481522
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-177887706-cycleway-left",
+    "title": "Hochstraßenbrücke: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:left:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radfahrstreifen\n- Länge im Netz: 68 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:left:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/177887706"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Radfahrstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45580026_45580020.02"
+    ],
+    "laenge_m": 68.1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3829698,
+      52.5481522
+     ],
+     [
+      13.383197,
+      52.5483314
+     ],
+     [
+      13.3833606,
+      52.5484681
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-177887706-cycleway-right",
+    "title": "Hochstraßenbrücke: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radfahrstreifen\n- Länge im Netz: 68 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/177887706"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "tertiary",
+    "fuehr": "Radfahrstreifen",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45580026_45580020.02"
+    ],
+    "laenge_m": 68.1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.394039,
+      52.5477903
+     ],
+     [
+      13.393097,
+      52.5487377
+     ],
+     [
+      13.3923112,
+      52.5495354
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-590865981",
+    "title": "Jülicher Straße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg neben der Fahrbahn\n- Führung im Netz: Radweg\n- Länge im Netz: 223 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/590865981"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway_sidewalk",
+    "fuehr": "Radweg",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "45580018_46580014.02"
+    ],
+    "laenge_m": 223.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.328201,
+      52.5328215
+     ],
+     [
+      13.3275889,
+      52.5327077
+     ],
+     [
+      13.3270614,
+      52.5326097
+     ],
+     [
+      13.3267038,
+      52.5325441
+     ],
+     [
+      13.3266406,
+      52.5325321
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1084051787",
+    "title": "Sickingenstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg neben der Fahrbahn\n- Führung im Netz: Führung unklar\n- Länge im Netz: 58 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1084051787"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway_sidewalk",
+    "fuehr": "Führung unklar",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "41560013_41560006.01"
+    ],
+    "laenge_m": 57.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3356702,
+      52.5110744
+     ],
+     [
+      13.335634,
+      52.511099
+     ],
+     [
+      13.3355428,
+      52.5111454
+     ],
+     [
+      13.3353892,
+      52.5112113
+     ],
+     [
+      13.3352862,
+      52.5112463
+     ],
+     [
+      13.3351833,
+      52.5112813
+     ],
+     [
+      13.3351681,
+      52.5112794
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-28492574",
+    "title": "Treppe: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Treppe\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 107 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/28492574"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway_steps",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "01",
+    "element_nr": [
+     "41540002_0167.01"
+    ],
+    "laenge_m": 106.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4344897,
+      52.5083263
+     ],
+     [
+      13.4352088,
+      52.5079632
+     ],
+     [
+      13.4353526,
+      52.5078668
+     ],
+     [
+      13.4354902,
+      52.5077669
+     ],
+     [
+      13.436349,
+      52.5070925
+     ],
+     [
+      13.4367842,
+      52.5067542
+     ],
+     [
+      13.4372199,
+      52.5064093
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1002676861",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 135 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1002676861"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "48530039_48530015.01"
+    ],
+    "laenge_m": 134.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4685328,
+      52.5038697
+     ],
+     [
+      13.4690964,
+      52.5037686
+     ],
+     [
+      13.4691832,
+      52.503753
+     ],
+     [
+      13.4692106,
+      52.5038019
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1576571363",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 90 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1576571363"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "51530017_0046.01"
+    ],
+    "laenge_m": 89.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4684492,
+      52.5038248
+     ],
+     [
+      13.4684285,
+      52.5038598
+     ],
+     [
+      13.4684128,
+      52.5038921
+     ],
+     [
+      13.4683834,
+      52.5039369
+     ],
+     [
+      13.46827,
+      52.5040444
+     ],
+     [
+      13.4681547,
+      52.5040652
+     ],
+     [
+      13.4680587,
+      52.5040826
+     ],
+     [
+      13.4679776,
+      52.5040624
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-749732008",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 51 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/749732008"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "51530017_0046.01"
+    ],
+    "laenge_m": 50.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4683153,
+      52.5039288
+     ],
+     [
+      13.4683482,
+      52.5039164
+     ],
+     [
+      13.4684128,
+      52.5038921
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-749775509",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 9 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/749775509"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "51530017_0046.01"
+    ],
+    "laenge_m": 8.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4005153,
+      52.4903475
+     ],
+     [
+      13.4014265,
+      52.4901603
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-602798196",
+    "title": "Gneisenaustraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 73 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/602798196"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "46510029_46510002.01"
+    ],
+    "laenge_m": 72.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4053696,
+      52.4893713
+     ],
+     [
+      13.4044939,
+      52.4895322
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-851506407",
+    "title": "Gneisenaustraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 58 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/851506407"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "46510029_46510002.01"
+    ],
+    "laenge_m": 57.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3885561,
+      52.4980737
+     ],
+     [
+      13.3867568,
+      52.4985089
+     ],
+     [
+      13.3866314,
+      52.4985402
+     ],
+     [
+      13.3861629,
+      52.498655
+     ],
+     [
+      13.3859775,
+      52.4986987
+     ],
+     [
+      13.3852932,
+      52.4988658
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-64261736",
+    "title": "Hallesches Ufer: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 240 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/64261736"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "45520019_45520022.01"
+    ],
+    "laenge_m": 239.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3886283,
+      52.4980578
+     ],
+     [
+      13.3885561,
+      52.4980737
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-64261746",
+    "title": "Hallesches Ufer: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Treppe\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 5 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/64261746"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway_steps",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "45520019_45520022.01"
+    ],
+    "laenge_m": 5.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.38026,
+      52.4992126
+     ],
+     [
+      13.380223,
+      52.4991841
+     ],
+     [
+      13.3801867,
+      52.4991803
+     ],
+     [
+      13.3793308,
+      52.4993668
+     ],
+     [
+      13.3789282,
+      52.4995158
+     ],
+     [
+      13.3786198,
+      52.4996715
+     ],
+     [
+      13.3783063,
+      52.4998742
+     ],
+     [
+      13.3782042,
+      52.4999945
+     ],
+     [
+      13.3780474,
+      52.500168
+     ],
+     [
+      13.3779029,
+      52.5003544
+     ],
+     [
+      13.3772603,
+      52.5013314
+     ],
+     [
+      13.3771869,
+      52.5014276
+     ],
+     [
+      13.3771343,
+      52.5015641
+     ],
+     [
+      13.3769819,
+      52.5017279
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-64261748",
+    "title": "Hallesches Ufer: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 372 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/64261748"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "44530061_45520021.02"
+    ],
+    "laenge_m": 371.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4188251,
+      52.4988288
+     ],
+     [
+      13.4187694,
+      52.4988321
+     ],
+     [
+      13.4184865,
+      52.4988199
+     ],
+     [
+      13.4182625,
+      52.4988142
+     ],
+     [
+      13.4182062,
+      52.498815
+     ],
+     [
+      13.4180902,
+      52.4989156
+     ],
+     [
+      13.4180225,
+      52.4989713
+     ],
+     [
+      13.4179919,
+      52.4989692
+     ],
+     [
+      13.4179366,
+      52.4989648
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-478218220",
+    "title": "Kottbusser Tor: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 57 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/478218220"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "47520040_47520041.03"
+    ],
+    "laenge_m": 57.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4277212,
+      52.4940495
+     ],
+     [
+      13.4284753,
+      52.4938656
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1118451340",
+    "title": "Paul-Lincke-Ufer: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 57 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1118451340"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "48520012_48520025.02"
+    ],
+    "laenge_m": 56.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4233195,
+      52.4955218
+     ],
+     [
+      13.4236766,
+      52.4953812
+     ],
+     [
+      13.4240563,
+      52.495242
+     ],
+     [
+      13.4255816,
+      52.494744
+     ],
+     [
+      13.4257769,
+      52.4946795
+     ],
+     [
+      13.4262146,
+      52.4945349
+     ],
+     [
+      13.4262775,
+      52.4945152
+     ],
+     [
+      13.4275604,
+      52.4940944
+     ],
+     [
+      13.4277212,
+      52.4940495
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-196544921",
+    "title": "Paul-Lincke-Ufer: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 114 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/196544921"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "48520012_48520025.02"
+    ],
+    "laenge_m": 113.9
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4262902,
+      52.4945875
+     ],
+     [
+      13.4261744,
+      52.4946137
+     ],
+     [
+      13.4261566,
+      52.4946142
+     ],
+     [
+      13.4261486,
+      52.4946101
+     ],
+     [
+      13.426145,
+      52.4946035
+     ],
+     [
+      13.4261479,
+      52.4945975
+     ],
+     [
+      13.4262023,
+      52.4945715
+     ],
+     [
+      13.4262196,
+      52.4945603
+     ],
+     [
+      13.4262223,
+      52.4945529
+     ],
+     [
+      13.4262146,
+      52.4945349
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-356950620",
+    "title": "Paul-Lincke-Ufer: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 6 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/356950620"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "48520012_48520025.02"
+    ],
+    "laenge_m": 5.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4076373,
+      52.4890278
+     ],
+     [
+      13.4075189,
+      52.4890495
+     ],
+     [
+      13.4074449,
+      52.4890682
+     ],
+     [
+      13.4074093,
+      52.4890886
+     ],
+     [
+      13.4073798,
+      52.4891197
+     ],
+     [
+      13.4073503,
+      52.489163
+     ],
+     [
+      13.4073175,
+      52.4891927
+     ],
+     [
+      13.4072725,
+      52.4892091
+     ],
+     [
+      13.4070678,
+      52.4892812
+     ],
+     [
+      13.4068132,
+      52.4893544
+     ],
+     [
+      13.4066905,
+      52.4893838
+     ],
+     [
+      13.4065383,
+      52.4894165
+     ],
+     [
+      13.4063465,
+      52.4894405
+     ],
+     [
+      13.4062171,
+      52.4894492
+     ],
+     [
+      13.4061044,
+      52.4894492
+     ],
+     [
+      13.4058731,
+      52.4894378
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-537239505",
+    "title": "Südstern: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 136 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/537239505"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "46510029_46510032.01"
+    ],
+    "laenge_m": 135.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4057888,
+      52.4892239
+     ],
+     [
+      13.4058939,
+      52.4891686
+     ],
+     [
+      13.4060132,
+      52.4891221
+     ],
+     [
+      13.4061078,
+      52.4890992
+     ],
+     [
+      13.4062318,
+      52.4890751
+     ],
+     [
+      13.4063901,
+      52.4890551
+     ],
+     [
+      13.4065256,
+      52.4890457
+     ],
+     [
+      13.406608,
+      52.4890493
+     ],
+     [
+      13.4067059,
+      52.4890541
+     ],
+     [
+      13.4068132,
+      52.4893544
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-537239507",
+    "title": "Südstern: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 71 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/537239507"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "46510007_46510033.01"
+    ],
+    "laenge_m": 71.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4074516,
+      52.4950954
+     ],
+     [
+      13.4074675,
+      52.4950882
+     ],
+     [
+      13.4069271,
+      52.4950146
+     ],
+     [
+      13.4069108,
+      52.4950295
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1272512085",
+    "title": "Urbanpark: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 42 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1272512085"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "46520017_46520044.03"
+    ],
+    "laenge_m": 42.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4075411,
+      52.495098
+     ],
+     [
+      13.4076054,
+      52.4950464
+     ],
+     [
+      13.4079163,
+      52.4949693
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-52582239",
+    "title": "Urbanpark: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 12 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/52582239"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "02",
+    "element_nr": [
+     "46520017_46520044.03"
+    ],
+    "laenge_m": 12.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4225246,
+      52.4773766
+     ],
+     [
+      13.4224597,
+      52.4774078
+     ],
+     [
+      13.4224138,
+      52.4774244
+     ],
+     [
+      13.4223711,
+      52.4774408
+     ],
+     [
+      13.4223254,
+      52.4774552
+     ],
+     [
+      13.4223015,
+      52.4774539
+     ],
+     [
+      13.4222226,
+      52.4774656
+     ],
+     [
+      13.4222011,
+      52.4774755
+     ],
+     [
+      13.4221728,
+      52.4774789
+     ],
+     [
+      13.4221208,
+      52.4774827
+     ],
+     [
+      13.4220662,
+      52.4774824
+     ],
+     [
+      13.4220236,
+      52.4774801
+     ],
+     [
+      13.4219741,
+      52.4774738
+     ],
+     [
+      13.4219379,
+      52.4774692
+     ],
+     [
+      13.4218947,
+      52.4774592
+     ],
+     [
+      13.4218333,
+      52.4774424
+     ],
+     [
+      13.42178,
+      52.477427
+     ],
+     [
+      13.4217546,
+      52.4774174
+     ],
+     [
+      13.421731,
+      52.4774085
+     ],
+     [
+      13.4216787,
+      52.4773837
+     ],
+     [
+      13.4216273,
+      52.4773516
+     ],
+     [
+      13.4215862,
+      52.4773239
+     ],
+     [
+      13.4215541,
+      52.477298
+     ],
+     [
+      13.4215357,
+      52.4772806
+     ],
+     [
+      13.4215148,
+      52.4772558
+     ],
+     [
+      13.421498,
+      52.4772281
+     ],
+     [
+      13.421478,
+      52.4771926
+     ],
+     [
+      13.4214633,
+      52.4771586
+     ],
+     [
+      13.4214571,
+      52.4771243
+     ],
+     [
+      13.421455,
+      52.477099
+     ],
+     [
+      13.4214552,
+      52.4770771
+     ],
+     [
+      13.4214569,
+      52.4770547
+     ],
+     [
+      13.4214656,
+      52.4770231
+     ],
+     [
+      13.4214735,
+      52.4769925
+     ],
+     [
+      13.4214846,
+      52.4769634
+     ],
+     [
+      13.4214987,
+      52.4769383
+     ],
+     [
+      13.4215141,
+      52.4769239
+     ],
+     [
+      13.4215319,
+      52.4769028
+     ],
+     [
+      13.4215633,
+      52.4768731
+     ],
+     [
+      13.4216004,
+      52.4768439
+     ],
+     [
+      13.4216456,
+      52.4768146
+     ],
+     [
+      13.4217142,
+      52.4767789
+     ],
+     [
+      13.421772,
+      52.4767553
+     ],
+     [
+      13.4218351,
+      52.4767372
+     ],
+     [
+      13.4218899,
+      52.4767228
+     ],
+     [
+      13.4219586,
+      52.4767108
+     ],
+     [
+      13.4220231,
+      52.4767038
+     ],
+     [
+      13.4220692,
+      52.4767023
+     ],
+     [
+      13.4221499,
+      52.476705
+     ],
+     [
+      13.4222101,
+      52.4767109
+     ],
+     [
+      13.4222876,
+      52.4767272
+     ],
+     [
+      13.4223784,
+      52.4767488
+     ],
+     [
+      13.4224471,
+      52.4767749
+     ],
+     [
+      13.422517,
+      52.4768093
+     ],
+     [
+      13.4225608,
+      52.4768242
+     ],
+     [
+      13.422593,
+      52.4768484
+     ],
+     [
+      13.4226321,
+      52.4768862
+     ],
+     [
+      13.4226677,
+      52.4769281
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-371123593",
+    "title": "Herrfurthplatz: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 57 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/371123593"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": true,
+    "bezirk": "08",
+    "element_nr": [
+     "47500010_47500025.02"
+    ],
+    "laenge_m": 56.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.569999,
+      52.4444091
+     ],
+     [
+      13.5703211,
+      52.4444069
+     ],
+     [
+      13.5707459,
+      52.4444044
+     ],
+     [
+      13.5712431,
+      52.4443973
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-936285892",
+    "title": "Lange Brücke: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg neben der Fahrbahn\n- Führung im Netz: Gemeinsamer Geh- und Radweg\n- Länge im Netz: 84 m auf 1 Kante(n)\n- Auf der Kante fehlt die Breite auf 50 m oder mehr.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/936285892"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway_sidewalk",
+    "fuehr": "Gemeinsamer Geh- und Radweg",
+    "luecke_50m": true,
+    "bezirk": "09",
+    "element_nr": [
+     "57460023_58460028.02"
+    ],
+    "laenge_m": 83.9
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3233683,
+      52.5495583
+     ],
+     [
+      13.3234745,
+      52.549513
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-8045484",
+    "title": "Dohnagestell: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 10 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/8045484"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "0098_41580027.01"
+    ],
+    "laenge_m": 9.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3416836,
+      52.5349855
+     ],
+     [
+      13.341667,
+      52.5349078
+     ],
+     [
+      13.3416477,
+      52.5348449
+     ],
+     [
+      13.3416029,
+      52.534761
+     ],
+     [
+      13.341268,
+      52.5342471
+     ],
+     [
+      13.3412403,
+      52.5342053
+     ],
+     [
+      13.3411526,
+      52.534146
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-245189240-cycleway-right",
+    "title": "Ellen-Epstein-Straße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:right:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radfahrstreifen\n- Länge im Netz: 5 m auf 1 Kante(n)\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:right:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/245189240"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "residential",
+    "fuehr": "Radfahrstreifen",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "42560011_42560024.02"
+    ],
+    "laenge_m": 4.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4126884,
+      52.5208939
+     ],
+     [
+      13.4127137,
+      52.5209075
+     ],
+     [
+      13.4127773,
+      52.5209418
+     ],
+     [
+      13.4132077,
+      52.5211735
+     ],
+     [
+      13.4132786,
+      52.5212117
+     ],
+     [
+      13.4133885,
+      52.5212213
+     ],
+     [
+      13.4134941,
+      52.5212817
+     ],
+     [
+      13.4141386,
+      52.5216659
+     ],
+     [
+      13.414224,
+      52.5217118
+     ],
+     [
+      13.4144417,
+      52.5218737
+     ],
+     [
+      13.4146596,
+      52.5220358
+     ],
+     [
+      13.4148514,
+      52.5221787
+     ],
+     [
+      13.4150115,
+      52.5222979
+     ],
+     [
+      13.4151479,
+      52.5223994
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1306330470",
+    "title": "Fußgängerzone: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Fußgängerzone\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 34 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1306330470"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "mapillary": [
+     "507239815701223"
+    ],
+    "road": "pedestrian",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "47550011_0194.01"
+    ],
+    "laenge_m": 33.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3313888,
+      52.5619119
+     ],
+     [
+      13.3310742,
+      52.5617296
+     ],
+     [
+      13.3304458,
+      52.5613644
+     ],
+     [
+      13.3304433,
+      52.5613104
+     ],
+     [
+      13.3301572,
+      52.5611655
+     ],
+     [
+      13.3301329,
+      52.5611251
+     ],
+     [
+      13.3295528,
+      52.5608345
+     ],
+     [
+      13.329138,
+      52.5606287
+     ],
+     [
+      13.3290485,
+      52.5606011
+     ],
+     [
+      13.3289067,
+      52.5605866
+     ],
+     [
+      13.3284638,
+      52.5604025
+     ],
+     [
+      13.3281866,
+      52.5602681
+     ],
+     [
+      13.3280674,
+      52.5602373
+     ],
+     [
+      13.3278239,
+      52.5601879
+     ],
+     [
+      13.3276969,
+      52.5601958
+     ],
+     [
+      13.3275269,
+      52.5602311
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-15221257",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 28 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/15221257"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "0428_41590023.01"
+    ],
+    "laenge_m": 28.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.356671,
+      52.528664
+     ],
+     [
+      13.3565911,
+      52.5283922
+     ],
+     [
+      13.3565299,
+      52.5280485
+     ],
+     [
+      13.3564743,
+      52.5277284
+     ],
+     [
+      13.3564683,
+      52.527706
+     ],
+     [
+      13.3564296,
+      52.5275518
+     ],
+     [
+      13.3563969,
+      52.5274228
+     ],
+     [
+      13.3563564,
+      52.5272866
+     ],
+     [
+      13.3563032,
+      52.5271825
+     ],
+     [
+      13.3562445,
+      52.5271011
+     ],
+     [
+      13.3561626,
+      52.527017
+     ],
+     [
+      13.3560813,
+      52.5269498
+     ],
+     [
+      13.3559245,
+      52.5268534
+     ],
+     [
+      13.3555612,
+      52.5267327
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-157606036",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 14 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/157606036"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "43550023_44560029.01"
+    ],
+    "laenge_m": 14.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3364474,
+      52.5116391
+     ],
+     [
+      13.3365017,
+      52.5117478
+     ],
+     [
+      13.3365519,
+      52.5118918
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-22792470",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 58 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/22792470"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "41530048_42540019.01"
+    ],
+    "laenge_m": 58.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3690605,
+      52.533819
+     ],
+     [
+      13.3689857,
+      52.5337909
+     ],
+     [
+      13.3689502,
+      52.5337775
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-33913102",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 14 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/33913102"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "0094_44560041.01"
+    ],
+    "laenge_m": 14.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3508722,
+      52.5142884
+     ],
+     [
+      13.3508326,
+      52.5142435
+     ],
+     [
+      13.3507859,
+      52.5142013
+     ],
+     [
+      13.3507326,
+      52.514162
+     ],
+     [
+      13.3506733,
+      52.5141261
+     ],
+     [
+      13.3506084,
+      52.5140939
+     ],
+     [
+      13.3505387,
+      52.5140658
+     ],
+     [
+      13.3504647,
+      52.514042
+     ],
+     [
+      13.3503873,
+      52.5140227
+     ],
+     [
+      13.3503071,
+      52.5140081
+     ],
+     [
+      13.3501962,
+      52.5139961
+     ],
+     [
+      13.3501223,
+      52.5139934
+     ],
+     [
+      13.3500365,
+      52.5139949
+     ],
+     [
+      13.3499513,
+      52.5140017
+     ],
+     [
+      13.3498676,
+      52.5140138
+     ],
+     [
+      13.3497864,
+      52.5140309
+     ],
+     [
+      13.3497085,
+      52.5140529
+     ],
+     [
+      13.3496345,
+      52.5140796
+     ],
+     [
+      13.3495654,
+      52.5141107
+     ],
+     [
+      13.3495019,
+      52.5141458
+     ],
+     [
+      13.3494444,
+      52.5141847
+     ],
+     [
+      13.3493938,
+      52.514227
+     ],
+     [
+      13.3493503,
+      52.5142721
+     ],
+     [
+      13.3493147,
+      52.5143197
+     ],
+     [
+      13.349287,
+      52.5143692
+     ],
+     [
+      13.3492678,
+      52.5144202
+     ],
+     [
+      13.3492558,
+      52.5144839
+     ],
+     [
+      13.3492557,
+      52.5145354
+     ],
+     [
+      13.349264,
+      52.5145867
+     ],
+     [
+      13.3492807,
+      52.5146373
+     ],
+     [
+      13.3493055,
+      52.5146866
+     ],
+     [
+      13.3493383,
+      52.5147341
+     ],
+     [
+      13.3493787,
+      52.5147794
+     ],
+     [
+      13.3494263,
+      52.5148221
+     ],
+     [
+      13.3494806,
+      52.5148616
+     ],
+     [
+      13.3495411,
+      52.5148977
+     ],
+     [
+      13.3496073,
+      52.5149299
+     ],
+     [
+      13.3496784,
+      52.5149579
+     ],
+     [
+      13.3497537,
+      52.5149815
+     ],
+     [
+      13.3498325,
+      52.5150004
+     ],
+     [
+      13.349914,
+      52.5150145
+     ],
+     [
+      13.3499974,
+      52.5150235
+     ],
+     [
+      13.3500775,
+      52.5150274
+     ],
+     [
+      13.3501579,
+      52.5150267
+     ],
+     [
+      13.3502378,
+      52.5150213
+     ],
+     [
+      13.3503165,
+      52.5150113
+     ],
+     [
+      13.3503933,
+      52.5149969
+     ],
+     [
+      13.3504675,
+      52.5149782
+     ],
+     [
+      13.3505385,
+      52.5149552
+     ],
+     [
+      13.3506056,
+      52.5149283
+     ],
+     [
+      13.3506682,
+      52.5148976
+     ],
+     [
+      13.3507258,
+      52.5148635
+     ],
+     [
+      13.3507778,
+      52.5148262
+     ],
+     [
+      13.3508238,
+      52.514786
+     ],
+     [
+      13.3508634,
+      52.5147435
+     ],
+     [
+      13.3508962,
+      52.5146988
+     ],
+     [
+      13.3509219,
+      52.5146524
+     ],
+     [
+      13.3509423,
+      52.5145983
+     ],
+     [
+      13.3509488,
+      52.5145704
+     ],
+     [
+      13.3509535,
+      52.5145356
+     ],
+     [
+      13.3509534,
+      52.5144847
+     ],
+     [
+      13.3509452,
+      52.514434
+     ],
+     [
+      13.3509288,
+      52.5143841
+     ],
+     [
+      13.3509043,
+      52.5143354
+     ],
+     [
+      13.3508722,
+      52.5142884
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-27250281",
+    "title": "Großer Stern: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 177 m auf 5 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/27250281"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "42540016_42540018.01",
+     "42540018_43540010.01",
+     "43540007_43540008.01",
+     "43540008_43540009.01",
+     "43540009_42540016.01"
+    ],
+    "laenge_m": 177.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4032881,
+      52.5229541
+     ],
+     [
+      13.4032829,
+      52.5229689
+     ],
+     [
+      13.4029568,
+      52.5232208
+     ],
+     [
+      13.4025652,
+      52.5233665
+     ],
+     [
+      13.4021281,
+      52.5235019
+     ],
+     [
+      13.4019427,
+      52.5235625
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-475297457",
+    "title": "Hackescher Markt: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Fußgängerzone\n- Führung im Netz: Fußgängerzone, Radverkehr frei\n- Länge im Netz: 46 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/475297457"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "pedestrian",
+    "fuehr": "Fußgängerzone, Radverkehr frei",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "46550049_46550031.01"
+    ],
+    "laenge_m": 46.3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3680106,
+      52.5219449
+     ],
+     [
+      13.368108,
+      52.5220836
+     ],
+     [
+      13.3681718,
+      52.5221698
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-222060936",
+    "title": "Magnus-Hirschfeld-Ufer: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 18 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/222060936"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "43540002_44550041.01"
+    ],
+    "laenge_m": 18.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3872892,
+      52.5671086
+     ],
+     [
+      13.3875594,
+      52.5671904
+     ],
+     [
+      13.3875791,
+      52.5672493
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1179799257",
+    "title": "Nordbahnstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Führung unklar\n- Länge im Netz: 13 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1179799257"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Führung unklar",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "45600008_45600009.02"
+    ],
+    "laenge_m": 13.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3782406,
+      52.5163167
+     ],
+     [
+      13.3780337,
+      52.5162902
+     ],
+     [
+      13.3777979,
+      52.5162752
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-24240306",
+    "title": "Pariser Platz: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 63 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/24240306"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "44540053_45540066.01"
+    ],
+    "laenge_m": 62.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3482116,
+      52.5311953
+     ],
+     [
+      13.3482485,
+      52.5313236
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1537479204",
+    "title": "Perleberger Straße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 11 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1537479204"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "42560006_43560014.01"
+    ],
+    "laenge_m": 11.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3776089,
+      52.5162646
+     ],
+     [
+      13.3774954,
+      52.5162585
+     ],
+     [
+      13.3774033,
+      52.5162535
+     ],
+     [
+      13.3772104,
+      52.5162441
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-38345682",
+    "title": "Platz des 18. März: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 78 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/38345682"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "44540001_44540053.01"
+    ],
+    "laenge_m": 77.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3657047,
+      52.5287736
+     ],
+     [
+      13.3653718,
+      52.5286882
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1426082151",
+    "title": "Radweg (`highway=cycleway`): Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Radweg\n- Länge im Netz: 47 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1426082151"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "cycleway",
+    "fuehr": "Radweg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "44560030_44560020.01"
+    ],
+    "laenge_m": 47.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.339454,
+      52.5338758
+     ],
+     [
+      13.3396107,
+      52.5338594
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1574232343",
+    "title": "Radweg (`highway=cycleway`): Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 13 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1574232343"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "42560027_42560011.01"
+    ],
+    "laenge_m": 13.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3483502,
+      52.514393
+     ],
+     [
+      13.34933,
+      52.5144583
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-186885713",
+    "title": "Straße des 17. Juni: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 14 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/186885713"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "42540019_42540018.01"
+    ],
+    "laenge_m": 14.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3518358,
+      52.5146219
+     ],
+     [
+      13.3511173,
+      52.5145775
+     ],
+     [
+      13.350867,
+      52.514562
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-186885714",
+    "title": "Straße des 17. Juni: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 30 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/186885714"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "43540008_43540021.01"
+    ],
+    "laenge_m": 30.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3687352,
+      52.5336948
+     ],
+     [
+      13.3689502,
+      52.5337775
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-50276534",
+    "title": "Treppe: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Treppe\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 34 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/50276534"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway_steps",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "01",
+    "element_nr": [
+     "0094_44560041.01"
+    ],
+    "laenge_m": 34.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4444751,
+      52.5007737
+     ],
+     [
+      13.4444939,
+      52.5006745
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-123009129",
+    "title": "Falckensteinstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 20 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/123009129"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "49520010_49520011.03"
+    ],
+    "laenge_m": 20.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4127398,
+      52.4917731
+     ],
+     [
+      13.4126607,
+      52.491629
+     ],
+     [
+      13.4128182,
+      52.4915823
+     ],
+     [
+      13.4129123,
+      52.4917276
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-61408187",
+    "title": "Fichtestraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 84 m auf 3 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/61408187"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "47510022_47510024.01",
+     "47510023_47510021.01",
+     "47510023_47510024.01"
+    ],
+    "laenge_m": 84.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4444751,
+      52.5007737
+     ],
+     [
+      13.4444379,
+      52.5008022
+     ],
+     [
+      13.4444945,
+      52.5008688
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1171049224",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 9 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1171049224"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "49520010_49520011.03"
+    ],
+    "laenge_m": 9.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4471699,
+      52.5137626
+     ],
+     [
+      13.4472043,
+      52.513773
+     ],
+     [
+      13.4473378,
+      52.5138134
+     ],
+     [
+      13.4473441,
+      52.5139116
+     ],
+     [
+      13.4474143,
+      52.5139987
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-26958543",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 23 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/26958543"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "0446_49540030.01"
+    ],
+    "laenge_m": 22.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.368364,
+      52.496886
+     ],
+     [
+      13.3685958,
+      52.4968802
+     ],
+     [
+      13.3686363,
+      52.4968792
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-320114265",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 23 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/320114265"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "0017_44520014.01"
+    ],
+    "laenge_m": 22.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3949019,
+      52.4963658
+     ],
+     [
+      13.3945006,
+      52.4965114
+     ],
+     [
+      13.3942844,
+      52.4965898
+     ],
+     [
+      13.3939172,
+      52.4966988
+     ],
+     [
+      13.3935793,
+      52.4968002
+     ],
+     [
+      13.3933535,
+      52.4968654
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-329869884",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 80 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/329869884"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "45520033_46520028.01"
+    ],
+    "laenge_m": 80.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4437471,
+      52.494425
+     ],
+     [
+      13.4437014,
+      52.4943932
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-55504016",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 9 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/55504016"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "49520015_49520052.01"
+    ],
+    "laenge_m": 8.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4130662,
+      52.4923482
+     ],
+     [
+      13.4129783,
+      52.4922336
+     ],
+     [
+      13.4128685,
+      52.4920878
+     ],
+     [
+      13.4128513,
+      52.4920649
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-342996406",
+    "title": "Grimmstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 5 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/342996406"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "47510005_47520021.03"
+    ],
+    "laenge_m": 5.3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.391759,
+      52.4977803
+     ],
+     [
+      13.3917245,
+      52.4978486
+     ],
+     [
+      13.391711,
+      52.4978752
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1070339999",
+    "title": "Hallesche-Tor-Brücke: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 22 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1070339999"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "45520012_45520032.01"
+    ],
+    "laenge_m": 21.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3824819,
+      52.4937755
+     ],
+     [
+      13.3824974,
+      52.4937572
+     ],
+     [
+      13.3825151,
+      52.4937367
+     ],
+     [
+      13.3825557,
+      52.4936895
+     ],
+     [
+      13.3825881,
+      52.4936519
+     ],
+     [
+      13.3826148,
+      52.4936205
+     ],
+     [
+      13.3826633,
+      52.4935636
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-24889519",
+    "title": "Hornstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: `service_emergency_access`\n- Führung im Netz: Radweg\n- Länge im Netz: 16 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/24889519"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "service_emergency_access",
+    "fuehr": "Radweg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "45520037_45520015.01"
+    ],
+    "laenge_m": 16.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4179366,
+      52.4989648
+     ],
+     [
+      13.4179698,
+      52.4989131
+     ],
+     [
+      13.4180594,
+      52.4989136
+     ],
+     [
+      13.4182409,
+      52.4989029
+     ],
+     [
+      13.4183556,
+      52.4989105
+     ],
+     [
+      13.4185303,
+      52.498945
+     ],
+     [
+      13.4185873,
+      52.4990049
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1061889501",
+    "title": "Kottbusser Tor: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 20 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1061889501"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "47520041_47520042.03"
+    ],
+    "laenge_m": 20.1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4180785,
+      52.4990626
+     ],
+     [
+      13.417851,
+      52.4993371
+     ],
+     [
+      13.4178695,
+      52.499364
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-386659466",
+    "title": "Kottbusser Tor: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 22 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/386659466"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "47520043_47520044.02"
+    ],
+    "laenge_m": 22.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4185901,
+      52.4993265
+     ],
+     [
+      13.4186643,
+      52.4992899
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-386659481",
+    "title": "Kottbusser Tor: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Treppe\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 16 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/386659481"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway_steps",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "47520042_47520043.01"
+    ],
+    "laenge_m": 16.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4185469,
+      52.4993477
+     ],
+     [
+      13.4180785,
+      52.4990626
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-386659482",
+    "title": "Kottbusser Tor: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 19 m auf 2 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/386659482"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "47520042_47520043.01",
+     "47520044_47520040.02"
+    ],
+    "laenge_m": 18.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4178429,
+      52.4990303
+     ],
+     [
+      13.4178648,
+      52.4990099
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-478218216",
+    "title": "Kottbusser Tor: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 4 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/478218216"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "47520044_47520040.02"
+    ],
+    "laenge_m": 4.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.418556,
+      52.4990032
+     ],
+     [
+      13.4185873,
+      52.4990049
+     ],
+     [
+      13.4185786,
+      52.4990551
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-961712023",
+    "title": "Kottbusser Tor: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 6 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/961712023"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "47520041_47520042.03"
+    ],
+    "laenge_m": 6.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4303292,
+      52.4995042
+     ],
+     [
+      13.4302748,
+      52.4994402
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1582057501",
+    "title": "Lausitzer Platz: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 5 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1582057501"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "48520014_48520044.01"
+    ],
+    "laenge_m": 5.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4552202,
+      52.510099
+     ],
+     [
+      13.4552153,
+      52.510088
+     ],
+     [
+      13.4551886,
+      52.5100386
+     ],
+     [
+      13.4551728,
+      52.5100093
+     ],
+     [
+      13.4551415,
+      52.509988
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1223363632-cycleway-left",
+    "title": "Libauer Straße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `cycleway:left:width`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Schutzstreifen\n- Länge im Netz: 13 m auf 1 Kante(n)\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:width`.\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `cycleway:left:width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1223363632"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "residential",
+    "fuehr": "Schutzstreifen",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "49530027_50530065.01"
+    ],
+    "laenge_m": 12.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4168019,
+      52.5025589
+     ],
+     [
+      13.4163983,
+      52.5024929
+     ],
+     [
+      13.4159049,
+      52.5024122
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-25964682",
+    "title": "Oranienplatz: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 20 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/25964682"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "47530033_47530050.03"
+    ],
+    "laenge_m": 20.3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4155029,
+      52.5029122
+     ],
+     [
+      13.415638,
+      52.5026973
+     ],
+     [
+      13.4158002,
+      52.5024399
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-25964683",
+    "title": "Oranienplatz: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 16 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/25964683"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "47530050_47530032.02"
+    ],
+    "laenge_m": 15.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4165867,
+      52.5022768
+     ],
+     [
+      13.4163983,
+      52.5024929
+     ],
+     [
+      13.4161996,
+      52.5027227
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-25964686",
+    "title": "Oranienplatz: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 14 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/25964686"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "47530033_47530050.03"
+    ],
+    "laenge_m": 14.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4159941,
+      52.5027786
+     ],
+     [
+      13.415638,
+      52.5026973
+     ],
+     [
+      13.4152583,
+      52.5026121
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-51799152",
+    "title": "Oranienplatz: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 18 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/51799152"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "47530050_47530032.02"
+    ],
+    "laenge_m": 17.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4333458,
+      52.5229854
+     ],
+     [
+      13.4332277,
+      52.5227895
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-358997866",
+    "title": "Platz der Vereinten Nationen: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 24 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/358997866"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "48550021_48550023.02"
+    ],
+    "laenge_m": 24.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3751112,
+      52.5058294
+     ],
+     [
+      13.374209,
+      52.5042763
+     ],
+     [
+      13.3739904,
+      52.5038966
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1444599144",
+    "title": "Reichpietschufer: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 3 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1444599144"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "44530025_44530064.01"
+    ],
+    "laenge_m": 3.3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3786532,
+      52.4990432
+     ],
+     [
+      13.3786763,
+      52.4989838
+     ],
+     [
+      13.3788897,
+      52.498897
+     ],
+     [
+      13.3790434,
+      52.4988345
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-694578011",
+    "title": "Tempelhofer Ufer: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 33 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/694578011"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "44520009_45520028.02"
+    ],
+    "laenge_m": 32.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4437014,
+      52.4943932
+     ],
+     [
+      13.4436141,
+      52.4943385
+     ],
+     [
+      13.4435826,
+      52.4943112
+     ],
+     [
+      13.4435806,
+      52.4942698
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1120553296",
+    "title": "Treppe: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Treppe\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 34 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1120553296"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway_steps",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "49520015_49520052.01"
+    ],
+    "laenge_m": 34.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3794364,
+      52.4944849
+     ],
+     [
+      13.3791017,
+      52.4945509
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-251253488",
+    "title": "Treppe: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Treppe\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 67 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/251253488"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway_steps",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "44520005_0017.01"
+    ],
+    "laenge_m": 67.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4320949,
+      52.4971925
+     ],
+     [
+      13.4320654,
+      52.497343
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1577911418",
+    "title": "Wiener Straße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 4 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1577911418"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "luecke_50m": false,
+    "bezirk": "02",
+    "element_nr": [
+     "48520026_48520005.02"
+    ],
+    "laenge_m": 3.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4380639,
+      52.4789971
+     ],
+     [
+      13.4380042,
+      52.4790094
+     ],
+     [
+      13.4379938,
+      52.4790116
+     ],
+     [
+      13.4379375,
+      52.4790148
+     ],
+     [
+      13.4378263,
+      52.4790165
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1254318679",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 28 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1254318679"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "08",
+    "element_nr": [
+     "48500039_49500011.02"
+    ],
+    "laenge_m": 28.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4183318,
+      52.476663
+     ],
+     [
+      13.4182817,
+      52.4765897
+     ],
+     [
+      13.418229,
+      52.4765124
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1497487316",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 36 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1497487316"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "08",
+    "element_nr": [
+     "0195_0004.01"
+    ],
+    "laenge_m": 36.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4203048,
+      52.4709909
+     ],
+     [
+      13.4203746,
+      52.4709583
+     ],
+     [
+      13.4203832,
+      52.4709562
+     ],
+     [
+      13.4204301,
+      52.4709421
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-276444599",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 30 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/276444599"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "08",
+    "element_nr": [
+     "0195_0197.01"
+    ],
+    "laenge_m": 30.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4531939,
+      52.4295044
+     ],
+     [
+      13.4531805,
+      52.429516
+     ],
+     [
+      13.4531623,
+      52.4295577
+     ],
+     [
+      13.4531189,
+      52.4296193
+     ],
+     [
+      13.4531014,
+      52.4296473
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-388478113",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 8 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/388478113"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "08",
+    "element_nr": [
+     "49450046_0209.01"
+    ],
+    "laenge_m": 8.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4492891,
+      52.4438005
+     ],
+     [
+      13.4493841,
+      52.4439207
+     ],
+     [
+      13.449416,
+      52.4439615
+     ],
+     [
+      13.4494433,
+      52.4439965
+     ],
+     [
+      13.4495789,
+      52.44422
+     ],
+     [
+      13.4496368,
+      52.4443201
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1570439707",
+    "title": "Gielower Straße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg neben der Fahrbahn\n- Führung im Netz: Radweg\n- Länge im Netz: 7 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1570439707"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway_sidewalk",
+    "fuehr": "Radweg",
+    "luecke_50m": false,
+    "bezirk": "08",
+    "element_nr": [
+     "49460011_49460017.02"
+    ],
+    "laenge_m": 6.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4617386,
+      52.4218097
+     ],
+     [
+      13.4618866,
+      52.4218761
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1570651720",
+    "title": "Lipschitzallee: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 11 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1570651720"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "luecke_50m": false,
+    "bezirk": "08",
+    "element_nr": [
+     "50440025_50440024.01"
+    ],
+    "laenge_m": 10.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4679173,
+      52.4220304
+     ],
+     [
+      13.4679023,
+      52.4215746
+     ],
+     [
+      13.4679044,
+      52.4215386
+     ],
+     [
+      13.4679056,
+      52.4215182
+     ],
+     [
+      13.4679069,
+      52.4214967
+     ],
+     [
+      13.4680984,
+      52.4205454
+     ],
+     [
+      13.4681451,
+      52.4204106
+     ],
+     [
+      13.4681517,
+      52.4202033
+     ],
+     [
+      13.4681034,
+      52.420036
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-26550771",
+    "title": "Rudower Wäldchen: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 34 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/26550771"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "08",
+    "element_nr": [
+     "50430004_50440007.02"
+    ],
+    "laenge_m": 33.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.414078,
+      52.4880984
+     ],
+     [
+      13.4140795,
+      52.4881061
+     ],
+     [
+      13.4140878,
+      52.488147
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1179961797",
+    "title": "Volkspark Hasenheide: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 5 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1179961797"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "luecke_50m": false,
+    "bezirk": "08",
+    "element_nr": [
+     "47510009_47500031.01"
+    ],
+    "laenge_m": 5.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4503644,
+      52.491418
+     ],
+     [
+      13.4504229,
+      52.491457
+     ],
+     [
+      13.4504854,
+      52.4914935
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1579329261",
+    "title": "Bouchéstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Radweg\n- Länge im Netz: 24 m auf 2 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1579329261"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "cycleway",
+    "fuehr": "Radweg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "49510037_49510042.03",
+     "49510041_49510037.03"
+    ],
+    "laenge_m": 23.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4455222,
+      52.4939131
+     ],
+     [
+      13.4451703,
+      52.4940282
+     ],
+     [
+      13.445029,
+      52.4940546
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-24189031",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 30 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/24189031"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "49520040_49520053.01"
+    ],
+    "laenge_m": 29.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5865384,
+      52.4184793
+     ],
+     [
+      13.5869319,
+      52.4184907
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-27051271",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 51 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/27051271"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "58430045_58430004.01"
+    ],
+    "laenge_m": 51.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5667887,
+      52.4551475
+     ],
+     [
+      13.5667121,
+      52.4551136
+     ],
+     [
+      13.5666595,
+      52.4550903
+     ],
+     [
+      13.5665115,
+      52.4550132
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-32935385",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 20 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/32935385"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "57470016_0257.01"
+    ],
+    "laenge_m": 20.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5667887,
+      52.4551475
+     ],
+     [
+      13.5668209,
+      52.4551649
+     ],
+     [
+      13.5668433,
+      52.4551784
+     ],
+     [
+      13.566856,
+      52.4551838
+     ],
+     [
+      13.5668771,
+      52.4551958
+     ],
+     [
+      13.5669318,
+      52.4552246
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-428260957",
+    "title": "Gehweg/Fußweg: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 13 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/428260957"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "57470016_0257.01"
+    ],
+    "laenge_m": 12.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5732812,
+      52.411818
+     ],
+     [
+      13.573209,
+      52.411822
+     ],
+     [
+      13.5731513,
+      52.4117349
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-963376699",
+    "title": "Gründerstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 7 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/963376699"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "57420039_58420001.01"
+    ],
+    "laenge_m": 6.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.450381,
+      52.4914885
+     ],
+     [
+      13.4504229,
+      52.491457
+     ],
+     [
+      13.4504608,
+      52.4914227
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1579329260",
+    "title": "Kiefholzstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Radweg\n- Länge im Netz: 18 m auf 2 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1579329260"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "cycleway",
+    "fuehr": "Radweg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "49510036_49510037.03",
+     "49510037_49510038.03"
+    ],
+    "laenge_m": 18.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4766741,
+      52.4704478
+     ],
+     [
+      13.4770785,
+      52.4705346
+     ],
+     [
+      13.4776117,
+      52.4706029
+     ],
+     [
+      13.4780413,
+      52.4706306
+     ],
+     [
+      13.4783302,
+      52.4706589
+     ],
+     [
+      13.4785546,
+      52.4707015
+     ],
+     [
+      13.4787164,
+      52.4707475
+     ],
+     [
+      13.4788666,
+      52.4708048
+     ],
+     [
+      13.4789184,
+      52.4708228
+     ],
+     [
+      13.4790449,
+      52.4708682
+     ],
+     [
+      13.479133,
+      52.4709088
+     ],
+     [
+      13.479129,
+      52.4709308
+     ],
+     [
+      13.4791072,
+      52.4709459
+     ],
+     [
+      13.4791363,
+      52.4709835
+     ],
+     [
+      13.479161,
+      52.4710586
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-86577537",
+    "title": "Kiefholzstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Weg (`highway=path`)\n- Führung im Netz: Radweg\n- Länge im Netz: 5 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/86577537"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "path",
+    "fuehr": "Radweg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "51490020_51490041.02"
+    ],
+    "laenge_m": 5.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5725748,
+      52.4130403
+     ],
+     [
+      13.572528,
+      52.413005
+     ],
+     [
+      13.5725577,
+      52.412951
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1576480326",
+    "title": "Richterstraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 25 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1576480326"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "57420042_57420046.01"
+    ],
+    "laenge_m": 24.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5143757,
+      52.4690237
+     ],
+     [
+      13.5144654,
+      52.469014
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1393090600",
+    "title": "Rummelsburger Straße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Weg (`highway=path`)\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 6 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1393090600"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "path",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "54490014_53490017.01"
+    ],
+    "laenge_m": 5.9
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5136829,
+      52.4687735
+     ],
+     [
+      13.5138159,
+      52.4687693
+     ],
+     [
+      13.5140524,
+      52.4687539
+     ],
+     [
+      13.5140895,
+      52.4687592
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-32765902",
+    "title": "Rummelsburger Straße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 8 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/32765902"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "53490017_54490001.02"
+    ],
+    "laenge_m": 7.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5122047,
+      52.4572538
+     ],
+     [
+      13.5121102,
+      52.4572893
+     ],
+     [
+      13.5120334,
+      52.4573182
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1086780472",
+    "title": "Spreestraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 6 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1086780472"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "53470054_53470052.02"
+    ],
+    "laenge_m": 6.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5122947,
+      52.4573486
+     ],
+     [
+      13.5122004,
+      52.4573847
+     ],
+     [
+      13.512122,
+      52.457413
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1086780473",
+    "title": "Spreestraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 6 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/1086780473"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "53470052_53480007.02"
+    ],
+    "laenge_m": 6.1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.513571,
+      52.4588341
+     ],
+     [
+      13.5136106,
+      52.4588799
+     ],
+     [
+      13.5131664,
+      52.4590839
+     ],
+     [
+      13.5127939,
+      52.4592391
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-159713992",
+    "title": "Spreestraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 4 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/159713992"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "53480007_53480002.01"
+    ],
+    "laenge_m": 3.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5115124,
+      52.4559824
+     ],
+     [
+      13.5111467,
+      52.4557244
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-169523603",
+    "title": "Spreestraße: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 28 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/169523603"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "53470046_53470054.01"
+    ],
+    "laenge_m": 28.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.6004198,
+      52.4564698
+     ],
+     [
+      13.6004875,
+      52.456476
+     ],
+     [
+      13.6005425,
+      52.4564715
+     ],
+     [
+      13.6005733,
+      52.456474
+     ],
+     [
+      13.6006484,
+      52.4564993
+     ],
+     [
+      13.6008614,
+      52.4565408
+     ],
+     [
+      13.6009247,
+      52.4565704
+     ],
+     [
+      13.6009711,
+      52.4566156
+     ],
+     [
+      13.6010451,
+      52.4567481
+     ],
+     [
+      13.6010903,
+      52.4567935
+     ],
+     [
+      13.6011474,
+      52.4568282
+     ],
+     [
+      13.6012083,
+      52.456847
+     ],
+     [
+      13.6012814,
+      52.456863
+     ],
+     [
+      13.6014494,
+      52.4568753
+     ],
+     [
+      13.6014939,
+      52.4568797
+     ],
+     [
+      13.6015208,
+      52.4568977
+     ],
+     [
+      13.6015248,
+      52.4569343
+     ],
+     [
+      13.6015167,
+      52.4571117
+     ],
+     [
+      13.6014882,
+      52.4572179
+     ],
+     [
+      13.6014319,
+      52.4573702
+     ],
+     [
+      13.6013708,
+      52.4574606
+     ],
+     [
+      13.6013534,
+      52.4575149
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-589830402",
+    "title": "Wiesenpromenade: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Weg (`highway=path`)\n- Führung im Netz: Gemeinsamer Geh- und Radweg\n- Länge im Netz: 7 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/589830402"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "path",
+    "fuehr": "Gemeinsamer Geh- und Radweg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "59470019_60470006.01"
+    ],
+    "laenge_m": 7.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.625969,
+      52.444804
+     ],
+     [
+      13.6261171,
+      52.4448731
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-23446496",
+    "title": "Zugang Spreetunnel: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Treppe\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 20 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/23446496"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway_steps",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "61460002_61460003.01"
+    ],
+    "laenge_m": 19.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.62467,
+      52.444245
+     ],
+     [
+      13.624785,
+      52.4442963
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-23446497",
+    "title": "Zugang Spreetunnel: Breite fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg die Breite. OSM hat kein `width`.\n\n- Art in OSM: Treppe\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 23 m auf 1 Kante(n)\n\nMiss die nutzbare Breite (infra3D, Luftbild oder vor Ort) und trage sie im Tag-Editor als `width` in Metern ein, dazu die Quelle, z. B. [copyable \"source:width=infra3D\"]. Danach „Erledigt“. Lässt sich die Breite aus infra3D, Luftbild und Fotos nicht ermitteln, klicke „Ignorieren“.",
+    "osm": [
+     "way/23446497"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:width"
+    ],
+    "road": "footway_steps",
+    "fuehr": "Sonstiger Weg",
+    "luecke_50m": false,
+    "bezirk": "09",
+    "element_nr": [
+     "61460001_61460002.01"
+    ],
+    "laenge_m": 23.0
+   }
+  }
+ ]
+}
