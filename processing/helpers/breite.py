@@ -6,7 +6,7 @@ The one rule for a missing width (`breite`). Every place that decides whether a 
 so a change to the rule reaches all of them at once:
 
 - processing/start_aggregation.py: Datensatz C, `breite` and "[TODO] Breite fehlt" (REQUIREMENTS.md, `breite`)
-- processing/validation/checks/attribute.py: B-NULL breite, C-NULL breite
+- processing/validation/checks/attribute.py: B-NULL breite, C-TODO ([TODO] Breite fehlt)
 - osm-cleanup/width-<yyyy-mm>/scripts/build_maid.py: the MAID list of ways without width
 
 processing/test_breite.py checks that these files import this module. A new user goes into USERS there.
