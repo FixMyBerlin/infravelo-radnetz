@@ -21,6 +21,10 @@ Die Zuteilung steht in zwei eingecheckten Tabellen:
    die lfd_nr (bei Teilung das längste Stück; die anderen Stücke bekommen eine neue
    lfd_nr mit vorgaenger_lfd_nr, ihre Erledigt-Markierung erben sie). Die Zeile in
    assignment.csv bekommt die neue element_nr.
+   Eine neue Kante, die auf einer Kante der letzten Ausgabe (output/zuteilung_netz.geojson) liegt, die nicht
+   mehr im Netz ist, bekommt deren lfd_nr als vorgaenger_lfd_nr und erbt so ihre Erledigt-Markierung: eine Kante,
+   die die App geteilt oder umbenannt hat und die netzstaende/kanten.csv nicht kennt. vorgaenger_lfd_nr bleibt in
+   assignment.csv stehen und gilt bei jedem Lauf.
 3. Kanten außerhalb Berlins (Mittelpunkt außerhalb der Bezirke) gehören zum Gebiet
    Umland: Planungsraum ist die Zusatzfläche ihres Bezirks aus
    data/Berlin Bezirke Zusatzflächen.gpkg (plr_id umland_<Bezirksnummer>), der Account
@@ -50,8 +54,8 @@ import pandas as pd
 sys.path.append(str(Path(__file__).resolve().parent.parent / 'netzstaende'))
 import kanten_historie  # noqa: E402
 from assign_accounts import LOR_PATH, NETWORK_PATH, START_DISTRICT, attach_plr, build_areas, district_order
-from assignment_output import (ASSIGNMENT_PATH, CRS_METRIC, PLR_ASSIGNMENT_PATH, assignment_rows, endpoints,
-                               read_assignment, write_assignment, write_outputs)
+from assignment_output import (ASSIGNMENT_PATH, CRS_METRIC, OUTPUT_DIR, PLR_ASSIGNMENT_PATH, assignment_rows,
+                               endpoints, read_assignment, write_assignment, write_outputs)
 
 # Eine Kante ohne element_nr gilt als dieselbe wie eine Zeile der Tabelle, wenn
 # Anfangs- und Endpunkt (in beliebiger Richtung) höchstens so weit entfernt liegen
@@ -59,6 +63,13 @@ MATCH_DISTANCE_M = 3
 # Relations of netzstaende/kanten.csv in which the successors lie on the old edge, so its lfd_nr (and its done mark)
 # carries over
 INHERITING_RELATIONS = (kanten_historie.UMBENANNT, kanten_historie.GETEILT, kanten_historie.GEKUERZT)
+
+# A new edge inherits the done mark of an edge of the last output that is gone from the network when at least this
+# share of the new edge lies within LIES_ON_BUFFER_M of the gone edge (an edge split or renamed in the app or by a
+# release that netzstaende/kanten.csv does not know)
+PREVIOUS_OUTPUT_PATH = OUTPUT_DIR / 'zuteilung_netz.geojson'
+LIES_ON_BUFFER_M = 10
+LIES_ON_SHARE = 0.7
 
 # Gebiet außerhalb Berlins: je Bezirk mit Außengrenze eine Zusatzfläche als Planungsraum
 DISTRICTS_PATH = Path(__file__).resolve().parent.parent / 'data' / 'Berlin Bezirke.gpkg'
@@ -124,6 +135,34 @@ def follow_history(network: gpd.GeoDataFrame, assignment: pd.DataFrame) -> int:
         for line in changed:
             logging.info(f"  {line}")
     return len(changed)
+
+
+def predecessors_from_previous_output(network: gpd.GeoDataFrame, new_index: pd.Index) -> int:
+    """New edges that lie on an edge of the last output that is gone from the network get its lfd_nr as
+    vorgaenger_lfd_nr, so they inherit its done mark. Rückgabe: Zahl dieser Kanten."""
+    if not PREVIOUS_OUTPUT_PATH.exists() or new_index.empty:
+        return 0
+    previous = gpd.read_file(PREVIOUS_OUTPUT_PATH, columns=['lfd_nr']).to_crs(CRS_METRIC)
+    gone = previous[~previous['lfd_nr'].isin(network['lfd_nr'])]
+    found = []
+    for index in new_index:
+        if pd.notna(network.at[index, 'vorgaenger_lfd_nr']):
+            continue
+        line = network.at[index, 'geometry']
+        candidates = gone[gone.intersects(line)]
+        if candidates.empty:
+            continue
+        shares = candidates.geometry.buffer(LIES_ON_BUFFER_M).intersection(line).length / line.length
+        if shares.max() >= LIES_ON_SHARE:
+            predecessor = int(candidates.loc[shares.idxmax(), 'lfd_nr'])
+            network.at[index, 'vorgaenger_lfd_nr'] = predecessor
+            found.append(f"lfd_nr {network.at[index, 'lfd_nr']} ({network.at[index, 'element_nr']}) "
+                         f"liegt auf lfd_nr {predecessor}")
+    if found:
+        logging.info(f"Vorgänger aus der letzten Ausgabe: {len(found)}")
+        for line in found:
+            logging.info(f"  {line}")
+    return len(found)
 
 
 def umland_plr(lor: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
@@ -192,6 +231,10 @@ def main():
     network.loc[new.index, 'plr_id'] = attach_plr(new[['geometry']], lor)['plr_id']
     network.loc[new.index, 'account'] = network.loc[new.index, 'plr_id'].map(plr_account)
     network['lfd_nr'] = network['lfd_nr'].astype(int)
+    # Predecessors written by earlier runs stay, so their pieces keep inheriting the done mark
+    earlier = network['lfd_nr'].map(by_lfd_nr['vorgaenger_lfd_nr']).astype('Int64')
+    network['vorgaenger_lfd_nr'] = network['vorgaenger_lfd_nr'].fillna(earlier)
+    predecessors_from_previous_output(network, new.index)
 
     # Kanten außerhalb Berlins gehören zum Umland, auch wenn assignment.csv sie einem PLR in Berlin zuordnet
     umland = umland_plr(lor)
