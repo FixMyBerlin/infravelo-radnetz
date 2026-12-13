@@ -4,4 +4,5 @@
 # Output of update_assignment.py
 /output/zuteilung_gebiete.geojson
 /output/zuteilung_netz.geojson
+/output/zuteilung_netz_basis.geojson
 /output/zuteilung_statistik.csv

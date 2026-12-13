@@ -21,7 +21,7 @@ Die Zuteilung steht in zwei eingecheckten Tabellen:
    die lfd_nr (bei Teilung das längste Stück; die anderen Stücke bekommen eine neue
    lfd_nr mit vorgaenger_lfd_nr, ihre Erledigt-Markierung erben sie). Die Zeile in
    assignment.csv bekommt die neue element_nr.
-   Eine neue Kante, die auf einer Kante der letzten Ausgabe (output/zuteilung_netz.geojson) liegt, die nicht
+   Eine neue Kante, die auf einer Kante der letzten Ausgabe (output/zuteilung_netz_basis.geojson) liegt, die nicht
    mehr im Netz ist, bekommt deren lfd_nr als vorgaenger_lfd_nr und erbt so ihre Erledigt-Markierung: eine Kante,
    die die App geteilt oder umbenannt hat und die netzstaende/kanten.csv nicht kennt. vorgaenger_lfd_nr bleibt in
    assignment.csv stehen und gilt bei jedem Lauf.
@@ -43,6 +43,7 @@ Aufruf (im Projekt-Root):
 
 import argparse
 import logging
+import shutil
 import sys
 from datetime import date
 from pathlib import Path
@@ -64,12 +65,16 @@ MATCH_DISTANCE_M = 3
 # carries over
 INHERITING_RELATIONS = (kanten_historie.UMBENANNT, kanten_historie.GETEILT, kanten_historie.GEKUERZT)
 
-# A new edge inherits the done mark of an edge of the last output that is gone from the network when at least this
-# share of the new edge lies within LIES_ON_BUFFER_M of the gone edge (an edge split or renamed in the app or by a
-# release that netzstaende/kanten.csv does not know)
-PREVIOUS_OUTPUT_PATH = OUTPUT_DIR / 'zuteilung_netz.geojson'
+# A new edge inherits the done mark of an edge of the last output that is gone from the network when at least
+# LIES_ON_SHARE of the new edge, and at least LIES_ON_MIN_M, lie within LIES_ON_BUFFER_M of the gone edge (an edge
+# split or renamed in the app or by a release that netzstaende/kanten.csv does not know). The edges of the last
+# output come from BASE_OUTPUT_PATH: a copy of the output that a run writes only when assignment.csv holds all its
+# edges, so a --dry-run with new edges does not take the gone edges away before the run that records them.
+OUTPUT_PATH = OUTPUT_DIR / 'zuteilung_netz.geojson'
+BASE_OUTPUT_PATH = OUTPUT_DIR / 'zuteilung_netz_basis.geojson'
 LIES_ON_BUFFER_M = 10
 LIES_ON_SHARE = 0.7
+LIES_ON_MIN_M = 20
 
 # Gebiet außerhalb Berlins: je Bezirk mit Außengrenze eine Zusatzfläche als Planungsraum
 DISTRICTS_PATH = Path(__file__).resolve().parent.parent / 'data' / 'Berlin Bezirke.gpkg'
@@ -137,23 +142,35 @@ def follow_history(network: gpd.GeoDataFrame, assignment: pd.DataFrame) -> int:
     return len(changed)
 
 
+def joined_successors() -> set:
+    """element_nr that netzstaende/kanten.csv names as successor of an edge joined to others or otherwise not
+    inheriting: such an edge is mapped anew, as in follow_history."""
+    history = kanten_historie.read_history() or {}
+    return {number for row in history.values()
+            if row.get('im_netz_bis') and (row.get('beziehung') or '') not in INHERITING_RELATIONS
+            for number in (row.get('nachfolger') or '').split('; ') if number}
+
+
 def predecessors_from_previous_output(network: gpd.GeoDataFrame, new_index: pd.Index) -> int:
     """New edges that lie on an edge of the last output that is gone from the network get its lfd_nr as
     vorgaenger_lfd_nr, so they inherit its done mark. Rückgabe: Zahl dieser Kanten."""
-    if not PREVIOUS_OUTPUT_PATH.exists() or new_index.empty:
+    path = BASE_OUTPUT_PATH if BASE_OUTPUT_PATH.exists() else OUTPUT_PATH
+    if not path.exists() or new_index.empty:
         return 0
-    previous = gpd.read_file(PREVIOUS_OUTPUT_PATH, columns=['lfd_nr']).to_crs(CRS_METRIC)
+    previous = gpd.read_file(path, columns=['lfd_nr']).to_crs(CRS_METRIC)
     gone = previous[~previous['lfd_nr'].isin(network['lfd_nr'])]
+    excluded = joined_successors()
     found = []
     for index in new_index:
-        if pd.notna(network.at[index, 'vorgaenger_lfd_nr']):
+        if pd.notna(network.at[index, 'vorgaenger_lfd_nr']) or network.at[index, 'element_nr'] in excluded:
             continue
         line = network.at[index, 'geometry']
-        candidates = gone[gone.intersects(line)]
+        candidates = gone[gone.dwithin(line, LIES_ON_BUFFER_M)]
         if candidates.empty:
             continue
-        shares = candidates.geometry.buffer(LIES_ON_BUFFER_M).intersection(line).length / line.length
-        if shares.max() >= LIES_ON_SHARE:
+        overlap = candidates.geometry.buffer(LIES_ON_BUFFER_M).intersection(line).length
+        shares = overlap / line.length
+        if shares.max() >= LIES_ON_SHARE and overlap[shares.idxmax()] >= LIES_ON_MIN_M:
             predecessor = int(candidates.loc[shares.idxmax(), 'lfd_nr'])
             network.at[index, 'vorgaenger_lfd_nr'] = predecessor
             found.append(f"lfd_nr {network.at[index, 'lfd_nr']} ({network.at[index, 'element_nr']}) "
@@ -287,7 +304,14 @@ def main():
                      f"{ASSIGNMENT_PATH} (committen!)")
 
     lor['account'] = lor['plr_id'].map(plr_account)
-    write_outputs(network, build_areas(lor, args.simplify), args.simplify)
+    chain = assignment.dropna(subset=['vorgaenger_lfd_nr'])
+    predecessor_of = dict(zip(chain['lfd_nr'].astype(int).astype(str), chain['vorgaenger_lfd_nr'].astype(int).astype(str)))
+    write_outputs(network, build_areas(lor, args.simplify), args.simplify, predecessor_of)
+    # The base for the next run: only an output whose edges are all in assignment.csv
+    if not (args.dry_run and len(new)):
+        shutil.copyfile(OUTPUT_PATH, BASE_OUTPUT_PATH)
+    elif BASE_OUTPUT_PATH.exists() or OUTPUT_PATH.exists():
+        logging.info(f"--dry-run mit neuen Kanten: {BASE_OUTPUT_PATH.name} bleibt für den nächsten Lauf")
 
 
 if __name__ == '__main__':

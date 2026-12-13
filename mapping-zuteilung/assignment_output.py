@@ -31,8 +31,9 @@ CRS_OUTPUT = 'EPSG:4326'
 # Anfangs- und Endpunkt (CRS_METRIC) nur für Kanten ohne element_nr, um sie wiederzufinden.
 ASSIGNMENT_PATH = BASE_DIR / 'assignment.csv'
 PLR_ASSIGNMENT_PATH = BASE_DIR / 'assignment_plr.csv'
-# vorgaenger_lfd_nr: Kante, aus der diese bei einem neuen Stand des Radverkehrsnetzes durch Teilung entstand
-# (netzstaende/kanten.csv); ihre Erledigt-Markierung gilt auch für diese
+# vorgaenger_lfd_nr: Kante, aus der diese entstand: bei einem neuen Stand des Radverkehrsnetzes durch Teilung
+# (netzstaende/kanten.csv) oder in der App geteilt oder umbenannt (update_assignment.py, Vergleich mit der letzten
+# Ausgabe); ihre Erledigt-Markierung gilt auch für diese
 ASSIGNMENT_COLUMNS = ['lfd_nr', 'element_nr', 'account', 'plr_id', 'aufgenommen',
                       'anfang_x', 'anfang_y', 'ende_x', 'ende_y', 'vorgaenger_lfd_nr']
 
@@ -112,16 +113,18 @@ def editor_markdown(features: gpd.GeoDataFrame, zoom: int) -> list:
     ]
 
 
-def write_outputs(network: gpd.GeoDataFrame, areas: gpd.GeoDataFrame, simplify_m: float):
+def write_outputs(network: gpd.GeoDataFrame, areas: gpd.GeoDataFrame, simplify_m: float, predecessor_of: dict = None):
     """
     network: Kanten (CRS_METRIC) mit lfd_nr, account, bezirk, reihenfolge, plr_id,
     plr_name und den Netzattributen. areas: ein Gebiet je Bezirk und Account (CRS_METRIC).
+    predecessor_of: lfd_nr -> vorgaenger_lfd_nr aus assignment.csv, für Ketten von Vorgängern (load_status.add_status).
     Liest den Bearbeitungsstand aus dem Editor und schreibt output/.
     """
     network = network.copy()
     network['km'] = network.length / 1000
     network['abgabe'] = network['bezirk'].map(abgabe)
-    status_fetched_at = add_status(network, 'lfd_nr', 'mapping', predecessor_column='vorgaenger_lfd_nr')
+    status_fetched_at = add_status(network, 'lfd_nr', 'mapping', predecessor_column='vorgaenger_lfd_nr',
+                                   predecessor_of=predecessor_of)
     network['km_erledigt'] = network['km'].where(network['bearbeitungsstand'] == STATUS_DONE, 0)
 
     # Statistik je Bezirk und Account

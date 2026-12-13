@@ -81,17 +81,29 @@ def load_done(tracker: str) -> tuple[dict, str]:
     return done, cache['abgerufen']
 
 
-def add_status(features: pd.DataFrame, id_column: str, tracker: str, predecessor_column: str = None) -> str:
+def add_status(features: pd.DataFrame, id_column: str, tracker: str, predecessor_column: str = None,
+               predecessor_of: dict = None) -> str:
     """
     Ergänzt bearbeitungsstand (erledigt / offen), erledigt_von und erledigt_am.
     `predecessor_column`: id einer Linie, aus der diese durch Teilung entstand; ist sie erledigt, gilt diese als
     erledigt (die Markierung im Editor bleibt, wie sie ist).
+    `predecessor_of`: id -> id des Vorgängers für Linien, die nicht mehr in `features` stehen; ist der Vorgänger
+    selbst nicht erledigt, zählt dessen Vorgänger (Kette, etwa eine geteilte und später umbenannte Linie).
     Rückgabe: Zeitpunkt des Abrufs.
     """
     done, fetched_at = load_done(tracker)
     ids = features[id_column].astype(str)
     if predecessor_column and predecessor_column in features.columns:
         predecessors = features[predecessor_column].map(lambda value: '' if pd.isna(value) else str(int(value)))
+        chain = predecessor_of or {}
+
+        def first_done(value):
+            seen = set()
+            while value and value not in done and value in chain and value not in seen:
+                seen.add(value)
+                value = chain[value]
+            return value
+        predecessors = predecessors.map(first_done)
         ids = ids.where(ids.isin(done.keys()) | ~predecessors.isin(done.keys()), predecessors)
     features['bearbeitungsstand'] = ids.map(lambda value: STATUS_DONE if value in done else STATUS_OPEN)
     features['erledigt_von'] = ids.map(lambda value: done.get(value, {}).get('von'))
