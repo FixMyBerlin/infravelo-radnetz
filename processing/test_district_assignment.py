@@ -21,7 +21,8 @@ sys.path.insert(0, str(ROOT / "data"))
 sys.path.insert(0, str(ROOT / "knotenpunkte"))
 import build_district_extensions as bde  # noqa: E402
 from helpers.district_assignment import (EXTENSIONS_FILE, assign_district_to_points,  # noqa: E402
-                                         assign_district_with_note, edge_note, format_distance)
+                                         assign_district_with_note, edge_note,
+                                         add_segment_districts_outside, format_distance)
 
 CRS = "EPSG:25833"
 RING_M = 500
@@ -109,6 +110,20 @@ class AssignDistrictTest(unittest.TestCase):
         self.assertEqual(result["bezirksnummer"].tolist(), ["01"])
         self.assertTrue(result["bezirksnummer_hinweis"].notna().all())
         self.assertNotIn("Bezirksnummer", result.columns)
+
+    def test_segments_outside_get_district_of_edge(self):
+        """Datensatz B: a section without district (midpoint outside) gets the district of its whole edge, all
+        sections of an edge partly outside get the note of the edge, as in C; sections with a district keep it."""
+        segments = gpd.GeoDataFrame(
+            {"element_nr": ["a", "a", "b", "c"], "ri": 0, "Bezirksnummer": ["01", None, None, "02"]},
+            geometry=[LineString([(100, 500), (900, 500)]), LineString([(900, 500), (900, 1300)]),
+                      LineString([(1200, -50), (1800, -50)]), LineString([(1100, 500), (1900, 500)])], crs=CRS)
+        result = add_segment_districts_outside(segments, str(self.path))
+        self.assertEqual(result["Bezirksnummer"].tolist(), ["01", "01", "02", "02"])
+        self.assertEqual(result["Bezirksnummer_hinweis"].tolist(),
+                         ["außerhalb der Bezirksgrenze (300 m, 19 %)"] * 2
+                         + ["außerhalb der Bezirksgrenze (600 m, 100 %)", None])
+        self.assertEqual(list(result.columns[:4]), ["element_nr", "ri", "Bezirksnummer", "Bezirksnummer_hinweis"])
 
     def test_points(self):
         """Nodes (knotenpunkte/build_knotenpunkte.py, virtuelle_knoten.gpkg): note with the distance outside."""

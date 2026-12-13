@@ -23,6 +23,9 @@ OUTPUT:
 (Bei Neukölln-Clipping: snapping_converted_bikelanes_neukoelln.fgb)
 Zusätzlich die Spalten `fuehr_nr` und `ofm_nr` (Datenstandardnummern nach Leistungsbeschreibung, Text, aus den
 finalen Werten von fuehr/verkehrsri/ofm abgeleitet; helpers/datenstandard.py).
+Abschnitte außerhalb der Bezirksgrenzen (das Matching vergibt dort keinen Bezirk) bekommen den Bezirk ihrer Kante (je Richtung),
+alle Abschnitte einer Kante teils außerhalb `Bezirksnummer_hinweis` der Kante, beides wie in Datensatz C
+(data/Berlin Bezirke.gpkg und Berlin Bezirke Zusatzflächen.gpkg, helpers/district_assignment.py).
 """
 import argparse
 import sys
@@ -34,6 +37,7 @@ from helpers import datenstandard
 from helpers.globals import DEFAULT_CRS
 from helpers.netz import BUSHALTESTELLEN
 from helpers.clipping import clip_to_region
+from helpers.district_assignment import add_segment_districts_outside
 from helpers.convert_schutzstreifen import convert_short_schutzstreifen_to_radfahrstreifen
 from helpers.convert_schutzstreifen_at_bus_stops import (
     convert_schutzstreifen_at_bus_stops_with_gdf,
@@ -176,6 +180,15 @@ def process_bikelane_conversion(input_path, output_path, clip_region=None, data_
     # Die Konvertierungen teilen Segmente (Haltestellen, MultiLineString-Auflösung) und übernehmen dabei die
     # Länge des ursprünglichen Segments. Daher hier für alle Segmente aus der Geometrie: Meter, auf 10 cm gerundet.
     gdf["Länge"] = gdf.geometry.length.round(1).astype(float)
+
+    # ---------- Bezirk außerhalb der Bezirksgrenzen -------------------------
+    # Das Matching vergibt den Bezirk am Mittelpunkt des Abschnitts; außerhalb Berlins gilt der Bezirk der Kante,
+    # dazu Bezirksnummer_hinweis der Kante, beides wie in Datensatz C (helpers/district_assignment.py)
+    districts_path = os.path.join(data_dir, "Berlin Bezirke.gpkg")
+    if os.path.exists(districts_path):
+        gdf = add_segment_districts_outside(gdf, districts_path)
+    else:
+        logging.warning(f"Bezirksdatei nicht gefunden: {districts_path}. Abschnitte außerhalb bleiben ohne Bezirk.")
 
     # ---------- Ausgabe speichern -------------------------------------------
     # Stelle sicher, dass das Ausgabeverzeichnis existiert

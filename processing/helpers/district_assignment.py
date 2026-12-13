@@ -75,6 +75,30 @@ def assign_district_with_note(edges_gdf, districts_path, crs, column="Bezirksnum
     return edges_gdf
 
 
+def add_segment_districts_outside(segments, districts_path, column="Bezirksnummer"):
+    """Datensatz B: the matching gives each section the official district at its midpoint, so sections outside the
+    official districts have none. Every edge direction (all sections of an element_nr and ri, as Datensatz C
+    aggregates them) with a part outside the official districts goes through assign_district_with_note as in C:
+    sections without district get the district of the edge direction, all its sections get `<column>_hinweis` of it
+    (placed right after `<column>`). Sections with a district keep it."""
+    note = column + NOTE_SUFFIX
+    berlin = gpd.read_file(districts_path).to_crs(segments.crs).union_all()
+    outside = ~segments.geometry.covered_by(berlin) | segments[column].isna()
+    keys = ['element_nr', 'ri']
+    edge_index = pd.MultiIndex.from_frame(segments[keys])
+    affected = edge_index.isin(edge_index[outside.to_numpy()])
+    edges = segments.loc[affected, keys + ['geometry']].dissolve(by=keys).reset_index()
+    edges = assign_district_with_note(edges, districts_path, segments.crs, column).set_index(keys)
+    district = pd.Series(edges[column].reindex(edge_index).to_numpy(), index=segments.index)
+    notes = pd.Series(edges[note].reindex(edge_index).to_numpy(), index=segments.index, dtype=object)
+    missing = segments[column].isna()
+    segments.loc[missing, column] = district[missing]
+    segments.insert(segments.columns.get_loc(column) + 1, note, notes.where(notes.notna(), None))
+    logging.info(f"{missing.sum()} sections outside the district boundaries: district of the edge; "
+                 f"{segments[note].notna().sum()} sections with {note}")
+    return segments
+
+
 def _district_gem(points, districts):
     hits = gpd.sjoin(points[["geometry"]], districts, how="left", predicate="covered_by")
     return hits["gem"].groupby(level=0).first().reindex(points.index)
