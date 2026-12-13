@@ -30,6 +30,10 @@ PFLICHTATTRIBUTE = {
 KEINE_RADINFRA = "Keine Radinfrastruktur vorhanden"
 MISCHVERKEHR = "Mischverkehr mit motorisiertem Verkehr"
 
+# Kommt von der Kante, nie aus OSM: Kanten des Senatsnetzes ohne Namen (z. B. Wege in Grünanlagen) und in der App
+# gezeichnete Kanten haben keinen. Ein leerer strassenname ist deshalb kein NULL-Fehler.
+OHNE_NULL_PRUEFUNG = {"strassenname"}
+
 # Bei „Keine Radinfrastruktur vorhanden“ müssen diese Attribute leer sein
 LEER_BEI_KEINE_RADINFRA = ["verkehrsri", "protek", "trennstreifen", "nutz_beschr", "farbe", "breite", "pflicht"]
 
@@ -50,13 +54,14 @@ def attribute_vorhanden(ctx, ds):
 
 @pruefung("NULL", "Keine NULL-Werte in Pflichtattributen", datensaetze=["B", "C"],
           regel="Pflichtattribute sind gefüllt. Ausnahmen: Kanten ohne Radinfrastruktur; "
-                "breite nur bei fuehr ≠ Mischverkehr. Detail = Attribut.")
+                "breite nur bei fuehr ≠ Mischverkehr; strassenname nie (kommt von der Kante; Kanten ohne Namen "
+                "im Senatsnetz und gezeichnete Kanten haben keinen). Detail = Attribut.")
 def null_werte(ctx, ds):
     gdf = _mit_radinfra(ctx.datensatz(ds))
     teile = []
     for attr in PFLICHTATTRIBUTE[ds]:
-        if attr not in gdf:
-            continue  # meldet ATTRIBUTE
+        if attr not in gdf or attr in OHNE_NULL_PRUEFUNG:
+            continue  # fehlende Spalte meldet ATTRIBUTE
         maske = gdf[attr].isna()
         if attr == "breite" and "fuehr" in gdf:
             maske &= gdf["fuehr"] != MISCHVERKEHR

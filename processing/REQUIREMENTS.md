@@ -11,7 +11,7 @@ Siehe https://docs.google.com/spreadsheets/d/1GjvJZkBGIGyeYdw9z1yKYb7YLZZsugQgkQ
 - `laenge`
 - `ri` (Richtung)
 - `bez_nr` (Bezirksnummer)
-- `str_name`
+- `str_name` (`strassenname`; Name der Kante aus dem Netz, nicht aus OSM. Leer bei Kanten des Senatsnetzes ohne Namen, z. B. Wegen in Grünanlagen, und bei in der App gezeichneten Kanten. Die Validierung meldet das nicht als NULL.)
 - `radverkehrsnetz` (Radvorrangnetz, Radergänzungsnetz, Kein Radverkehrsnetz vorhanden; in C mit `radverkehrsnetz_anteile`, siehe README.md, Netzattribute)
 - `routen_fernradweg` (Routennamen aus `data/netzquellen/touristisches_radnetz.gpkg`, mehrere je Kante mit „; “ getrennt, leer = „Kein Radfernweg vorhanden“; zugeordnet in `netzanpassungen/match_cycle_routes.py` und der App Netzanpassungen; beim RVN 2025 leer; Namensabweichungen zur Leistungsbeschreibung im Docstring von `helpers/routen_fernradweg.py`; in C mit `routen_fernradweg_anteile`, siehe README.md, Netzattribute)
 - `hauptverkehrsstrasse` (ja, nein; Straßenklasse I bis III aus `data/netzquellen/hauptstrassennetz.gpkg`, bestimmt in `ren-network/merge_networks.py`; beim RVN 2025 leer; in C mit `hauptverkehrsstrasse_anteile`, siehe README.md, Netzattribute)
