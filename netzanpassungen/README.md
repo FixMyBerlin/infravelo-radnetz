@@ -8,7 +8,6 @@ Die Skripte hier gehören zur App „Netzanpassungen“ (Repo [infravelo-apps](h
 python ren-network/merge_networks.py                  # Schritt 1 (nur bei geänderten Quellen): ren_netz_roh.gpkg
 python netzanpassungen/match_cycle_routes.py              # Schritt 2: ren_netz_auto.gpkg, radfernweg_abschnitte.gpkg
 python netzanpassungen/write_app_input.py             # App-Eingabe, ganz Berlin
-python netzanpassungen/write_app_input.py --bezirk Neukölln
 python netzanpassungen/apply_app_result.py                # Schritt 3: Einträge direkt aus der KV-Datenbank (Gebiet berlin)
 python netzanpassungen/apply_app_result.py --gebiet neukoelln
 python netzanpassungen/apply_app_result.py --export <export-alle-eintraege>.json   # Rückfall: Export der App
@@ -43,7 +42,7 @@ Ausgabe in `netzanpassungen/output/` (nicht versioniert):
 - `ren_netz_auto.gpkg` (Layer `ren_netz`): das Rohnetz plus `verkehrsrichtung` (B/R/G per `element_nr` aus dem Detailnetz), `quelle` (`radnetz` | `detailnetz_radfernweg`), `grund_aufnahme`, `routen_fernradweg` (mehrere Routen mit `; `), `routen_quelle` und die aufgenommenen Detailnetzkanten
 - `radfernweg_abschnitte.gpkg` (Layer `radfernweg_abschnitte`): `id`, `radfernweg`, `station_von_m`, `station_bis_m`, `laenge_m`, `zustand`, `kanten` und `kandidaten` (Kanten-Schlüssel der App mit `|` getrennt: `ren:<ref>`, `detailnetz:<ref>`), `hausdorff_m` und `p95_m` (Abstand vom Abschnitt zu seinen Kanten, einseitig; bei `luecke` leer)
 
-Der Schlüssel `ref` ist der der App (`line_refs` in `write_app_input.py`, entspricht `lineRefs` in `model.ts`): die `element_nr`, ab der zweiten Linie derselben Nummer `#2`, ...; gezählt wird in der Reihenfolge der Datei (REN+: `ren_netz_auto.gpkg`, Detailnetz: jüngste `.fgb`). Mit `--bezirk` kann sich diese Zählung für Nummern mit mehreren Linien gegenüber ganz Berlin verschieben.
+Der Schlüssel `ref` ist der der App (`line_refs` in `write_app_input.py`, entspricht `lineRefs` in `model.ts`): die `element_nr`, ab der zweiten Linie derselben Nummer `#2`, ...; gezählt wird in der Reihenfolge der Datei (REN+: `ren_netz_auto.gpkg`, Detailnetz: jüngste `.fgb`).
 
 ## App-Eingabe
 
@@ -57,7 +56,6 @@ Der Schlüssel `ref` ist der der App (`line_refs` in `write_app_input.py`, entsp
 | `ren-network/output/virtuelle_knoten_vorschlaege.gpkg` | Knotenvorschläge von Schritt 1 |
 | `data/netzquellen/touristisches_radnetz.gpkg` | Radfernwege, aus dem Drive (`data/download_inputs.py`, läuft zu Beginn) |
 | `data/netzquellen/radverkehrsnetz_<Stand>.gpkg` (`RADVERKEHRSNETZ_STAND`), `hauptstrassennetz.gpkg`, `radschnellverbindungen.gpkg`, `data/Berlin Verbindungspunkte Detailnetz.fgb` | Quellnetze für `quellnetze`, gelesen wie in Schritt 1 (`merge_networks.py`) |
-| `data/Berlin Bezirke.gpkg` | nur mit `--bezirk` |
 
 Ausgabe in `netzanpassungen/output/`:
 
@@ -72,7 +70,6 @@ Ausgabe in `netzanpassungen/output/`:
   - `knoten_vorschlaege` (Test): Punkte, an denen ein Radfernweg eine Detailnetzkante kreuzt, mindestens 15 m von jedem Knoten entfernt (Kreuzungen auf derselben Kante unter 10 m werden zusammengelegt). Felder: `element_nr`, `strassenname`, `verkehrsebene`, `routen`, `winkel_grad`, `steil` (Schnittwinkel ab 30°), `luecke_nah` (Anfang oder Ende einer Lücke innerhalb 25 m), `station_m`, `abstand_ende_m`.
 - `pruefliste_<gebiet>.csv`: Kantenenden, die mehr als 0,5 m neben ihrem Knoten liegen (Stand 2026-11-11: eins)
 
-Mit `--bezirk` bleiben Kanten, Knoten und Radfernwege bis 200 m über die Bezirksgrenze hinaus enthalten; Zuordnung und Abschnitte werden vorher für ganz Berlin berechnet.
 
 ## Schritt 3: App-Ergebnis anwenden
 

@@ -52,7 +52,6 @@ INPUT:
 - data/netzquellen/touristisches_radnetz.gpkg (aus dem Drive, data/download_inputs.py)
 - data/netzquellen/radverkehrsnetz_<Stand>.gpkg (RADVERKEHRSNETZ_STAND), hauptstrassennetz.gpkg, radschnellverbindungen.gpkg and
   data/Berlin Verbindungspunkte Detailnetz.fgb (read like merge_networks.py, for quellnetze)
-- data/Berlin Bezirke.gpkg (nur mit --bezirk)
 
 OUTPUT:
 - netzanpassungen/output/nicht_freigegeben/netzanpassungen_<gebiet>.json (to output/released/ only through the release gate)
@@ -60,7 +59,6 @@ OUTPUT:
 
 Aufruf:
     python netzanpassungen/write_app_input.py
-    python netzanpassungen/write_app_input.py --bezirk Neukölln
 """
 
 import argparse
@@ -99,8 +97,6 @@ SECTIONS_LAYER = "radfernweg_abschnitte"
 
 # Abschnitte ohne Kante unter dieser Länge sind keine Lücke (meist nur Abweichungen an Kreuzungen)
 MIN_GAP_LENGTH_M = 20.0
-# Mit --bezirk bleiben Kanten bis zu diesem Abstand zur Bezirksgrenze enthalten
-AREA_BUFFER_M = 200.0
 # Liegen die Kantenenden desselben Knotens weiter auseinander, kommt er auf die Prüfliste
 NODE_POSITION_TOLERANCE_M = 0.5
 # Kreuzungen näher als das an einem vorhandenen Knoten brauchen keinen neuen
@@ -381,23 +377,6 @@ def find_node_suggestions(routes, detail, nodes, gaps):
     return frame
 
 
-def area_polygon(bezirk):
-    districts = gpd.read_file(ren.DISTRICTS_PATH)
-    if districts.crs is None or districts.crs.to_epsg() != ren.DEFAULT_CRS:
-        districts = districts.to_crs(CRS)
-    match = districts[districts["name"].str.casefold() == bezirk.casefold()]
-    if match.empty:
-        names = ", ".join(sorted(districts["name"]))
-        raise SystemExit(f"Bezirk „{bezirk}“ nicht gefunden. Vorhanden: {names}")
-    return match.geometry.union_all().buffer(AREA_BUFFER_M)
-
-
-def within_area(frame, area):
-    if area is None:
-        return frame
-    return frame[frame.geometry.intersects(area)].reset_index(drop=True)
-
-
 def feature_collection(frame):
     """GeoJSON in WGS84 mit gerundeten Koordinaten, ohne Feature-IDs."""
     wgs84 = frame.to_crs("EPSG:4326")
@@ -406,14 +385,11 @@ def feature_collection(frame):
     return json.loads(gpd.GeoDataFrame(wgs84, geometry="geometry", crs="EPSG:4326").to_json(drop_id=True))
 
 
-def automatic_changes(area):
-    """The automatic changes of step 1 (automatik.py), within `area` if given."""
+def automatic_changes():
+    """The automatic changes of step 1 (automatik.py)."""
     features = automatik.read(ren.AUTOMATIK_PATH)
     if not ren.AUTOMATIK_PATH.exists():
         logging.warning(f"No automatic changes: {ren.AUTOMATIK_PATH} is missing (run step 1)")
-    if area is not None and features:
-        points = gpd.GeoSeries([Point(f["geometry"]["coordinates"]) for f in features], crs="EPSG:4326").to_crs(CRS)
-        features = [f for f, point in zip(features, points) if area.contains(point)]
     logging.info(f"Automatic changes: {len(features)}")
     return features
 
@@ -434,12 +410,8 @@ def sha256_of(path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--bezirk", help="Nur dieser Bezirk (Name wie in Berlin Bezirke.gpkg), z. B. Neukölln")
-    args = parser.parse_args()
-
-    area = area_polygon(args.bezirk) if args.bezirk else None
-    gebiet = slugify(args.bezirk) if args.bezirk else "berlin"
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
+    gebiet = "berlin"
 
     # Gleiche Eingangsdaten für alle: vor jedem Lauf aus dem gemeinsamen Drive-Ordner
     ren.download_inputs()
@@ -462,15 +434,6 @@ def main():
     source_network_lines = load_source_lines(ren.load_detailnetz())
 
     suggestions = find_node_suggestions(routes, detail, nodes_for_suggestions, gaps)
-
-    detail = within_area(detail, area)
-    suggestions = within_area(suggestions, area)
-    all_nodes = within_area(all_nodes, area)
-    ren_netz = within_area(ren_netz, area)
-    routes = within_area(routes, area)
-    source_network_lines = within_area(source_network_lines, area)
-    sections = within_area(sections, area)
-    gaps = within_area(gaps, area)
 
     output = {
         "schema": SCHEMA,
@@ -496,7 +459,7 @@ def main():
         "luecken": feature_collection(gaps),
         "knoten_vorschlaege": feature_collection(suggestions),
     }
-    output["automatik"] = {"type": "FeatureCollection", "features": automatic_changes(area)}
+    output["automatik"] = {"type": "FeatureCollection", "features": automatic_changes()}
     output["quellnetze"] = feature_collection(source_network_lines)
 
     # Not for the app until the release gate copies it to output/released/ (compare_app_input.py); its own folder,
@@ -506,7 +469,7 @@ def main():
     path.write_text(json.dumps(output, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     logging.info(f"Geschrieben: {path} ({path.stat().st_size / 1_000_000:.1f} MB)")
 
-    report = within_area(off_nodes, area).to_crs("EPSG:4326")
+    report = off_nodes.to_crs("EPSG:4326")
     report_path = OUTPUT_DIR / f"pruefliste_{gebiet}.csv"
     pd.DataFrame({
         "knoten": report["id"],
