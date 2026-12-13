@@ -1,0 +1,38 @@
+element_nr,ri,bezirk,strassenname,laenge_m,fuehr_b,todo_m,kante_c_todo,osm_ways
+34440006_35440016.01,0,06,Clauertstraße,509.2,[TODO] Klärung notwendig,17.6,False,way/1584519435
+34440006_35440016.01,1,06,Clauertstraße,509.2,[TODO] Klärung notwendig,17.6,False,way/1584519435
+36590001_37610001.03,0,12,Bernauer Straße,2129.0,[TODO] Klärung notwendig,5.8,False,way/1568899519
+36590001_37610001.03,1,12,Bernauer Straße,2129.0,[TODO] Klärung notwendig,6.3,False,way/1568899521
+40460034_0694.01,0,06,,44.4,[TODO] Klärung notwendig,8.9,True,way/1265862967
+40460034_0694.01,1,06,,44.4,[TODO] Klärung notwendig,8.9,True,way/1265862967
+41520038_41520045.01,1,04,,100.4,[TODO] Führung fehlt,10.3,False,way/1442290891
+41530048_42540019.01,0,01,,317.7,[TODO] Führung fehlt,4.5,False,way/1268129678
+41530048_42540019.01,1,01,,317.7,[TODO] Führung fehlt,4.5,False,way/1268129678
+41540006_41540013.01,0,04,Marchstraße,77.8,[TODO] Klärung notwendig,46.3,True,way/1526224860
+41540006_41540013.01,1,04,Marchstraße,77.8,[TODO] Klärung notwendig,46.8,True,way/1526224857
+41560013_41560006.01,1,01,Sickingenstraße,130.5,[TODO] Klärung notwendig,57.5,True,way/1084051787
+42450007_42450028.01,0,06,,185.1,[TODO] Führung fehlt,3.7,False,way/944969437
+42450007_42450028.01,1,06,,185.1,[TODO] Führung fehlt,3.7,False,way/944969437
+42560006_43560014.01,0,01,Perleberger Straße,189.7,[TODO] Klärung notwendig,11.0,False,way/1537479204
+42560027_42560011.01,0,01,,188.6,[TODO] Klärung notwendig,6.7,False,way/1574232343
+42560027_42560011.01,1,01,,188.6,[TODO] Klärung notwendig,6.7,False,way/1574232343
+44560029_44560030.01,0,01,Lehrter Straße,110.0,[TODO] Klärung notwendig,110.0,True,way/1457221448
+44560029_44560030.01,1,01,Lehrter Straße,110.0,[TODO] Klärung notwendig,110.0,True,way/1457221448
+44610041_45610001.01,0,03,Klemkestraße,369.6,[TODO] Klärung notwendig,150.7,False,way/1338285041
+44610041_45610001.01,1,03,Klemkestraße,369.6,[TODO] Klärung notwendig,152.6,False,way/1338285039
+45600008_45600009.02,0,01,Nordbahnstraße,100.0,[TODO] Klärung notwendig,13.0,False,way/1179799257
+46410013_45410007.02,0,07,Rotenkruger Weg,98.3,[TODO] Führung fehlt,3.8,False,way/1418115857
+46410013_45410007.02,1,07,Rotenkruger Weg,98.3,[TODO] Führung fehlt,3.8,False,way/1418115857
+46530001_47530028.02,1,02,Stallschreiberstraße,310.0,[TODO] Führung fehlt,20.2,False,way/1486477824
+46550008_46550017.01,1,01,Spandauer Straße,82.8,[TODO] Führung fehlt,3.1,False,way/1350493143
+47510009_47500031.01,1,02,Volkspark Hasenheide,598.8,[TODO] Führung fehlt,5.4,False,way/1179961797
+47600009_47600043.01,1,03,Breite Straße,70.7,[TODO] Klärung notwendig,42.3,True,way/1491157193
+48520014_48520044.01,0,02,Lausitzer Platz,18.9,[TODO] Klärung notwendig,5.2,False,way/1582057501
+48520026_48520005.02,1,02,Wiener Straße,194.7,[TODO] Klärung notwendig,3.5,False,way/1577911418
+49520010_49520011.03,0,02,,97.8,[TODO] Klärung notwendig,10.0,False,way/123009129
+49520010_49520011.03,1,02,,97.8,[TODO] Klärung notwendig,10.0,False,way/123009129
+50440025_50440024.01,1,08,Lipschitzallee,79.1,[TODO] Klärung notwendig,10.7,False,way/1570651720
+57420042_57420046.01,0,09,Richterstraße,113.1,[TODO] Klärung notwendig,13.2,False,way/1576480326
+57420042_57420046.01,1,09,Richterstraße,113.1,[TODO] Klärung notwendig,11.5,False,way/1576480326
+57570049_0702.01,0,10,,229.2,[TODO] Klärung notwendig,4.9,False,way/908290701
+57570049_0702.01,1,10,,229.2,[TODO] Klärung notwendig,8.0,False,way/908290701

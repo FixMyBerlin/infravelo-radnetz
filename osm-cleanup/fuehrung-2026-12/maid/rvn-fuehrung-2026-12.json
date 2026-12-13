@@ -1,0 +1,1151 @@
+{
+ "type": "FeatureCollection",
+ "maid_tasks": {
+  "version": 1,
+  "list_id": "rvn-fuehrung-2026-12",
+  "title": "Radvorrangnetz Berlin: Führung unklar",
+  "description": "Wege im Radvorrangnetz Berlin, für die sich aus den OSM-Tags keine Art der Radverkehrsführung bestimmen lässt. Je Aufgabe ein OSM-Weg: Die Beschreibung sagt, was unklar ist und welcher Tag es klärt. Tags im Tag-Editor ergänzen, dann „Erledigt“. Lässt es sich nicht klären, „Ignorieren“. Zuerst kommen Wege, wegen derer eine ganze Kante keine Führung hat.\n\nAm Ende im Menü „⋯“ der Liste die ignorierten Aufgaben herunterladen und an das Ticket hängen."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3639006,
+      52.5283246
+     ],
+     [
+      13.3640251,
+      52.5283577
+     ],
+     [
+      13.3653718,
+      52.5286882
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1457221448",
+    "title": "Lehrter Straße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nDer Weg ist in OSM noch im Bau (`highway=construction`, `construction=cycleway`). Ein Weg im Bau hat keine Führung.\n\n- Tags in OSM: `highway=construction`, `construction=cycleway`, `bicycle=designated`, `foot=no`\n- Länge im Netz: 110 m auf 1 Kante(n)\n- Die ganze Kante hat deshalb in Datensatz C keine Führung.\n\nPrüfe im Luftbild, in infra3D und auf aktuellen Fotos, ob der Weg fertig ist.\nWenn ja: [copyable \"highway=cycleway\"], `construction` entfernen und das Schild ergänzen:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst er noch im Bau: „Ignorieren“.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1457221448"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "im_bau",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": true,
+    "bezirk": "01",
+    "bezirk_name": "Mitte",
+    "element_nr": [
+     "44560029_44560030.01"
+    ],
+    "laenge_m": 110.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.328201,
+      52.5328215
+     ],
+     [
+      13.3275889,
+      52.5327077
+     ],
+     [
+      13.3270614,
+      52.5326097
+     ],
+     [
+      13.3267038,
+      52.5325441
+     ],
+     [
+      13.3266406,
+      52.5325321
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1084051787",
+    "title": "Sickingenstraße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nGehweg mit `bicycle=designated` und `segregated=yes`: Es fehlt `foot=designated`, deshalb ist nicht klar, ob es ein getrennter Geh- und Radweg ist.\n\n- Tags in OSM: `highway=footway`, `footway=sidewalk`, `bicycle=designated`, `segregated=yes`\n- Länge im Netz: 58 m auf 1 Kante(n)\n- Die ganze Kante hat deshalb in Datensatz C keine Führung.\n\nSteht das Schild Z241 (getrennter Geh- und Radweg)? Dann [copyable \"foot=designated\"] und [copyable \"traffic_sign=DE:241-30\"] (Radweg links: `DE:241-31`).\nIst es ein Gehweg, auf dem Rad fahren nur erlaubt ist (Z239 mit „Radverkehr frei“): [copyable \"bicycle=yes\"], `segregated` entfernen, [copyable \"traffic_sign=DE:239,1022-10\"].\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1084051787"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "fussweg_getrennt",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": true,
+    "bezirk": "01",
+    "bezirk_name": "Mitte",
+    "element_nr": [
+     "41560013_41560006.01"
+    ],
+    "laenge_m": 57.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4090248,
+      52.5710782
+     ],
+     [
+      13.409259,
+      52.5711218
+     ],
+     [
+      13.4095332,
+      52.5711376
+     ],
+     [
+      13.4096062,
+      52.5711424
+     ],
+     [
+      13.4096714,
+      52.5711482
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1491157193",
+    "title": "Breite Straße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`, `oneway=yes`\n- Länge im Netz: 42 m auf 1 Kante(n)\n- Die ganze Kante hat deshalb in Datensatz C keine Führung.\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1491157193"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": true,
+    "bezirk": "03",
+    "bezirk_name": "Pankow",
+    "element_nr": [
+     "47600009_47600043.01"
+    ],
+    "laenge_m": 42.3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3248491,
+      52.5174088
+     ],
+     [
+      13.3244567,
+      52.5170652
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1526224857",
+    "title": "Marchstraße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`, `oneway=yes`\n- Länge im Netz: 47 m auf 1 Kante(n)\n- Die ganze Kante hat deshalb in Datensatz C keine Führung.\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1526224857"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": true,
+    "bezirk": "04",
+    "bezirk_name": "Charlottenburg-Wilmersdorf",
+    "element_nr": [
+     "41540006_41540013.01"
+    ],
+    "laenge_m": 46.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3246272,
+      52.5170399
+     ],
+     [
+      13.3250131,
+      52.5173783
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1526224860",
+    "title": "Marchstraße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`, `oneway=yes`\n- Länge im Netz: 46 m auf 1 Kante(n)\n- Die ganze Kante hat deshalb in Datensatz C keine Führung.\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1526224860"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": true,
+    "bezirk": "04",
+    "bezirk_name": "Charlottenburg-Wilmersdorf",
+    "element_nr": [
+     "41540006_41540013.01"
+    ],
+    "laenge_m": 46.3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3186531,
+      52.4372981
+     ],
+     [
+      13.3185355,
+      52.4372931
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1265862967",
+    "title": "Krahmerstraße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nGeh- und Radweg ohne `segregated`: Es ist nicht klar, ob Fuß- und Radverkehr getrennt sind.\n\n- Tags in OSM: `highway=path`, `bicycle=designated`, `foot=designated`, `traffic_sign=none`, `is_sidepath=no`, `oneway=no`\n- Länge im Netz: 9 m auf 1 Kante(n)\n- Die ganze Kante hat deshalb in Datensatz C keine Führung.\n\nGemeinsamer Weg (Z240, keine Trennung): [copyable \"segregated=no\"], dazu [copyable \"traffic_sign=DE:240\"], wenn das Schild steht.\nGetrennter Weg (Z241, Linie oder Belag trennt): [copyable \"segregated=yes\"], dazu [copyable \"traffic_sign=DE:241-30\"], wenn das Schild steht.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1265862967"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "mapillary": [
+     "1095814625786349"
+    ],
+    "art": "segregated_fehlt",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": true,
+    "bezirk": "06",
+    "bezirk_name": "Steglitz-Zehlendorf",
+    "element_nr": [
+     "40460034_0694.01"
+    ],
+    "laenge_m": 8.9
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3872892,
+      52.5671086
+     ],
+     [
+      13.3875594,
+      52.5671904
+     ],
+     [
+      13.3875791,
+      52.5672493
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1179799257",
+    "title": "Nordbahnstraße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nGehweg mit `bicycle=designated`: Es ist nicht klar, ob es ein gemeinsamer Geh- und Radweg (Z240) oder ein Gehweg mit „Radverkehr frei“ (Z239) ist.\n\n- Tags in OSM: `highway=footway`, `bicycle=designated`, `segregated=no`, `is_sidepath=no`, `oneway=no`\n- Länge im Netz: 13 m auf 1 Kante(n)\n- Hinweis in OSM (`note`): Tulpenschild plus explizites radfahrverbot darunter verbietet das befahren von der Kühnemannstr. aus.\n\nSteht das Schild Z240: [copyable \"foot=designated\"], [copyable \"segregated=no\"], [copyable \"traffic_sign=DE:240\"].\nSteht Z239 mit „Radverkehr frei“: [copyable \"bicycle=yes\"], [copyable \"traffic_sign=DE:239,1022-10\"].\nIst Rad fahren verboten: [copyable \"bicycle=no\"].\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1179799257"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "fussweg_rad_designated",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "01",
+    "bezirk_name": "Mitte",
+    "element_nr": [
+     "45600008_45600009.02"
+    ],
+    "laenge_m": 13.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3482116,
+      52.5311953
+     ],
+     [
+      13.3482485,
+      52.5313236
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1537479204",
+    "title": "Perleberger Straße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`, `oneway=yes`\n- Länge im Netz: 11 m auf 1 Kante(n)\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1537479204"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "01",
+    "bezirk_name": "Mitte",
+    "element_nr": [
+     "42560006_43560014.01"
+    ],
+    "laenge_m": 11.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.339454,
+      52.5338758
+     ],
+     [
+      13.3396107,
+      52.5338594
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1574232343",
+    "title": "Radweg: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`\n- Länge im Netz: 7 m auf 1 Kante(n)\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1574232343"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "01",
+    "bezirk_name": "Mitte",
+    "element_nr": [
+     "42560027_42560011.01"
+    ],
+    "laenge_m": 6.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4444751,
+      52.5007737
+     ],
+     [
+      13.4444939,
+      52.5006745
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-123009129",
+    "title": "Falckensteinstraße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`\n- Länge im Netz: 10 m auf 1 Kante(n)\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/123009129"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "02",
+    "bezirk_name": "Friedrichshain-Kreuzberg",
+    "element_nr": [
+     "49520010_49520011.03"
+    ],
+    "laenge_m": 10.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4303292,
+      52.4995042
+     ],
+     [
+      13.4302748,
+      52.4994402
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1582057501",
+    "title": "Lausitzer Platz: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`\n- Länge im Netz: 5 m auf 1 Kante(n)\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1582057501"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "02",
+    "bezirk_name": "Friedrichshain-Kreuzberg",
+    "element_nr": [
+     "48520014_48520044.01"
+    ],
+    "laenge_m": 5.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4320949,
+      52.4971925
+     ],
+     [
+      13.4320654,
+      52.497343
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1577911418",
+    "title": "Wiener Straße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`\n- Länge im Netz: 4 m auf 1 Kante(n)\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1577911418"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "02",
+    "bezirk_name": "Friedrichshain-Kreuzberg",
+    "element_nr": [
+     "48520026_48520005.02"
+    ],
+    "laenge_m": 3.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3799541,
+      52.5749903
+     ],
+     [
+      13.3798885,
+      52.5749885
+     ],
+     [
+      13.3798211,
+      52.5749992
+     ],
+     [
+      13.3788499,
+      52.5749738
+     ],
+     [
+      13.3786312,
+      52.5749723
+     ],
+     [
+      13.3785241,
+      52.5749552
+     ],
+     [
+      13.378136,
+      52.5749442
+     ],
+     [
+      13.3780043,
+      52.5749576
+     ],
+     [
+      13.3777006,
+      52.5749494
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1338285039",
+    "title": "Klemkestraße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`, `oneway=yes`\n- Länge im Netz: 153 m auf 1 Kante(n)\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1338285039"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "03",
+    "bezirk_name": "Pankow",
+    "element_nr": [
+     "44610041_45610001.01"
+    ],
+    "laenge_m": 152.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.377826,
+      52.5748496
+     ],
+     [
+      13.3784768,
+      52.5748654
+     ],
+     [
+      13.3785869,
+      52.5748816
+     ],
+     [
+      13.379702,
+      52.5749082
+     ],
+     [
+      13.3797699,
+      52.5748972
+     ],
+     [
+      13.3800479,
+      52.5749045
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1338285041",
+    "title": "Klemkestraße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`, `oneway=yes`\n- Länge im Netz: 151 m auf 1 Kante(n)\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1338285041"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "03",
+    "bezirk_name": "Pankow",
+    "element_nr": [
+     "44610041_45610001.01"
+    ],
+    "laenge_m": 150.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.2382603,
+      52.4252224
+     ],
+     [
+      13.2385302,
+      52.4252616
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1584519435",
+    "title": "Clauertstraße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`\n- Länge im Netz: 18 m auf 1 Kante(n)\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1584519435"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "06",
+    "bezirk_name": "Steglitz-Zehlendorf",
+    "element_nr": [
+     "34440006_35440016.01"
+    ],
+    "laenge_m": 17.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4617386,
+      52.4218097
+     ],
+     [
+      13.4618866,
+      52.4218761
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1570651720",
+    "title": "Lipschitzallee: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`\n- Länge im Netz: 11 m auf 1 Kante(n)\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1570651720"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "08",
+    "bezirk_name": "Neukölln",
+    "element_nr": [
+     "50440025_50440024.01"
+    ],
+    "laenge_m": 10.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5725748,
+      52.4130403
+     ],
+     [
+      13.572528,
+      52.413005
+     ],
+     [
+      13.5725577,
+      52.412951
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1576480326",
+    "title": "Richterstraße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`\n- Länge im Netz: 13 m auf 1 Kante(n)\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1576480326"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "09",
+    "bezirk_name": "Treptow-Köpenick",
+    "element_nr": [
+     "57420042_57420046.01"
+    ],
+    "laenge_m": 13.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5570992,
+      52.544921
+     ],
+     [
+      13.5571374,
+      52.5448254
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-908290701",
+    "title": "Radweg: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`\n- Länge im Netz: 8 m auf 1 Kante(n)\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/908290701"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "10",
+    "bezirk_name": "Marzahn-Hellersdorf",
+    "element_nr": [
+     "57570049_0702.01"
+    ],
+    "laenge_m": 8.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.2605374,
+      52.5720713
+     ],
+     [
+      13.2605212,
+      52.5721238
+     ],
+     [
+      13.2604738,
+      52.5721897
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1568899519",
+    "title": "Bernauer Straße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`, `oneway=yes`\n- Länge im Netz: 6 m auf 1 Kante(n)\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1568899519"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "12",
+    "bezirk_name": "Reinickendorf",
+    "element_nr": [
+     "36590001_37610001.03"
+    ],
+    "laenge_m": 5.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.2604738,
+      52.5721897
+     ],
+     [
+      13.2603279,
+      52.572161
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1568899521",
+    "title": "Bernauer Straße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Klärung notwendig“.\n\nRadweg (`highway=cycleway`) ohne Verkehrszeichen und ohne Angabe, ob er neben der Fahrbahn liegt. Daraus lässt sich die Art des Radwegs nicht ableiten.\n\n- Tags in OSM: `highway=cycleway`, `oneway=yes`\n- Länge im Netz: 6 m auf 1 Kante(n)\n\nErgänze das Schild:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\nIst es ein Radfahrstreifen auf der Fahrbahn, der als eigene Linie erfasst ist: [copyable \"cycleway=lane\"].\nIst es eine Straße für Autos und Räder (z. B. Fahrradstraße), den `highway`-Typ prüfen.\n\nDanach „Erledigt“. Lässt es sich aus Luftbild, infra3D und Fotos nicht klären, „Ignorieren“.",
+    "osm": [
+     "way/1568899521"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "radweg_ohne_schild",
+    "fuehr_b": "[TODO] Klärung notwendig",
+    "tilda_category": "needsClarification",
+    "kante_c_todo": false,
+    "bezirk": "12",
+    "bezirk_name": "Reinickendorf",
+    "element_nr": [
+     "36590001_37610001.03"
+    ],
+    "laenge_m": 6.3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3378654,
+      52.5135216
+     ],
+     [
+      13.337758,
+      52.5134842
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1268129678",
+    "title": "Radweg: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Führung fehlt“.\n\nDer Weg ist ein Verbindungsstück (`cycleway=link`). Für Verbindungsstücke gibt es keine Führung von infraVelo.\n\n- Tags in OSM: `highway=cycleway`, `cycleway=link`, `traffic_sign=none`, `is_sidepath=no`, `oneway=no`\n- Länge im Netz: 4 m auf 1 Kante(n)\n\nIst es wirklich nur ein kurzes Verbindungsstück (z. B. von der Fahrbahn auf den Radweg oder über eine Ecke)? Dann nichts ändern und „Ignorieren“: Wie solche Stücke in das Netz eingehen, klären wir in der Verarbeitung.\nIst es ein eigener Radweg: `cycleway=link` entfernen und das Schild ergänzen:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\n\nNach einer Änderung „Erledigt“.",
+    "osm": [
+     "way/1268129678"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "verbindungsstueck",
+    "fuehr_b": "[TODO] Führung fehlt",
+    "tilda_category": "cyclewayLink",
+    "kante_c_todo": false,
+    "bezirk": "01",
+    "bezirk_name": "Mitte",
+    "element_nr": [
+     "41530048_42540019.01"
+    ],
+    "laenge_m": 4.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4031028,
+      52.5214581
+     ],
+     [
+      13.4029791,
+      52.5214906
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1350493143",
+    "title": "Spandauer Straße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Führung fehlt“.\n\nDer Weg ist ein Verbindungsstück (`cycleway=link`). Für Verbindungsstücke gibt es keine Führung von infraVelo.\n\n- Tags in OSM: `highway=cycleway`, `cycleway=link`, `traffic_sign=none`, `oneway=no`\n- Länge im Netz: 3 m auf 1 Kante(n)\n\nIst es wirklich nur ein kurzes Verbindungsstück (z. B. von der Fahrbahn auf den Radweg oder über eine Ecke)? Dann nichts ändern und „Ignorieren“: Wie solche Stücke in das Netz eingehen, klären wir in der Verarbeitung.\nIst es ein eigener Radweg: `cycleway=link` entfernen und das Schild ergänzen:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\n\nNach einer Änderung „Erledigt“.",
+    "osm": [
+     "way/1350493143"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "verbindungsstueck",
+    "fuehr_b": "[TODO] Führung fehlt",
+    "tilda_category": "cyclewayLink",
+    "kante_c_todo": false,
+    "bezirk": "01",
+    "bezirk_name": "Mitte",
+    "element_nr": [
+     "46550008_46550017.01"
+    ],
+    "laenge_m": 3.1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4095714,
+      52.5039814
+     ],
+     [
+      13.4096649,
+      52.5040333
+     ],
+     [
+      13.409685,
+      52.5040601
+     ],
+     [
+      13.4096882,
+      52.5040644
+     ],
+     [
+      13.4097061,
+      52.5040884
+     ],
+     [
+      13.4097175,
+      52.5041035
+     ],
+     [
+      13.4096899,
+      52.5041493
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1486477824",
+    "title": "Stallschreiberstraße: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Führung fehlt“.\n\nDer Weg ist ein Verbindungsstück (`cycleway=link`). Für Verbindungsstücke gibt es keine Führung von infraVelo.\n\n- Tags in OSM: `highway=cycleway`, `cycleway=link`, `bicycle=designated`, `oneway=yes`\n- Länge im Netz: 20 m auf 1 Kante(n)\n\nIst es wirklich nur ein kurzes Verbindungsstück (z. B. von der Fahrbahn auf den Radweg oder über eine Ecke)? Dann nichts ändern und „Ignorieren“: Wie solche Stücke in das Netz eingehen, klären wir in der Verarbeitung.\nIst es ein eigener Radweg: `cycleway=link` entfernen und das Schild ergänzen:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\n\nNach einer Änderung „Erledigt“.",
+    "osm": [
+     "way/1486477824"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "verbindungsstueck",
+    "fuehr_b": "[TODO] Führung fehlt",
+    "tilda_category": "cyclewayLink",
+    "kante_c_todo": false,
+    "bezirk": "02",
+    "bezirk_name": "Friedrichshain-Kreuzberg",
+    "element_nr": [
+     "46530001_47530028.02"
+    ],
+    "laenge_m": 20.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.414078,
+      52.4880984
+     ],
+     [
+      13.4140795,
+      52.4881061
+     ],
+     [
+      13.4140878,
+      52.488147
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1179961797",
+    "title": "Volkspark Hasenheide: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Führung fehlt“.\n\nDer Weg ist ein Verbindungsstück (`cycleway=link`). Für Verbindungsstücke gibt es keine Führung von infraVelo.\n\n- Tags in OSM: `highway=cycleway`, `cycleway=link`, `traffic_sign=none`\n- Länge im Netz: 5 m auf 1 Kante(n)\n\nIst es wirklich nur ein kurzes Verbindungsstück (z. B. von der Fahrbahn auf den Radweg oder über eine Ecke)? Dann nichts ändern und „Ignorieren“: Wie solche Stücke in das Netz eingehen, klären wir in der Verarbeitung.\nIst es ein eigener Radweg: `cycleway=link` entfernen und das Schild ergänzen:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\n\nNach einer Änderung „Erledigt“.",
+    "osm": [
+     "way/1179961797"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "verbindungsstueck",
+    "fuehr_b": "[TODO] Führung fehlt",
+    "tilda_category": "cyclewayLink",
+    "kante_c_todo": false,
+    "bezirk": "02",
+    "bezirk_name": "Friedrichshain-Kreuzberg",
+    "element_nr": [
+     "47510009_47500031.01"
+    ],
+    "laenge_m": 5.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3283484,
+      52.4935657
+     ],
+     [
+      13.3282525,
+      52.4936207
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1442290891",
+    "title": "Radweg: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Führung fehlt“.\n\nDer Weg ist ein Verbindungsstück (`cycleway=link`). Für Verbindungsstücke gibt es keine Führung von infraVelo.\n\n- Tags in OSM: `highway=cycleway`, `cycleway=link`, `traffic_sign=DE:239,1022-10`\n- Länge im Netz: 10 m auf 1 Kante(n)\n\nIst es wirklich nur ein kurzes Verbindungsstück (z. B. von der Fahrbahn auf den Radweg oder über eine Ecke)? Dann nichts ändern und „Ignorieren“: Wie solche Stücke in das Netz eingehen, klären wir in der Verarbeitung.\nDas Schild hier ist Z239 mit „Radverkehr frei“: Das ist ein Gehweg, kein Radweg. Dann [copyable \"highway=footway\"], [copyable \"bicycle=yes\"] und `cycleway=link` entfernen.\nIst es ein eigener Radweg: `cycleway=link` entfernen und das Schild ergänzen:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\n\nNach einer Änderung „Erledigt“.",
+    "osm": [
+     "way/1442290891"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "verbindungsstueck",
+    "fuehr_b": "[TODO] Führung fehlt",
+    "tilda_category": "cyclewayLink",
+    "kante_c_todo": false,
+    "bezirk": "04",
+    "bezirk_name": "Charlottenburg-Wilmersdorf",
+    "element_nr": [
+     "41520038_41520045.01"
+    ],
+    "laenge_m": 10.3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3465103,
+      52.4308748
+     ],
+     [
+      13.3466059,
+      52.4308855
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-944969437",
+    "title": "Radweg: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Führung fehlt“.\n\nDer Weg ist ein Verbindungsstück (`cycleway=link`). Für Verbindungsstücke gibt es keine Führung von infraVelo.\n\n- Tags in OSM: `highway=cycleway`, `cycleway=link`, `is_sidepath=no`, `oneway=no`\n- Länge im Netz: 4 m auf 1 Kante(n)\n\nIst es wirklich nur ein kurzes Verbindungsstück (z. B. von der Fahrbahn auf den Radweg oder über eine Ecke)? Dann nichts ändern und „Ignorieren“: Wie solche Stücke in das Netz eingehen, klären wir in der Verarbeitung.\nIst es ein eigener Radweg: `cycleway=link` entfernen und das Schild ergänzen:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\n\nNach einer Änderung „Erledigt“.",
+    "osm": [
+     "way/944969437"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "art": "verbindungsstueck",
+    "fuehr_b": "[TODO] Führung fehlt",
+    "tilda_category": "cyclewayLink",
+    "kante_c_todo": false,
+    "bezirk": "06",
+    "bezirk_name": "Steglitz-Zehlendorf",
+    "element_nr": [
+     "42450007_42450028.01"
+    ],
+    "laenge_m": 3.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3977168,
+      52.3961724
+     ],
+     [
+      13.3977365,
+      52.3961988
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1418115857",
+    "title": "Rotenkruger Weg: Führung unklar",
+    "description": "Im Radvorrangnetz lässt sich für diesen Weg die Art der Radverkehrsführung nicht bestimmen. Datensatz B schreibt „[TODO] Führung fehlt“.\n\nDer Weg ist ein Verbindungsstück (`cycleway=link`). Für Verbindungsstücke gibt es keine Führung von infraVelo.\n\n- Tags in OSM: `highway=cycleway`, `cycleway=link`, `traffic_sign=none`, `oneway=no`\n- Länge im Netz: 4 m auf 1 Kante(n)\n\nIst es wirklich nur ein kurzes Verbindungsstück (z. B. von der Fahrbahn auf den Radweg oder über eine Ecke)? Dann nichts ändern und „Ignorieren“: Wie solche Stücke in das Netz eingehen, klären wir in der Verarbeitung.\nIst es ein eigener Radweg: `cycleway=link` entfernen und das Schild ergänzen:\n- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)\n- [copyable \"traffic_sign=DE:240\"]: gemeinsamer Geh- und Radweg mit Z240, dazu `foot=designated`, `bicycle=designated`, `segregated=no`\n- [copyable \"traffic_sign=DE:241-30\"]: getrennter Geh- und Radweg (Radweg links: `DE:241-31`), dazu `segregated=yes`\n- [copyable \"traffic_sign=none\"]: Radweg ohne Schild\nLiegt der Radweg direkt neben der Fahrbahn, dazu [copyable \"is_sidepath=yes\"], sonst [copyable \"is_sidepath=no\"].\n\nNach einer Änderung „Erledigt“.",
+    "osm": [
+     "way/1418115857"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Bicycle",
+     "https://wiki.openstreetmap.org/wiki/DE:Key:traffic_sign"
+    ],
+    "mapillary": [
+     "526573789494552"
+    ],
+    "art": "verbindungsstueck",
+    "fuehr_b": "[TODO] Führung fehlt",
+    "tilda_category": "cyclewayLink",
+    "kante_c_todo": false,
+    "bezirk": "07",
+    "bezirk_name": "Tempelhof-Schöneberg",
+    "element_nr": [
+     "46410013_45410007.02"
+    ],
+    "laenge_m": 3.8
+   }
+  }
+ ]
+}
