@@ -8,7 +8,7 @@ A MAID task list: OSM ways of the Radvorrangnetz whose `surface` gives no Oberfl
 
 ## Selection
 
-A piece of Datensatz B on an edge direction of the Radvorrangnetz has a gap when its `ofm` is NULL, "Sonstige", "NICHT-GEFUNDEN" or "[TODO] Fehlt", or its `ofm_nr` is NULL (see the `ofm` section of `processing/REQUIREMENTS.md`). Not counted:
+A piece of Datensatz B on an edge direction of the Radvorrangnetz has a gap when its `ofm` is NULL, "Sonstige", "NICHT-GEFUNDEN" or "[TODO] Fehlt", or its `ofm_nr` is NULL (the rule is `processing/helpers/ofm.py`, shared with the validation; see the `ofm` section of `processing/REQUIREMENTS.md`). Not counted:
 
 - crossings (`Kreuzungsweg …`): Datensatz C leaves them out of `ofm`;
 - "Keine Radinfrastruktur vorhanden" (no OSM way).

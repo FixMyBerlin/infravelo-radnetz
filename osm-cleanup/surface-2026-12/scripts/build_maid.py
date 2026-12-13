@@ -5,8 +5,8 @@ MAID list of the OSM ways of the Radvorrangnetz whose surface gives no Oberfläc
 Reads Datensatz B and C of the renewed network (`processing/output/snapping_converted_bikelanes_ren.fgb`,
 `processing/output/aggregated_rvn_final_ren.gpkg`) and the TILDA export the run used (`processing/data-raw-tilda/`).
 A piece of Datensatz B on an edge direction of the Radvorrangnetz needs a surface unless it is a crossing (Datensatz C
-leaves crossings out of `ofm`) or "Keine Radinfrastruktur vorhanden" (no OSM way). A piece whose `ofm` is NULL,
-"Sonstige", "NICHT-GEFUNDEN" or "[TODO] Fehlt", or whose `ofm_nr` is NULL, has a gap. Each OSM way of such a piece
+leaves crossings out of `ofm`) or "Keine Radinfrastruktur vorhanden" (no OSM way). A piece whose `ofm` is none of the five classes with a
+Datenstandardnummer (NULL, "Sonstige", "NICHT-GEFUNDEN", "[TODO] Fehlt") has a gap: the rule is processing/helpers/ofm.py. Each OSM way of such a piece
 becomes one task, except ways whose `surface` is a real material without an `ofm` class (`wood`, `metal`): mapping
 cannot fix those, the README lists them.
 
@@ -24,13 +24,17 @@ import geopandas as gpd
 import pandas as pd
 import pyogrio
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "processing"))
+# The rule for a missing ofm, shared with the validation
+from helpers.breite import NO_INFRA, is_kreuzungsweg  # noqa: E402
+from helpers.ofm import has_class, ofm_missing  # noqa: E402
+
 LIST_ID = "rvn-surface-2026-12"
 FILE_NAME = f"{LIST_ID}.json"
-SMOOTHNESS_LIST = Path(__file__).resolve().parents[2] / "smoothness-2026-12" / "maid" / "rvn-smoothness-2026-12.json"
+# The smoothness list comes in packages: rvn-smoothness-2026-12-<n>.json
+SMOOTHNESS_DIR = Path(__file__).resolve().parents[2] / "smoothness-2026-12" / "maid"
 TILDA_TABLES = ["bikelanes", "roads", "roadsPathClasses"]
 NETWORK = "Radvorrangnetz"
-NO_INFRA = "Keine Radinfrastruktur vorhanden"
-BAD_OFM = {"Sonstige", "NICHT-GEFUNDEN", "[TODO] Fehlt"}
 # Real materials without an `ofm` class: a question for the rules, not for mappers
 NO_CLASS = {"wood", "metal"}
 
@@ -136,18 +140,18 @@ def build(processing: Path):
         [gpd.read_file(processing / "data-raw-tilda" / f"{t}.fgb") for t in TILDA_TABLES], ignore_index=True
     ).drop_duplicates("id")
     ways = tilda.set_index("id")
-    smoothness_ids = {f["properties"]["task_id"] for f in json.loads(SMOOTHNESS_LIST.read_text())["features"]}
+    smoothness_ids = {f["properties"]["task_id"] for path in sorted(SMOOTHNESS_DIR.glob("rvn-smoothness-2026-12*.json"))
+                      for f in json.loads(path.read_text())["features"]}
 
     def gap(df: pd.DataFrame) -> pd.Series:
-        return df["ofm"].isna() | df["ofm"].isin(BAD_OFM) | df["ofm_nr"].isna()
+        return (df["radverkehrsnetz"] == NETWORK) & ofm_missing(df["fuehr"], df["ofm"])
 
     def in_scope(df: pd.DataFrame) -> pd.Series:
         return (df["radverkehrsnetz"] == NETWORK) & (df["fuehr"] != NO_INFRA)
 
-    crossing = b["fuehr"].fillna("").str.startswith("Kreuzungsweg")
-    pieces = b[in_scope(b) & gap(b) & ~crossing & b["tilda_id"].notna()].copy()
+    pieces = b[gap(b) & b["tilda_id"].notna()].copy()
     pieces["surface"] = pieces["tilda_id"].map(ways["surface"])
-    c_gaps = c[in_scope(c) & gap(c)][["element_nr", "ri", "fuehr", "ofm", "Länge", "Bezirksnummer", "strassenname"]]
+    c_gaps = c[gap(c)][["element_nr", "ri", "fuehr", "ofm", "Länge", "Bezirksnummer", "strassenname"]]
     c_keys = set(zip(c_gaps["element_nr"], c_gaps["ri"]))
     pieces["in_c"] = [(e, r) in c_keys for e, r in zip(pieces["element_nr"], pieces["ri"])]
 
@@ -202,10 +206,12 @@ def build(processing: Path):
          "osm_ways"]
     ].sort_values(["element_nr", "ri"])
 
+    without_class = in_scope(b) & ~has_class(b["ofm"])
+    crossing = b["fuehr"].map(is_kreuzungsweg).astype(bool)
     stats = {
-        "b_pieces_gap_all": int((in_scope(b) & gap(b)).sum()),
-        "b_pieces_gap_all_km": round(float(b[in_scope(b) & gap(b)]["Länge"].sum()) / 1000, 2),
-        "b_pieces_crossing": int((in_scope(b) & gap(b) & crossing).sum()),
+        "b_pieces_gap_all": int(without_class.sum()),
+        "b_pieces_gap_all_km": round(float(b[without_class]["Länge"].sum()) / 1000, 2),
+        "b_pieces_crossing": int((without_class & crossing).sum()),
         "b_pieces": len(pieces),
         "b_km": round(float(pieces["Länge"].sum()) / 1000, 2),
         "b_edge_directions": len(edges),

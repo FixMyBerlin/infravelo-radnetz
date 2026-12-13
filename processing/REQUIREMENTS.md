@@ -122,6 +122,8 @@ Vorgehen im Detail TBD. Wir starten mal mit dieser einfachen Lösung. Es könnte
 - "Ungebunden"
   - => `surface='unpaved', 'ground', 'grass', 'sand', 'compacted', 'fine_gravel', 'gravel',`
 
+**Fehlt (eine Regel für alle, `processing/helpers/ofm.py`):** `ofm` fehlt, wenn es keine der fünf Klassen ist (NULL, „Sonstige“, „NICHT-GEFUNDEN“, „[TODO] Fehlt“). Pflicht ist es für alle Stücke außer Kreuzungswegen und „Keine Radinfrastruktur vorhanden“. In Datensatz B ist eine Lücke erst ab 50 m je Kantenrichtung zu erfassen (Leistungsbeschreibung 4.3.1). Die Validierung (B-OFM, C-OFM) und die MAID-Liste `osm-cleanup/surface-*` nutzen diese Regel; `processing/test_ofm.py` prüft das.
+
 NOTE: Andere Begriffe loggen lassen.
 In processing/topics/helper/sanitize_tags.lua haben wir noch andere Begriffe, die ggf. vorkommen können.
 Wir müssen das entweder nochmal abgleichen, oder loggen wenn neue Begriffe vorkommen.

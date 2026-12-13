@@ -19,6 +19,8 @@ from helpers import datenstandard  # noqa: E402
 from helpers import netzattribut, radverkehrsnetz as rvn_klasse  # noqa: E402
 # Rule for a missing width, shared with the aggregation (Datensatz C) and the MAID width list
 from helpers import breite as breite_regel  # noqa: E402
+# Rule for a missing Oberflächenmaterial, shared with the MAID surface list
+from helpers import ofm as ofm_regel  # noqa: E402
 
 # Pflichtattribute je Datensatz (auf Vorhandensein, NULL und TODO geprüft)
 PFLICHTATTRIBUTE = {
@@ -58,7 +60,7 @@ def attribute_vorhanden(ctx, ds):
           regel="Pflichtattribute sind gefüllt. Ausnahmen: Kanten ohne Radinfrastruktur; "
                 "breite nach helpers/breite.py: in B nur bei Stücken, die eine Breite brauchen (nicht Kreuzungsweg, "
                 "nicht Mischverkehr), in C nie (Lücken stehen dort als „[TODO] Breite fehlt“ und meldet TODO); "
-                "strassenname nie (kommt von der Kante; Kanten ohne Namen im Senatsnetz und gezeichnete Kanten haben "
+                "ofm in C nie (meldet OFM); strassenname nie (kommt von der Kante; Kanten ohne Namen im Senatsnetz und gezeichnete Kanten haben "
                 "keinen). Detail = Attribut.")
 def null_werte(ctx, ds):
     gdf = _mit_radinfra(ctx.datensatz(ds))
@@ -66,6 +68,8 @@ def null_werte(ctx, ds):
     for attr in PFLICHTATTRIBUTE[ds]:
         if attr not in gdf or attr in OHNE_NULL_PRUEFUNG:
             continue  # fehlende Spalte meldet ATTRIBUTE
+        if attr == "ofm" and ds == "C":
+            continue  # OFM reports a missing ofm in C, NULL included
         if attr == "breite":
             if ds == "C":
                 continue  # an empty breite in C is intended; its gaps are "[TODO] Breite fehlt" (C-TODO)
@@ -74,6 +78,19 @@ def null_werte(ctx, ds):
             maske = gdf[attr].isna()
         teile.append(verstoesse(gdf, maske, attr))
     return Ergebnis(geprueft=len(gdf), verstoesse=zusammenfuegen(teile))
+
+
+@pruefung("OFM", "Oberflächenmaterial erfasst", datensaetze=["B", "C"],
+          regel="Nach helpers/ofm.py: ofm ist eine der fünf Klassen mit Datenstandardnummer (NULL, „Sonstige“, "
+                "„NICHT-GEFUNDEN“ und „[TODO] Fehlt“ fehlen), außer bei Kreuzungswegen und ohne Radinfrastruktur. "
+                "In B zählt ein Stück nur, wenn die Stücke ohne ofm seiner Kantenrichtung zusammen mindestens 50 m "
+                "lang sind. Detail = Wert.")
+def ofm_erfasst(ctx, ds):
+    gdf = ctx.datensatz(ds)
+    if "ofm" not in gdf or "fuehr" not in gdf:
+        return Ergebnis(geprueft=len(gdf), verstoesse=verstoesse(gdf, gdf.index != gdf.index))  # ATTRIBUTE meldet
+    maske = ofm_regel.b_gap_pieces(gdf) if ds == "B" else ofm_regel.ofm_missing(gdf["fuehr"], gdf["ofm"])
+    return Ergebnis(geprueft=len(gdf), verstoesse=verstoesse(gdf, maske, gdf["ofm"].fillna("NULL")))
 
 
 @pruefung("TODO", "Keine TODO-Werte", datensaetze=["B", "C"],
