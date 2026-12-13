@@ -7,6 +7,14 @@ A checklist in a GitHub issue (no MAID list: there are only a few ways): shared 
 | Issue checklist (`issue-list.md`, generated, not versioned) | 19: 1 with a gap-closing proposal, 18 to research (9 of them with sign images on Mapillary) |
 | `ways.csv` | all 26 candidates, with the reason why 7 dropped out |
 
+## Status
+
+Done: all 19 ways are fixed in OSM (changeset [193151975](https://www.openstreetmap.org/changeset/193151975)) and checked against OSM of 2026-12-13; issue [FixMyBerlin/infravelo-radnetz#30](https://github.com/FixMyBerlin/infravelo-radnetz/issues/30) is closed.
+
+The check stays: run `scripts/build_list.py` again with each new processing run. Fixed ways drop out by themselves, because they now carry `traffic_sign`. New hits become a new issue; #30 stays closed.
+
+## Why
+
 The signs decide `fuehr` and `pflicht` in Datensatz B and C (`processing/scripts/prepare_tilda_routing.py`): a shared path with Z 240 is "Gemeinsamer Geh- und Radweg mit Z240", without a sign it stays "Radweg". Whether a shared path without Z 240 stays "Radweg" is decided in FixMyBerlin/private-issues#3936, maybe by telling an explicit `traffic_sign=none` from a missing tag; for that the missing tags have to be filled in.
 
 ## Selection
