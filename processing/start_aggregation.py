@@ -683,13 +683,15 @@ def worst_nutz_beschr(segments_group):
     return find_worst_nutz_beschr(values) if values else None
 
 
-def evaluation_values(segments_group):
+def evaluation_values(segments_group, edge_fuehr=None):
     """
     Werte der Attribute, die Datensatz C auch als `<attr>_fuehr` führt, für die Segmente der Gruppe (Regeln 1 und 2
     wirkt, wer die Gruppe wählt: segments_without_crossings, bei `_fuehr` zusätzlich die Führungsform der Kante):
     - `breite`: kleinste Breite nach Regel 2; fehlt die Breite auf zusammen mindestens MIN_SIGNIFICANT_LENGTH bei
-      Segmenten, die eine Breite haben sollten (MISSING_WIDTH_COLUMN), steht MISSING_WIDTH; None bei einer Gruppe nur
-      aus Kreuzungswegen (Kreuzungswege haben keine ermittelbare Breite)
+      Segmenten, die eine Breite haben sollten (MISSING_WIDTH_COLUMN), steht MISSING_WIDTH. Hat kein Segment eine
+      Breite, steht MISSING_WIDTH auch, wenn sie kürzer fehlt, sofern die Führungsform der Kante (`edge_fuehr`, ohne
+      Angabe die der Segmente) eine Breite braucht (needs_width); sonst None. None auch bei einer Gruppe nur aus
+      Kreuzungswegen (Kreuzungswege haben keine ermittelbare Breite)
     - `trennstreifen`: schlechtester Wert nach Regel 2, ohne Wert „entfällt“
     - `ofm`, `zustand_nach_osm`: längster Abschnitt (bei `zustand_nach_osm` die schlechtere Fahrqualität bei gleicher
       Länge)
@@ -707,7 +709,13 @@ def evaluation_values(segments_group):
             values['breite'] = MISSING_WIDTH
         else:
             width = worst_over_min_length(segments_group, WIDTH_COLUMN, min)
-            values['breite'] = None if width is None else float(width)
+            if width is not None:
+                values['breite'] = float(width)
+            else:
+                # Keine Breite gefunden: fehlt sie auf einem Segment, das eine haben sollte, ist sie nachzutragen,
+                # außer die Kante ist Mischverkehr oder ohne Radinfrastruktur (dort gilt nur die 50-m-Regel oben)
+                edge_needs_width = edge_fuehr is None or needs_width(edge_fuehr)
+                values['breite'] = MISSING_WIDTH if missing > 0 and edge_needs_width else None
     if 'trennstreifen' in columns:
         trennstreifen = worst_over_min_length(segments_group, 'trennstreifen', find_worst_trennstreifen)
         # Ohne Wert „entfällt“ wie find_worst_trennstreifen
@@ -974,7 +982,7 @@ def aggregate_edge_group(edge_group):
     # Breite, Trennstreifen, Oberflächenmaterial, Zustand und Tempo (Regel 2, siehe evaluation_values), dazu die
     # Spalten `<attr>_fuehr`
     raw_breite = aggregated.get('breite')
-    evaluated = evaluation_values(counted)
+    evaluated = evaluation_values(counted, aggregated.get('fuehr'))
     aggregated.update(evaluated)
     if 'fuehr' in edge_group.columns:
         aggregated.update(fuehr_values(counted, aggregated.get('fuehr'), evaluated))

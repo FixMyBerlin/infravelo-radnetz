@@ -171,6 +171,16 @@ class EinheitlicheRegelnTest(unittest.TestCase):
         edge = aggregate_infravelo([(40, RADWEG), (100, {**RADWEG, "breite": 2.0})])
         self.assertEqual(edge["breite"], 2.0)
 
+    def test_short_missing_width_marks_todo_when_no_width_found(self):
+        # Kürzer als 50 m, aber ohne jede andere Breite: die Lücke ist nachzutragen; der Kreuzungsweg zählt nicht
+        edge = aggregate_infravelo([(30, RADWEG), (20, {**KREUZUNG, "breite": 0.8})])
+        self.assertEqual(edge["breite"], agg.MISSING_WIDTH)
+
+    def test_short_missing_width_on_mixed_traffic_edge_stays_empty(self):
+        # Die Kante ist Mischverkehr: ein kurzer Radweg ohne Breite (unter 50 m) ist kein TODO
+        mischverkehr = {**RADWEG, "fuehr": "Mischverkehr mit motorisiertem Verkehr", "breite": None}
+        self.assertIsNone(aggregate_infravelo([(100, mischverkehr), (30, RADWEG)])["breite"])
+
     def test_missing_width_not_needed_on_mixed_traffic_and_crossings(self):
         mischverkehr = {**RADWEG, "fuehr": "Mischverkehr mit motorisiertem Verkehr"}
         edge = aggregate_infravelo([(60, mischverkehr), (60, KREUZUNG), (100, {**RADWEG, "breite": 2.0})])
