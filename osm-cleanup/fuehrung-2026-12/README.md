@@ -62,7 +62,7 @@ Only 2 tasks have Mapillary images (from TILDA); the description points to infra
 
 ## How it was made
 
-Generated on 2026-12-13 from Datensatz B and C of the run of 2026-12-13 on the Radvorrangnetz (`processing/output/snapping_converted_bikelanes_ren.fgb`, `aggregated_rvn_final_ren.gpkg`), the TILDA export of 2026-12-10 (`processing/data-raw-tilda/bikelanes.fgb`, geometry and Mapillary images) and the current OSM tags from the OSM API, run from the repository root:
+Generated on 2026-12-13 (checked again in the evening: same list) from Datensatz B and C of the evening run of 2026-12-13 on the Radvorrangnetz (`processing/output/snapping_converted_bikelanes_ren.fgb`, `aggregated_rvn_final_ren.gpkg`), the TILDA export of 2026-12-13 (`processing/data-raw-tilda/bikelanes.fgb`, geometry and Mapillary images) and the current OSM tags from the OSM API, run from the repository root:
 
 ```bash
 .venv/bin/python -I osm-cleanup/fuehrung-2026-12/scripts/build_maid.py processing osm-cleanup/fuehrung-2026-12/maid
