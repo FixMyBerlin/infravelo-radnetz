@@ -18,8 +18,10 @@ import shapely
 
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.append(str(BASE_DIR.parent / 'bearbeitungsstand'))
+sys.path.append(str(BASE_DIR.parent / 'processing'))
 
 from load_status import STATUS_DONE, add_status  # noqa: E402
+from helpers import bezirke  # noqa: E402
 
 OUTPUT_DIR = BASE_DIR / 'output'
 CRS_METRIC = 'EPSG:25833'
@@ -50,8 +52,20 @@ EDITOR_ZOOM_EDGE = 19
 EDITOR_ZOOM_AREA = 15
 
 NETWORK_COLUMNS = ['lfd_nr', 'element_nr', 'strassenname', 'radverkehrsnetz', 'hauptverkehrsstrasse',
-                   'laenge_m', 'reihenfolge', 'bezirk', 'plr_id', 'plr_name', 'account', 'bearbeitungsstand',
+                   'laenge_m', 'reihenfolge', 'bezirk', 'abgabe', 'plr_id', 'plr_name', 'account', 'bearbeitungsstand',
                    'erledigt_von', 'erledigt_am', 'editor_markdown', 'geometry']
+
+
+# The area "Umland (außerhalb Berlins)" (one account, ring areas of several districts) belongs to one delivery as a
+# whole: Abgabe 2, the earlier one (12 of its 29 km lie beside districts of Abgabe 2, 2026-12-13)
+UMLAND_ABGABE_NR = 2
+
+
+def abgabe(bezirk: str) -> str:
+    """Delivery (Abgabe) of an area, by its `bezirk` ('08 - Neukölln'), from data/Berlin Bezirke.gpkg
+    (processing/helpers/bezirke.py); the Umland belongs to UMLAND_ABGABE_NR. The edges get the value of their area."""
+    number = bezirk.split(' - ', 1)[0]
+    return bezirke.abgaben()[bezirke.abgabe_nr(number) if number.isdigit() else UMLAND_ABGABE_NR]
 
 
 def endpoints(geometries) -> list:
@@ -106,6 +120,7 @@ def write_outputs(network: gpd.GeoDataFrame, areas: gpd.GeoDataFrame, simplify_m
     """
     network = network.copy()
     network['km'] = network.length / 1000
+    network['abgabe'] = network['bezirk'].map(abgabe)
     status_fetched_at = add_status(network, 'lfd_nr', 'mapping', predecessor_column='vorgaenger_lfd_nr')
     network['km_erledigt'] = network['km'].where(network['bearbeitungsstand'] == STATUS_DONE, 0)
 
@@ -128,6 +143,7 @@ def write_outputs(network: gpd.GeoDataFrame, areas: gpd.GeoDataFrame, simplify_m
     stats.to_csv(OUTPUT_DIR / 'zuteilung_statistik.csv', index=False)
 
     areas = areas[['bezirk', 'account', 'geometry']].merge(stats, on=['bezirk', 'account'])
+    areas.insert(1, 'abgabe', areas['bezirk'].map(abgabe))
     areas['editor_markdown'] = editor_markdown(areas, EDITOR_ZOOM_AREA)
     areas.sort_values(['reihenfolge', 'account']).to_crs(CRS_OUTPUT).to_file(
         OUTPUT_DIR / 'zuteilung_gebiete.geojson', driver='GeoJSON', COORDINATE_PRECISION=6)

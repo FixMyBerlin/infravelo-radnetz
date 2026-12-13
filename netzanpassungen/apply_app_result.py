@@ -139,6 +139,7 @@ from write_app_input import (  # noqa: E402
     AUTO_PATH, SECTIONS_LAYER, SECTIONS_PATH, detailnetz_path, line_refs, load_detailnetz)
 from match_cycle_routes import append_detail_rows, routes_text  # noqa: E402
 from helpers.district_assignment import assign_district_to_points  # noqa: E402
+from helpers import bezirke  # noqa: E402
 
 CRS = f"EPSG:{ren.DEFAULT_CRS}"
 
@@ -1969,11 +1970,25 @@ def order_columns(network):
 
 
 def mapping_network(network):
-    """Kartierung: ohne bearbeitet_2025 = ja und ohne ausgeschlossene Kanten."""
+    """Kartierung: ohne bearbeitet_2025 = ja und ohne ausgeschlossene Kanten. Dazu `abgabe` nach der bezirksnummer
+    der Kante (data/Berlin Bezirke.gpkg, processing/helpers/bezirke.py), als Filter für die Mapper."""
     result = network[network["ausgeschlossen"] != "ja"]
     if "bearbeitet_2025" in result.columns:
         result = result[result["bearbeitet_2025"] != "ja"]
+    if "bezirksnummer" in result.columns:
+        result = result.copy()
+        position = result.columns.get_loc("bezirksnummer") + 1
+        if "bezirksnummer_hinweis" in result.columns:
+            position = result.columns.get_loc("bezirksnummer_hinweis") + 1
+        result.insert(position, "abgabe", result["bezirksnummer"].map(abgabe_der_kante))
     return result
+
+
+def abgabe_der_kante(bezirksnummer):
+    """Name der Abgabe zur bezirksnummer einer Kante, ohne bezirksnummer None."""
+    if pd.isna(bezirksnummer):
+        return None
+    return bezirke.abgaben()[bezirke.abgabe_nr(bezirksnummer)]
 
 
 def load_entries(export_path=None, gebiet=None):

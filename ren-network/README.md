@@ -90,7 +90,7 @@ python netzanpassungen/test_apply_app_result.py             # Selbsttest
 |---|---|
 | `ren_netz.gpkg` / `.geojson` | **Kunde.** Rohnetz + Radfernwege (automatisch und von Hand) + aufgenommene Detailnetzkanten + Richtung, Fahrbahn, Ausschluss, alles aus der App markiert. Originallage, **keine** Lagekorrekturen |
 | `ren_netz_korrigiert.gpkg` / `.geojson` | **Matching und Mapping.** Dieselben Kanten und Spalten, dazu die Lagekorrekturen: `lage_korrigiert` (ja/nein) und die Kennzahlen `hausdorff_m`, `max_verschiebung_m`, `differenzflaeche_m2`, `laenge_alt_m`, `laenge_neu_m` |
-| `ren_netz_kartierung.gpkg`, `ren_netz_kartierung_korrigiert.gpkg` (je `.gpkg` und `.geojson`) | Kartierung der beiden Netze: ohne `bearbeitet_2025 = ja` (teilweise gelieferte Kanten bleiben) und ohne ausgeschlossene Kanten. Darauf bauen die Mapper |
+| `ren_netz_kartierung.gpkg`, `ren_netz_kartierung_korrigiert.gpkg` (je `.gpkg` und `.geojson`) | Kartierung der beiden Netze: ohne `bearbeitet_2025 = ja` (teilweise gelieferte Kanten bleiben) und ohne ausgeschlossene Kanten. Darauf bauen die Mapper. Dazu `abgabe` nach der `bezirksnummer` der Kante (`data/Berlin Bezirke.gpkg`), Filter für die Mapper |
 | `korrekturen_konflikte.csv` | Korrekturen und Zuordnungen, die nicht angewendet wurden, mit Grund, und Hinweise zu Knoten und Kanten |
 | `radfernweg_zuordnungen.csv` | Eine Zeile je Entscheidung zu einem Abschnitt (zugeordnet, keine_aktion, Konflikt) |
 

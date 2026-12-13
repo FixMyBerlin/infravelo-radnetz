@@ -60,8 +60,10 @@ In `output/` (nicht versioniert):
 
 | Datei | Inhalt |
 |---|---|
-| `zuteilung_netz.geojson` | Netzkanten mit `lfd_nr`, `reihenfolge`, `bezirk`, `plr_id`, `plr_name`, `account`, `bearbeitungsstand`, `erledigt_von`, `erledigt_am`, `editor_markdown` |
-| `zuteilung_gebiete.geojson` | Ein Gebiet je Bezirk und Account mit der Statistik als Attribute, `km_erledigt`, `erledigt_prozent` und `editor_markdown` |
+| `zuteilung_netz.geojson` | Netzkanten mit `lfd_nr`, `reihenfolge`, `bezirk`, `abgabe`, `plr_id`, `plr_name`, `account`, `bearbeitungsstand`, `erledigt_von`, `erledigt_am`, `editor_markdown` |
+| `zuteilung_gebiete.geojson` | Ein Gebiet je Bezirk und Account mit `abgabe` und der Statistik als Attribute, `km_erledigt`, `erledigt_prozent` und `editor_markdown` |
 | `zuteilung_statistik.csv` | Je Bezirk und Account: Kilometer, Kanten, PLR, Kilometer je Netzklasse und an Hauptverkehrsstraßen, erledigte Kilometer, Abweichung vom Bezirksmittel |
+
+`abgabe` ist die Abgabe des Gebiets aus `data/Berlin Bezirke.gpkg` (`processing/helpers/bezirke.py`), z. B. „Abgabe 2: Süd und West“; eine Kante hat die Abgabe ihres Gebiets. Das Gebiet „Umland (außerhalb Berlins)“ gehört als Ganzes zu Abgabe 2 (`UMLAND_ABGABE_NR` in `assignment_output.py`), auch die Umland-Kanten von Pankow, Marzahn-Hellersdorf und Reinickendorf. Für Ausgaben von vor diesem Feld ergänzt `add_abgabe.py` es, ohne die Zuteilung neu zu berechnen.
 
 `editor_markdown` ist ein Link in den Mapping-Editor (`EDITOR_URL` in `assignment_output.py`). Er öffnet die Karte an der Kante bzw. im Gebiet und zeigt die Maske des Kartierungsnetzes und die Zuteilung, gefiltert auf den Account des Features.
