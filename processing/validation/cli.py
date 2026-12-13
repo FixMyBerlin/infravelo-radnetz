@@ -4,7 +4,7 @@ Validierung der Abgabedatensätze – Kommandozeile.
 
 Aufruf aus processing/ (oder über ./run_validation.sh, das dasselbe tut):
 
-    python -m validation run  [--teilnetz ren|rvn] [--clip REGION] [--output-dir DIR] [--nur B- K-]
+    python -m validation run  [--teilnetz ren|rvn|abgabe2|abgabe3] [--clip REGION] [--output-dir DIR] [--nur B- K-]
     python -m validation list [--teilnetz …] [--clip …]
     python -m validation show [LAUF] [--vergleich LAUF]
     python -m validation diff [BASIS] [VERGLEICH] [--check ID] [--alle] [--limit N]
@@ -24,10 +24,9 @@ import warnings
 from datetime import datetime
 from pathlib import Path
 
-from helpers.netz import TEILNETZE
 
 from . import report, store
-from .datasets import PROCESSING_DIR, Kontext, git_stand
+from .datasets import PROCESSING_DIR, TEILNETZE_VALIDIERUNG as TEILNETZE, Kontext, git_stand
 from .framework import ERROR, FAIL, REGISTRY, ausfuehren
 from . import checks  # noqa: F401  – registriert alle Prüfungen
 
@@ -191,7 +190,8 @@ def parser():
 
     r = sub.add_parser("run", help="alle Prüfungen ausführen und den Lauf speichern")
     r.add_argument("--teilnetz", choices=TEILNETZE, default="ren",
-                   help="ren: das ganze REN+ (Standard), rvn: nur die Kanten und Knoten des Radvorrangnetzes")
+                   help="ren: das ganze REN+ (Standard), rvn: Radvorrangnetz (Abgabe 1), abgabe2/abgabe3: die Bezirke der "
+                        "Abgabe nach data/Berlin Bezirke.gpkg")
     r.add_argument("--clip", choices=REGIONEN, help="regionaler Zuschnitt")
     r.add_argument("--output-dir", default="output",
                    help="Ordner mit den Abgabedateien, relativ zu processing/ (Standard: output)")

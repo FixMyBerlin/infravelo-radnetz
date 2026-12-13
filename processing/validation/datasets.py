@@ -36,7 +36,8 @@ sys.path.insert(0, str(REPO_DIR / "data"))
 from helpers.clipping import clip_to_region  # noqa: E402
 from helpers.datensatz_c import read_datensatz_c  # noqa: E402
 from helpers.globals import DEFAULT_CRS  # noqa: E402
-from helpers.netz import datensaetze  # noqa: E402
+from helpers.netz import TEILNETZE, datensaetze  # noqa: E402
+from helpers import bezirke  # noqa: E402
 from helpers import radverkehrsnetz as rvn_klasse  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
 
@@ -91,7 +92,7 @@ def fingerabdruck(path):
 
 @dataclass
 class Kontext:
-    teilnetz: str  # ren: das ganze REN+, rvn: nur die Kanten und Knoten des Radvorrangnetzes
+    teilnetz: str  # ren: das ganze REN+, rvn: Radvorrangnetz (Abgabe 1), abgabe2/abgabe3: die Bezirke der Abgabe
     clip: str | None
     output_dir: Path
     eingaben: dict = field(default_factory=dict)  # Name -> Fingerabdruck (+ Objekte)
@@ -125,12 +126,24 @@ class Kontext:
 # radverkehrsnetz = Radvorrangnetz, wie tilda-static-data (filterRvn.ts) und wie bei K und VK.
 
 
-def _nur_rvn(ctx, gdf):
-    """Bei --teilnetz rvn nur die Zeilen des Radvorrangnetzes (Attribut radverkehrsnetz)."""
+# Die Validierung prüft außerdem je Abgabe: Abgabe 1 ist das Radvorrangnetz (rvn), Abgabe 2 und 3 sind die Bezirke,
+# die data/Berlin Bezirke.gpkg der Abgabe zuordnet (helpers/bezirke.py), über die Spalte Bezirksnummer.
+ABGABE_TEILNETZE = {f"abgabe{nr}": nr for nr in bezirke.abgaben()}
+TEILNETZE_VALIDIERUNG = (*TEILNETZE, *ABGABE_TEILNETZE)
+BEZIRK_SPALTE = "Bezirksnummer"
+
+
+def _nur_teilnetz(ctx, gdf):
+    """Nur die Zeilen des Teilnetzes: bei rvn über radverkehrsnetz, bei abgabe<n> über die Bezirksnummer."""
+    if ctx.teilnetz in ABGABE_TEILNETZE:
+        if BEZIRK_SPALTE not in gdf:
+            raise ValueError(f"--teilnetz {ctx.teilnetz} filtert über {BEZIRK_SPALTE}, die Spalte fehlt")
+        nummern = bezirke.bezirksnummern(ABGABE_TEILNETZE[ctx.teilnetz])
+        return gdf[gdf[BEZIRK_SPALTE].isin(nummern)].reset_index(drop=True)
     if ctx.teilnetz != "rvn":
         return gdf
     if rvn_klasse.ATTRIBUT not in gdf:
-        raise ValueError(f"--teilnetz rvn filtert über {rvn_klasse.ATTRIBUT}, die Spalte fehlt in B/C "
+        raise ValueError(f"--teilnetz rvn filtert über {rvn_klasse.ATTRIBUT}, die Spalte fehlt "
                          "(Prozessierung neu laufen lassen)")
     return gdf[gdf[rvn_klasse.ATTRIBUT] == rvn_klasse.RVN_VORRANG].reset_index(drop=True)
 
@@ -145,7 +158,7 @@ def _lade_b(ctx):
         ctx.eingaben["B"]["zugeschnitten_auf"] = ctx.clip
     else:
         gdf = gpd.read_file(ctx.eingabe("B", path))
-    gdf = _nur_rvn(ctx, gdf)
+    gdf = _nur_teilnetz(ctx, gdf)
     gdf["_key"] = stabile_schluessel(
         gdf, lambda g: g["element_nr"].astype(str) + " ri=" + g["ri"].astype(str) + " " + g["tilda_id"].astype(str))
     return gdf
@@ -153,7 +166,7 @@ def _lade_b(ctx):
 
 def _lade_c(ctx):
     path = ctx.eingabe("C", ctx.output_dir / Path(datensaetze("ren", ctx.clip)["C"]).name)
-    gdf = _nur_rvn(ctx, read_datensatz_c(path))
+    gdf = _nur_teilnetz(ctx, read_datensatz_c(path))
     gdf["_key"] = stabile_schluessel(
         gdf, lambda g: g["element_nr"].astype(str) + " ri=" + g["ri"].astype(str))
     return gdf
@@ -168,22 +181,20 @@ def _lese_k(ctx):
 
 
 def _lade_k(ctx):
-    gdf = _lese_k(ctx)
-    if ctx.teilnetz == "rvn":  # REN+: alle Werte gültig; RVN: nur Radvorrangnetz
-        gdf = gdf[gdf[rvn_klasse.ATTRIBUT] == rvn_klasse.RVN_VORRANG].reset_index(drop=True)
+    gdf = _nur_teilnetz(ctx, _lese_k(ctx))
     gdf["_key"] = stabile_schluessel(gdf, lambda g: g[KP_ID].fillna("ohne ID").astype(str))
     return gdf
 
 
 def _lade_vk(ctx):
     gdf = vk.read_all(ctx.eingabe("VK", vk.OUTPUT_PATH))
-    if ctx.teilnetz == "rvn":
-        # Die VK-Datei hat kein Attribut radverkehrsnetz: Zuordnung über die Knotenpunkt-ID in K.
-        # Gelöschte Knoten stehen nicht in K; die von 2025 (id_rvn_2025) sind per Definition Radvorrangnetz,
-        # andere gelöschte lassen sich nicht zuordnen und fallen heraus.
-        k = _lese_k(ctx)
-        rvn_ids = set(k.loc[k[rvn_klasse.ATTRIBUT] == rvn_klasse.RVN_VORRANG, KP_ID])
-        gdf = gdf[gdf[vk.ID_COLUMN].isin(rvn_ids) | gdf["id_rvn_2025"].notna()].reset_index(drop=True)
+    if ctx.teilnetz != "ren":
+        # Die VK-Datei hat kein Attribut radverkehrsnetz und keine Bezirksnummer: Zuordnung über die
+        # Knotenpunkt-ID in K. Gelöschte Knoten stehen nicht in K; die von 2025 (id_rvn_2025) sind per Definition
+        # Radvorrangnetz, andere gelöschte lassen sich nicht zuordnen und fallen heraus.
+        ids = set(_nur_teilnetz(ctx, _lese_k(ctx))[KP_ID])
+        von_2025 = gdf["id_rvn_2025"].notna() if ctx.teilnetz == "rvn" else False
+        gdf = gdf[gdf[vk.ID_COLUMN].isin(ids) | von_2025].reset_index(drop=True)
     gdf["_key"] = stabile_schluessel(gdf, lambda g: g[vk.ID_COLUMN].fillna("ohne Nummer").astype(str))
     return gdf
 
