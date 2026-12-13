@@ -2,7 +2,8 @@
 """
 List of the shared and segregated foot and cycle paths of the Radvorrangnetz whose OSM way has no `traffic_sign`.
 
-Reads Datensatz B of the last processing run (`processing/output/snapping_converted_bikelanes.fgb`) and the TILDA
+Which ways lack a sign is the rule of `processing/helpers/verkehrszeichen.py`, the same as the validation check
+B-VERKEHRSZEICHEN that runs after every processing run. Reads Datensatz B of the last processing run (`processing/output/snapping_converted_bikelanes.fgb`) and the TILDA
 export the run used (`processing/data-raw-tilda/bikelanes.fgb`), asks the OSM API for the current tags of the ways,
 looks at the ways that continue each way at both ends (gap check) and at the cycling signs Mapillary found nearby
 (vizsim/mapillary_trafficsigns, images of the signs from the Mapillary Graph API).
@@ -31,8 +32,12 @@ import geopandas as gpd
 import pandas as pd
 from shapely.geometry import LineString, Point
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "processing"))
+# Rule for a missing sign, shared with the validation (B-VERKEHRSZEICHEN)
+from helpers import verkehrszeichen as vz_regel  # noqa: E402
+from helpers.verkehrszeichen import family_of  # noqa: E402
+
 CRS = "EPSG:25833"
-FAMILIES = ["footAndCyclewayShared", "footAndCyclewaySegregated"]
 FAMILY_LABEL = {
     "footAndCyclewayShared": "gemeinsamer Geh- und Radweg",
     "footAndCyclewaySegregated": "getrennter Geh- und Radweg",
@@ -104,12 +109,6 @@ def maid_url(osm_way_id: int, lon: float, lat: float, photos_from: date) -> str:
 
 
 # --- Ways and tags ---
-
-
-def family_of(category) -> str | None:
-    if not isinstance(category, str):
-        return None
-    return next((family for family in FAMILIES if category.startswith(family)), None)
 
 
 def base_way(tilda_id: str) -> str:
@@ -280,10 +279,8 @@ def main() -> int:
     as_of = date.fromisoformat(export["bikelanes"].rsplit("_", 1)[1][:10])
 
     b = gpd.read_file(args.processing / "output" / "snapping_converted_bikelanes.fgb")
-    family = b.tilda_category.map(family_of)
-    empty_sign = b.tilda_traffic_sign.isna() | (b.tilda_traffic_sign.astype(str).str.strip() == "")
-    crossing = b.fuehr.fillna("").str.startswith("Kreuzungsweg")
-    pieces = b[family.notna() & empty_sign & ~crossing].copy()
+    extra = vz_regel.tilda_extra(args.processing / vz_regel.TILDA_EXPORT)
+    pieces = b[vz_regel.b_missing(b, extra)].copy()
     pieces["family"] = pieces.tilda_category.map(family_of)
     by_way = (
         pieces.groupby("tilda_id")
@@ -334,11 +331,8 @@ def main() -> int:
             "sign_images": "",
         }
         directional = [f"{k}={v}" for k, v in tags.items() if k.startswith(f"{key}:")]
-        tilda_directional = text(tilda.traffic_sign_forward) or text(tilda.traffic_sign_backward)
-        if tilda_directional or directional:
-            row["dropped"] = "hat Schild je Richtung: " + (
-                "; ".join(directional) if directional else "TILDA traffic_sign_forward/backward"
-            )
+        if directional:
+            row["dropped"] = "inzwischen in OSM ein Schild je Richtung: " + "; ".join(directional)
         elif tags.get(key):
             row["dropped"] = f"inzwischen in OSM: {key}={tags[key]}"
         elif tags.get("highway") == "construction":

@@ -5,13 +5,16 @@ A checklist in a GitHub issue (no MAID list: there are only a few ways): shared 
 | List | Ways |
 | --- | ---: |
 | Issue checklist (`issue-list.md`, generated, not versioned) | 19: 1 with a gap-closing proposal, 18 to research (9 of them with sign images on Mapillary) |
-| `ways.csv` | all 26 candidates, with the reason why 7 dropped out |
+| `ways.csv` | the 26 ways of the run of 2026-12-09, with the reason why 7 dropped out |
 
 ## Status
 
-Done: all 19 ways are fixed in OSM (changeset [193151975](https://www.openstreetmap.org/changeset/193151975)) and checked against OSM of 2026-12-13; issue [FixMyBerlin/infravelo-radnetz#30](https://github.com/FixMyBerlin/infravelo-radnetz/issues/30) is closed.
+Done: all 19 ways of this list are fixed in OSM (changeset [193151975](https://www.openstreetmap.org/changeset/193151975)) and checked against OSM of 2026-12-13; issue [FixMyBerlin/infravelo-radnetz#30](https://github.com/FixMyBerlin/infravelo-radnetz/issues/30) is closed.
 
-The check stays: run `scripts/build_list.py` again with each new processing run. Fixed ways drop out by themselves, because they now carry `traffic_sign`. New hits become a new issue; #30 stays closed.
+The check keeps running. The rule is [`processing/helpers/verkehrszeichen.py`](../../processing/helpers/verkehrszeichen.py), shared by the validation and this script:
+
+- The validation check `B-VERKEHRSZEICHEN` runs after every processing run (`processing/2_process_tilda.sh`, per delivery) and shows how many pieces lack a sign.
+- `scripts/build_list.py` is run by hand when the count is not 0, and turns the hits into a new list and a new issue. Fixed ways drop out by themselves.
 
 ## Why
 
@@ -19,9 +22,10 @@ The signs decide `fuehr` and `pflicht` in Datensatz B and C (`processing/scripts
 
 ## Selection
 
-- Pieces of Datensatz B (`processing/output/snapping_converted_bikelanes.fgb`) with a TILDA category starting with `footAndCyclewayShared` or `footAndCyclewaySegregated` and an empty `tilda_traffic_sign`. Crossings (`fuehr` Kreuzungsweg …) are left out. That gives 13 edges (`element_nr`) with shared paths and 9 with segregated ones, on 26 OSM ways.
-- Dropped (7): ways that have a sign per direction, `traffic_sign:forward` / `traffic_sign:backward`, in the TILDA export (`processing/data-raw-tilda/bikelanes.fgb`) or in OSM today (6: Fürstenwalder Damm ×2, KGA Am Hohenzollernkanal way/201687946 and way/1007431584, way/823191140, Waltershauser Straße WG way/88524860), and one way that is `highway=construction` in OSM today (way/1168938183, closed for the Dresdner Bahn works). Ways whose `traffic_sign` was set in OSM after the export would drop out too; there were none.
-- One entry per OSM way. A cycleway mapped on the road line (TILDA id `way/<id>/cycleway/right`) names the road; the tag to set there is `cycleway:right:traffic_sign` (one way: Kladower Damm).
+- The rule of `processing/helpers/verkehrszeichen.py`: pieces of Datensatz B (`processing/output/snapping_converted_bikelanes.fgb`) with a TILDA category starting with `footAndCyclewayShared` or `footAndCyclewaySegregated`, not a crossing (`fuehr` Kreuzungsweg …), whose OSM way has no sign in any direction: `traffic_sign`, `traffic_sign:forward` and `traffic_sign:backward` are all empty. `traffic_sign=none` is a value. Datensatz B carries only `tilda_traffic_sign`; the directional signs and `lifecycle` come from the TILDA export (`processing/data-raw-tilda/bikelanes.fgb`). Ways under construction (`lifecycle` construction*) are left out.
+- The script then asks the OSM API for the current tags and drops ways that got a sign since the export.
+- One entry per OSM way. A cycleway mapped on the road line (TILDA id `way/<id>/cycleway/right`) names the road; the tag to set there is `cycleway:right:traffic_sign`.
+- The list of issue #30 (run of 2026-12-09) had 19 ways on 13 edges with shared and 9 with segregated paths. Seven more ways from Datensatz B were not in it: six with a sign per direction (Fürstenwalder Damm ×2, KGA Am Hohenzollernkanal way/201687946 and way/1007431584, way/823191140, Waltershauser Straße WG way/88524860) and one under construction (way/1168938183). The rule now leaves them out from the start.
 
 ## Gap check
 

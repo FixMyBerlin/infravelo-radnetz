@@ -61,6 +61,7 @@ Siehe https://docs.google.com/spreadsheets/d/1GjvJZkBGIGyeYdw9z1yKYb7YLZZsugQgkQ
   - => bikelanes: `category=footAndCyclewayShared_*,  footAndCyclewaySegregated_*,  cycleway_adjoining, cyclewaySeparated_*` (OR LIKE)
 - `Gemeinsamer Geh- und Radweg mit Z240`
   - => bikelanes: `category="footAndCyclewayShared_* + traffic_sign INCLUDES 240` (AND)
+  - **Schild fehlt (eine Regel für alle, `processing/helpers/verkehrszeichen.py`):** An gemeinsamen und getrennten Geh- und Radwegen (`footAndCyclewayShared_*`, `footAndCyclewaySegregated_*`, ohne Kreuzungswege) entscheidet das Schild über `fuehr` und `pflicht`. Es fehlt, wenn der OSM-Weg weder `traffic_sign` noch `traffic_sign:forward` oder `:backward` hat; `traffic_sign=none` ist ein Wert. Wege im Bau zählen nicht. Die Validierung (B-VERKEHRSZEICHEN) und die Liste `osm-cleanup/traffic-sign-*` nutzen diese Regel; `processing/test_verkehrszeichen.py` prüft das.
 - `Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022-10)`
   - => bikelanes: `category=sharedBusLaneBusWithBike`
   - QA-Story: Validate traffic_signs for this category

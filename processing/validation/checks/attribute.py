@@ -21,6 +21,10 @@ from helpers import netzattribut, radverkehrsnetz as rvn_klasse  # noqa: E402
 from helpers import breite as breite_regel  # noqa: E402
 # Rule for a missing Oberflächenmaterial, shared with the MAID surface list
 from helpers import ofm as ofm_regel  # noqa: E402
+# Rule for a missing traffic sign on foot and cycle paths, shared with the traffic sign checklist
+from helpers import verkehrszeichen as vz_regel  # noqa: E402
+
+PROCESSING = Path(__file__).resolve().parents[2]
 
 # Pflichtattribute je Datensatz (auf Vorhandensein, NULL und TODO geprüft)
 PFLICHTATTRIBUTE = {
@@ -91,6 +95,20 @@ def ofm_erfasst(ctx, ds):
         return Ergebnis(geprueft=len(gdf), verstoesse=verstoesse(gdf, gdf.index != gdf.index))  # ATTRIBUTE meldet
     maske = ofm_regel.b_gap_pieces(gdf) if ds == "B" else ofm_regel.ofm_missing(gdf["fuehr"], gdf["ofm"])
     return Ergebnis(geprueft=len(gdf), verstoesse=verstoesse(gdf, maske, gdf["ofm"].fillna("NULL")))
+
+
+@pruefung("VERKEHRSZEICHEN", "Verkehrszeichen an Geh- und Radwegen erfasst", datensaetze=["B"],
+          regel="Nach helpers/verkehrszeichen.py: Gemeinsame und getrennte Geh- und Radwege (TILDA-Kategorie "
+                "footAndCyclewayShared*/footAndCyclewaySegregated*, ohne Kreuzungswege) haben in OSM ein Schild: "
+                "traffic_sign, traffic_sign:forward oder traffic_sign:backward (auch „none“). Wege im Bau zählen nicht. "
+                "Schild je Richtung und lifecycle kommen aus dem TILDA-Export data-raw-tilda/bikelanes.fgb. "
+                "Detail = TILDA-Kategorie.")
+def verkehrszeichen_erfasst(ctx, ds):
+    gdf = ctx.datensatz(ds)
+    extra = vz_regel.tilda_extra(ctx.eingabe("TILDA bikelanes", PROCESSING / vz_regel.TILDA_EXPORT))
+    maske = vz_regel.b_missing(gdf, extra)
+    return Ergebnis(geprueft=int(vz_regel.needs_sign(gdf["tilda_category"], gdf["fuehr"]).sum()),
+                    verstoesse=verstoesse(gdf, maske, gdf["tilda_category"]))
 
 
 @pruefung("TODO", "Keine TODO-Werte", datensaetze=["B", "C"],
