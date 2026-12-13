@@ -1,0 +1,83 @@
+element_nr,ri,bezirk,fuehr,laenge_m,ofm_c,c_ohne_ofm,fehlt_m,nur_wood_metal,osm_ways
+0003_0124.01,0,05,Sonstiger Weg,44.4,Asphalt,False,11.8,True,way/14438401
+0003_0124.01,1,05,Sonstiger Weg,44.4,Asphalt,False,11.8,True,way/14438401
+0122_0096.01,0,05,Sonstiger Weg,677.9,Asphalt,False,74.4,True,way/1158954912
+0122_0096.01,1,05,Sonstiger Weg,677.9,Asphalt,False,74.4,True,way/1158954912
+0130_32560039.01,0,05,Mischverkehr auf der Fahrbahn,133.5,NICHT-GEFUNDEN,True,91.9,False,way/283715158;way/482886523
+0130_32560039.01,1,05,Mischverkehr auf der Fahrbahn,133.5,NICHT-GEFUNDEN,True,91.9,False,way/283715158;way/482886523
+0131_0130.01,0,05,Sonstiger Weg,31.2,Kopfsteinpflaster / Großstein,False,15.5,False,way/1158964333;way/482886523
+0131_0130.01,1,05,Sonstiger Weg,31.2,Kopfsteinpflaster / Großstein,False,15.5,False,way/1158964333;way/482886523
+0178_43460008.01,0,,,,,False,3.5,False,way/968876621
+0178_43460008.01,1,,,,,False,3.5,False,way/968876621
+0248_56470002.01,0,09,Mischverkehr auf der Fahrbahn,430.0,Beton (Platte etc.),False,28.5,False,way/1576683008
+0248_56470002.01,1,09,Mischverkehr auf der Fahrbahn,430.0,Beton (Platte etc.),False,28.5,False,way/1576683008
+0254_58480017.01,0,09,Mischverkehr auf der Fahrbahn,98.3,Asphalt,False,7.3,False,way/940804501
+0254_58480017.01,1,09,Mischverkehr auf der Fahrbahn,98.3,Asphalt,False,7.3,False,way/940804501
+0396_37480010.01,0,06,Sonstiger Weg,844.7,Ungebunden,False,3.0,False,way/1427312522
+0396_37480010.01,1,06,Sonstiger Weg,844.7,Ungebunden,False,3.0,False,way/1427312522
+0428_41590023.01,0,,,,,False,14.2,False,way/15221257
+0428_41590023.01,1,,,,,False,14.2,False,way/15221257
+27410005_28410003.01,1,06,Radweg,732.6,NICHT-GEFUNDEN,True,728.7,False,way/1585862732
+28570014_28570015.01,0,05,Radweg,377.3,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,17.7,False,way/1363415639
+28570014_28570015.01,1,05,Radweg,377.3,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,17.7,False,way/1363415652
+28570015_29570021.01,0,05,Radweg,60.5,Sonstige,True,51.2,False,way/1363415639
+28570015_29570021.01,1,05,Radweg,60.5,Sonstige,True,51.3,False,way/1363415652
+29480021_29480006.01,0,05,Radweg,108.7,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,13.8,False,way/1479993420/cycleway/left
+29480021_29480006.01,1,05,Mischverkehr auf der Fahrbahn,108.7,Asphalt,False,13.8,False,way/1479993420/cycleway/right
+31520023_31520024.01,0,05,Sonstiger Weg,81.3,Asphalt,False,3.7,False,way/25332881
+31520023_31520024.01,1,05,Sonstiger Weg,81.3,Asphalt,False,3.7,False,way/25332881
+32540002_32540003.02,0,05,Mischverkehr auf der Fahrbahn,171.6,Asphalt,False,30.1,False,way/1457536493
+32540002_32540003.02,1,05,Mischverkehr auf der Fahrbahn,171.6,Asphalt,False,30.1,False,way/1457536493
+32560017_0131.01,0,05,Sonstiger Weg,150.4,NICHT-GEFUNDEN,True,127.4,False,way/1158964331;way/25113570
+32560017_0131.01,1,05,Sonstiger Weg,150.4,NICHT-GEFUNDEN,True,127.4,False,way/1158964331;way/25113570
+34440006_35440016.01,0,06,Radweg,509.2,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,17.6,False,way/1584519435
+34440006_35440016.01,1,06,Mischverkehr auf der Fahrbahn,509.2,Kopfsteinpflaster / Großstein,False,17.6,False,way/1584519435
+39580018_39580019.01,1,,,,,False,3.2,False,way/1450365749
+39640044_39640032.02,0,12,Sonstiger Weg,82.4,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,8.3,False,way/369436690
+39640044_39640032.02,1,12,Sonstiger Weg,82.4,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,8.3,False,way/369436690
+42440024_42440007.02,0,06,Mischverkehr auf der Fahrbahn,100.5,Asphalt,False,4.1,False,way/1036485969
+42440024_42440007.02,1,06,Mischverkehr auf der Fahrbahn,100.5,Asphalt,False,4.1,False,way/1036485969
+42460003_42460037.01,0,06,Gemeinsamer Geh- und Radweg,61.8,Sonstige,True,54.9,True,way/4791907
+42460003_42460037.01,1,06,Gemeinsamer Geh- und Radweg,61.8,Sonstige,True,54.9,True,way/4791907
+42500032_42500040.01,1,,,,,False,21.9,False,way/464921874
+42500040_42500084.01,1,07,Sonstiger Weg,29.2,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,8.3,False,way/464921874
+42560006_43560014.01,0,01,Schutzstreifen,189.7,Asphalt,False,11.0,False,way/1537479204
+42560027_42560011.01,0,01,Schutzstreifen,188.6,Asphalt,False,6.7,False,way/1574232343
+42560027_42560011.01,1,01,Schutzstreifen,188.6,Asphalt,False,6.7,False,way/1574232343
+42610029_0433.01,0,12,Sonstiger Weg,93.4,Ungebunden,False,16.1,False,way/1521946683
+42610029_0433.01,1,12,Sonstiger Weg,93.4,Ungebunden,False,16.1,False,way/1521946683
+43480008_43490043.03,0,07,Radweg,1518.5,Asphalt,False,14.8,True,way/518576135
+43480008_43490043.03,1,07,Radweg,1518.5,Asphalt,False,14.8,True,way/518576135
+44550052_44550020.01,0,01,Sonstiger Weg,287.4,Asphalt,False,94.1,True,way/15405394
+44550052_44550020.01,1,01,Sonstiger Weg,287.4,Asphalt,False,94.1,True,way/15405394
+44560030_44560020.01,0,,,,,False,4.5,False,way/1424101160
+44560030_44560020.01,1,,,,,False,4.5,False,way/1424101160
+46390019_46390008.03,0,07,Mischverkehr auf der Fahrbahn,107.5,Asphalt,False,27.2,False,way/1168938183
+46390019_46390008.03,1,07,Mischverkehr auf der Fahrbahn,107.5,Asphalt,False,27.2,False,way/1168938183
+46510029_46510002.01,1,02,Mischverkehr auf der Fahrbahn,377.0,Kopfsteinpflaster / Großstein,False,57.7,False,way/851506407
+47520040_47520041.03,1,02,Sonstiger Weg,57.4,NICHT-GEFUNDEN,True,57.4,False,way/478218220
+47520041_47520042.03,1,02,Sonstiger Weg,30.8,NICHT-GEFUNDEN,True,20.1,False,way/1061889501
+47520044_47520040.02,1,02,Sonstiger Weg,25.3,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,4.5,False,way/478218216
+48520014_48520044.01,0,02,Mischverkehr auf der Fahrbahn,18.9,Asphalt,False,5.2,False,way/1582057501
+48520026_48520005.02,1,02,Radweg,194.7,Asphalt,False,3.5,False,way/1577911418
+49460011_49460017.02,0,08,Mischverkehr auf der Fahrbahn,198.8,Asphalt,False,6.6,False,way/1570439707
+49520015_49520052.01,0,,,,,False,17.2,True,way/1120553296
+49520015_49520052.01,1,,,,,False,17.2,True,way/1120553296
+49530038_49530030.01,0,02,Radweg,59.5,NICHT-GEFUNDEN,True,43.7,False,way/4686105/cycleway/right
+49600022_49600023.01,0,03,Radweg,214.4,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,65.7,False,way/1226262364/cycleway/left
+49600022_49600023.01,1,03,"Gehweg mit Zusatzzeichen ""Radverkehr frei"" (Z239 mit Z1022-10)",214.4,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,65.7,False,way/1226262364/cycleway/right
+50440025_50440024.01,1,08,Radweg,79.1,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,10.7,False,way/1570651720
+51630004_51630020.02,0,03,Mischverkehr auf der Fahrbahn,148.8,Asphalt,False,19.4,False,way/1299796019
+51630004_51630020.02,1,03,Mischverkehr auf der Fahrbahn,148.8,Asphalt,False,19.4,False,way/1299796019
+52520032_52520034.01,0,11,Mischverkehr auf der Fahrbahn,882.7,Asphalt,False,84.8,False,way/627217930
+52520032_52520034.01,1,11,Mischverkehr auf der Fahrbahn,882.7,Asphalt,False,84.8,False,way/627217930
+52600008_53600011.01,0,11,Sonstiger Weg,604.8,Beton (Platte etc.),False,19.1,False,way/1134421534
+52600008_53600011.01,1,11,Sonstiger Weg,604.8,Beton (Platte etc.),False,19.1,False,way/1134421534
+53510006_53510008.02,0,11,Mischverkehr auf der Fahrbahn,227.0,Sonstige,True,215.9,False,way/1047402016
+53510008_54510027.03,0,11,Mischverkehr auf der Fahrbahn,582.6,Sonstige,True,530.3,False,way/1050730207
+57420042_57420046.01,0,09,Mischverkehr auf der Fahrbahn,113.1,Asphalt,False,13.2,False,way/1576480326
+57420042_57420046.01,1,09,"Gehweg mit Zusatzzeichen ""Radverkehr frei"" (Z239 mit Z1022-10)",113.1,Asphalt,False,11.5,False,way/1576480326
+58430045_58430004.01,0,,,,,False,25.7,True,way/27051271
+58430045_58430004.01,1,,,,,False,25.7,True,way/27051271
+58460038_0260.01,0,09,Sonstiger Weg,649.1,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,115.4,True,way/24522970
+58460038_0260.01,1,09,Sonstiger Weg,649.1,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,115.4,True,way/24522970

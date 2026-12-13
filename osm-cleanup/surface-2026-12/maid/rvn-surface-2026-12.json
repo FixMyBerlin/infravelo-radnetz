@@ -1,0 +1,5397 @@
+{
+ "type": "FeatureCollection",
+ "maid_tasks": {
+  "version": 1,
+  "list_id": "rvn-surface-2026-12",
+  "title": "Radvorrangnetz Berlin: fehlende Oberfläche",
+  "description": "Wege im Radvorrangnetz Berlin, für die OSM kein oder kein eindeutiges Oberflächenmaterial (`surface`) hat. Je Aufgabe ein OSM-Weg: Belag in infra3D, Luftbild oder auf Fotos erkennen und auswählen. Zuerst kommen Wege an Abschnitten, denen das Oberflächenmaterial ganz fehlt. Ist der Belag nicht zu erkennen, „Ignorieren“.\n\nAm Ende im Menü „⋯“ der Liste die ignorierten Aufgaben herunterladen und an das Ticket hängen. OSM-Daten: ODbL."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4463572,
+      52.5022596
+     ],
+     [
+      13.4464766,
+      52.5023612
+     ],
+     [
+      13.4466654,
+      52.5025219
+     ],
+     [
+      13.4467067,
+      52.5025573
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-4686105-cycleway-right",
+    "title": "Am Oberbaum: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `cycleway:right:surface`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radweg\n- Länge im Netz: 44 m auf 1 Kante(n)\n- Auch im Abschnitt (Datensatz C) fehlt das Oberflächenmaterial.\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:surface`.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `cycleway:right:surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/4686105"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "cycleway:right:surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "cycleway:right:surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "cycleway:right:surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "cycleway:right:surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "cycleway:right:surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "cycleway:right:surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "cycleway:right:surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "cycleway:right:surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "cycleway:right:surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "cycleway:right:surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "secondary",
+    "fuehr": "Radweg",
+    "in_c": true,
+    "in_smoothness_liste": true,
+    "bezirk": "02",
+    "element_nr": [
+     "49530038_49530030.01"
+    ],
+    "laenge_m": 43.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4179366,
+      52.4989648
+     ],
+     [
+      13.4179698,
+      52.4989131
+     ],
+     [
+      13.4180594,
+      52.4989136
+     ],
+     [
+      13.4182409,
+      52.4989029
+     ],
+     [
+      13.4183556,
+      52.4989105
+     ],
+     [
+      13.4185303,
+      52.498945
+     ],
+     [
+      13.4185873,
+      52.4990049
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1061889501",
+    "title": "Kottbusser Tor: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 20 m auf 1 Kante(n)\n- Auch im Abschnitt (Datensatz C) fehlt das Oberflächenmaterial.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/1061889501"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": true,
+    "in_smoothness_liste": true,
+    "bezirk": "02",
+    "element_nr": [
+     "47520041_47520042.03"
+    ],
+    "laenge_m": 20.1
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4188251,
+      52.4988288
+     ],
+     [
+      13.4187694,
+      52.4988321
+     ],
+     [
+      13.4184865,
+      52.4988199
+     ],
+     [
+      13.4182625,
+      52.4988142
+     ],
+     [
+      13.4182062,
+      52.498815
+     ],
+     [
+      13.4180902,
+      52.4989156
+     ],
+     [
+      13.4180225,
+      52.4989713
+     ],
+     [
+      13.4179919,
+      52.4989692
+     ],
+     [
+      13.4179366,
+      52.4989648
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-478218220",
+    "title": "Kottbusser Tor: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 57 m auf 1 Kante(n)\n- Auch im Abschnitt (Datensatz C) fehlt das Oberflächenmaterial.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/478218220"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": true,
+    "in_smoothness_liste": true,
+    "bezirk": "02",
+    "element_nr": [
+     "47520040_47520041.03"
+    ],
+    "laenge_m": 57.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.1879827,
+      52.5277046
+     ],
+     [
+      13.1879291,
+      52.5277727
+     ],
+     [
+      13.1878636,
+      52.5278559
+     ],
+     [
+      13.1877416,
+      52.5280125
+     ],
+     [
+      13.1876922,
+      52.5280466
+     ],
+     [
+      13.1871691,
+      52.5284078
+     ],
+     [
+      13.1856295,
+      52.5279403
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-283715158",
+    "title": "Erschließungsweg (`highway=service`): Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Erschließungsweg (`highway=service`)\n- Führung im Netz: Mischverkehr auf der Fahrbahn\n- Länge im Netz: 160 m auf 1 Kante(n)\n- Auch im Abschnitt (Datensatz C) fehlt das Oberflächenmaterial.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/283715158"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "service_road",
+    "fuehr": "Mischverkehr auf der Fahrbahn",
+    "in_c": true,
+    "in_smoothness_liste": false,
+    "bezirk": "05",
+    "element_nr": [
+     "0130_32560039.01"
+    ],
+    "laenge_m": 160.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.1875784,
+      52.5300094
+     ],
+     [
+      13.1875749,
+      52.5299908
+     ],
+     [
+      13.1874488,
+      52.5293273
+     ],
+     [
+      13.1874345,
+      52.5292561
+     ],
+     [
+      13.1874216,
+      52.5291916
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-25113570",
+    "title": "Gehweg/Fußweg: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 183 m auf 1 Kante(n)\n- Auch im Abschnitt (Datensatz C) fehlt das Oberflächenmaterial.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/25113570"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": true,
+    "in_smoothness_liste": true,
+    "bezirk": "05",
+    "element_nr": [
+     "32560017_0131.01"
+    ],
+    "laenge_m": 183.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.1873183,
+      52.5286653
+     ],
+     [
+      13.1873049,
+      52.5285302
+     ],
+     [
+      13.1873505,
+      52.5284926
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-482886523",
+    "title": "Gehweg/Fußweg: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 39 m auf 2 Kante(n)\n- Auch im Abschnitt (Datensatz C) fehlt das Oberflächenmaterial.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/482886523"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": true,
+    "in_smoothness_liste": true,
+    "bezirk": "05",
+    "element_nr": [
+     "0130_32560039.01",
+     "0131_0130.01"
+    ],
+    "laenge_m": 39.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.1422479,
+      52.5373359
+     ],
+     [
+      13.1422913,
+      52.5375547
+     ],
+     [
+      13.1423072,
+      52.5376352
+     ],
+     [
+      13.1423671,
+      52.5379511
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1363415639",
+    "title": "Nennhauser Damm: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat `surface=paved`, das sagt nicht, welcher Belag es ist.\n\n- Art in OSM: Weg (`highway=path`)\n- Führung im Netz: Radweg\n- Länge im Netz: 69 m auf 2 Kante(n)\n- Auch im Abschnitt (Datensatz C) fehlt das Oberflächenmaterial.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/1363415639"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "paved",
+    "road": "path",
+    "fuehr": "Radweg",
+    "in_c": true,
+    "in_smoothness_liste": true,
+    "bezirk": "05",
+    "element_nr": [
+     "28570014_28570015.01",
+     "28570015_29570021.01"
+    ],
+    "laenge_m": 68.9
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.1421901,
+      52.5379637
+     ],
+     [
+      13.1421644,
+      52.5378308
+     ],
+     [
+      13.1421272,
+      52.5376479
+     ],
+     [
+      13.1420723,
+      52.5373483
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1363415652",
+    "title": "Nennhauser Damm: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat `surface=paved`, das sagt nicht, welcher Belag es ist.\n\n- Art in OSM: Weg (`highway=path`)\n- Führung im Netz: Radweg\n- Länge im Netz: 69 m auf 2 Kante(n)\n- Auch im Abschnitt (Datensatz C) fehlt das Oberflächenmaterial.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/1363415652"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "paved",
+    "road": "path",
+    "fuehr": "Radweg",
+    "in_c": true,
+    "in_smoothness_liste": true,
+    "bezirk": "05",
+    "element_nr": [
+     "28570014_28570015.01",
+     "28570015_29570021.01"
+    ],
+    "laenge_m": 69.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.1396269,
+      52.3962307
+     ],
+     [
+      13.1392553,
+      52.3960844
+     ],
+     [
+      13.1388598,
+      52.3959205
+     ],
+     [
+      13.1383602,
+      52.395716
+     ],
+     [
+      13.1380034,
+      52.3955408
+     ],
+     [
+      13.1377098,
+      52.3953861
+     ],
+     [
+      13.1374564,
+      52.3952464
+     ],
+     [
+      13.1370551,
+      52.3950392
+     ],
+     [
+      13.1365548,
+      52.3947729
+     ],
+     [
+      13.1361198,
+      52.3945394
+     ],
+     [
+      13.1354902,
+      52.394192
+     ],
+     [
+      13.1346948,
+      52.3937514
+     ],
+     [
+      13.1342304,
+      52.3934837
+     ],
+     [
+      13.1338334,
+      52.3932332
+     ],
+     [
+      13.1332721,
+      52.3928345
+     ],
+     [
+      13.1328507,
+      52.3925336
+     ],
+     [
+      13.1323855,
+      52.3922037
+     ],
+     [
+      13.131967,
+      52.3919084
+     ],
+     [
+      13.1318148,
+      52.3918007
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1585862732",
+    "title": "Bernhard-Beyer-Straße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg neben der Fahrbahn\n- Führung im Netz: Radweg\n- Länge im Netz: 729 m auf 1 Kante(n)\n- Auch im Abschnitt (Datensatz C) fehlt das Oberflächenmaterial.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/1585862732"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway_sidewalk",
+    "fuehr": "Radweg",
+    "in_c": true,
+    "in_smoothness_liste": true,
+    "bezirk": "06",
+    "element_nr": [
+     "27410005_28410003.01"
+    ],
+    "laenge_m": 728.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5071139,
+      52.4909508
+     ],
+     [
+      13.5072069,
+      52.4909186
+     ],
+     [
+      13.5081226,
+      52.4905194
+     ],
+     [
+      13.5087824,
+      52.4902317
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1047402016",
+    "title": "Wallensteinstraße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat `surface=paved`, das sagt nicht, welcher Belag es ist.\n\n- Art in OSM: Wohnstraße\n- Führung im Netz: Mischverkehr auf der Fahrbahn\n- Länge im Netz: 216 m auf 1 Kante(n)\n- Auch im Abschnitt (Datensatz C) fehlt das Oberflächenmaterial.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1047402016"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "paved",
+    "road": "residential",
+    "fuehr": "Mischverkehr auf der Fahrbahn",
+    "in_c": true,
+    "in_smoothness_liste": false,
+    "bezirk": "11",
+    "element_nr": [
+     "53510006_53510008.02"
+    ],
+    "laenge_m": 215.9
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5108037,
+      52.4893407
+     ],
+     [
+      13.5113136,
+      52.4891194
+     ],
+     [
+      13.5115365,
+      52.4890227
+     ],
+     [
+      13.5115565,
+      52.489014
+     ],
+     [
+      13.5117543,
+      52.4889258
+     ],
+     [
+      13.5118747,
+      52.4888719
+     ],
+     [
+      13.5122695,
+      52.4886953
+     ],
+     [
+      13.5123478,
+      52.4886602
+     ],
+     [
+      13.5130794,
+      52.4883328
+     ],
+     [
+      13.5132977,
+      52.4882379
+     ],
+     [
+      13.5134306,
+      52.4881802
+     ],
+     [
+      13.513833,
+      52.4880053
+     ],
+     [
+      13.5143815,
+      52.487767
+     ],
+     [
+      13.5149828,
+      52.4875057
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1050730207",
+    "title": "Wallensteinstraße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat `surface=paved`, das sagt nicht, welcher Belag es ist.\n\n- Art in OSM: Wohnstraße\n- Führung im Netz: Mischverkehr auf der Fahrbahn\n- Länge im Netz: 530 m auf 1 Kante(n)\n- Auch im Abschnitt (Datensatz C) fehlt das Oberflächenmaterial.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1050730207"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "paved",
+    "road": "residential",
+    "fuehr": "Mischverkehr auf der Fahrbahn",
+    "in_c": true,
+    "in_smoothness_liste": false,
+    "bezirk": "11",
+    "element_nr": [
+     "53510008_54510027.03"
+    ],
+    "laenge_m": 530.3
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3639271,
+      52.5282931
+     ],
+     [
+      13.3640522,
+      52.5283255
+     ],
+     [
+      13.3649939,
+      52.5285687
+     ],
+     [
+      13.3652085,
+      52.5285915
+     ],
+     [
+      13.3654875,
+      52.5286389
+     ],
+     [
+      13.3657346,
+      52.5287334
+     ],
+     [
+      13.3657912,
+      52.5287551
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1424101160",
+    "title": "Erschließungsweg (`highway=service`): Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Erschließungsweg (`highway=service`)\n- Führung im Netz: Mischverkehr auf der Fahrbahn\n- Länge im Netz: 9 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1424101160"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "service_road",
+    "fuehr": "Mischverkehr auf der Fahrbahn",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "01",
+    "element_nr": [
+     "44560030_44560020.01"
+    ],
+    "laenge_m": 9.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3313888,
+      52.5619119
+     ],
+     [
+      13.3310742,
+      52.5617296
+     ],
+     [
+      13.3304458,
+      52.5613644
+     ],
+     [
+      13.3304433,
+      52.5613104
+     ],
+     [
+      13.3301572,
+      52.5611655
+     ],
+     [
+      13.3301329,
+      52.5611251
+     ],
+     [
+      13.3295528,
+      52.5608345
+     ],
+     [
+      13.329138,
+      52.5606287
+     ],
+     [
+      13.3290485,
+      52.5606011
+     ],
+     [
+      13.3289067,
+      52.5605866
+     ],
+     [
+      13.3284638,
+      52.5604025
+     ],
+     [
+      13.3281866,
+      52.5602681
+     ],
+     [
+      13.3280674,
+      52.5602373
+     ],
+     [
+      13.3278239,
+      52.5601879
+     ],
+     [
+      13.3276969,
+      52.5601958
+     ],
+     [
+      13.3275269,
+      52.5602311
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-15221257",
+    "title": "Gehweg/Fußweg: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 28 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/15221257"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "01",
+    "element_nr": [
+     "0428_41590023.01"
+    ],
+    "laenge_m": 28.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3482116,
+      52.5311953
+     ],
+     [
+      13.3482485,
+      52.5313236
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1537479204",
+    "title": "Perleberger Straße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 11 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1537479204"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "01",
+    "element_nr": [
+     "42560006_43560014.01"
+    ],
+    "laenge_m": 11.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.339454,
+      52.5338758
+     ],
+     [
+      13.3396107,
+      52.5338594
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1574232343",
+    "title": "Radweg (`highway=cycleway`): Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 13 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1574232343"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "01",
+    "element_nr": [
+     "42560027_42560011.01"
+    ],
+    "laenge_m": 13.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4053696,
+      52.4893713
+     ],
+     [
+      13.4044939,
+      52.4895322
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-851506407",
+    "title": "Gneisenaustraße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 58 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/851506407"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "02",
+    "element_nr": [
+     "46510029_46510002.01"
+    ],
+    "laenge_m": 57.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4178429,
+      52.4990303
+     ],
+     [
+      13.4178648,
+      52.4990099
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-478218216",
+    "title": "Kottbusser Tor: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 4 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/478218216"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": false,
+    "in_smoothness_liste": true,
+    "bezirk": "02",
+    "element_nr": [
+     "47520044_47520040.02"
+    ],
+    "laenge_m": 4.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4303292,
+      52.4995042
+     ],
+     [
+      13.4302748,
+      52.4994402
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1582057501",
+    "title": "Lausitzer Platz: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 5 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1582057501"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "02",
+    "element_nr": [
+     "48520014_48520044.01"
+    ],
+    "laenge_m": 5.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4320949,
+      52.4971925
+     ],
+     [
+      13.4320654,
+      52.497343
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1577911418",
+    "title": "Wiener Straße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 4 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1577911418"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "02",
+    "element_nr": [
+     "48520026_48520005.02"
+    ],
+    "laenge_m": 3.5
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4412953,
+      52.5686274
+     ],
+     [
+      13.441338,
+      52.5686705
+     ],
+     [
+      13.441707,
+      52.5690431
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1226262364-cycleway-left",
+    "title": "Blankenburger Straße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `cycleway:left:surface`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radweg\n- Länge im Netz: 66 m auf 1 Kante(n)\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:surface`.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `cycleway:left:surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/1226262364"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "cycleway:left:surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "cycleway:left:surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "cycleway:left:surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "cycleway:left:surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "cycleway:left:surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "cycleway:left:surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "cycleway:left:surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "cycleway:left:surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "cycleway:left:surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "cycleway:left:surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "secondary",
+    "fuehr": "Radweg",
+    "in_c": false,
+    "in_smoothness_liste": true,
+    "bezirk": "03",
+    "element_nr": [
+     "49600022_49600023.01"
+    ],
+    "laenge_m": 65.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.441707,
+      52.5690431
+     ],
+     [
+      13.441338,
+      52.5686705
+     ],
+     [
+      13.4412953,
+      52.5686274
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1226262364-cycleway-right",
+    "title": "Blankenburger Straße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `cycleway:right:surface`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radweg\n- Länge im Netz: 66 m auf 1 Kante(n)\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:surface`.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `cycleway:right:surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/1226262364"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "cycleway:right:surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "cycleway:right:surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "cycleway:right:surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "cycleway:right:surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "cycleway:right:surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "cycleway:right:surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "cycleway:right:surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "cycleway:right:surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "cycleway:right:surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "cycleway:right:surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "secondary",
+    "fuehr": "Radweg",
+    "in_c": false,
+    "in_smoothness_liste": true,
+    "bezirk": "03",
+    "element_nr": [
+     "49600022_49600023.01"
+    ],
+    "laenge_m": 65.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4688409,
+      52.5983108
+     ],
+     [
+      13.4686557,
+      52.5983669
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1299796019",
+    "title": "Treppe: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Treppe\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 39 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1299796019"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway_steps",
+    "fuehr": "Sonstiger Weg",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "03",
+    "element_nr": [
+     "51630004_51630020.02"
+    ],
+    "laenge_m": 38.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.1980878,
+      52.5116956
+     ],
+     [
+      13.1983236,
+      52.5116658
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1457536493",
+    "title": "Alt-Pichelsdorf: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Wohnstraße\n- Führung im Netz: Mischverkehr auf der Fahrbahn\n- Länge im Netz: 60 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1457536493"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "residential",
+    "fuehr": "Mischverkehr auf der Fahrbahn",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "05",
+    "element_nr": [
+     "32540002_32540003.02"
+    ],
+    "laenge_m": 60.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.1535478,
+      52.4597137
+     ],
+     [
+      13.1536955,
+      52.4597985
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1479993420-cycleway-left",
+    "title": "Kladower Damm: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `cycleway:left:surface`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radweg\n- Länge im Netz: 14 m auf 1 Kante(n)\n- Der Radweg ist an der Straßenlinie erfasst, links in Linienrichtung: `cycleway:left:surface`.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `cycleway:left:surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/1479993420"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "cycleway:left:surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "cycleway:left:surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "cycleway:left:surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "cycleway:left:surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "cycleway:left:surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "cycleway:left:surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "cycleway:left:surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "cycleway:left:surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "cycleway:left:surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "cycleway:left:surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "secondary",
+    "fuehr": "Radweg",
+    "in_c": false,
+    "in_smoothness_liste": true,
+    "bezirk": "05",
+    "element_nr": [
+     "29480021_29480006.01"
+    ],
+    "laenge_m": 13.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.1536955,
+      52.4597985
+     ],
+     [
+      13.1535478,
+      52.4597137
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1479993420-cycleway-right",
+    "title": "Kladower Damm: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `cycleway:right:surface`.\n\n- Art in OSM: Fahrbahn, Radweg an der Straßenlinie erfasst\n- Führung im Netz: Radweg\n- Länge im Netz: 14 m auf 1 Kante(n)\n- Der Radweg ist an der Straßenlinie erfasst, rechts in Linienrichtung: `cycleway:right:surface`.\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `cycleway:right:surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1479993420"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "cycleway:right:surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "cycleway:right:surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "cycleway:right:surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "cycleway:right:surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "cycleway:right:surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "cycleway:right:surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "cycleway:right:surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "cycleway:right:surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "cycleway:right:surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "cycleway:right:surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "secondary",
+    "fuehr": "Radweg",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "05",
+    "element_nr": [
+     "29480021_29480006.01"
+    ],
+    "laenge_m": 13.8
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.1818554,
+      52.4967203
+     ],
+     [
+      13.1822336,
+      52.4967252
+     ],
+     [
+      13.1822837,
+      52.4967191
+     ],
+     [
+      13.1823863,
+      52.4966858
+     ],
+     [
+      13.182499,
+      52.4966336
+     ],
+     [
+      13.1826562,
+      52.4965498
+     ],
+     [
+      13.1828436,
+      52.4963266
+     ],
+     [
+      13.1829687,
+      52.4961103
+     ],
+     [
+      13.1830407,
+      52.4959943
+     ],
+     [
+      13.1832207,
+      52.4959543
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-25332881",
+    "title": "Liegewiese Plessches Gelände, nördl. Am Ortsrand: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 7 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/25332881"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": false,
+    "in_smoothness_liste": true,
+    "bezirk": "05",
+    "element_nr": [
+     "31520023_31520024.01"
+    ],
+    "laenge_m": 7.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.2382603,
+      52.4252224
+     ],
+     [
+      13.2385302,
+      52.4252616
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1584519435",
+    "title": "Clauertstraße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 35 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1584519435"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "06",
+    "element_nr": [
+     "34440006_35440016.01"
+    ],
+    "laenge_m": 35.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.2731969,
+      52.4594278
+     ],
+     [
+      13.273208,
+      52.4594539
+     ],
+     [
+      13.2734084,
+      52.460121
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1427312522",
+    "title": "Erschließungsweg (`highway=service`): Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Erschließungsweg (`highway=service`)\n- Führung im Netz: Mischverkehr auf der Fahrbahn\n- Länge im Netz: 6 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1427312522"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "service_road",
+    "fuehr": "Mischverkehr auf der Fahrbahn",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "06",
+    "element_nr": [
+     "0396_37480010.01"
+    ],
+    "laenge_m": 6.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3609543,
+      52.4466435
+     ],
+     [
+      13.3610628,
+      52.4464381
+     ],
+     [
+      13.3612696,
+      52.4460467
+     ],
+     [
+      13.3609561,
+      52.4459852
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-968876621",
+    "title": "Gehweg/Fußweg: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 7 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/968876621"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "06",
+    "element_nr": [
+     "0178_43460008.01"
+    ],
+    "laenge_m": 7.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3438564,
+      52.4214182
+     ],
+     [
+      13.3439399,
+      52.4215373
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1036485969",
+    "title": "Trippsteinstraße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 8 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1036485969"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "06",
+    "element_nr": [
+     "42440024_42440007.02"
+    ],
+    "laenge_m": 8.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3995861,
+      52.3827325
+     ],
+     [
+      13.3993735,
+      52.3826207
+     ],
+     [
+      13.3993652,
+      52.3825714
+     ],
+     [
+      13.3994548,
+      52.3824042
+     ],
+     [
+      13.3995052,
+      52.3823064
+     ],
+     [
+      13.399514,
+      52.3822736
+     ],
+     [
+      13.3995165,
+      52.3822444
+     ],
+     [
+      13.3994844,
+      52.3821973
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1168938183",
+    "title": "Goltzstraße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Radweg\n- Länge im Netz: 54 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1168938183"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Radweg",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "07",
+    "element_nr": [
+     "46390019_46390008.03"
+    ],
+    "laenge_m": 54.4
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3440133,
+      52.4788399
+     ],
+     [
+      13.3440224,
+      52.4788256
+     ],
+     [
+      13.3438364,
+      52.4786527
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-464921874",
+    "title": "Hauptstraße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 30 m auf 2 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/464921874"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": false,
+    "in_smoothness_liste": true,
+    "bezirk": "07",
+    "element_nr": [
+     "42500032_42500040.01",
+     "42500040_42500084.01"
+    ],
+    "laenge_m": 30.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4492891,
+      52.4438005
+     ],
+     [
+      13.4493841,
+      52.4439207
+     ],
+     [
+      13.449416,
+      52.4439615
+     ],
+     [
+      13.4494433,
+      52.4439965
+     ],
+     [
+      13.4495789,
+      52.44422
+     ],
+     [
+      13.4496368,
+      52.4443201
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1570439707",
+    "title": "Gielower Straße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg neben der Fahrbahn\n- Führung im Netz: Radweg\n- Länge im Netz: 7 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1570439707"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway_sidewalk",
+    "fuehr": "Radweg",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "08",
+    "element_nr": [
+     "49460011_49460017.02"
+    ],
+    "laenge_m": 6.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4617386,
+      52.4218097
+     ],
+     [
+      13.4618866,
+      52.4218761
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1570651720",
+    "title": "Lipschitzallee: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 11 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1570651720"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "08",
+    "element_nr": [
+     "50440025_50440024.01"
+    ],
+    "laenge_m": 10.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5548302,
+      52.4514157
+     ],
+     [
+      13.5546913,
+      52.4514541
+     ],
+     [
+      13.5544364,
+      52.4515043
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1576683008",
+    "title": "Bruno-Bürgel-Weg: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Wohnstraße\n- Führung im Netz: Mischverkehr auf der Fahrbahn\n- Länge im Netz: 57 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1576683008"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "residential",
+    "fuehr": "Mischverkehr auf der Fahrbahn",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "09",
+    "element_nr": [
+     "0248_56470002.01"
+    ],
+    "laenge_m": 57.0
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5730225,
+      52.4600227
+     ],
+     [
+      13.5729196,
+      52.4600703
+     ],
+     [
+      13.5727953,
+      52.4601074
+     ],
+     [
+      13.5726062,
+      52.4601401
+     ],
+     [
+      13.572506,
+      52.4601529
+     ],
+     [
+      13.5724127,
+      52.4601718
+     ],
+     [
+      13.5723239,
+      52.4601943
+     ],
+     [
+      13.5720744,
+      52.4602636
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-940804501",
+    "title": "Hämmerlingstraße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Wohnstraße\n- Führung im Netz: Mischverkehr auf der Fahrbahn\n- Länge im Netz: 15 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/940804501"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "residential",
+    "fuehr": "Mischverkehr auf der Fahrbahn",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "09",
+    "element_nr": [
+     "0254_58480017.01"
+    ],
+    "laenge_m": 14.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.5725748,
+      52.4130403
+     ],
+     [
+      13.572528,
+      52.413005
+     ],
+     [
+      13.5725577,
+      52.412951
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1576480326",
+    "title": "Richterstraße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Radweg (`highway=cycleway`)\n- Führung im Netz: Führung unklar\n- Länge im Netz: 25 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1576480326"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "cycleway",
+    "fuehr": "Führung unklar",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "09",
+    "element_nr": [
+     "57420042_57420046.01"
+    ],
+    "laenge_m": 24.7
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.4886908,
+      52.5002494
+     ],
+     [
+      13.4888457,
+      52.500123
+     ],
+     [
+      13.4889785,
+      52.5000119
+     ],
+     [
+      13.4891223,
+      52.4998915
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-627217930",
+    "title": "Fischerstraße: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat `surface=paved`, das sagt nicht, welcher Belag es ist.\n\n- Art in OSM: Wohnstraße\n- Führung im Netz: Mischverkehr auf der Fahrbahn\n- Länge im Netz: 170 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/627217930"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "paved",
+    "road": "residential",
+    "fuehr": "Mischverkehr auf der Fahrbahn",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "11",
+    "element_nr": [
+     "52520032_52520034.01"
+    ],
+    "laenge_m": 169.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.499796,
+      52.5726917
+     ],
+     [
+      13.4991268,
+      52.5727075
+     ],
+     [
+      13.4990375,
+      52.5732398
+     ],
+     [
+      13.4990599,
+      52.5733449
+     ],
+     [
+      13.4991103,
+      52.5733685
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1134421534",
+    "title": "Gehweg/Fußweg: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 38 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/1134421534"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": false,
+    "in_smoothness_liste": true,
+    "bezirk": "11",
+    "element_nr": [
+     "52600008_53600011.01"
+    ],
+    "laenge_m": 38.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.3433385,
+      52.5770048
+     ],
+     [
+      13.3435606,
+      52.5770429
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1521946683",
+    "title": "Gehweg/Fußweg: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 32 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/1521946683"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": false,
+    "in_smoothness_liste": true,
+    "bezirk": "12",
+    "element_nr": [
+     "42610029_0433.01"
+    ],
+    "laenge_m": 32.2
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.289529,
+      52.5999303
+     ],
+     [
+      13.2894242,
+      52.6000369
+     ],
+     [
+      13.2892446,
+      52.6003393
+     ],
+     [
+      13.2892207,
+      52.6004733
+     ],
+     [
+      13.2890584,
+      52.6004429
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-369436690",
+    "title": "Titusweg: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat `surface=paved`, das sagt nicht, welcher Belag es ist.\n\n- Art in OSM: Gehweg/Fußweg\n- Führung im Netz: Sonstiger Weg\n- Länge im Netz: 17 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.\n\nDen Zustand (`smoothness`) fragt die Liste „Oberfläche bewerten im Radnetz“ ab, hier nicht.",
+    "osm": [
+     "way/369436690"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "paved",
+    "road": "footway",
+    "fuehr": "Sonstiger Weg",
+    "in_c": false,
+    "in_smoothness_liste": true,
+    "bezirk": "12",
+    "element_nr": [
+     "39640044_39640032.02"
+    ],
+    "laenge_m": 16.6
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "LineString",
+    "coordinates": [
+     [
+      13.2954333,
+      52.5500891
+     ],
+     [
+      13.2952167,
+      52.5500617
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "way-1450365749",
+    "title": "Zufahrt z. Flughafen Tegel: Oberfläche fehlt",
+    "description": "Im Radvorrangnetz fehlt für diesen Weg das Oberflächenmaterial. OSM hat kein `surface`.\n\n- Art in OSM: `unclassified`\n- Führung im Netz: Mischverkehr auf der Fahrbahn\n- Länge im Netz: 3 m auf 1 Kante(n)\n\nSchau dir den Belag in infra3D, im Luftbild oder auf den Fotos an und wähle ihn aus. Passt keiner der Knöpfe, trage den Wert im Tag-Editor als `surface` ein und klicke „Erledigt“. Ist der Belag nicht zu erkennen, klicke „Ignorieren“.",
+    "osm": [
+     "way/1450365749"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/DE:Key:surface"
+    ],
+    "options": [
+     {
+      "id": "asphalt",
+      "label": "Asphalt (asphalt)",
+      "set": {
+       "surface": "asphalt"
+      }
+     },
+     {
+      "id": "concrete",
+      "label": "Beton (concrete)",
+      "set": {
+       "surface": "concrete"
+      },
+      "description": "Gegossener Beton ohne Fugen."
+     },
+     {
+      "id": "concrete-plates",
+      "label": "Betonplatten (concrete:plates)",
+      "set": {
+       "surface": "concrete:plates"
+      },
+      "description": "Große Betonplatten mit Fugen."
+     },
+     {
+      "id": "paving_stones",
+      "label": "Pflastersteine / Platten (paving_stones)",
+      "set": {
+       "surface": "paving_stones"
+      },
+      "description": "Gleichmäßige, flache Steine oder Gehwegplatten (Berliner Platte)."
+     },
+     {
+      "id": "mosaic_sett",
+      "label": "Mosaikpflaster (mosaic_sett)",
+      "set": {
+       "surface": "mosaic_sett"
+      },
+      "description": "Kleine Natursteine, etwa 5 cm."
+     },
+     {
+      "id": "small_sett",
+      "label": "Kleinsteinpflaster (small_sett)",
+      "set": {
+       "surface": "small_sett"
+      },
+      "description": "Behauene Natursteine, etwa 10 cm."
+     },
+     {
+      "id": "sett",
+      "label": "Großsteinpflaster (sett)",
+      "set": {
+       "surface": "sett"
+      },
+      "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
+     },
+     {
+      "id": "cobblestone",
+      "label": "Kopfsteinpflaster, rund (cobblestone)",
+      "set": {
+       "surface": "cobblestone"
+      },
+      "description": "Runde, unbehauene Feldsteine."
+     },
+     {
+      "id": "compacted",
+      "label": "Wassergebunden (compacted)",
+      "set": {
+       "surface": "compacted"
+      },
+      "description": "Verdichtete Decke aus Splitt und Sand."
+     },
+     {
+      "id": "ground",
+      "label": "Erde / Naturweg (ground)",
+      "set": {
+       "surface": "ground"
+      }
+     }
+    ],
+    "surface_osm": "",
+    "road": "unclassified",
+    "fuehr": "Mischverkehr auf der Fahrbahn",
+    "in_c": false,
+    "in_smoothness_liste": false,
+    "bezirk": "12",
+    "element_nr": [
+     "39580018_39580019.01"
+    ],
+    "laenge_m": 3.2
+   }
+  }
+ ]
+}
