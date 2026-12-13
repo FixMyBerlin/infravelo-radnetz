@@ -3,9 +3,10 @@
 MAID list of the OSM ways of the Radvorrangnetz whose width is missing.
 
 Reads Datensatz B and C of the last processing run (`processing/output/`) and the TILDA export the run used
-(`processing/data-raw-tilda/`). A piece of Datensatz B on an edge direction of the Radvorrangnetz needs a width
-unless it is a crossing (`Kreuzungsweg`, or a TILDA way whose `road` ends in `_crossing`), mixed traffic on the
-carriageway or "Keine Radinfrastruktur vorhanden" (no OSM way). Each OSM way of such a piece without `width` in
+(`processing/data-raw-tilda/`). Which piece of Datensatz B on an edge direction of the Radvorrangnetz needs a width
+is the rule of `processing/helpers/breite.py`, the same as for Datensatz C and the validation: not a crossing
+(`Kreuzungsweg`, which includes footway crossings), not mixed traffic on the carriageway, not "Keine
+Radinfrastruktur vorhanden" (no OSM way). Each OSM way of such a piece without `width` in
 TILDA becomes one task. Ways on an edge direction with 50 m or more without width come first: Datensatz C writes
 "[TODO] Breite fehlt" there.
 
@@ -25,6 +26,10 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 import pyogrio
+
+# Rule for a missing width, shared with the aggregation (Datensatz C) and the validation
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "processing"))
+from helpers.breite import MIN_SIGNIFICANT_LENGTH, is_kreuzungsweg, piece_needs_width  # noqa: E402
 
 LIST_ID = "rvn-width-2026-12"
 # Measure in infra3D or the aerial image, enter width and source, check the next way
@@ -51,8 +56,8 @@ BEZIRK_NAMES = {
 }
 TILDA_TABLES = ["bikelanes", "roads", "roadsPathClasses"]
 MAX_IMAGES = 20
-# Same threshold as MIN_SIGNIFICANT_LENGTH in processing/start_aggregation.py
-GAP_M = 50.0
+# 50 m rule of Datensatz C (processing/helpers/breite.py)
+GAP_M = MIN_SIGNIFICANT_LENGTH
 
 SHORT_FUEHR = {
     "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)": "Sonstiger Weg",
@@ -86,19 +91,9 @@ def road_de(road: str, key: str) -> str:
     return ROAD_DE.get(road, f"`{road}`")
 
 
-def is_crossing(fuehr: pd.Series, road: pd.Series) -> pd.Series:
-    return fuehr.fillna("").str.startswith("Kreuzungsweg") | road.fillna("").str.endswith("_crossing")
-
-
-def needs_width(segments: pd.DataFrame) -> pd.Series:
-    """Pieces that need a width: not a crossing, not mixed traffic, with an OSM way."""
-    fuehr = segments["fuehr"].fillna("")
-    return (
-        ~is_crossing(segments["fuehr"], segments["road"])
-        & ~fuehr.str.contains("Mischverkehr")
-        & (fuehr != "Keine Radinfrastruktur vorhanden")
-        & segments["tilda_id"].notna()
-    )
+def pieces_needing_width(segments: pd.DataFrame) -> pd.Series:
+    """Pieces that need a width (processing/helpers/breite.py) and have an OSM way."""
+    return piece_needs_width(segments["fuehr"]) & segments["tilda_id"].notna()
 
 
 def way_key(tilda_id: str) -> str:
@@ -161,10 +156,10 @@ def build(processing: Path):
 
     b = pd.DataFrame(b.drop(columns="geometry"))
     b["road"] = b["tilda_id"].map(ways["road"])
-    edges = c[~c["fuehr"].fillna("").str.startswith("Kreuzungsweg")][
+    edges = c[~c["fuehr"].map(is_kreuzungsweg).astype(bool)][
         ["element_nr", "ri", "fuehr", "breite", "Länge", "Bezirksnummer", "strassenname"]
     ]
-    pieces = b[needs_width(b)].merge(edges[["element_nr", "ri"]], on=["element_nr", "ri"])
+    pieces = b[pieces_needing_width(b)].merge(edges[["element_nr", "ri"]], on=["element_nr", "ri"])
     pieces = pieces[pieces["tilda_id"].map(without_width).fillna(False).astype(bool)]
 
     missing = pieces.groupby(["element_nr", "ri"])["Länge"].sum().rename("fehlt_m").reset_index()

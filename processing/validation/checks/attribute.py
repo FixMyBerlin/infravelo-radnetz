@@ -17,6 +17,8 @@ from ..framework import Ergebnis, pruefung, verstoesse, zusammenfuegen
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from helpers import datenstandard  # noqa: E402
 from helpers import netzattribut, radverkehrsnetz as rvn_klasse  # noqa: E402
+# Rule for a missing width, shared with the aggregation (Datensatz C) and the MAID width list
+from helpers import breite as breite_regel  # noqa: E402
 
 # Pflichtattribute je Datensatz (auf Vorhandensein, NULL und TODO geprüft)
 PFLICHTATTRIBUTE = {
@@ -54,17 +56,22 @@ def attribute_vorhanden(ctx, ds):
 
 @pruefung("NULL", "Keine NULL-Werte in Pflichtattributen", datensaetze=["B", "C"],
           regel="Pflichtattribute sind gefüllt. Ausnahmen: Kanten ohne Radinfrastruktur; "
-                "breite nur bei fuehr ≠ Mischverkehr; strassenname nie (kommt von der Kante; Kanten ohne Namen "
-                "im Senatsnetz und gezeichnete Kanten haben keinen). Detail = Attribut.")
+                "breite nach helpers/breite.py: in B nur bei Stücken, die eine Breite brauchen (nicht Kreuzungsweg, "
+                "nicht Mischverkehr), in C nie (Lücken stehen dort als „[TODO] Breite fehlt“ und meldet TODO); "
+                "strassenname nie (kommt von der Kante; Kanten ohne Namen im Senatsnetz und gezeichnete Kanten haben "
+                "keinen). Detail = Attribut.")
 def null_werte(ctx, ds):
     gdf = _mit_radinfra(ctx.datensatz(ds))
     teile = []
     for attr in PFLICHTATTRIBUTE[ds]:
         if attr not in gdf or attr in OHNE_NULL_PRUEFUNG:
             continue  # fehlende Spalte meldet ATTRIBUTE
-        maske = gdf[attr].isna()
-        if attr == "breite" and "fuehr" in gdf:
-            maske &= gdf["fuehr"] != MISCHVERKEHR
+        if attr == "breite":
+            if ds == "C":
+                continue  # an empty breite in C is intended; its gaps are "[TODO] Breite fehlt" (C-TODO)
+            maske = breite_regel.width_missing(gdf["fuehr"], gdf[attr]) if "fuehr" in gdf else gdf[attr].isna()
+        else:
+            maske = gdf[attr].isna()
         teile.append(verstoesse(gdf, maske, attr))
     return Ergebnis(geprueft=len(gdf), verstoesse=zusammenfuegen(teile))
 

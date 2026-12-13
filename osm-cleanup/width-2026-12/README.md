@@ -14,7 +14,7 @@ A task belongs to the district of its first edge (`bezirk`). The packages and th
 
 ## Selection
 
-A piece of Datensatz B on an edge direction of the Radvorrangnetz needs a width, whatever kind of way (`fuehr`) the edge has. Datensatz C takes the smallest width of these pieces; a piece without width is a data error. Not counted, as in `processing/start_aggregation.py` (`missing_width_length`):
+A piece of Datensatz B on an edge direction of the Radvorrangnetz needs a width, whatever kind of way (`fuehr`) the edge has. Datensatz C takes the smallest width of these pieces; a piece without width is a data error. Not counted, by the rule in `processing/helpers/breite.py` that Datensatz C and the validation use too:
 
 - crossings: `Kreuzungsweg`, which includes footway crossings of paths (`road` ending in `_crossing`);
 - mixed traffic on the carriageway (`Mischverkehr mit motorisiertem Verkehr`);

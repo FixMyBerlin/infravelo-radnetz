@@ -68,16 +68,14 @@ from helpers.district_assignment import assign_district_with_note
 from helpers.globals import DEFAULT_CRS
 from helpers import netzattribut
 from helpers import datenstandard
+# Rule for a missing width, shared with the validation and the MAID width list
+from helpers.breite import MIN_SIGNIFICANT_LENGTH, MISSING_WIDTH, is_kreuzungsweg, needs_width
 from helpers.tilda_link_generator import generate_aggregation_tilda_link, generate_tilda_mapillary_link
 
 
 # -------------------------------------------------------------- Konstanten --
-# Minimale Länge für signifikante Änderungen (in Metern)
-MIN_SIGNIFICANT_LENGTH = 50.0
-
-# Wert von `breite` in Datensatz C, wenn Segmente ohne Breite zusammen mindestens MIN_SIGNIFICANT_LENGTH lang sind
-# (Hilfsspalte MISSING_WIDTH_COLUMN); so fallen die Lücken in Datensatz C auf
-MISSING_WIDTH = "[TODO] Breite fehlt"
+# MIN_SIGNIFICANT_LENGTH (50 m, Regel 2) und MISSING_WIDTH („[TODO] Breite fehlt“, Hilfsspalte MISSING_WIDTH_COLUMN)
+# kommen aus helpers/breite.py, ebenso is_kreuzungsweg und needs_width
 
 # Minimale Breitenänderung für Signifikanz (in Metern)
 MIN_SIGNIFICANT_WIDTH_CHANGE = 0.3
@@ -456,30 +454,6 @@ def detect_significant_changes(segments_group):
         changes.append(f"Trennstreifen-Änderung: {format_values(trenn_values)}")
     
     return changes
-
-
-def is_kreuzungsweg(fuehr_value):
-    """
-    Prüft ob eine Führungsform ein Kreuzungsweg ist (inkl. konvertierte Varianten).
-    
-    Args:
-        fuehr_value: Führungsform-String
-        
-    Returns:
-        bool: True wenn es sich um einen Kreuzungsweg handelt
-    """
-    if pd.isna(fuehr_value):
-        return False
-    return str(fuehr_value).startswith("Kreuzungsweg")
-
-
-def needs_width(fuehr_value):
-    """
-    Prüft, ob eine Führungsform eine Breite haben sollte: alle außer Mischverkehr und „Keine Radinfrastruktur
-    vorhanden“ (Kreuzungswege schließt add_helper_columns aus). Eine fehlende Breite dort ist ein Datenfehler in OSM.
-    """
-    fuehr = '' if pd.isna(fuehr_value) else str(fuehr_value)
-    return 'mischverkehr' not in fuehr.lower() and fuehr != 'Keine Radinfrastruktur vorhanden'
 
 
 def aggregate_by_longest_section(segments_group, attribute):
