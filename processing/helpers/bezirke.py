@@ -12,7 +12,8 @@ processing intersects with, `data/Berlin Bezirke.gpkg` (layer bezirksgrenzen): n
 `data/Berlin Bezirke Zusatzflächen.gpkg` carries the same columns (data/build_district_extensions.py copies them).
 To move a district to another delivery, change its row in `Berlin Bezirke.gpkg` (QGIS) and run
 data/build_district_extensions.py. Every list of districts in this repository reads this module (Python) or the
-GeoPackage (TypeScript in osm-cleanup/qa-tools, `lib/districts.ts`); processing/test_bezirke.py checks that no file
+GeoPackage (TypeScript in osm-cleanup/qa-tools, `lib/districts.ts`; bearbeitungsstand/tagesstand/tagesstand.py with
+sqlite3, so it needs no dependencies); processing/test_bezirke.py checks that no file
 keeps its own list.
 
 Abgabe 1 is the Radvorrangnetz; it is a filter on `radverkehrsnetz`, not a set of districts.

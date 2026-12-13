@@ -22,10 +22,7 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
-import sys
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'processing'))
-from helpers import bezirke  # noqa: E402
+import sqlite3
 
 BASE_URL = 'https://key-value-store.fixmycity.workers.dev'
 ORIGIN = 'https://radnetz-mapping.netlify.app'
@@ -34,9 +31,20 @@ API_KEY = 'kv_b11a83b26cb009abb622f111fdfb2ebef171c7d9'  # öffentlich, kein Geh
 PAGE_SIZE = 500
 CSV_PATH = Path(__file__).resolve().parent / 'netz_laengen.csv'
 
-# The districts of Abgabe 2, from data/Berlin Bezirke.gpkg (processing/helpers/bezirke.py)
+# The districts of Abgabe 2, from the district table data/Berlin Bezirke.gpkg (as processing/helpers/bezirke.py reads
+# it). A GeoPackage is a SQLite file, so the standard library reads it.
 ABGABE = 2
-BEZIRKE = [bezirke.names()[nr] for nr in bezirke.bezirksnummern(ABGABE)]
+BEZIRKE_GPKG = Path(__file__).resolve().parents[2] / 'data' / 'Berlin Bezirke.gpkg'
+
+
+def bezirke_der_abgabe(abgabe: int) -> list:
+    with sqlite3.connect(f'file:{BEZIRKE_GPKG}?mode=ro', uri=True) as connection:
+        rows = connection.execute('SELECT namgem FROM bezirksgrenzen WHERE abgabe_nr = ? ORDER BY bezirksnummer',
+                                  (abgabe,)).fetchall()
+    return [name for (name,) in rows]
+
+
+BEZIRKE = bezirke_der_abgabe(ABGABE)
 BAR_WIDTH = 20
 
 # Ziel: die BEZIRKE sind am ZIEL_TAG vollständig bearbeitet; Tempo wird ab START_TAG gemessen
