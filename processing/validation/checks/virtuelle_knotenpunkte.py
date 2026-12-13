@@ -50,6 +50,10 @@ def archiv_2025(ctx, ds):
 def vorhanden_2025(ctx, ds):
     gdf = ctx.datensatz(ds)
     archiv = _archiv(ctx)
+    if ctx.teilnetz.startswith("abgabe"):
+        # Die Knoten von 2025 liegen in allen Bezirken; je Abgabe fehlten die der anderen. Geprüft wird das in den
+        # Läufen über das ganze REN+ und das Radvorrangnetz.
+        archiv = archiv.iloc[0:0]
     fehlt = archiv[~archiv[vk.ID_COLUMN].isin(gdf[vk.ID_COLUMN])]
     df = pd.DataFrame({"objekt": fehlt[vk.ID_COLUMN].values, "detail": fehlt["id_rvn_2025"].fillna("").values})
     return Ergebnis(geprueft=len(archiv), verstoesse=df)

@@ -12,7 +12,7 @@
 #                                         Netz, dann Rückmatching von B und C auf ren_netz.gpkg und die
 #                                         RVN-Teilnetz-Dateien (nur Radvorrangnetz, bisherige RVN-Namen)
 #   6. scripts/convert_to_geojson.py      GeoJSON der Datensätze A, B, C, auch die .geojson.gz des RVN-Teilnetzes
-#   7. ./run_validation.sh                Validierung des REN+ und je Abgabe (rvn, abgabe2, abgabe3)
+#   7. ./run_validation.sh                Validierung je Abgabe (rvn, abgabe2, abgabe3) und des REN+
 #   8. ../befahrungsbedarf/download_pruefliste.py und build.py  Befahrungsbedarf aus Datensatz B und dem
 #                                         Mapillary-Fotostand, Abgleich mit der Prüfliste „Foto-Befahrung“;
 #                                         meldet am Ende, wie viele Strecken mit Befahrungsbedarf der Prüfliste „Foto-Befahrung“ fehlen
@@ -240,7 +240,8 @@ status_step_begin 7 "7. Validierung"
 VALIDATION_OK=true
 # Das ganze REN+ und je Abgabe: rvn = Abgabe 1 (Radvorrangnetz), abgabe2/abgabe3 nach data/Berlin Bezirke.gpkg
 VALIDATION_RC=0
-for teilnetz in ren rvn abgabe2 abgabe3; do
+# ren zuletzt: show, diff und history nehmen ohne Angabe den neuesten Lauf
+for teilnetz in rvn abgabe2 abgabe3 ren; do
     echo "--- Validierung --teilnetz $teilnetz"
     ./run_validation.sh --teilnetz "$teilnetz" || VALIDATION_RC=1
 done

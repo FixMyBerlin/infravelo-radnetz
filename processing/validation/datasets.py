@@ -158,7 +158,14 @@ def _lade_b(ctx):
         ctx.eingaben["B"]["zugeschnitten_auf"] = ctx.clip
     else:
         gdf = gpd.read_file(ctx.eingabe("B", path))
-    gdf = _nur_teilnetz(ctx, gdf)
+    if ctx.teilnetz in ABGABE_TEILNETZE:
+        # Stücke einer Kante können verschiedene oder keine Bezirksnummer tragen: ein Stück gehört zur Abgabe seiner
+        # Kantenrichtung in C, damit die Kante als Ganzes geprüft wird (50-m-Summen, beide Richtungen)
+        c = ctx.datensatz("C")
+        richtungen = set(zip(c["element_nr"], c["ri"]))
+        gdf = gdf[[k in richtungen for k in zip(gdf["element_nr"], gdf["ri"])]].reset_index(drop=True)
+    else:
+        gdf = _nur_teilnetz(ctx, gdf)
     gdf["_key"] = stabile_schluessel(
         gdf, lambda g: g["element_nr"].astype(str) + " ri=" + g["ri"].astype(str) + " " + g["tilda_id"].astype(str))
     return gdf
