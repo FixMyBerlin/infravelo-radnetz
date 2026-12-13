@@ -170,6 +170,18 @@ pub struct RulesConfig {
     #[serde(default)]
     pub prefer: Vec<PreferRule>,
     pub tiers: Vec<TierRule>,
+    #[serde(default)]
+    pub needs_anchor: Vec<AnchorRule>,
+}
+
+/// Ein Stück, dessen Gewinner `way` erfüllt, zählt nur, wenn ein Nachbar auf der Kante `anchor`
+/// erfüllt. Aneinanderhängende Stücke mit `way` zählen als eine Gruppe. Ohne Anschluss übernimmt
+/// die Gruppe den gematchten Nachbarn (bei zweien den längeren), sonst bleibt sie ohne Match.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct AnchorRule {
+    pub name: String,
+    pub way: Predicate,
+    pub anchor: Predicate,
 }
 
 /// Eingang aus PostGIS statt aus Dateien: zwei Kantentabellen im pgRouting-Format

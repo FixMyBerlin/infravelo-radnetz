@@ -93,7 +93,15 @@ Die TILDA-Wege sind die „Traces“, die gerichteten RVN-Kanten `(element_nr, r
 4. **Aufteilung** (`src/assemble`): Aus dem Viterbi-Pfad werden Intervalle je gerichteter Kante.
    Zweirichtungs-Wege werden auf beide `ri` gespiegelt. Je Elementarstück entscheidet die
    **Regel-Engine** (`[rules]` in der Konfiguration):
-   - RVA vor Mischverkehr vor sonstigen Wegen
+   - RVA vor Mischverkehr vor sonstigen Wegen. Kreuzungswege zählen als RVA, außer sie kommen aus
+     den Paths (Gehwegquerungen `footway_crossing`, `footway_cycleway_crossing`): Die haben den Rang
+     der sonstigen Wege und verlieren gegen die Fahrbahn.
+   - Anschlussregel (`[[rules.needs_anchor]]`, nach dem Zuschlagen kurzer Stücke): Eine Gehwegquerung
+     bleibt nur, wenn sie auf der Kante an einen Sonstigen Weg anschließt (aneinanderhängende
+     Querungen als Gruppe). Sonst übernimmt sie den gematchten Nachbarn (Mischverkehr,
+     Radinfrastruktur; bei zweien den längeren) oder bleibt ohne Match. So wechselt die Kette an einer
+     Kreuzung nicht von der Fahrbahn oder dem Radweg auf den Gehweg. `hmm_regel` nennt die Regel, wo das Stück nicht im Nachbarn aufgeht.
+     Herleitung und Prüfung: https://github.com/FixMyBerlin/private-issues/issues/3953.
    - Vorrang des Bussonderfahrstreifens vor einem unbeschilderten Hochbordradweg
    - innerhalb eines Rangs die HMM-Güte
 

@@ -139,6 +139,17 @@ impl Assembler<'_> {
         self.fill_gaps(&mut pieces);
         merge_adjacent(&mut pieces, |p, q| p.winner == q.winner);
         absorb_small(&mut pieces, self.cfg.min_segment_length_m);
+        // Nach dem Zuschlagen kurzer Stücke: Ein Anschluss zählt nur, wenn er die Stücke unter
+        // min_segment_length_m überstanden hat.
+        for rule in &self.rules.needs_anchor {
+            apply_anchor_rule(
+                &mut pieces,
+                |w| rules::matches(&rule.way, &self.ways[w as usize]),
+                |w| rules::matches(&rule.anchor, &self.ways[w as usize]),
+                &rule.name,
+            );
+        }
+        merge_adjacent(&mut pieces, |p, q| p.winner == q.winner);
         merge_adjacent(&mut pieces, |p, q| self.attr_key(p.winner) == self.attr_key(q.winner));
 
         pieces
@@ -187,6 +198,61 @@ impl Assembler<'_> {
             let way = &self.ways[w as usize];
             self.cfg.merge_attributes.iter().map(|a| way.attr(self.schema, a).map(str::to_string)).collect()
         })
+    }
+}
+
+/// Regel `needs_anchor` (config `[[rules.needs_anchor]]`): Aneinanderhängende Stücke, deren Gewinner
+/// `is_way` erfüllt, bilden eine Gruppe. Erfüllt ein Nachbar der Gruppe `is_anchor`, bleibt sie.
+/// Sonst übernimmt sie den gematchten Nachbarn, bei zweien den längeren (wie `absorb_small`), und
+/// ohne gematchten Nachbarn bleibt sie ohne Match. Entschieden wird auf den Stücken vor der Regel,
+/// damit eine Gruppe nicht von einer anderen abhängt.
+fn apply_anchor_rule(
+    pieces: &mut [Piece],
+    is_way: impl Fn(u32) -> bool,
+    is_anchor: impl Fn(u32) -> bool,
+    name: &str,
+) {
+    let hits = |p: &Piece, f: &dyn Fn(u32) -> bool| p.winner.is_some_and(f);
+    let before = pieces.to_vec();
+    let n = before.len();
+    let mut i = 0;
+    while i < n {
+        if !hits(&before[i], &is_way) {
+            i += 1;
+            continue;
+        }
+        let mut j = i;
+        while j + 1 < n && hits(&before[j + 1], &is_way) {
+            j += 1;
+        }
+        let prev = (i > 0).then(|| &before[i - 1]);
+        let next = (j + 1 < n).then(|| &before[j + 1]);
+        let anchored = [prev, next].into_iter().flatten().any(|p| hits(p, &is_anchor));
+        if !anchored {
+            let src = match (prev.filter(|p| p.winner.is_some()), next.filter(|p| p.winner.is_some())) {
+                (Some(p), Some(q)) => Some(if p.len() >= q.len() { p } else { q }),
+                (p, q) => p.or(q),
+            };
+            for piece in &mut pieces[i..=j] {
+                let len = piece.len();
+                match src {
+                    Some(s) => {
+                        piece.winner = s.winner;
+                        piece.score = s.score;
+                        piece.n = s.n;
+                        piece.contrib = vec![(s.winner.unwrap(), len)];
+                        piece.rule = format!("{name}, vom Nachbarn übernommen");
+                    }
+                    None => {
+                        piece.winner = None;
+                        piece.score = f64::NAN;
+                        piece.contrib = vec![];
+                        piece.rule = format!("{name}, kein Match");
+                    }
+                }
+            }
+        }
+        i = j + 1;
     }
 }
 
@@ -266,6 +332,49 @@ mod tests {
 
     fn piece(from: f64, to: f64, w: Option<u32>) -> Piece {
         Piece { from, to, winner: w, score: 0.0, rule: String::new(), n: 1, contrib: w.map(|w| vec![(w, to - from)]).unwrap_or_default() }
+    }
+
+    // Wege 1 und 2: Gehwegquerungen, 5: Sonstiger Weg, 7: Mischverkehr, 8: Radweg.
+    fn anchor(p: &mut Vec<Piece>) {
+        apply_anchor_rule(p, |w| w == 1 || w == 2, |w| w == 5, "Gehwegquerung ohne Anschluss");
+        merge_adjacent(p, |a, b| a.winner == b.winner);
+    }
+
+    #[test]
+    fn crossing_next_to_a_path_stays() {
+        let mut p = vec![piece(0.0, 50.0, Some(5)), piece(50.0, 58.0, Some(1)), piece(58.0, 100.0, Some(7))];
+        anchor(&mut p);
+        assert_eq!(p.iter().map(|x| x.winner).collect::<Vec<_>>(), vec![Some(5), Some(1), Some(7)]);
+    }
+
+    #[test]
+    fn crossing_in_mixed_traffic_takes_the_carriageway() {
+        let mut p = vec![piece(0.0, 85.0, Some(7)), piece(85.0, 91.5, Some(1)), piece(91.5, 102.6, Some(2))];
+        anchor(&mut p);
+        assert_eq!(p.len(), 1);
+        assert_eq!((p[0].from, p[0].to, p[0].winner), (0.0, 102.6, Some(7)));
+        assert!(p[0].contrib.iter().all(|c| c.0 == 7));
+    }
+
+    #[test]
+    fn crossing_between_two_neighbours_takes_the_longer_matched_one() {
+        let mut p = vec![piece(0.0, 30.0, Some(7)), piece(30.0, 40.0, Some(1)), piece(40.0, 100.0, Some(8))];
+        anchor(&mut p);
+        assert_eq!(p.iter().map(|x| x.winner).collect::<Vec<_>>(), vec![Some(7), Some(8)]);
+        assert_eq!(p[1].from, 30.0);
+        let mut p = vec![piece(0.0, 80.0, None), piece(80.0, 90.0, Some(1)), piece(90.0, 100.0, Some(8))];
+        anchor(&mut p);
+        assert_eq!(p.iter().map(|x| x.winner).collect::<Vec<_>>(), vec![None, Some(8)]);
+    }
+
+    #[test]
+    fn crossing_without_matched_neighbour_has_no_match() {
+        let mut p = vec![piece(0.0, 80.0, None), piece(80.0, 90.0, Some(1))];
+        anchor(&mut p);
+        assert_eq!(p.iter().map(|x| x.winner).collect::<Vec<_>>(), vec![None]);
+        let mut p = vec![piece(0.0, 12.0, Some(1))];
+        anchor(&mut p);
+        assert_eq!(p[0].winner, None);
     }
 
     #[test]

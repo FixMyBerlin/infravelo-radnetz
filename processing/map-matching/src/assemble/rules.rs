@@ -1,13 +1,14 @@
 //! Fachliche Regel-Engine: Welcher TILDA-Weg bekommt ein Kantenstück?
 //! Die Regeln stehen in der Konfiguration und lassen sich ohne Codeänderung verfeinern.
 
-use crate::config::{Predicate, PreferRule, RulesConfig, TierRule};
+use crate::config::{AnchorRule, Predicate, PreferRule, RulesConfig, TierRule};
 use crate::model::TildaWay;
 
 #[derive(Debug, Clone)]
 pub struct RuleEngine {
     prefer: Vec<PreferRule>,
     tiers: Vec<TierRule>,
+    pub needs_anchor: Vec<AnchorRule>,
 }
 
 /// Ergebnis einer Auswahl.
@@ -23,7 +24,7 @@ impl RuleEngine {
     pub fn new(cfg: &RulesConfig) -> RuleEngine {
         let mut tiers = cfg.tiers.clone();
         tiers.sort_by_key(|t| t.rank);
-        RuleEngine { prefer: cfg.prefer.clone(), tiers }
+        RuleEngine { prefer: cfg.prefer.clone(), tiers, needs_anchor: cfg.needs_anchor.clone() }
     }
 
     /// Rang und Name des ersten passenden Tiers (nicht passend: letzter Rang + 1).

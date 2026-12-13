@@ -216,9 +216,18 @@ when = { fuehr = [
   "Gemeinsamer Geh- und Radweg mit Z240",
   "Gehweg mit Zusatzzeichen \"Radverkehr frei\" (Z239 mit Z1022-10)",
   "Fußgängerzone \"Radverkehr frei\" (Z242 mit Z1022-10)",
-  "Kreuzungsweg",
   "[TODO] Klärung notwendig",
 ] }
+
+# Kreuzungswege haben Rang 1 nur aus den Radwegdaten. Kreuzungswege aus den übrigen
+# Wegen (footway_crossing, footway_cycleway_crossing) fallen auf Rang 3 wie vor ihrer
+# Einordnung als Kreuzungsweg, sonst schlagen Gehwegquerungen die Fahrbahn auf
+# Mischverkehrskanten. Die Kategorie fuehr wirkt auch auf die Regeln der Aggregation:
+# Wer sie umordnet, prüft beides. Tiers werden nach Rang sortiert, der erste passende zählt.
+[[rules.tiers]]
+name = "RVA (Kreuzungsweg aus Radwegdaten)"
+rank = 1
+when = { fuehr = ["Kreuzungsweg"], data_source = ["bikelanes"] }
 
 [[rules.tiers]]
 name = "Mischverkehr"
@@ -229,6 +238,19 @@ when = { fuehr = ["Mischverkehr mit motorisiertem Verkehr"] }
 name = "Sonstige Wege"
 rank = 3
 when = {}
+
+# Anschlussregel: Eine Gehwegquerung (Kreuzungsweg aus den Wegen, footway_crossing und
+# footway_cycleway_crossing) bleibt nur, wenn sie auf der Kante an einen Sonstigen Weg anschließt,
+# z. B. ein Parkweg über eine Straße. Sonst wechselt die Route an der Kreuzung nicht auf den Gehweg:
+# Die Querung übernimmt den gematchten Nachbarn (Mischverkehr, Radinfrastruktur; bei zweien den
+# längeren), ohne gematchten Nachbarn bleibt sie ohne Match („Keine Radinfrastruktur vorhanden“).
+# Aneinanderhängende Querungen zählen als eine Gruppe. Läuft nach dem Schließen der Lücken und dem
+# Zuschlagen kurzer Stücke, so zählt nur ein Anschluss ab min_segment_length_m (assemble/mod.rs,
+# apply_anchor_rule). Herleitung: https://github.com/FixMyBerlin/private-issues/issues/3953
+[[rules.needs_anchor]]
+name = "Gehwegquerung ohne Anschluss an einen Sonstigen Weg"
+way = { fuehr = ["Kreuzungsweg"], data_source = ["paths"] }
+anchor = { fuehr = ["Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)"] }
 
 # -----------------------------------------------------------------------------
 [eval]
