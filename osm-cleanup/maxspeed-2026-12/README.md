@@ -4,7 +4,11 @@ A MAID task list: streets of the Radvorrangnetz where cycling rides in mixed tra
 
 | List | Tasks |
 | --- | ---: |
-| `maid/rvn-maxspeed-2026-12.json` (`list_id` `rvn-maxspeed-2026-12`) | 524 (39.0 km): 337 for the speed, 187 for timed values only |
+| `maid/rvn-maxspeed-2026-12.json` (`list_id` `rvn-maxspeed-2026-12`) | 523 (38.7 km): 337 for the speed, 186 for timed values only |
+
+## Work package
+
+The list is one package of work: about 11.3 hours by task (45 s with a sign image, 90 s for looking through images without a sign, 60 s for a living street, 180 s without images), about 3 workdays of 4 hours. These times are assumptions: measure the first 50 tasks. Maid's "Next" goes to the nearest open task, so the work runs area by area anyway.
 
 ## Selection
 
@@ -12,6 +16,7 @@ A MAID task list: streets of the Radvorrangnetz where cycling rides in mixed tra
 - Cycling rides in mixed traffic: a segment of Datensatz B (`processing/output/snapping_converted_bikelanes.geojson.gz`) with the type of cycle route (`fuehr`) „Mischverkehr mit motorisiertem Verkehr“ names the way. Only there the speed of the road is the speed of cycling. Fahrradstraßen (always 30), bus lanes, lanes and paths are left out.
 - Speed (property `art` `tempo`): the OSM value differs from the Senate's speed limit along the way, or OSM has no value. Without an ordered limit the Senate side is the urban default of 50. Ways that only differ in one direction are not in the list.
 - Timed values (`art` `nur_zeitlich`, title „Zeitliches Tempo prüfen“): `maxspeed:conditional` in OSM and the Senate's timed limit differ along most of the way: only the Senate has one, only OSM has one, or the times or values differ. A speed task with such a difference asks for both. Blanks and spelling of days and times do not count as a difference. The property `zeitlich` names the case.
+- Service roads, pedestrian zones and roads under construction are not compared, even where cycling rides there in mixed traffic.
 - Left out: ways whose points lie far (median over 10 m) from the Detailnetz edge they were matched to, when the Senate side is only the default 50; these are mostly the second carriageway of a dual road.
 - One task per OSM way (`task_id` `way-<id>`). Where a way has sections with different value pairs, the pair with the most length counts and the description says so.
 - Order: speed tasks first; among them ways where Mapillary signs back the Senate first, then signs for both values, another value, signs backing OSM, no signs; ways with images before ways without, then longest first.
@@ -40,7 +45,7 @@ Each task has up to 20 Mapillary images (`mapillary`): images of the speed signs
 
 ## How it was made
 
-Generated on 2026-12-09 with [`qa-tools/maxspeed`](../qa-tools/maxspeed/README.md) (method, inputs and numbers there), from the TILDA exports of 2026-12-02 (OSM), the Senate speed limits, Datensatz B of 2026-12-09 and Mapillary (signs and images up to 2026-11-18, window of 24 months before 2026-12-02). Per point every 50 m along a way, the OSM value is compared with the Senate line on the same Detailnetz edge. Speed signs come from the Mapillary map features (via [vizsim/mapillary_trafficsigns](https://github.com/vizsim/mapillary_trafficsigns) and the Mapillary Graph API).
+Generated on 2026-12-13 with [`qa-tools/maxspeed`](../qa-tools/maxspeed/README.md) (method, inputs and numbers there), from the TILDA exports of 2026-12-02 (OSM), the Senate speed limits, Datensatz B of 2026-12-13 and Mapillary (signs and images up to 2026-11-18, window of 24 months before 2026-12-02). Per point every 50 m along a way, the OSM value is compared with the Senate line on the same Detailnetz edge. Speed signs come from the Mapillary map features (via [vizsim/mapillary_trafficsigns](https://github.com/vizsim/mapillary_trafficsigns) and the Mapillary Graph API).
 
 ```bash
 cd osm-cleanup/qa-tools

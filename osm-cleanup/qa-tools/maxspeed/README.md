@@ -84,20 +84,29 @@ Images (`mapillary`, at most 20): `mapillary_ids` in the comparison output are M
 
 Time estimate (`estimateKinds`, in `data/output/rvn-maxspeed-2026-12.statistik.json`): 45 s for a task with a sign image, 90 s for looking through images without a sign (also every task for timed values only), 180 s without images (infra3D), 60 s for a living street. These are assumptions; measure the first 50 tasks and change them.
 
-## Run of 2026-12-09
+## Run of 2026-12-13
 
-Inputs: TILDA roads (before the new `maxspeed`), Senate data and REN+ network of 2026-12-02, TILDA routing export of 2026-12-02, Detailnetz 2026-10-06, Datensatz B of 2026-12-09, vizsim and Mapillary caches of 2026-11-18, `--as-of=2026-12-02`.
+Inputs: TILDA roads (before the new `maxspeed`), Senate data and REN+ network of 2026-12-02, TILDA routing export of 2026-12-02, Detailnetz 2026-10-06, Datensatz B of 2026-12-13, vizsim and Mapillary caches of 2026-11-18, `--as-of=2026-12-02`. Only `maxspeed-tasks` ran again; the comparison is the one of 2026-12-09.
 
 |                                                                                |              Ways |
 | ------------------------------------------------------------------------------ | ----------------: |
 | Sections in the Radvorrangnetz on the carriageway, `abweichend` or `osm_fehlt` |    926 (sections) |
-| of these in mixed traffic                                                      |               356 |
-| left out: far from the Detailnetz edge, implicit 50                            |                19 |
+| of these in mixed traffic                                                      |               355 |
+| left out: far from the Detailnetz edge, implicit 50                            |                18 |
 | Speed tasks                                                                    |               337 |
-| Tasks for timed values only                                                    |               187 |
-| **Tasks**                                                                      | **524** (39.0 km) |
+| Tasks for timed values only                                                    |               186 |
+| **Tasks**                                                                      | **523** (38.7 km) |
 
-Speed tasks by verdict: 208 without signs, 66 supporting OSM, 32 supporting the Senate, 26 with both values, 5 other value. Timed values that differ (all tasks): 108 only in OSM, 79 only from the Senate, 7 different times; 7 of them on speed tasks. Normalising the blanks in the conditions took the different times from 40 ways to 7. 520 tasks have images, 130 images of a sign; 40 living streets without options. Time: about 11.3 hours by task (mean 78 s), 9.7 hours by length at 4 km per hour.
+Speed tasks by verdict: 208 without signs, 63 supporting OSM, 36 supporting the Senate, 25 with both values, 5 other value. Timed values that differ (all tasks): 108 only in OSM, 78 only from the Senate, 7 different times. 518 tasks have images, 130 images of a sign; 40 living streets without options. Time: about 11.3 hours by task (mean 78 s), 9.7 hours by length at 4 km per hour. Against the run of 2026-12-09 the new Datensatz B (other `fuehr` on some edges) took 12 ways out and brought 11 in.
+
+Check against the Kantenrichtungen of `processing/output/aggregated_rvn_final_ren.gpkg` (2026-12-13) in the Radvorrangnetz with `fuehr` „Mischverkehr mit motorisiertem Verkehr“ and no `tempolimit_nach_osm`: 68 Kantenrichtungen (34 Kanten, 8.9 km). Their OSM ways are
+
+- in the list: 8 (Neukirchstraße, Am Bahnhof Grunewald);
+- service roads: 50 (7.4 km), not compared (see Open questions);
+- under construction (`lifecycle`): 6 (Friedrich-List-Ufer, Dunckerbrücke, one Kante at Alexanderplatz), not compared;
+- pedestrian zones: 4 (Dresdener Straße), not compared.
+
+So no carriageway without a speed value is missing from the list.
 
 ## Maid view
 

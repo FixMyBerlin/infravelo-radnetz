@@ -1807,6 +1807,74 @@
         "type": "LineString",
         "coordinates": [
           [
+            13.3923488,
+            52.5552829
+          ],
+          [
+            13.3923311,
+            52.555203
+          ],
+          [
+            13.3923236,
+            52.5551704
+          ],
+          [
+            13.3922973,
+            52.5550525
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-49181334",
+        "title": "Tempo prüfen: OSM 50, Senat 30, Jülicher Straße",
+        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort **30** angeordnet (angeordnete Verkehrseinschränkung).\n\n**Mapillary:** Auf Mapillary-Bildern der letzten 24 Monate steht ein Schild mit 30. Das passt zum Senatswert.\nGefundene Schilder: Zone 30 ×3; Ende Zone 30 ×1.\nDas neueste Bild mit Schild ist von Juli 2026.\n\n**Was zu tun ist:** Schau dir das Schild auf den Bildern an. Prüfe, ob es zu diesem Weg gehört und in Fahrtrichtung steht. Wenn ja, wähle „Senat stimmt“.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
+        "osm": [
+          "way/49181334"
+        ],
+        "mapillary": [
+          "1324021639364549",
+          "1770817120770188",
+          "1557148249087412",
+          "1404849051048700",
+          "2834411540251843",
+          "1467704914950362",
+          "2520501911656784",
+          "4326389334305247",
+          "1728484211163639",
+          "31294075790237413",
+          "677861392012743",
+          "711000031983431",
+          "1418488813795087",
+          "1655647566088843",
+          "1842611410509132",
+          "28326131013745456",
+          "1089237966955090",
+          "1419608656778727",
+          "992482413597939",
+          "1528452285355094"
+        ],
+        "options": [
+          {
+            "id": "senat-stimmt",
+            "label": "Senat stimmt: 30",
+            "description": "Setzt `maxspeed=30` und `source:maxspeed=DE:zone30`. Auf dem Bild 1404849051048700 ist das Schild der Zone 30 zu sehen; es wird als Beleg eingetragen.",
+            "set": {
+              "maxspeed": "30",
+              "source:maxspeed": "DE:zone30",
+              "maxspeed:mapillary": "1404849051048700"
+            }
+          }
+        ],
+        "art": "tempo",
+        "urteil": "stuetzt_senat"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
             13.4238352,
             52.4634372
           ],
@@ -2009,6 +2077,82 @@
         "type": "LineString",
         "coordinates": [
           [
+            13.4132262,
+            52.5476705
+          ],
+          [
+            13.4132834,
+            52.5476656
+          ],
+          [
+            13.4133363,
+            52.547661
+          ],
+          [
+            13.4134595,
+            52.5476505
+          ],
+          [
+            13.4135167,
+            52.5476456
+          ],
+          [
+            13.4135639,
+            52.5476415
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-11114396",
+        "title": "Tempo prüfen: OSM 50, Senat 30",
+        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort **30** angeordnet (angeordnete Verkehrseinschränkung).\n\n**Mapillary:** Auf Mapillary-Bildern der letzten 24 Monate steht ein Schild mit 30. Das passt zum Senatswert.\nGefundene Schilder: Zone 30 ×1; 30 ×1.\nDas neueste Bild mit Schild ist von November 2026.\n\n**Was zu tun ist:** Schau dir das Schild auf den Bildern an. Prüfe, ob es zu diesem Weg gehört und in Fahrtrichtung steht. Wenn ja, wähle „Senat stimmt“.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
+        "osm": [
+          "way/11114396"
+        ],
+        "mapillary": [
+          "1130210953053109",
+          "1817634912617508",
+          "1051124766484139",
+          "1292452045556462",
+          "598341783285317",
+          "1611156783506073",
+          "1437510021353873",
+          "1175556348127999",
+          "1132417516010739",
+          "2633167950455560",
+          "1016525824804140",
+          "1575089287266006",
+          "1542420497661786",
+          "1807989790214388",
+          "1452426856513521",
+          "2330730991077822",
+          "28250739787896607",
+          "1601560361316683",
+          "28096383553327973",
+          "1451144783440429"
+        ],
+        "options": [
+          {
+            "id": "senat-stimmt",
+            "label": "Senat stimmt: 30",
+            "description": "Setzt `maxspeed=30` und `source:maxspeed=sign`. Das Bild 1051124766484139 zeigt das Schild und wird als Beleg eingetragen.",
+            "set": {
+              "maxspeed": "30",
+              "source:maxspeed": "sign",
+              "maxspeed:mapillary": "1051124766484139"
+            }
+          }
+        ],
+        "art": "tempo",
+        "urteil": "stuetzt_senat"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
             13.4299024,
             52.5743091
           ],
@@ -2081,6 +2225,70 @@
         "type": "LineString",
         "coordinates": [
           [
+            13.3570725,
+            52.4989568
+          ],
+          [
+            13.3570232,
+            52.4988644
+          ],
+          [
+            13.3569709,
+            52.4987664
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-168910687",
+        "title": "Tempo prüfen: OSM 50, Senat 30, Zietenstraße",
+        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort **30** angeordnet (angeordnete Verkehrseinschränkung).\n\n**Mapillary:** Auf Mapillary-Bildern der letzten 24 Monate steht ein Schild mit 30. Das passt zum Senatswert.\nGefundene Schilder: Zone 30 ×1.\nDas neueste Bild mit Schild ist von Juli 2025.\n\n**Was zu tun ist:** Schau dir das Schild auf den Bildern an. Prüfe, ob es zu diesem Weg gehört und in Fahrtrichtung steht. Wenn ja, wähle „Senat stimmt“.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
+        "osm": [
+          "way/168910687"
+        ],
+        "mapillary": [
+          "1048267697418789",
+          "703012375947377",
+          "1440882467053329",
+          "2956112687881629",
+          "1064930081910393",
+          "1101502742040800",
+          "1257409065862734",
+          "1077174393870818",
+          "765889985873804",
+          "623406616890586",
+          "1586010472784700",
+          "721300060633690",
+          "1920298732078839",
+          "2195278780945350",
+          "1424935985397090",
+          "2604557356553330",
+          "24162552993379313",
+          "1388390139110717",
+          "1033986762219599",
+          "1078753884419978"
+        ],
+        "options": [
+          {
+            "id": "senat-stimmt",
+            "label": "Senat stimmt: 30",
+            "description": "Setzt `maxspeed=30` und `source:maxspeed=DE:zone30`. Auf dem Bild 1048267697418789 ist das Schild der Zone 30 zu sehen; es wird als Beleg eingetragen.",
+            "set": {
+              "maxspeed": "30",
+              "source:maxspeed": "DE:zone30",
+              "maxspeed:mapillary": "1048267697418789"
+            }
+          }
+        ],
+        "art": "tempo",
+        "urteil": "stuetzt_senat"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
             13.459856,
             52.5061975
           ],
@@ -2132,6 +2340,74 @@
               "maxspeed": "30",
               "source:maxspeed": "DE:zone30",
               "maxspeed:mapillary": "4454836808119200"
+            }
+          }
+        ],
+        "art": "tempo",
+        "urteil": "stuetzt_senat"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.43961,
+            52.5238942
+          ],
+          [
+            13.4395632,
+            52.5239556
+          ],
+          [
+            13.439545,
+            52.5239795
+          ],
+          [
+            13.4394822,
+            52.5240605
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-182614430",
+        "title": "Tempo prüfen: OSM 50, Senat 30, Matthiasstraße",
+        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort **30** angeordnet (angeordnete Verkehrseinschränkung).\n\n**Mapillary:** Auf Mapillary-Bildern der letzten 24 Monate steht ein Schild mit 30. Das passt zum Senatswert.\nGefundene Schilder: Zone 30 ×1; Ende Zone 30 ×1.\nDas neueste Bild mit Schild ist von Mai 2026.\n\n**Was zu tun ist:** Schau dir das Schild auf den Bildern an. Prüfe, ob es zu diesem Weg gehört und in Fahrtrichtung steht. Wenn ja, wähle „Senat stimmt“.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
+        "osm": [
+          "way/182614430"
+        ],
+        "mapillary": [
+          "1307972991478469",
+          "1524354542393402",
+          "1303777158605024",
+          "1614261079677327",
+          "1575028254201112",
+          "694422250425572",
+          "955038110338358",
+          "1673308940324928",
+          "2044005799492675",
+          "4503328523286918",
+          "900086696221742",
+          "1245638203755010",
+          "1282992433724421",
+          "615494634649514",
+          "795626056323662",
+          "1054918659423572",
+          "729792802750789",
+          "1165797021360823",
+          "1097759115472144",
+          "3700464673505067"
+        ],
+        "options": [
+          {
+            "id": "senat-stimmt",
+            "label": "Senat stimmt: 30",
+            "description": "Setzt `maxspeed=30` und `source:maxspeed=DE:zone30`. Auf dem Bild 1614261079677327 ist das Schild der Zone 30 zu sehen; es wird als Beleg eingetragen.",
+            "set": {
+              "maxspeed": "30",
+              "source:maxspeed": "DE:zone30",
+              "maxspeed:mapillary": "1614261079677327"
             }
           }
         ],
@@ -3097,72 +3373,6 @@
             "description": "Lässt `maxspeed` und `source:maxspeed` unverändert. Das Bild 1438885361430328 zeigt das Schild und wird als `maxspeed:mapillary` eingetragen.",
             "set": {
               "maxspeed:mapillary": "1438885361430328"
-            }
-          }
-        ],
-        "art": "tempo",
-        "urteil": "beide_werte"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            13.5436297,
-            52.5422412
-          ],
-          [
-            13.5433872,
-            52.5423155
-          ],
-          [
-            13.5432406,
-            52.5423604
-          ],
-          [
-            13.5430986,
-            52.5424039
-          ]
-        ]
-      },
-      "properties": {
-        "task_id": "way-19606855",
-        "title": "Tempo prüfen: OSM 30, Senat 50, Marzahner Promenade",
-        "description": "In OSM steht `maxspeed=30`. Der Senat hat dort nichts angeordnet, es gilt die Regelgeschwindigkeit **50**.\n\n**Mapillary:** Auf Mapillary-Bildern der letzten 24 Monate stehen Schilder für beide Werte. Vielleicht gelten sie in verschiedenen Abschnitten oder Richtungen.\nGefundene Schilder: 50 ×1; 30 ×1.\nDas neueste Bild mit Schild ist von August 2025.\n\n**Was zu tun ist:** Schau dir die Schilder auf den Bildern an und prüfe, welches für diesen Weg gilt. Gelten beide in verschiedenen Abschnitten, überspringe die Aufgabe und teile den Weg in OSM.",
-        "osm": [
-          "way/19606855"
-        ],
-        "mapillary": [
-          "2410686115991658",
-          "1121860732606064",
-          "24171413102553740",
-          "1125584429630868",
-          "2034327607375410",
-          "844944241460799",
-          "1576755343346358",
-          "1092335002471678",
-          "1964615044288708",
-          "1978821326262969"
-        ],
-        "options": [
-          {
-            "id": "senat-stimmt",
-            "label": "Senat stimmt: 50",
-            "description": "Setzt `maxspeed=50` und `source:maxspeed=sign`. Das Bild 2410686115991658 zeigt das Schild und wird als Beleg eingetragen.",
-            "set": {
-              "maxspeed": "50",
-              "source:maxspeed": "sign",
-              "maxspeed:mapillary": "2410686115991658"
-            }
-          },
-          {
-            "id": "osm-stimmt",
-            "label": "OSM stimmt: 30",
-            "description": "Lässt `maxspeed` und `source:maxspeed` unverändert. Das Bild 24171413102553740 zeigt das Schild und wird als `maxspeed:mapillary` eingetragen.",
-            "set": {
-              "maxspeed:mapillary": "24171413102553740"
             }
           }
         ],
@@ -6387,101 +6597,6 @@
         "type": "LineString",
         "coordinates": [
           [
-            13.5429799,
-            52.5424415
-          ],
-          [
-            13.5428597,
-            52.5424795
-          ],
-          [
-            13.5425824,
-            52.5425676
-          ],
-          [
-            13.5423782,
-            52.5426323
-          ],
-          [
-            13.5420015,
-            52.5427517
-          ],
-          [
-            13.5419578,
-            52.5427656
-          ],
-          [
-            13.5419361,
-            52.5427725
-          ],
-          [
-            13.5418574,
-            52.5427974
-          ],
-          [
-            13.541766,
-            52.5428264
-          ]
-        ]
-      },
-      "properties": {
-        "task_id": "way-27944071",
-        "title": "Tempo prüfen: OSM 30, Senat 50, Marzahner Promenade",
-        "description": "In OSM steht `maxspeed=30`. Der Senat hat dort nichts angeordnet, es gilt die Regelgeschwindigkeit **50**.\n\n**Mapillary:** Auf Mapillary-Bildern der letzten 24 Monate steht ein Schild mit 30. Das passt zum OSM-Wert.\nGefundene Schilder: 30 ×2.\nDas neueste Bild mit Schild ist von August 2025.\n\n**Was zu tun ist:** Schau dir das Schild auf den Bildern an. Prüfe, ob es zu diesem Weg gehört und in Fahrtrichtung steht. Wenn ja, wähle „OSM stimmt“.",
-        "osm": [
-          "way/27944071"
-        ],
-        "mapillary": [
-          "24171413102553740",
-          "1125584429630868",
-          "2034327607375410",
-          "632314682823764",
-          "737522925688326",
-          "1434780347738121",
-          "1017268170820692",
-          "4526435064303512",
-          "757921037136477",
-          "1949972672578227",
-          "1258388202652207",
-          "1061455012638047",
-          "4371827969717126",
-          "1032632925616103",
-          "24628801676746040",
-          "1083358153422689",
-          "1805468756990344",
-          "798796026641508",
-          "1285664653185244",
-          "628865859592092"
-        ],
-        "options": [
-          {
-            "id": "senat-stimmt",
-            "label": "Senat stimmt: 50",
-            "description": "Setzt `maxspeed=50` und `source:maxspeed=DE:urban`. Der Senat hat nichts angeordnet, es gilt die Regelgeschwindigkeit innerorts.",
-            "set": {
-              "maxspeed": "50",
-              "source:maxspeed": "DE:urban"
-            }
-          },
-          {
-            "id": "osm-stimmt",
-            "label": "OSM stimmt: 30",
-            "description": "Lässt `maxspeed` und `source:maxspeed` unverändert. Das Bild 24171413102553740 zeigt das Schild und wird als `maxspeed:mapillary` eingetragen.",
-            "set": {
-              "maxspeed:mapillary": "24171413102553740"
-            }
-          }
-        ],
-        "art": "tempo",
-        "urteil": "stuetzt_osm"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
             13.5003531,
             52.4412352
           ],
@@ -6942,75 +7057,6 @@
             "description": "Lässt `maxspeed` und `source:maxspeed` unverändert. Das Bild 1849586045755407 zeigt das Schild und wird als `maxspeed:mapillary` eingetragen.",
             "set": {
               "maxspeed:mapillary": "1849586045755407"
-            }
-          }
-        ],
-        "art": "tempo",
-        "urteil": "stuetzt_osm"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            13.5421192,
-            52.5426188
-          ],
-          [
-            13.5425956,
-            52.5424701
-          ],
-          [
-            13.5428335,
-            52.5423959
-          ],
-          [
-            13.5429249,
-            52.5423674
-          ]
-        ]
-      },
-      "properties": {
-        "task_id": "way-19607577",
-        "title": "Tempo prüfen: OSM 30, Senat 50, Marzahner Promenade",
-        "description": "In OSM steht `maxspeed=30`. Der Senat hat dort nichts angeordnet, es gilt die Regelgeschwindigkeit **50**.\n\n**Mapillary:** Auf Mapillary-Bildern der letzten 24 Monate steht ein Schild mit 30. Das passt zum OSM-Wert.\nGefundene Schilder: 30 ×1.\nDas neueste Bild mit Schild ist von August 2025.\n\n**Was zu tun ist:** Schau dir das Schild auf den Bildern an. Prüfe, ob es zu diesem Weg gehört und in Fahrtrichtung steht. Wenn ja, wähle „OSM stimmt“.",
-        "osm": [
-          "way/19607577"
-        ],
-        "mapillary": [
-          "632314682823764",
-          "737522925688326",
-          "1434780347738121",
-          "1121860732606064",
-          "24171413102553740",
-          "1125584429630868",
-          "2034327607375410",
-          "1258388202652207",
-          "1061455012638047",
-          "4371827969717126",
-          "1032632925616103",
-          "24628801676746040",
-          "1083358153422689",
-          "1805468756990344"
-        ],
-        "options": [
-          {
-            "id": "senat-stimmt",
-            "label": "Senat stimmt: 50",
-            "description": "Setzt `maxspeed=50` und `source:maxspeed=DE:urban`. Der Senat hat nichts angeordnet, es gilt die Regelgeschwindigkeit innerorts.",
-            "set": {
-              "maxspeed": "50",
-              "source:maxspeed": "DE:urban"
-            }
-          },
-          {
-            "id": "osm-stimmt",
-            "label": "OSM stimmt: 30",
-            "description": "Lässt `maxspeed` und `source:maxspeed` unverändert. Das Bild 632314682823764 zeigt das Schild und wird als `maxspeed:mapillary` eingetragen.",
-            "set": {
-              "maxspeed:mapillary": "632314682823764"
             }
           }
         ],
@@ -9043,79 +9089,6 @@
             "description": "Lässt `maxspeed` und `source:maxspeed` unverändert. Das Bild 2021669861868594 zeigt das Schild und wird als `maxspeed:mapillary` eingetragen.",
             "set": {
               "maxspeed:mapillary": "2021669861868594"
-            }
-          }
-        ],
-        "art": "tempo",
-        "urteil": "stuetzt_osm"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            13.5417042,
-            52.5427434
-          ],
-          [
-            13.5418097,
-            52.5427117
-          ],
-          [
-            13.5418764,
-            52.5426916
-          ],
-          [
-            13.5421192,
-            52.5426188
-          ]
-        ]
-      },
-      "properties": {
-        "task_id": "way-1087910394",
-        "title": "Tempo prüfen: OSM 30, Senat 50, Marzahner Promenade",
-        "description": "In OSM steht `maxspeed=30`. Der Senat hat dort nichts angeordnet, es gilt die Regelgeschwindigkeit **50**.\n\n**Mapillary:** Auf Mapillary-Bildern der letzten 24 Monate steht ein Schild mit 30. Das passt zum OSM-Wert.\nGefundene Schilder: 30 ×1.\nDas neueste Bild mit Schild ist von August 2025.\n\n**Was zu tun ist:** Schau dir das Schild auf den Bildern an. Prüfe, ob es zu diesem Weg gehört und in Fahrtrichtung steht. Wenn ja, wähle „OSM stimmt“.",
-        "osm": [
-          "way/1087910394"
-        ],
-        "mapillary": [
-          "632314682823764",
-          "737522925688326",
-          "1434780347738121",
-          "4526435064303512",
-          "4266625630148218",
-          "757921037136477",
-          "1949972672578227",
-          "24628801676746040",
-          "1083358153422689",
-          "1805468756990344",
-          "798796026641508",
-          "1081355954208618",
-          "1328043992073880",
-          "1856220558662579",
-          "1026038855955173",
-          "9288558071165344",
-          "478356505304277",
-          "1358894818610929"
-        ],
-        "options": [
-          {
-            "id": "senat-stimmt",
-            "label": "Senat stimmt: 50",
-            "description": "Setzt `maxspeed=50` und `source:maxspeed=DE:urban`. Der Senat hat nichts angeordnet, es gilt die Regelgeschwindigkeit innerorts.",
-            "set": {
-              "maxspeed": "50",
-              "source:maxspeed": "DE:urban"
-            }
-          },
-          {
-            "id": "osm-stimmt",
-            "label": "OSM stimmt: 30",
-            "description": "Lässt `maxspeed` und `source:maxspeed` unverändert. Das Bild 632314682823764 zeigt das Schild und wird als `maxspeed:mapillary` eingetragen.",
-            "set": {
-              "maxspeed:mapillary": "632314682823764"
             }
           }
         ],
@@ -13176,89 +13149,6 @@
         "type": "LineString",
         "coordinates": [
           [
-            13.5362146,
-            52.5394986
-          ],
-          [
-            13.5358891,
-            52.5394321
-          ],
-          [
-            13.5357103,
-            52.5393843
-          ],
-          [
-            13.5355921,
-            52.5393487
-          ],
-          [
-            13.5354796,
-            52.5393102
-          ],
-          [
-            13.5353963,
-            52.5392806
-          ],
-          [
-            13.535293,
-            52.5392439
-          ],
-          [
-            13.5350801,
-            52.5391519
-          ]
-        ]
-      },
-      "properties": {
-        "task_id": "way-4696047",
-        "title": "Tempo prüfen: OSM 30, Senat 50, Landsberger Allee",
-        "description": "In OSM steht `maxspeed=30`. Der Senat hat dort nichts angeordnet, es gilt die Regelgeschwindigkeit **50**.\n\n**Mapillary:** Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.\n\n**Was zu tun ist:** Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
-        "osm": [
-          "way/4696047"
-        ],
-        "mapillary": [
-          "559689786838258",
-          "1701355367087496",
-          "1136546841221267",
-          "894661075765587",
-          "897089389212593",
-          "1136969561342907",
-          "580871891162217",
-          "887319720184431",
-          "1794127614663062",
-          "447079761831061",
-          "581344824644624",
-          "586656570626768",
-          "462755510146443",
-          "900584382179290",
-          "459607153519003",
-          "1285098462521754",
-          "573452858734538",
-          "542364222116771",
-          "368995559609898",
-          "1744727276364626"
-        ],
-        "options": [
-          {
-            "id": "senat-stimmt",
-            "label": "Senat stimmt: 50",
-            "description": "Setzt `maxspeed=50` und `source:maxspeed=DE:urban`. Der Senat hat nichts angeordnet, es gilt die Regelgeschwindigkeit innerorts.",
-            "set": {
-              "maxspeed": "50",
-              "source:maxspeed": "DE:urban"
-            }
-          }
-        ],
-        "art": "tempo",
-        "urteil": "keine_schilder"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
             13.4829122,
             52.555146
           ],
@@ -15268,64 +15158,6 @@
         "type": "LineString",
         "coordinates": [
           [
-            13.3200014,
-            52.4696844
-          ],
-          [
-            13.3199731,
-            52.4691117
-          ]
-        ]
-      },
-      "properties": {
-        "task_id": "way-1204745077",
-        "title": "Tempo prüfen: OSM 50, Senat 30, Laubacher Straße",
-        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort **30** angeordnet (Verkehrssicherheit).\n\n**Mapillary:** Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.\n\n**Was zu tun ist:** Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
-        "osm": [
-          "way/1204745077"
-        ],
-        "mapillary": [
-          "316330699957026",
-          "304371811289664",
-          "4184739058252021",
-          "1773513339662261",
-          "1581046515426180",
-          "323030625874136",
-          "2981435662134663",
-          "146130124153061",
-          "514222979711230",
-          "1105570183275236",
-          "470538124248533",
-          "2801967980114633",
-          "297936085165964",
-          "220152129874528",
-          "194252065858154",
-          "511801543288983",
-          "198434338780514",
-          "1126702374474903",
-          "182364060402286",
-          "471264137515812"
-        ],
-        "options": [
-          {
-            "id": "senat-stimmt",
-            "label": "Senat stimmt: 30",
-            "description": "Setzt `maxspeed=30`. Auf den Bildern ist kein Schild mit diesem Wert zu sehen. Prüfe das Schild in infra3D oder vor Ort, bevor du das wählst.",
-            "set": {
-              "maxspeed": "30"
-            }
-          }
-        ],
-        "art": "tempo",
-        "urteil": "keine_schilder"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
             13.5560122,
             52.5595484
           ],
@@ -16040,6 +15872,65 @@
         "type": "LineString",
         "coordinates": [
           [
+            13.5406901,
+            52.5418409
+          ],
+          [
+            13.5403512,
+            52.5412502
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1528459719",
+        "title": "Tempo prüfen: OSM 30, Senat 50",
+        "description": "In OSM steht `maxspeed=30`. Der Senat hat dort nichts angeordnet, es gilt die Regelgeschwindigkeit **50**.\n\n**Mapillary:** Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.\n\n**Was zu tun ist:** Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
+        "osm": [
+          "way/1528459719"
+        ],
+        "mapillary": [
+          "1103861272024059",
+          "1580457400168979",
+          "1333090898769025",
+          "1535925664578728",
+          "2068427543709317",
+          "993445073579379",
+          "4285879675057017",
+          "976195405020884",
+          "984795147779012",
+          "1009910498208487",
+          "1710808983446962",
+          "1705811273895579",
+          "1014674270963517",
+          "761773916720291",
+          "1503071204769547",
+          "1654920665960452",
+          "1261487989243669",
+          "1439107301345608",
+          "953462029587480",
+          "569578782435363"
+        ],
+        "options": [
+          {
+            "id": "senat-stimmt",
+            "label": "Senat stimmt: 50",
+            "description": "Setzt `maxspeed=50` und `source:maxspeed=DE:urban`. Der Senat hat nichts angeordnet, es gilt die Regelgeschwindigkeit innerorts.",
+            "set": {
+              "maxspeed": "50",
+              "source:maxspeed": "DE:urban"
+            }
+          }
+        ],
+        "art": "tempo",
+        "urteil": "keine_schilder"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
             13.5403512,
             52.5412502
           ],
@@ -16509,69 +16400,6 @@
           "1154925415982078",
           "1213403917017728",
           "642303758171071"
-        ],
-        "options": [
-          {
-            "id": "senat-stimmt",
-            "label": "Senat stimmt: 50",
-            "description": "Setzt `maxspeed=50` und `source:maxspeed=DE:urban`. Der Senat hat nichts angeordnet, es gilt die Regelgeschwindigkeit innerorts.",
-            "set": {
-              "maxspeed": "50",
-              "source:maxspeed": "DE:urban"
-            }
-          }
-        ],
-        "art": "tempo",
-        "urteil": "keine_schilder"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            13.5368519,
-            52.5396295
-          ],
-          [
-            13.5363528,
-            52.5395238
-          ],
-          [
-            13.5362146,
-            52.5394986
-          ]
-        ]
-      },
-      "properties": {
-        "task_id": "way-1134250880",
-        "title": "Tempo prüfen: OSM 30, Senat 50, Landsberger Allee",
-        "description": "In OSM steht `maxspeed=30`. Der Senat hat dort nichts angeordnet, es gilt die Regelgeschwindigkeit **50**.\n\n**Mapillary:** Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.\n\n**Was zu tun ist:** Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
-        "osm": [
-          "way/1134250880"
-        ],
-        "mapillary": [
-          "459607153519003",
-          "1285098462521754",
-          "573452858734538",
-          "542364222116771",
-          "1293390965035216",
-          "1635522164013847",
-          "500692672339529",
-          "2572569896265124",
-          "1096795088290606",
-          "540284282331892",
-          "1273572030434620",
-          "1695159031048764",
-          "1296169624722503",
-          "896688002644893",
-          "2016114765476636",
-          "572222925658484",
-          "1096420655279277",
-          "675006415042030",
-          "3870895086533006",
-          "537300635961396"
         ],
         "options": [
           {
@@ -17395,69 +17223,6 @@
           "2184628812329134",
           "4039010939576065",
           "2587926711570182"
-        ],
-        "options": [
-          {
-            "id": "senat-stimmt",
-            "label": "Senat stimmt: 50",
-            "description": "Setzt `maxspeed=50` und `source:maxspeed=DE:urban`. Der Senat hat nichts angeordnet, es gilt die Regelgeschwindigkeit innerorts.",
-            "set": {
-              "maxspeed": "50",
-              "source:maxspeed": "DE:urban"
-            }
-          }
-        ],
-        "art": "tempo",
-        "urteil": "keine_schilder"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            13.5374449,
-            52.5397307
-          ],
-          [
-            13.5370473,
-            52.5396695
-          ],
-          [
-            13.5368519,
-            52.5396295
-          ]
-        ]
-      },
-      "properties": {
-        "task_id": "way-1528463931",
-        "title": "Tempo prüfen: OSM 30, Senat 50, Landsberger Allee",
-        "description": "In OSM steht `maxspeed=30`. Der Senat hat dort nichts angeordnet, es gilt die Regelgeschwindigkeit **50**.\n\n**Mapillary:** Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.\n\n**Was zu tun ist:** Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
-        "osm": [
-          "way/1528463931"
-        ],
-        "mapillary": [
-          "1500298894277333",
-          "704779158810020",
-          "1096795088290606",
-          "540284282331892",
-          "1273572030434620",
-          "1695159031048764",
-          "1296169624722503",
-          "2475662392765631",
-          "957468749772659",
-          "2359293507756998",
-          "1077224650851642",
-          "1986079228472607",
-          "1120985315536109",
-          "3258636767617340",
-          "1727148477857998",
-          "1240271677200361",
-          "603300205566158",
-          "426976023682592",
-          "1113405953788720",
-          "1035366405026927"
         ],
         "options": [
           {
@@ -19049,6 +18814,80 @@
         "type": "LineString",
         "coordinates": [
           [
+            13.3963532,
+            52.4910391
+          ],
+          [
+            13.3963668,
+            52.4910949
+          ],
+          [
+            13.3963755,
+            52.4911224
+          ],
+          [
+            13.3964028,
+            52.4912316
+          ],
+          [
+            13.396405,
+            52.4912475
+          ],
+          [
+            13.3964227,
+            52.4913239
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-4619371",
+        "title": "Tempo prüfen: OSM 50, Senat 30, Mittenwalder Straße",
+        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort **30** angeordnet (angeordnete Verkehrseinschränkung).\n\n**Mapillary:** Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.\n\n**Was zu tun ist:** Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
+        "osm": [
+          "way/4619371"
+        ],
+        "mapillary": [
+          "818731014642405",
+          "4332599056999163",
+          "1479715930216833",
+          "2211964652626808",
+          "1441486876944214",
+          "1864283330860336",
+          "1798688104094171",
+          "4182225148657441",
+          "2573726666321404",
+          "4105656546360120",
+          "4067842673475547",
+          "1858007685152633",
+          "775643375255378",
+          "803736545839361",
+          "1087382279896243",
+          "1210163744501554",
+          "2006762100068130",
+          "1295346041993628",
+          "2197192927413898",
+          "602879549523126"
+        ],
+        "options": [
+          {
+            "id": "senat-stimmt",
+            "label": "Senat stimmt: 30",
+            "description": "Setzt `maxspeed=30`. Auf den Bildern ist kein Schild mit diesem Wert zu sehen. Prüfe das Schild in infra3D oder vor Ort, bevor du das wählst.",
+            "set": {
+              "maxspeed": "30"
+            }
+          }
+        ],
+        "art": "tempo",
+        "urteil": "keine_schilder"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
             13.4142631,
             52.4931835
           ],
@@ -20594,112 +20433,6 @@
         "type": "LineString",
         "coordinates": [
           [
-            13.5505205,
-            52.5424992
-          ],
-          [
-            13.550366,
-            52.5427021
-          ],
-          [
-            13.550357,
-            52.5427171
-          ]
-        ]
-      },
-      "properties": {
-        "task_id": "way-23200623",
-        "title": "Tempo prüfen: OSM 50, Senat 30, Kiebitzgrund",
-        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort **30** angeordnet (angeordnete Verkehrseinschränkung).\n\n**Mapillary:** Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.\n\n**Was zu tun ist:** Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
-        "osm": [
-          "way/23200623"
-        ],
-        "mapillary": [
-          "758415710025054",
-          "1476246220486340",
-          "1272709180491587",
-          "2160428204466866",
-          "244149187045814",
-          "1363408694041140",
-          "518530869506422",
-          "320481473056419",
-          "165208135537810",
-          "524860435187102",
-          "140382121462782",
-          "1161739324300215",
-          "215886976731092",
-          "512340356798912",
-          "316368640022511",
-          "182758807041247",
-          "1263788804476111",
-          "5499563416771050",
-          "366254545659008",
-          "1764200573973217"
-        ],
-        "options": [
-          {
-            "id": "senat-stimmt",
-            "label": "Senat stimmt: 30",
-            "description": "Setzt `maxspeed=30`. Auf den Bildern ist kein Schild mit diesem Wert zu sehen. Prüfe das Schild in infra3D oder vor Ort, bevor du das wählst.",
-            "set": {
-              "maxspeed": "30"
-            }
-          }
-        ],
-        "art": "tempo",
-        "urteil": "keine_schilder"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            13.55023,
-            52.5426807
-          ],
-          [
-            13.5504018,
-            52.5424639
-          ]
-        ]
-      },
-      "properties": {
-        "task_id": "way-27944066",
-        "title": "Tempo prüfen: OSM 50, Senat 30, Kiebitzgrund",
-        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort **30** angeordnet (angeordnete Verkehrseinschränkung).\n\n**Mapillary:** Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.\n\n**Was zu tun ist:** Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
-        "osm": [
-          "way/27944066"
-        ],
-        "mapillary": [
-          "1763667704539302",
-          "1064265465876795",
-          "758415710025054",
-          "1476246220486340",
-          "1272709180491587",
-          "2160428204466866"
-        ],
-        "options": [
-          {
-            "id": "senat-stimmt",
-            "label": "Senat stimmt: 30",
-            "description": "Setzt `maxspeed=30`. Auf den Bildern ist kein Schild mit diesem Wert zu sehen. Prüfe das Schild in infra3D oder vor Ort, bevor du das wählst.",
-            "set": {
-              "maxspeed": "30"
-            }
-          }
-        ],
-        "art": "tempo",
-        "urteil": "keine_schilder"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
             13.3753752,
             52.5001531
           ],
@@ -21236,6 +20969,64 @@
           "1437771117978261",
           "1333394255501599",
           "736833966030026"
+        ],
+        "options": [
+          {
+            "id": "senat-stimmt",
+            "label": "Senat stimmt: 30",
+            "description": "Setzt `maxspeed=30`. Auf den Bildern ist kein Schild mit diesem Wert zu sehen. Prüfe das Schild in infra3D oder vor Ort, bevor du das wählst.",
+            "set": {
+              "maxspeed": "30"
+            }
+          }
+        ],
+        "art": "tempo",
+        "urteil": "keine_schilder"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.5542551,
+            52.5641951
+          ],
+          [
+            13.5540856,
+            52.5639959
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-6060944",
+        "title": "Tempo prüfen: OSM 50, Senat 30, Wuhletalstraße",
+        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort **30** angeordnet (angeordnete Verkehrseinschränkung).\n\n**Mapillary:** Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.\n\n**Was zu tun ist:** Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
+        "osm": [
+          "way/6060944"
+        ],
+        "mapillary": [
+          "1153361152664365",
+          "1424279921787358",
+          "1142832760068085",
+          "973263190943283",
+          "790350656097583",
+          "690203149836257",
+          "1143362547089293",
+          "706343234834033",
+          "314763514832518",
+          "768509171716784",
+          "424553880282374",
+          "815903670414558",
+          "312623280492644",
+          "4129184770493076",
+          "311332083835733",
+          "315389456828560",
+          "489346612272622",
+          "1381123082270777",
+          "3948763991872277",
+          "289353135990517"
         ],
         "options": [
           {
@@ -22225,6 +22016,64 @@
         "type": "LineString",
         "coordinates": [
           [
+            13.4127531,
+            52.5325946
+          ],
+          [
+            13.4124531,
+            52.5326587
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-177944072",
+        "title": "Tempo prüfen: OSM 50, Senat 30, Schwedter Straße",
+        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort **30** angeordnet (angeordnete Verkehrseinschränkung).\n\n**Mapillary:** Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.\n\n**Was zu tun ist:** Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
+        "osm": [
+          "way/177944072"
+        ],
+        "mapillary": [
+          "964154316462993",
+          "1450664529776322",
+          "1497229195802311",
+          "1856566051971041",
+          "2012890996771010",
+          "2241456586591222",
+          "2628667220909592",
+          "2143529756413667",
+          "1682756029570066",
+          "1276984241066432",
+          "1947351439451382",
+          "755876660297950",
+          "1767859914135107",
+          "1341316590267877",
+          "1344881510061482",
+          "1095020689197083",
+          "1455704425858216",
+          "1814322649355690",
+          "1675387703079763",
+          "1558346721548421"
+        ],
+        "options": [
+          {
+            "id": "senat-stimmt",
+            "label": "Senat stimmt: 30",
+            "description": "Setzt `maxspeed=30`. Auf den Bildern ist kein Schild mit diesem Wert zu sehen. Prüfe das Schild in infra3D oder vor Ort, bevor du das wählst.",
+            "set": {
+              "maxspeed": "30"
+            }
+          }
+        ],
+        "art": "tempo",
+        "urteil": "keine_schilder"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
             13.4734761,
             52.5081772
           ],
@@ -22256,6 +22105,72 @@
           "1549810812815732",
           "1093316816116960",
           "1382127425530862"
+        ],
+        "options": [
+          {
+            "id": "senat-stimmt",
+            "label": "Senat stimmt: 30",
+            "description": "Setzt `maxspeed=30`. Auf den Bildern ist kein Schild mit diesem Wert zu sehen. Prüfe das Schild in infra3D oder vor Ort, bevor du das wählst.",
+            "set": {
+              "maxspeed": "30"
+            }
+          }
+        ],
+        "art": "tempo",
+        "urteil": "keine_schilder"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3627676,
+            52.5666076
+          ],
+          [
+            13.3629244,
+            52.5666353
+          ],
+          [
+            13.3630471,
+            52.5666553
+          ],
+          [
+            13.3630838,
+            52.5666614
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-762502636",
+        "title": "Tempo prüfen: OSM 50, Senat 30, Hausotterstraße",
+        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort **30** angeordnet (angeordnete Verkehrseinschränkung).\n\n**Mapillary:** Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.\n\n**Was zu tun ist:** Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.",
+        "osm": [
+          "way/762502636"
+        ],
+        "mapillary": [
+          "1448441773972874",
+          "1028094253439902",
+          "1033019925782882",
+          "1761151711685587",
+          "1580059870417310",
+          "1391243232854552",
+          "1425604612047616",
+          "1244189667383927",
+          "1723963292296583",
+          "1660215391836756",
+          "1107229321556795",
+          "1725161494805281",
+          "1145684227399365",
+          "1083236766661036",
+          "1215016896855371",
+          "1687868878782292",
+          "1374713147295096",
+          "1161992351443718",
+          "1594083287884853",
+          "1661197844816851"
         ],
         "options": [
           {
@@ -23292,6 +23207,50 @@
           "way/1423042353"
         ],
         "options": [],
+        "art": "tempo",
+        "urteil": "keine_schilder"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3907015,
+            52.5169851
+          ],
+          [
+            13.3907081,
+            52.5170628
+          ],
+          [
+            13.390688,
+            52.5171938
+          ],
+          [
+            13.3906912,
+            52.5172688
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-330840125",
+        "title": "Tempo prüfen: OSM 50, Senat 30, Charlottenstraße",
+        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort **30** angeordnet (angeordnete Verkehrseinschränkung).\n\n**Mapillary:** Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.\n\n**Was zu tun ist:** Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.\nStimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.\nZu diesem Weg gibt es keine Mapillary-Bilder in der Liste. Nutze infra3D.",
+        "osm": [
+          "way/330840125"
+        ],
+        "options": [
+          {
+            "id": "senat-stimmt",
+            "label": "Senat stimmt: 30",
+            "description": "Setzt `maxspeed=30`. Auf den Bildern ist kein Schild mit diesem Wert zu sehen. Prüfe das Schild in infra3D oder vor Ort, bevor du das wählst.",
+            "set": {
+              "maxspeed": "30"
+            }
+          }
+        ],
         "art": "tempo",
         "urteil": "keine_schilder"
       }
@@ -28895,6 +28854,68 @@
         "type": "LineString",
         "coordinates": [
           [
+            13.2864768,
+            52.5868491
+          ],
+          [
+            13.2863867,
+            52.5869548
+          ],
+          [
+            13.2862915,
+            52.5870603
+          ],
+          [
+            13.2862616,
+            52.5870934
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-493401826",
+        "title": "Zeitliches Tempo prüfen: OSM fehlt, Senat 30 @ (22:00-06:00), Berliner Straße",
+        "description": "In OSM steht `maxspeed=30`. Der Senat hat dort dauerhaft nichts angeordnet, es gilt die Regelgeschwindigkeit **50**. Das dauerhafte Tempo passt also.\n**Zeitlicher Wert:** In OSM fehlt er. Der Senat ordnet zusätzlich `30 @ (22:00-06:00)` an.\n\n**Mapillary:** Suche auf den Bildern das Tempo-Schild mit Zusatzzeichen (zum Beispiel „Mo–Fr 7–17 h“ oder „22–6 h“). Die Schilderprüfung erkennt Zusatzzeichen nicht, deshalb gibt es dazu keinen Befund.\n\n**Was zu tun ist:** Passt das Zusatzzeichen zum Senat, wähle „Zeitlich wie Senat“. Stimmt OSM oder ist es unklar, überspringe die Aufgabe.",
+        "osm": [
+          "way/493401826"
+        ],
+        "mapillary": [
+          "1265973061718821",
+          "2149180135561220",
+          "712220751549917",
+          "653813704373723",
+          "4081692432151266",
+          "2111528209325038",
+          "1355180272218113",
+          "1055819492636091",
+          "2094590801014637",
+          "1435848797549739",
+          "1767139573877554",
+          "1236146544803892",
+          "1041761594266999",
+          "1362535088360196",
+          "1263602655434497",
+          "1909092233179349"
+        ],
+        "options": [
+          {
+            "id": "zeitlich-senat",
+            "label": "Zeitlich wie Senat: 30 @ (22:00-06:00)",
+            "description": "Setzt `maxspeed:conditional=30 @ (22:00-06:00)`. `maxspeed` bleibt unverändert.",
+            "set": {
+              "maxspeed:conditional": "30 @ (22:00-06:00)"
+            }
+          }
+        ],
+        "art": "nur_zeitlich",
+        "zeitlich": "nur_senat"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
             13.3718283,
             52.5581519
           ],
@@ -30713,60 +30734,6 @@
         ],
         "art": "nur_zeitlich",
         "zeitlich": "nur_osm"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            13.3231382,
-            52.4915427
-          ],
-          [
-            13.3231169,
-            52.4914473
-          ],
-          [
-            13.3230803,
-            52.4912609
-          ],
-          [
-            13.3230695,
-            52.4912067
-          ]
-        ]
-      },
-      "properties": {
-        "task_id": "way-1303409540",
-        "title": "Zeitliches Tempo prüfen: OSM fehlt, Senat 30 @ (22:00-06:00), Uhlandstraße",
-        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort dauerhaft nichts angeordnet, es gilt die Regelgeschwindigkeit **50**. Das dauerhafte Tempo passt also.\n**Zeitlicher Wert:** In OSM fehlt er. Der Senat ordnet zusätzlich `30 @ (22:00-06:00)` an.\n\n**Mapillary:** Suche auf den Bildern das Tempo-Schild mit Zusatzzeichen (zum Beispiel „Mo–Fr 7–17 h“ oder „22–6 h“). Die Schilderprüfung erkennt Zusatzzeichen nicht, deshalb gibt es dazu keinen Befund.\n\n**Was zu tun ist:** Passt das Zusatzzeichen zum Senat, wähle „Zeitlich wie Senat“. Stimmt OSM oder ist es unklar, überspringe die Aufgabe.",
-        "osm": [
-          "way/1303409540"
-        ],
-        "mapillary": [
-          "1020913226864474",
-          "1390376692080781",
-          "1053083910257063",
-          "718902801301918",
-          "707215328683826",
-          "2780694638788375",
-          "1004883468394320",
-          "735403408941949"
-        ],
-        "options": [
-          {
-            "id": "zeitlich-senat",
-            "label": "Zeitlich wie Senat: 30 @ (22:00-06:00)",
-            "description": "Setzt `maxspeed:conditional=30 @ (22:00-06:00)`. `maxspeed` bleibt unverändert.",
-            "set": {
-              "maxspeed:conditional": "30 @ (22:00-06:00)"
-            }
-          }
-        ],
-        "art": "nur_zeitlich",
-        "zeitlich": "nur_senat"
       }
     },
     {
@@ -34936,49 +34903,6 @@
           "298825845042730",
           "286434876398630",
           "4637624846251074"
-        ],
-        "options": [
-          {
-            "id": "zeitlich-senat",
-            "label": "Zeitlich wie Senat: 30 @ (22:00-06:00)",
-            "description": "Setzt `maxspeed:conditional=30 @ (22:00-06:00)`. `maxspeed` bleibt unverändert.",
-            "set": {
-              "maxspeed:conditional": "30 @ (22:00-06:00)"
-            }
-          }
-        ],
-        "art": "nur_zeitlich",
-        "zeitlich": "nur_senat"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "LineString",
-        "coordinates": [
-          [
-            13.3233226,
-            52.491621
-          ],
-          [
-            13.3233523,
-            52.4918113
-          ]
-        ]
-      },
-      "properties": {
-        "task_id": "way-1512682966",
-        "title": "Zeitliches Tempo prüfen: OSM fehlt, Senat 30 @ (22:00-06:00), Uhlandstraße",
-        "description": "In OSM steht `maxspeed=50`. Der Senat hat dort dauerhaft nichts angeordnet, es gilt die Regelgeschwindigkeit **50**. Das dauerhafte Tempo passt also.\n**Zeitlicher Wert:** In OSM fehlt er. Der Senat ordnet zusätzlich `30 @ (22:00-06:00)` an.\n\n**Mapillary:** Suche auf den Bildern das Tempo-Schild mit Zusatzzeichen (zum Beispiel „Mo–Fr 7–17 h“ oder „22–6 h“). Die Schilderprüfung erkennt Zusatzzeichen nicht, deshalb gibt es dazu keinen Befund.\n\n**Was zu tun ist:** Passt das Zusatzzeichen zum Senat, wähle „Zeitlich wie Senat“. Stimmt OSM oder ist es unklar, überspringe die Aufgabe.",
-        "osm": [
-          "way/1512682966"
-        ],
-        "mapillary": [
-          "1404590690865303",
-          "4145682359001256",
-          "1428212404865450",
-          "1168238891987098",
-          "1020913226864474"
         ],
         "options": [
           {
