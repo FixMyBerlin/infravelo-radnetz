@@ -124,7 +124,6 @@ osm_id,id_suffix,infravelo_netz
 4395178,,E
 4395253,cycleway/left,E
 4395253,cycleway/right,E
-4395360,,S
 4395433,cycleway/right,V
 4395478,,E
 4395479,cycleway/left,V
@@ -814,6 +813,7 @@ osm_id,id_suffix,infravelo_netz
 4596988,,V
 4596990,,V
 4596993,,E
+4597028,,E
 4597028,cycleway/left,E
 4597028,cycleway/right,E
 4597032,,V
@@ -951,6 +951,7 @@ osm_id,id_suffix,infravelo_netz
 4611905,,S
 4611907,,V
 4611912,,S
+4611912,cycleway/left,S
 4611912,cycleway/right,S
 4612401,,E
 4612403,,V
@@ -1217,6 +1218,7 @@ osm_id,id_suffix,infravelo_netz
 4685892,,V
 4685925,,S
 4685952,,E
+4685952,cycleway/right,E
 4686024,cycleway/right,S
 4686027,,V
 4686027,cycleway/right,V
@@ -2399,7 +2401,6 @@ osm_id,id_suffix,infravelo_netz
 10684062,,V
 10699605,,V
 10709835,,V
-10735918,,V
 10741525,,E
 10742770,cycleway/right,E
 10742918,,E
@@ -3801,7 +3802,7 @@ osm_id,id_suffix,infravelo_netz
 24986230,,S
 24986231,,S
 24988317,cycleway/right,E
-24990031,cycleway/right,E
+24990031,,E
 24990040,,V
 24990168,,S
 24990776,cycleway/right,V
@@ -3959,7 +3960,7 @@ osm_id,id_suffix,infravelo_netz
 25217947,,S
 25217948,,S
 25219758,cycleway/right,V
-25219759,cycleway/right,V
+25219759,cycleway/left,V
 25219761,cycleway/right,S
 25219766,,E
 25219767,cycleway/right,E
@@ -4344,7 +4345,6 @@ osm_id,id_suffix,infravelo_netz
 26289051,,E
 26299662,,S
 26305891,,V
-26322023,,E
 26322457,,S
 26322470,,S
 26337092,,V
@@ -4542,6 +4542,7 @@ osm_id,id_suffix,infravelo_netz
 27652502,,E
 27652504,,E
 27652505,,E
+27708234,,E
 27708236,cycleway/right,V
 27717037,,E
 27717043,,V
@@ -5230,7 +5231,6 @@ osm_id,id_suffix,infravelo_netz
 30884035,,E
 30884036,,E
 30885364,,E
-30885575,cycleway/right,V
 30893534,,V
 30895327,,V
 30897437,cycleway/right,E
@@ -5516,7 +5516,6 @@ osm_id,id_suffix,infravelo_netz
 32204607,,S
 32214673,,E
 32214674,,V
-32214815,,E
 32215835,,E
 32235553,,E
 32235554,,E
@@ -5643,6 +5642,7 @@ osm_id,id_suffix,infravelo_netz
 32975880,cycleway/left,V
 32975880,cycleway/right,V
 32975881,,S
+32975881,cycleway/left,S
 32975881,cycleway/right,S
 32976452,,E
 32976592,cycleway/left,E
@@ -6396,6 +6396,7 @@ osm_id,id_suffix,infravelo_netz
 41886395,cycleway/right,S
 41898434,cycleway/right,V
 41931377,,S
+41931377,cycleway/left,S
 41931377,cycleway/right,S
 41954398,cycleway/right,E
 41976565,,V
@@ -6623,7 +6624,6 @@ osm_id,id_suffix,infravelo_netz
 43583647,,E
 43583649,,E
 43598710,,E
-43660343,,V
 43773720,,S
 43870723,,V
 43870730,,E
@@ -6974,7 +6974,6 @@ osm_id,id_suffix,infravelo_netz
 52081075,,E
 52100735,cycleway/right,V
 52104495,cycleway/left,V
-52243916,,V
 52328295,cycleway/left,E
 52328295,cycleway/right,E
 52328297,cycleway/left,V
@@ -7175,7 +7174,6 @@ osm_id,id_suffix,infravelo_netz
 58660758,,E
 58696540,,V
 58696585,,V
-58697086,,E
 58700248,cycleway/right,S
 58700249,,S
 58700250,cycleway/right,S
@@ -7777,7 +7775,7 @@ osm_id,id_suffix,infravelo_netz
 83821919,,E
 83821920,,E
 83821924,,V
-83822229,cycleway/right,E
+83822229,,E
 83888670,,E
 83913804,,E
 84121752,,S
@@ -10165,6 +10163,7 @@ osm_id,id_suffix,infravelo_netz
 176273225,,V
 176273226,,V
 176273730,,S
+176273732,,S
 176273733,,V
 176284639,,E
 176338610,cycleway/right,V
@@ -11431,9 +11430,7 @@ osm_id,id_suffix,infravelo_netz
 280461164,,V
 280461165,,V
 280461166,,V
-280461167,,V
 280461180,,V
-280461192,,V
 280667874,cycleway/right,V
 280668972,cycleway/right,V
 280939673,cycleway/right,V
@@ -11584,6 +11581,7 @@ osm_id,id_suffix,infravelo_netz
 288749952,cycleway/right,E
 288749954,cycleway/right,E
 288750965,,S
+288767319,,E
 289151693,cycleway/right,E
 289295026,cycleway/right,E
 289830064,cycleway/right,S
@@ -11743,7 +11741,7 @@ osm_id,id_suffix,infravelo_netz
 303118023,,S
 303118024,,S
 303145396,,S
-303145396,cycleway/left,S
+303145396,cycleway/right,S
 303262074,,E
 303548054,,E
 304015914,,E
@@ -11823,7 +11821,7 @@ osm_id,id_suffix,infravelo_netz
 309202979,cycleway/left,V
 309202979,cycleway/right,V
 309300320,cycleway/right,E
-309300321,cycleway/right,S
+309300321,,S
 309522103,cycleway/right,S
 309522105,cycleway/right,E
 309598724,cycleway/left,E
@@ -11994,7 +11992,7 @@ osm_id,id_suffix,infravelo_netz
 318210394,cycleway/right,E
 318210396,,S
 318276285,cycleway/right,V
-318282850,cycleway/right,E
+318282850,,E
 318434639,cycleway/left,E
 318434639,cycleway/right,E
 318434642,sidewalk/left,V
@@ -12291,7 +12289,7 @@ osm_id,id_suffix,infravelo_netz
 335462905,cycleway/right,V
 335462909,cycleway/right,V
 335462916,,S
-335462916,cycleway/left,S
+335462916,cycleway/right,S
 335462921,cycleway/left,S
 335462921,cycleway/right,S
 335477512,cycleway/right,E
@@ -13037,7 +13035,6 @@ osm_id,id_suffix,infravelo_netz
 401255041,,V
 402383098,,S
 402383099,,S
-402509410,,V
 402757417,,V
 403449574,,V
 403538423,cycleway/right,E
@@ -13143,7 +13140,7 @@ osm_id,id_suffix,infravelo_netz
 415222793,cycleway/right,E
 415222799,,E
 415222813,cycleway/right,E
-415280722,cycleway/right,S
+415280722,,S
 415280723,cycleway/right,E
 415288173,cycleway/right,V
 415388550,,V
@@ -13549,7 +13546,6 @@ osm_id,id_suffix,infravelo_netz
 440034430,,V
 440055825,,E
 440061671,,S
-440061671,cycleway/right,S
 440064037,,E
 440078634,,E
 440078635,,E
@@ -13827,6 +13823,7 @@ osm_id,id_suffix,infravelo_netz
 457410838,,E
 457410845,,V
 457462497,cycleway/right,V
+457462517,,E
 457725397,cycleway/right,E
 458254220,,E
 458254221,,E
@@ -14470,7 +14467,6 @@ osm_id,id_suffix,infravelo_netz
 523376847,cycleway/left,V
 523376847,cycleway/right,V
 523620002,cycleway/left,S
-523620002,cycleway/right,S
 523630405,cycleway/right,S
 523630409,cycleway/right,S
 523857755,cycleway/right,V
@@ -14789,9 +14785,7 @@ osm_id,id_suffix,infravelo_netz
 568748837,,S
 568758782,,E
 568934730,,E
-569785856,,V
 569785865,,E
-569785891,,V
 569785892,,V
 569785910,,V
 570340005,,E
@@ -14799,9 +14793,8 @@ osm_id,id_suffix,infravelo_netz
 570380695,cycleway/right,V
 570380696,cycleway/right,V
 570696370,cycleway/right,V
-571479246,,V
 571479248,,E
-571479252,,V
+571479252,,E
 571479292,,V
 572108462,,E
 572108463,,S
@@ -15217,6 +15210,7 @@ osm_id,id_suffix,infravelo_netz
 624268785,,V
 624437763,,E
 624437764,,E
+625324998,,S
 625376062,,V
 625647962,cycleway/right,E
 625647964,,E
@@ -15828,7 +15822,6 @@ osm_id,id_suffix,infravelo_netz
 712355888,,S
 712603181,,E
 712603182,,E
-712626525,,E
 712626527,,E
 712627804,,S
 712632849,,S
@@ -17330,7 +17323,6 @@ osm_id,id_suffix,infravelo_netz
 862073163,,S
 862073167,,S
 862073168,,S
-862073174,,S
 862146121,,S
 862146124,,E
 862146124,cycleway/right,E
@@ -17753,6 +17745,7 @@ osm_id,id_suffix,infravelo_netz
 887604839,,E
 887608200,,S
 887612168,,E
+887612169,,V
 887637452,,V
 887637458,,V
 887637465,,V
@@ -18434,7 +18427,6 @@ osm_id,id_suffix,infravelo_netz
 927465461,,S
 927465462,,S
 927465464,,S
-927502810,,E
 927801160,,V
 927806858,,E
 927806859,,E
@@ -19187,6 +19179,7 @@ osm_id,id_suffix,infravelo_netz
 962488980,,E
 962506799,,E
 962506800,,E
+962506802,,E
 962506803,,E
 962506804,,E
 962543796,,E
@@ -19645,7 +19638,7 @@ osm_id,id_suffix,infravelo_netz
 973573909,cycleway/right,E
 973573910,cycleway/right,E
 973573911,cycleway/right,E
-973573913,cycleway/right,V
+973573913,,V
 973578693,,V
 973578694,,V
 973578695,,V
@@ -20535,6 +20528,7 @@ osm_id,id_suffix,infravelo_netz
 1009387182,,E
 1009387183,,E
 1009387187,,E
+1009387190,,E
 1009387191,,E
 1009387192,,E
 1009387197,,E
@@ -20799,6 +20793,7 @@ osm_id,id_suffix,infravelo_netz
 1026109258,cycleway/right,S
 1026228364,,V
 1026228365,,V
+1026440462,,V
 1027369495,,V
 1027370644,,S
 1028397106,,V
@@ -20826,7 +20821,6 @@ osm_id,id_suffix,infravelo_netz
 1030984133,,V
 1031696076,cycleway/left,S
 1031696076,cycleway/right,S
-1031838771,,V
 1031838775,,V
 1031838778,,E
 1031944385,,V
@@ -21105,7 +21099,6 @@ osm_id,id_suffix,infravelo_netz
 1050165994,,E
 1050198732,,V
 1050198733,cycleway/left,E
-1050198733,cycleway/right,E
 1050276921,cycleway/left,V
 1050276921,cycleway/right,V
 1050276922,cycleway/left,V
@@ -21436,7 +21429,6 @@ osm_id,id_suffix,infravelo_netz
 1057550513,,E
 1057557985,,S
 1057557985,cycleway/left,S
-1057557985,cycleway/right,S
 1057632488,cycleway/right,V
 1057633429,,E
 1057635873,,E
@@ -21953,6 +21945,7 @@ osm_id,id_suffix,infravelo_netz
 1081404951,,E
 1081551643,,E
 1081598046,,E
+1081598046,cycleway/left,E
 1081624489,,E
 1081624522,cycleway/left,E
 1081624522,cycleway/right,E
@@ -22067,13 +22060,16 @@ osm_id,id_suffix,infravelo_netz
 1083009047,,E
 1083009049,,E
 1083009051,,E
+1083009059,,S
 1083226574,cycleway/right,E
 1083226575,cycleway/right,E
 1083226636,cycleway/right,E
 1083226637,cycleway/right,E
 1083226643,cycleway/right,E
 1083269605,,E
+1083269610,,S
 1083269616,,E
+1083269618,,S
 1083269622,,E
 1083269636,,E
 1083323061,,E
@@ -22838,7 +22834,7 @@ osm_id,id_suffix,infravelo_netz
 1096319557,,V
 1096342629,cycleway/right,V
 1096342630,cycleway/right,V
-1096473462,,E
+1096473462,cycleway/left,E
 1096473462,cycleway/right,E
 1096473463,,E
 1096514993,,E
@@ -23419,6 +23415,7 @@ osm_id,id_suffix,infravelo_netz
 1101407425,,E
 1101407426,,E
 1101407447,cycleway/left,V
+1101407447,cycleway/right,V
 1101407448,cycleway/left,V
 1101407448,cycleway/right,V
 1101407463,,E
@@ -23734,6 +23731,7 @@ osm_id,id_suffix,infravelo_netz
 1106106321,,V
 1106106321,cycleway/left,V
 1106108857,,S
+1106109321,,V
 1106109321,cycleway/left,V
 1106110321,,V
 1106113045,,V
@@ -24524,6 +24522,7 @@ osm_id,id_suffix,infravelo_netz
 1117605674,,E
 1117605675,,S
 1117605677,,V
+1117607272,,E
 1117643769,,E
 1117643770,,E
 1117643771,,E
@@ -24770,7 +24769,6 @@ osm_id,id_suffix,infravelo_netz
 1119940274,cycleway/right,V
 1119962212,,V
 1119962212,cycleway/left,V
-1119962212,cycleway/right,V
 1119962237,cycleway/right,V
 1119962262,cycleway/right,V
 1119962275,cycleway/right,V
@@ -24997,9 +24995,8 @@ osm_id,id_suffix,infravelo_netz
 1123020834,,S
 1123020835,,S
 1123020840,,S
-1123020840,cycleway/left,S
+1123020840,cycleway/right,S
 1123020841,,S
-1123020841,cycleway/left,S
 1123020841,cycleway/right,S
 1123105979,,S
 1123105983,,S
@@ -25056,10 +25053,10 @@ osm_id,id_suffix,infravelo_netz
 1124344240,cycleway/right,E
 1124346140,,V
 1124366411,cycleway/left,V
-1124366411,cycleway/right,V
-1124366412,cycleway/left,V
+1124366412,cycleway/right,V
 1124366413,cycleway/left,V
 1124366414,cycleway/left,V
+1124366414,cycleway/right,V
 1124370877,,E
 1124394706,,V
 1124398147,,V
@@ -25561,7 +25558,6 @@ osm_id,id_suffix,infravelo_netz
 1131689242,,E
 1131689243,,E
 1131697226,,S
-1131710290,,S
 1131710290,cycleway/right,S
 1131780858,cycleway/right,V
 1131804610,cycleway/left,V
@@ -26539,6 +26535,7 @@ osm_id,id_suffix,infravelo_netz
 1138389607,,V
 1138389608,,V
 1138389609,,V
+1138389609,cycleway/right,V
 1138389610,cycleway/right,V
 1138389613,cycleway/right,V
 1138389614,cycleway/right,S
@@ -26739,7 +26736,7 @@ osm_id,id_suffix,infravelo_netz
 1144041683,cycleway/right,V
 1144041684,cycleway/right,V
 1144041685,cycleway/right,V
-1144041686,,V
+1144041686,cycleway/right,V
 1144042324,,E
 1144042325,,E
 1144042326,cycleway/right,E
@@ -27457,6 +27454,7 @@ osm_id,id_suffix,infravelo_netz
 1149365722,,V
 1149365724,,V
 1149373451,,E
+1149373451,cycleway/left,E
 1149373451,cycleway/right,E
 1149387390,,S
 1149387393,,E
@@ -27507,7 +27505,7 @@ osm_id,id_suffix,infravelo_netz
 1150082084,cycleway/left,V
 1150082084,cycleway/right,V
 1150128916,,V
-1150128916,cycleway/left,V
+1150128916,cycleway/right,V
 1150131656,,V
 1150157021,,E
 1150167752,,V
@@ -28061,6 +28059,7 @@ osm_id,id_suffix,infravelo_netz
 1157704420,,V
 1157758185,cycleway/right,V
 1157860955,,E
+1157860956,,E
 1157877929,,V
 1157877930,,E
 1157877931,,E
@@ -29248,6 +29247,8 @@ osm_id,id_suffix,infravelo_netz
 1184051942,,V
 1184170434,,E
 1184205672,cycleway/right,V
+1184242969,,S
+1184242970,,S
 1184243805,,V
 1184370316,,E
 1184370317,,E
@@ -30103,6 +30104,7 @@ osm_id,id_suffix,infravelo_netz
 1198130890,,E
 1198130891,,E
 1198130893,,V
+1198252882,,E
 1198252885,,V
 1198252886,,V
 1198252887,,V
@@ -30128,7 +30130,6 @@ osm_id,id_suffix,infravelo_netz
 1199246823,,E
 1199246824,,E
 1199247592,,V
-1199247593,,E
 1199247594,,V
 1199247596,,V
 1199247599,,V
@@ -30329,6 +30330,7 @@ osm_id,id_suffix,infravelo_netz
 1204110107,,E
 1204311801,,E
 1204311802,,E
+1204311804,,E
 1204352554,,E
 1204429812,,E
 1204434909,,E
@@ -31667,6 +31669,7 @@ osm_id,id_suffix,infravelo_netz
 1219490778,,E
 1219525455,,V
 1219525456,,V
+1219525456,cycleway/left,V
 1219565604,,E
 1219565605,,E
 1219565610,,E
@@ -32760,8 +32763,6 @@ osm_id,id_suffix,infravelo_netz
 1228786581,cycleway/right,E
 1228836011,,E
 1228836012,,E
-1228836013,,E
-1228836015,,E
 1228836027,,E
 1228836028,,E
 1228836030,,E
@@ -32775,8 +32776,6 @@ osm_id,id_suffix,infravelo_netz
 1228864139,,V
 1228867002,,V
 1228871787,,V
-1228948331,,E
-1228948332,,E
 1228953280,,E
 1228953281,,E
 1228955595,,E
@@ -32786,12 +32785,10 @@ osm_id,id_suffix,infravelo_netz
 1228955602,,E
 1228955603,,E
 1228974258,,E
-1228974259,,V
 1228974260,,E
 1228974618,,V
 1228976054,,V
 1229005807,,E
-1229011887,,E
 1229031533,,E
 1229031534,,E
 1229051612,,S
@@ -33866,6 +33863,7 @@ osm_id,id_suffix,infravelo_netz
 1253912545,,E
 1253951101,,V
 1253951102,,V
+1253960367,,E
 1254253703,,E
 1254253704,,E
 1254253705,,E
@@ -34183,7 +34181,7 @@ osm_id,id_suffix,infravelo_netz
 1265870745,cycleway/right,E
 1265902800,cycleway/right,E
 1265907216,,E
-1265907216,cycleway/right,E
+1265907216,cycleway/left,E
 1265914594,cycleway/right,S
 1265914596,cycleway/right,S
 1265914601,cycleway/right,S
@@ -34993,7 +34991,7 @@ osm_id,id_suffix,infravelo_netz
 1298281123,,V
 1298329528,,V
 1298502276,,V
-1298502276,cycleway/left,V
+1298502276,cycleway/right,V
 1298803838,,V
 1298960979,,E
 1298969069,,V
@@ -36269,7 +36267,7 @@ osm_id,id_suffix,infravelo_netz
 1322539413,,E
 1322539414,,E
 1322821322,,E
-1322821322,cycleway/right,E
+1322821322,cycleway/left,E
 1322892494,,E
 1322892496,,E
 1322892500,cycleway/right,E
@@ -37326,7 +37324,7 @@ osm_id,id_suffix,infravelo_netz
 1361549968,,V
 1361549969,,V
 1361651114,cycleway/right,V
-1361651115,,V
+1361651115,cycleway/right,V
 1361768550,,E
 1361783130,,S
 1361783130,cycleway/left,E
@@ -39223,7 +39221,6 @@ osm_id,id_suffix,infravelo_netz
 1413124343,,V
 1413194070,cycleway/right,V
 1413194071,cycleway/right,V
-1413309536,,E
 1413314839,,V
 1413314840,,E
 1413314841,,E
@@ -39653,6 +39650,7 @@ osm_id,id_suffix,infravelo_netz
 1416721166,,E
 1416721167,,E
 1416728626,,S
+1416737936,,E
 1416737939,cycleway/right,E
 1416752714,,V
 1416752714,cycleway/left,V
@@ -42313,6 +42311,8 @@ osm_id,id_suffix,infravelo_netz
 1426611496,,E
 1426611497,,E
 1426611498,,E
+1426614850,,V
+1426614851,,V
 1426614852,,V
 1426614853,,V
 1426618134,cycleway/left,V
@@ -43067,7 +43067,7 @@ osm_id,id_suffix,infravelo_netz
 1428237458,cycleway/right,V
 1428237459,cycleway/right,V
 1428237460,cycleway/right,V
-1428237461,cycleway/left,S
+1428237461,cycleway/right,S
 1428237462,cycleway/right,V
 1428237463,cycleway/right,V
 1428237464,cycleway/right,V
@@ -43777,7 +43777,7 @@ osm_id,id_suffix,infravelo_netz
 1429198757,cycleway/left,V
 1429198757,cycleway/right,V
 1429198758,cycleway/right,V
-1429198759,cycleway/right,V
+1429198759,,V
 1429198760,cycleway/right,V
 1429198761,cycleway/right,V
 1429198763,cycleway/right,V
@@ -43957,7 +43957,7 @@ osm_id,id_suffix,infravelo_netz
 1429921396,cycleway/right,E
 1429921397,cycleway/left,S
 1429921397,cycleway/right,S
-1429926976,,V
+1429926976,cycleway/right,V
 1429926977,cycleway/right,V
 1429932446,,E
 1429932447,,E
@@ -45675,7 +45675,7 @@ osm_id,id_suffix,infravelo_netz
 1434651884,,E
 1434651885,,E
 1434652895,cycleway/left,E
-1434652895,sidewalk/right,E
+1434652895,cycleway/right,E
 1434652896,cycleway/left,E
 1434652896,sidewalk/right,E
 1434653151,cycleway/left,S
@@ -46268,7 +46268,6 @@ osm_id,id_suffix,infravelo_netz
 1441635426,,E
 1441635427,,E
 1441635428,,E
-1441635429,,E
 1441657045,,E
 1441657046,,E
 1441657048,cycleway/left,E
@@ -47501,7 +47500,6 @@ osm_id,id_suffix,infravelo_netz
 1444357437,,E
 1444357438,,S
 1444357439,,S
-1444441476,,V
 1444441676,,V
 1444464398,,V
 1444467261,,E
@@ -47904,10 +47902,8 @@ osm_id,id_suffix,infravelo_netz
 1445778910,,E
 1445780654,cycleway/right,V
 1445789288,,V
-1445789288,cycleway/left,V
+1445789288,cycleway/right,V
 1445789289,,V
-1445789289,cycleway/left,V
-1445789289,cycleway/right,V
 1445808620,,V
 1445808996,,V
 1445808997,,V
@@ -48376,7 +48372,6 @@ osm_id,id_suffix,infravelo_netz
 1447534139,,E
 1447534140,,E
 1447534176,,E
-1447534208,,V
 1447537003,,V
 1447537004,,V
 1447537739,,E
@@ -48499,7 +48494,7 @@ osm_id,id_suffix,infravelo_netz
 1447939552,,E
 1447939553,,E
 1447949585,cycleway/left,E
-1447949585,sidewalk/right,E
+1447949585,cycleway/right,E
 1447951877,cycleway/right,E
 1447951878,cycleway/right,E
 1447951879,,E
@@ -48808,6 +48803,7 @@ osm_id,id_suffix,infravelo_netz
 1448733648,,S
 1448837071,,E
 1448837072,,E
+1448837072,cycleway/left,E
 1448837073,,E
 1449262861,,S
 1449262862,,S
@@ -51212,7 +51208,7 @@ osm_id,id_suffix,infravelo_netz
 1458786600,cycleway/right,E
 1458786614,,V
 1458786615,,V
-1458786625,,V
+1458786625,cycleway/left,V
 1458786630,,V
 1458786659,,E
 1458823168,,V
@@ -51529,14 +51525,15 @@ osm_id,id_suffix,infravelo_netz
 1460263540,,V
 1460263541,,V
 1460263542,,V
-1460279835,cycleway/right,E
-1460279836,cycleway/left,E
+1460279835,cycleway/left,E
+1460279836,cycleway/right,E
 1460279837,cycleway/right,E
+1460279838,cycleway/left,E
 1460279838,cycleway/right,E
 1460279839,cycleway/left,E
 1460279840,cycleway/left,E
-1460279840,cycleway/right,E
 1460279841,cycleway/left,E
+1460279841,cycleway/right,E
 1460279842,cycleway/left,E
 1460279843,cycleway/left,E
 1460279843,cycleway/right,E
@@ -53086,7 +53083,7 @@ osm_id,id_suffix,infravelo_netz
 1468511702,cycleway/left,S
 1468511702,cycleway/right,S
 1468511703,,S
-1468511703,cycleway/left,S
+1468511703,cycleway/right,S
 1468511704,,S
 1468511704,cycleway/left,S
 1468511723,,V
@@ -54029,8 +54026,7 @@ osm_id,id_suffix,infravelo_netz
 1479735997,cycleway/right,V
 1479900295,cycleway/left,V
 1479900295,cycleway/right,V
-1479993420,cycleway/left,V
-1479993420,cycleway/right,V
+1479993420,,V
 1479993421,,V
 1480013535,,V
 1480013536,,V
@@ -54234,6 +54230,8 @@ osm_id,id_suffix,infravelo_netz
 1487620256,,S
 1487722034,,E
 1487811953,,E
+1487811953,cycleway/left,E
+1487811953,cycleway/right,E
 1487814442,cycleway/right,S
 1487815935,,S
 1487815936,,S
@@ -54393,7 +54391,7 @@ osm_id,id_suffix,infravelo_netz
 1494370181,,V
 1494370182,,S
 1494370183,,S
-1494449280,cycleway/left,S
+1494449280,cycleway/right,S
 1494449281,cycleway/right,S
 1494449282,,S
 1494449283,,V
@@ -54856,8 +54854,7 @@ osm_id,id_suffix,infravelo_netz
 1530698302,,E
 1530698305,,E
 1530698305,cycleway/right,E
-1533035359,cycleway/left,E
-1533035359,cycleway/right,E
+1533035359,,E
 1533035360,,E
 1533160836,cycleway/right,E
 1534622879,,V
@@ -55433,19 +55430,7 @@ osm_id,id_suffix,infravelo_netz
 1570651760,,S
 1570651761,,E
 1570651762,,S
-1570651763,,S
-1570651764,,S
-1570651765,,S
-1570651766,,S
-1570651767,,S
-1570651768,,S
-1570651769,,S
-1570651770,,S
-1570651771,,S
-1570651772,,S
-1570651773,,S
 1570651774,,S
-1570651775,,S
 1570651776,,S
 1570651777,,S
 1570651779,,V
@@ -55548,7 +55533,6 @@ osm_id,id_suffix,infravelo_netz
 1573740679,,E
 1573748834,,E
 1573748835,,E
-1573763461,,V
 1573763461,cycleway/left,V
 1573949367,,E
 1573957527,,S
@@ -55687,10 +55671,7 @@ osm_id,id_suffix,infravelo_netz
 1575465990,,E
 1575465991,,E
 1575465992,,E
-1575465993,,E
-1575465994,,E
 1575465995,,E
-1575465996,,E
 1575466328,,S
 1575467233,,E
 1575467235,,E
@@ -55734,7 +55715,7 @@ osm_id,id_suffix,infravelo_netz
 1576354610,,E
 1576357112,,E
 1576357115,cycleway/right,E
-1576376435,cycleway/right,E
+1576376435,,E
 1576431996,,S
 1576479102,,E
 1576479105,,E
@@ -55742,7 +55723,6 @@ osm_id,id_suffix,infravelo_netz
 1576479109,,E
 1576479110,,V
 1576479111,,E
-1576479112,,V
 1576480325,,V
 1576480326,,V
 1576480332,,V
@@ -55983,7 +55963,12 @@ osm_id,id_suffix,infravelo_netz
 1577718037,cycleway/right,E
 1577740854,,S
 1577740856,,S
+1577740857,,S
+1577740858,,S
+1577740859,,S
+1577740865,,S
 1577740867,,E
+1577740868,,E
 1577740869,,E
 1577740871,,E
 1577740872,,E
@@ -56538,6 +56523,7 @@ osm_id,id_suffix,infravelo_netz
 1583984984,cycleway/right,E
 1583993923,cycleway/left,E
 1583993923,cycleway/right,E
+1584004426,,V
 1584009927,cycleway/left,E
 1584009927,cycleway/right,E
 1584009928,cycleway/right,E
@@ -57363,3 +57349,47 @@ osm_id,id_suffix,infravelo_netz
 1592326729,,E
 1592326730,,S
 1592349553,,E
+1592794287,cycleway/left,E
+1592815078,,E
+1592829634,,V
+1592829634,cycleway/left,V
+1592882896,,E
+1592893326,,E
+1592897614,,E
+1592897615,,E
+1592897616,,E
+1592916215,,V
+1592916216,,V
+1592917789,cycleway/right,E
+1592919520,,E
+1592919521,,E
+1593259109,,E
+1593259112,,V
+1593285323,,S
+1593299649,,S
+1593307112,,E
+1593307113,,E
+1593333748,,E
+1593345187,,E
+1593345188,,E
+1593362240,,V
+1593366880,,V
+1593370498,,V
+1593429904,,E
+1593429905,,E
+1593429906,,E
+1593429907,,E
+1593429908,,E
+1593551909,,E
+1593555681,cycleway/right,E
+1593557495,cycleway/right,E
+1593557498,cycleway/right,E
+1593724760,cycleway/right,S
+1593724761,cycleway/right,E
+1593724762,cycleway/right,E
+1593730024,cycleway/right,S
+1593730025,cycleway/right,S
+1593770718,cycleway/left,E
+1593770718,cycleway/right,E
+1593814617,cycleway/left,V
+1593814617,cycleway/right,V
