@@ -1,20 +1,5 @@
 // Split a task list into packages of about the same mapping time, each a run of neighbouring districts.
 
-export const districtNames: Record<string, string> = {
-  '01': 'Mitte',
-  '02': 'Friedrichshain-Kreuzberg',
-  '03': 'Pankow',
-  '04': 'Charlottenburg-Wilmersdorf',
-  '05': 'Spandau',
-  '06': 'Steglitz-Zehlendorf',
-  '07': 'Tempelhof-Schöneberg',
-  '08': 'Neukölln',
-  '09': 'Treptow-Köpenick',
-  '10': 'Marzahn-Hellersdorf',
-  '11': 'Lichtenberg',
-  '12': 'Reinickendorf',
-}
-
 /** The districts in a ring: each one borders the next, and the last borders the first. */
 export const districtRing = ['05', '04', '06', '07', '08', '09', '10', '11', '02', '01', '03', '12']
 
@@ -76,6 +61,7 @@ function sum(values: number[]) {
   return values.reduce((a, b) => a + b, 0)
 }
 
-export function packageName(districts: string[]) {
-  return districts.map((d) => districtNames[d] ?? d).join(', ')
+/** Names of the districts of a package; `names` from lib/districts.ts. */
+export function packageName(districts: string[], names: Record<string, string>) {
+  return districts.map((d) => names[d] ?? d).join(', ')
 }

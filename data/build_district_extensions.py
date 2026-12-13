@@ -95,11 +95,12 @@ def make_contiguous(districts, parts):
 
 
 def build(districts, ring_m=RING_M):
-    """The ring areas as a GeoDataFrame with gem and name, one row per district that borders the ring."""
+    """The ring areas as a GeoDataFrame with the columns of the districts, one row per district that borders the ring."""
     berlin = shapely.set_precision(districts.union_all(), GRID_M)
     ring = berlin.buffer(ring_m).difference(berlin)
     parts = make_contiguous(districts, split_ring(districts, berlin, ring))
-    extensions = districts[["gem", "name"]].copy()
+    # The text columns of each district (number, name, delivery: processing/helpers/bezirke.py) come along
+    extensions = districts.drop(columns=districts.geometry.name).copy()
     extensions["geometry"] = [None if part is None else shapely.set_precision(part, GRID_M) for part in parts]
     extensions = gpd.GeoDataFrame(extensions, geometry="geometry", crs=districts.crs)
     return extensions[extensions.geometry.notna() & ~extensions.geometry.is_empty].reset_index(drop=True)

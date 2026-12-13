@@ -5,7 +5,7 @@
 Diese Dateien werden nicht von Skripten generiert und müssen manuell aktualisiert werden:
 
 - `Berlin Radvorrangsnetz.fgb` – Gefilterte Geodaten des Radnetzes Berlin, enthält nur Kanten des Radvorrangsnetzes.
-- `Berlin Bezirke.gpkg` – Bezirksgrenzen von Berlin zur räumlichen Filterung und Analyse.
+- `Berlin Bezirke.gpkg` – Bezirksgrenzen von Berlin zur räumlichen Filterung und Analyse. Die führende Tabelle der Bezirke: Neben der Geometrie stehen `gem`, `bezirksnummer` (zweistellig wie `Bezirksnummer` in Datensatz B und C), `namgem` (Name) und die Abgabe des Bezirks, `abgabe_nr` (2 oder 3) und `abgabe` (Name, z. B. „Abgabe 2: Süd und West“). Code liest sie über `processing/helpers/bezirke.py` (Python) bzw. `osm-cleanup/qa-tools/lib/districts.ts`; `processing/test_bezirke.py` meldet eigene Bezirkslisten im Code. Bezirk einer anderen Abgabe zuordnen: Zeile hier ändern (QGIS), dann `data/build_district_extensions.py` laufen lassen. Abgabe 1 ist das Radvorrangnetz, ein Filter auf `radverkehrsnetz`, keine Bezirke.
 - `Berlin Straßenabschnitte.gpkg` – Straßenabschnitte aus dem Detailnetz Berlin als GeoPackage.
 - `Berlin Straßenabschnitte Detailnetz.fgb` – Straßenabschnitte aus dem Detailnetz Berlin als FlatGeobuf.
 - `Berlin_Gebiet_Norden.gpkg` – Gebietsgrenze für die Verarbeitung der nördlichen Bezirke von Berlin.
@@ -19,7 +19,7 @@ Diese Dateien werden nicht von Skripten generiert und müssen manuell aktualisie
 
 ## Zusatzflächen der Bezirke
 
-`Berlin Bezirke Zusatzflächen.gpkg` (eingecheckt) ist der Ring von 10 km um Berlin, aufgeteilt auf die Bezirke: Jeder Punkt des Rings gehört zu dem Bezirk, dessen Stück der Berliner Grenze am nächsten liegt. Die Datei enthält nur diese Flächen außerhalb Berlins (Spalten `gem` und `name`, eine Zeile je Bezirk mit Außengrenze), nicht die Bezirke selbst; innerhalb Berlins gilt `Berlin Bezirke.gpkg`. Zusammen mit den amtlichen Bezirken überlappen sich die Flächen nicht, lassen keine Lücken und bilden je Bezirk eine zusammenhängende Fläche.
+`Berlin Bezirke Zusatzflächen.gpkg` (eingecheckt) ist der Ring von 10 km um Berlin, aufgeteilt auf die Bezirke: Jeder Punkt des Rings gehört zu dem Bezirk, dessen Stück der Berliner Grenze am nächsten liegt. Die Datei enthält nur diese Flächen außerhalb Berlins (dieselben Spalten wie `Berlin Bezirke.gpkg`, eine Zeile je Bezirk mit Außengrenze), nicht die Bezirke selbst; innerhalb Berlins gilt `Berlin Bezirke.gpkg`. Zusammen mit den amtlichen Bezirken überlappen sich die Flächen nicht, lassen keine Lücken und bilden je Bezirk eine zusammenhängende Fläche.
 
 Kanten und Knoten außerhalb der amtlichen Bezirksgrenzen (z. B. in der App gezeichnete Kanten am Mauerradweg) bekommen damit trotzdem eine Bezirksnummer. Das Feld `<Bezirksfeld>_hinweis` (`bezirksnummer_hinweis` im REN+, `Bezirksnummer_hinweis` in Knoten, virtuellen Knoten und den Datensätzen B und C) sagt dann, wie weit sie außerhalb liegen: bei Kanten ab 10 % Länge und Anteil, z. B. „außerhalb der Bezirksgrenze (5,1 km, 99 %)“, bei Knoten der Abstand, z. B. „außerhalb der Bezirksgrenze (120 m)“. Umgesetzt in `processing/helpers/district_assignment.py`; Nutzer: `ren-network/merge_networks.py` (auch für Schritt 2 und 3), `netzanpassungen/apply_app_result.py` (`virtuelle_knoten.gpkg`), `processing/start_aggregation.py`, `processing/start_bikelane_conversion.py` (Datensatz B: Abschnitte außerhalb bekommen Bezirk und Hinweis ihrer Kantenrichtung wie in C), `knotenpunkte/build_knotenpunkte.py`.
 

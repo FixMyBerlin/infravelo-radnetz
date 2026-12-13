@@ -23,6 +23,9 @@ import geopandas as gpd
 import pandas as pd
 import pyogrio
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "processing"))
+from helpers import bezirke  # noqa: E402
+
 LIST_ID = "rvn-fuehrung-2026-12"
 FILE_NAME = f"{LIST_ID}.json"
 NETWORK = "Radvorrangnetz"
@@ -32,20 +35,8 @@ USER_AGENT = "infravelo-radnetz osm-cleanup"
 # Estimate: look at photos, aerial image and infra3D for the sign and the position, then enter two or three tags
 MINUTES_PER_TASK = 10
 
-BEZIRK = {
-    "01": "Mitte",
-    "02": "Friedrichshain-Kreuzberg",
-    "03": "Pankow",
-    "04": "Charlottenburg-Wilmersdorf",
-    "05": "Spandau",
-    "06": "Steglitz-Zehlendorf",
-    "07": "Tempelhof-Schöneberg",
-    "08": "Neukölln",
-    "09": "Treptow-Köpenick",
-    "10": "Marzahn-Hellersdorf",
-    "11": "Lichtenberg",
-    "12": "Reinickendorf",
-}
+# Bezirksnummer -> name, from data/Berlin Bezirke.gpkg (processing/helpers/bezirke.py)
+BEZIRK = bezirke.names()
 
 SIGN_OPTIONS = [
     "- [copyable \"traffic_sign=DE:237\"]: Radweg mit Schild Z237 (benutzungspflichtig)",

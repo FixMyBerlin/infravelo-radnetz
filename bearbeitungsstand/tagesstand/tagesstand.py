@@ -22,6 +22,10 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'processing'))
+from helpers import bezirke  # noqa: E402
 
 BASE_URL = 'https://key-value-store.fixmycity.workers.dev'
 ORIGIN = 'https://radnetz-mapping.netlify.app'
@@ -30,8 +34,9 @@ API_KEY = 'kv_b11a83b26cb009abb622f111fdfb2ebef171c7d9'  # öffentlich, kein Geh
 PAGE_SIZE = 500
 CSV_PATH = Path(__file__).resolve().parent / 'netz_laengen.csv'
 
-BEZIRKE = ['Neukölln', 'Treptow-Köpenick', 'Tempelhof-Schöneberg',
-           'Steglitz-Zehlendorf', 'Spandau', 'Charlottenburg-Wilmersdorf']
+# The districts of Abgabe 2, from data/Berlin Bezirke.gpkg (processing/helpers/bezirke.py)
+ABGABE = 2
+BEZIRKE = [bezirke.names()[nr] for nr in bezirke.bezirksnummern(ABGABE)]
 BAR_WIDTH = 20
 
 # Ziel: die BEZIRKE sind am ZIEL_TAG vollständig bearbeitet; Tempo wird ab START_TAG gemessen

@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { flagValue, log, today } from '../lib/cli.ts'
 import { openDb, query, sqlString } from '../lib/db.ts'
+import { districtNames, loadDistricts } from '../lib/districts.ts'
 import { estimate, estimateLine, type EstimateKind } from '../lib/estimate.ts'
 import { mergeIds, sideCompass } from '../lib/image-selection.ts'
 import { exists } from '../lib/inputs.ts'
@@ -24,7 +25,7 @@ import {
   type WayQuery,
 } from '../lib/way-images.ts'
 import { radnetzInputs, tildaPath } from './inputs.ts'
-import { cutRing, districtNames, districtRing, packageCount, packageName } from './packages.ts'
+import { cutRing, districtRing, packageCount, packageName } from './packages.ts'
 import { cyclewayTypes, loadSegments, type Segment } from './segments.ts'
 
 // Maid task list "Oberfläche bewerten": tracks, two-way tracks and other paths of the Radvorrangnetz
@@ -354,6 +355,7 @@ function dominant<T>(entries: [T, number][]) {
 async function main() {
   const day = today()
   const db = await openDb()
+  const names = districtNames(await loadDistricts(db))
 
   const { segments, skipped } = await loadSegments(db, radnetzInputs)
   const segmentsByWay = new Map<string, Segment[]>()
@@ -583,7 +585,7 @@ async function main() {
     }
     const time = estimate(items, estimateKinds, kindOf, (candidate) => candidate.lengthM)
     const file = join(outputDir, `${packageListId(number)}.json`)
-    const header = listHeader(number, packages.length, packageName(pack.districts))
+    const header = listHeader(number, packages.length, packageName(pack.districts, names))
     await writeJson(
       maidFile(
         header,
@@ -593,7 +595,7 @@ async function main() {
     )
     log(
       'tasks',
-      `package ${number} (${packageName(pack.districts)}): ${estimateLine(time)} -> ${file}`,
+      `package ${number} (${packageName(pack.districts, names)}): ${estimateLine(time)} -> ${file}`,
     )
     log(
       'tasks',
@@ -601,7 +603,7 @@ async function main() {
     )
     statistics.push({
       liste: packageListId(number),
-      bezirke: pack.districts.map((district) => `${district} ${districtNames[district]}`),
+      bezirke: pack.districts.map((district) => `${district} ${names[district]}`),
       aufgaben: items.length,
       km: time.km,
       nach_gruppe: counts.byGroup,

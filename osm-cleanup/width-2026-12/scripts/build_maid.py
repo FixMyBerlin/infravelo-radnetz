@@ -29,6 +29,7 @@ import pyogrio
 
 # Rule for a missing width, shared with the aggregation (Datensatz C) and the validation
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "processing"))
+from helpers import bezirke  # noqa: E402
 from helpers.breite import MIN_SIGNIFICANT_LENGTH, is_kreuzungsweg, piece_needs_width  # noqa: E402
 
 LIST_ID = "rvn-width-2026-12"
@@ -40,20 +41,8 @@ PACKAGES = [
     ("mitte-suedost", "Mitte und Südost", ["01", "02", "08", "09"]),
     ("nord-ost", "Nord und Ost", ["12", "03", "11", "10"]),
 ]
-BEZIRK_NAMES = {
-    "01": "Mitte",
-    "02": "Friedrichshain-Kreuzberg",
-    "03": "Pankow",
-    "04": "Charlottenburg-Wilmersdorf",
-    "05": "Spandau",
-    "06": "Steglitz-Zehlendorf",
-    "07": "Tempelhof-Schöneberg",
-    "08": "Neukölln",
-    "09": "Treptow-Köpenick",
-    "10": "Marzahn-Hellersdorf",
-    "11": "Lichtenberg",
-    "12": "Reinickendorf",
-}
+# Bezirksnummer -> name, from data/Berlin Bezirke.gpkg (processing/helpers/bezirke.py)
+BEZIRK_NAMES = bezirke.names()
 TILDA_TABLES = ["bikelanes", "roads", "roadsPathClasses"]
 MAX_IMAGES = 20
 # 50 m rule of Datensatz C (processing/helpers/breite.py)
