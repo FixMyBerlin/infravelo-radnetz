@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { flagValue, log, today } from '../lib/cli.ts'
 import { openDb, query, sqlString } from '../lib/db.ts'
@@ -6,7 +6,6 @@ import { estimate, estimateLine, type EstimateKind } from '../lib/estimate.ts'
 import { mergeIds, sideCompass } from '../lib/image-selection.ts'
 import { exists } from '../lib/inputs.ts'
 import {
-  hashString,
   imageIdsFromColumn,
   maidFile,
   maxImages,
@@ -25,6 +24,7 @@ import {
   type WayQuery,
 } from '../lib/way-images.ts'
 import { radnetzInputs, tildaPath } from './inputs.ts'
+import { cutRing, districtNames, districtRing, packageCount, packageName } from './packages.ts'
 import { cyclewayTypes, loadSegments, type Segment } from './segments.ts'
 
 // Maid task list "Oberfläche bewerten": tracks, two-way tracks and other paths of the Radvorrangnetz
@@ -32,14 +32,15 @@ import { cyclewayTypes, loadSegments, type Segment } from './segments.ts'
 
 const dataDir = join(import.meta.dir, 'data')
 export const listId = 'rvn-smoothness-2026-12'
-/** The list is committed next to its README; the statistics stay local. */
-export const outputFile = join(toolsRoot, '..', 'smoothness-2026-12', 'maid', `${listId}.json`)
+/** The lists are committed next to their README, one per package; the statistics stay local. */
+export const outputDir = join(toolsRoot, '..', 'smoothness-2026-12', 'maid')
+export function packageListId(number: number) {
+  return `${listId}-${number}`
+}
 const statisticsFile = join(dataDir, 'output', `${listId}.statistik.json`)
 /** Optional SurfaceAI suggestions: columns `way_id`, `value`, `confidence` (0 to 1). */
 export const surfaceAiFile = join(dataDir, 'surfaceai.csv')
 export const overviewUrl = 'https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/'
-/** Share of the asphalt ways per district that gets a task. */
-export const asphaltShare = 0.1
 
 // --- Surface groups ---
 
@@ -47,7 +48,7 @@ export type SurfaceGroup = 'prone' | 'unknown' | 'asphalt'
 
 /**
  * OSM `surface` to the word of the title and the group of the list.
- * `prone`: a high chance of `bad`, all of these ways get a task. `asphalt`: a sample per district.
+ * `prone`: a high chance of `bad`, all of these ways get a task. `asphalt`: mostly smooth, so last.
  * `unknown`: no surface in OSM, all ways get a task after the `prone` group.
  */
 export const surfaceLabels: Record<string, { label: string; group: SurfaceGroup }> = {
@@ -81,7 +82,7 @@ export const surfaceLabels: Record<string, { label: string; group: SurfaceGroup 
 export function surfaceInfo(surface: string | null | undefined) {
   if (!surface) return { label: 'Oberfläche unbekannt', group: 'unknown' as SurfaceGroup }
   const info = surfaceLabels[surface] ?? surfaceLabels[surface.split(':')[0]!]
-  // `paved`, `wood`, `metal` and the like: not asphalt, so no sample
+  // `paved`, `wood`, `metal` and the like: not asphalt, so in the first group
   return info ?? { label: 'andere Oberfläche', group: 'prone' as SurfaceGroup }
 }
 
@@ -164,29 +165,7 @@ export function buildOptions(id: TildaWayId, imageId: string | undefined) {
   }))
 }
 
-// --- Order and sample ---
-
-/** Per district the first `share` of the ways by hash of the key: deterministic, no random seed. */
-export function sampleByDistrict<T>(
-  items: T[],
-  share: number,
-  key: (item: T) => string,
-  district: (item: T) => string,
-) {
-  const byDistrict = new Map<string, T[]>()
-  for (const item of items) {
-    const name = district(item)
-    byDistrict.set(name, [...(byDistrict.get(name) ?? []), item])
-  }
-  const picked: T[] = []
-  for (const group of byDistrict.values()) {
-    const sorted = group.toSorted(
-      (a, b) => hashString(key(a)) - hashString(key(b)) || key(a).localeCompare(key(b)),
-    )
-    picked.push(...sorted.slice(0, Math.ceil(sorted.length * share)))
-  }
-  return picked
-}
+// --- Order ---
 
 export type Suggestion = { value: string; confidence: number }
 
@@ -317,13 +296,13 @@ export function describeTask(facts: WayFacts) {
 
 // --- List ---
 
-export function listHeader() {
+export function listHeader(number: number, count: number, districts: string) {
   return {
-    list_id: listId,
-    title: 'Oberfläche bewerten im Radnetz',
+    list_id: packageListId(number),
+    title: `Oberfläche bewerten im Radnetz, Paket ${number} von ${count}`,
     description:
-      'Radwege und Wege im Radvorrangnetz (Hochbordradweg, Zweirichtungsradweg, Sonstige Wege), bei denen `smoothness` in OSM fehlt. ' +
-      'Zuerst kommen Pflaster, Beton, Kopfstein und ungebundene Oberflächen, danach Wege ohne Oberfläche und eine Stichprobe von Asphaltwegen. ' +
+      `Radwege und Wege im Radvorrangnetz (Hochbordradweg, Zweirichtungsradweg, Sonstige Wege), bei denen \`smoothness\` in OSM fehlt. Bezirke: ${districts}. ` +
+      'Zuerst kommen Pflaster, Beton, Kopfstein und ungebundene Oberflächen, danach Wege ohne Oberfläche, zuletzt Asphaltwege. ' +
       'Schau dir die Bilder an und wähle, wie gut man dort Rad fährt. Ist es nicht zu erkennen, überspringe die Aufgabe. ' +
       'Mapillary-Bilder: CC BY-SA 4.0, © Mapillary. OSM-Daten: ODbL.',
   }
@@ -471,19 +450,7 @@ async function main() {
   }
   log('tasks', `${candidates.length} ways without own smoothness (${JSON.stringify(dropped)})`)
 
-  // Asphalt: a sample per district
-  const asphalt = candidates.filter((candidate) => candidate.ranked.group === 'asphalt')
-  const sampled = new Set(
-    sampleByDistrict(
-      asphalt,
-      asphaltShare,
-      (candidate) => candidate.tildaId,
-      (candidate) => candidate.district,
-    ),
-  )
-  const selected = candidates.filter(
-    (candidate) => candidate.ranked.group !== 'asphalt' || sampled.has(candidate),
-  )
+  const selected = candidates
 
   // Images near the way from the Graph API. A cycleway on a road is looked for along the road, in the
   // direction of the OSM way, so that the side of the road can count.
@@ -546,22 +513,10 @@ async function main() {
     `images per task: ${JSON.stringify(imageBands(selected.map((candidate) => candidate.imageIds.length)))}; on a road side ${sideTasks} tasks (only images of that side), ${sideOnSide} of ${sideImages} chosen images have a known side`,
   )
 
-  const tasks: MaidTask[] = []
-  const counts = {
-    byGroup: {} as Record<string, number>,
-    bySurface: {} as Record<string, number>,
-    withImages: 0,
-    withSide: 0,
-    metres: 0,
-    asphaltWays: asphalt.length,
-  }
+  const taskOf = new Map<Candidate, MaidTask>()
   for (const candidate of selected) {
     const { id, row, ranked, imageIds: images } = candidate
     const geometry = JSON.parse(row.geometry) as { type: string; coordinates: unknown }
-    const taskGeometry = {
-      type: geometry.type,
-      coordinates: roundCoordinates(geometry.coordinates),
-    }
     const facts: WayFacts = {
       id,
       type: candidate.type,
@@ -572,62 +527,92 @@ async function main() {
       suggestion: ranked.suggestion,
       compass: candidate.compass,
     }
-    const common = {
-      task_id: taskIdOf(id),
-      title: titleOf(candidate.type, row.surface, row.name),
-      osm: [`way/${id.osmId}`],
-      links: [overviewUrl],
-      ...(images.length > 0 ? { mapillary: images } : {}),
-      options: buildOptions(id, candidate.tagImage),
-      gruppe: ranked.group,
-      bezirk: candidate.district,
-    }
-    tasks.push({
+    taskOf.set(candidate, {
       type: 'Feature',
-      geometry: taskGeometry,
+      geometry: { type: geometry.type, coordinates: roundCoordinates(geometry.coordinates) },
       properties: {
-        ...common,
+        task_id: taskIdOf(id),
+        title: titleOf(candidate.type, row.surface, row.name),
+        osm: [`way/${id.osmId}`],
+        links: [overviewUrl],
+        ...(images.length > 0 ? { mapillary: images } : {}),
+        options: buildOptions(id, candidate.tagImage),
+        gruppe: ranked.group,
+        bezirk: candidate.district,
         description: describeTask(facts),
       },
     })
-    counts.byGroup[ranked.group] = (counts.byGroup[ranked.group] ?? 0) + 1
-    const label = surfaceInfo(row.surface).label
-    counts.bySurface[label] = (counts.bySurface[label] ?? 0) + 1
-    if (images.length > 0) counts.withImages++
-    if (id.prefix) counts.withSide++
-    counts.metres += candidate.lengthM
   }
 
-  const file = maidFile(listHeader(), tasks)
-  await writeJson(file, outputFile)
-  log('tasks', `${tasks.length} tasks -> ${outputFile}`)
-  log('tasks', `by group ${JSON.stringify(counts.byGroup)}`)
-  log('tasks', `by surface ${JSON.stringify(counts.bySurface)}`)
-  log(
-    'tasks',
-    `${(counts.metres / 1000).toFixed(1)} km, ${counts.withImages} with images, ${counts.withSide} on a side of a road, asphalt ways ${counts.asphaltWays}`,
+  // Packages of about 12 hours, each a run of neighbouring districts
+  const kindOf = (candidate: Candidate) => (candidate.imageIds.length > 0 ? 'images' : 'infra3d')
+  const hoursOf = (items: Candidate[]) =>
+    estimate(items, estimateKinds, kindOf, (candidate) => candidate.lengthM).stunden_nach_aufgaben
+  const hoursByDistrict = new Map(
+    districtRing.map((district) => [
+      district,
+      hoursOf(selected.filter((candidate) => candidate.district === district)),
+    ]),
   )
+  const unknownDistricts = selected.filter(
+    (candidate) => !districtRing.includes(candidate.district),
+  )
+  if (unknownDistricts.length) {
+    throw new Error(`${unknownDistricts.length} tasks without a known district`)
+  }
+  const total = estimate(selected, estimateKinds, kindOf, (candidate) => candidate.lengthM)
+  const packages = cutRing(hoursByDistrict, packageCount(total.stunden_nach_aufgaben))
+  log('tasks', `time: ${estimateLine(total)}; ${packages.length} packages`)
 
-  const time = estimate(
-    selected,
-    estimateKinds,
-    (candidate) => (candidate.imageIds.length > 0 ? 'images' : 'infra3d'),
-    (candidate) => candidate.lengthM,
-  )
-  log('tasks', `time: ${estimateLine(time)}`)
-  await writeJson(
-    {
-      liste: listId,
-      lauf: day,
-      aufgaben: tasks.length,
-      km: Math.round(counts.metres / 100) / 10,
+  await mkdir(outputDir, { recursive: true })
+  for (const name of await readdir(outputDir)) {
+    if (name.startsWith(listId) && name.endsWith('.json')) await unlink(join(outputDir, name))
+  }
+  const statistics = []
+  for (const [index, pack] of packages.entries()) {
+    const number = index + 1
+    const items = selected.filter((candidate) => pack.districts.includes(candidate.district))
+    const counts = {
+      byGroup: {} as Record<string, number>,
+      bySurface: {} as Record<string, number>,
+    }
+    for (const candidate of items) {
+      counts.byGroup[candidate.ranked.group] = (counts.byGroup[candidate.ranked.group] ?? 0) + 1
+      const label = surfaceInfo(candidate.row.surface).label
+      counts.bySurface[label] = (counts.bySurface[label] ?? 0) + 1
+    }
+    const time = estimate(items, estimateKinds, kindOf, (candidate) => candidate.lengthM)
+    const file = join(outputDir, `${packageListId(number)}.json`)
+    const header = listHeader(number, packages.length, packageName(pack.districts))
+    await writeJson(
+      maidFile(
+        header,
+        items.map((candidate) => taskOf.get(candidate)!),
+      ),
+      file,
+    )
+    log(
+      'tasks',
+      `package ${number} (${packageName(pack.districts)}): ${estimateLine(time)} -> ${file}`,
+    )
+    log(
+      'tasks',
+      `  by group ${JSON.stringify(counts.byGroup)}, by surface ${JSON.stringify(counts.bySurface)}`,
+    )
+    statistics.push({
+      liste: packageListId(number),
+      bezirke: pack.districts.map((district) => `${district} ${districtNames[district]}`),
+      aufgaben: items.length,
+      km: time.km,
       nach_gruppe: counts.byGroup,
       nach_belag: counts.bySurface,
-      mit_bildern: counts.withImages,
-      radweg_an_strasse: counts.withSide,
-      asphalt_wege_gesamt: counts.asphaltWays,
+      mit_bildern: items.filter((candidate) => candidate.imageIds.length > 0).length,
+      radweg_an_strasse: items.filter((candidate) => candidate.id.prefix).length,
       zeit: time,
-    },
+    })
+  }
+  await writeJson(
+    { lauf: day, aufgaben: selected.length, zeit: total, pakete: statistics },
     statisticsFile,
   )
 }

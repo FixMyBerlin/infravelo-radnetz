@@ -4,7 +4,7 @@ Two scripts on the surface and smoothness of the OSM ways along the network. The
 
 ```bash
 cd osm-cleanup/qa-tools
-bun run smoothness-tasks --as-of=2026-12-02   # MAID list -> ../smoothness-2026-12/maid/rvn-smoothness-2026-12.json
+bun run smoothness-tasks --as-of=2026-12-13   # MAID lists -> ../smoothness-2026-12/maid/rvn-smoothness-2026-12-<n>.json
 bun run smoothness                            # coverage of surface and smoothness along the REN+ network
 bun run serve                                 # serves the lists and prints the Maid links
 ```
@@ -18,7 +18,8 @@ What goes in (`segments.ts`):
 - Segments of Datensatz B (the snapped segments with their TILDA way, `tilda_id`) on edge directions of Datensatz C whose `fuehr` (with `verkehrsri`) is a track, a two-way track or another path: Hochbordradweg (`Radweg`), Zweirichtungsradweg (`Radweg`, `Radfahrstreifen` or `Geschützter Radfahrstreifen` in both directions), Sonstige Wege (`Gemeinsamer Geh- und Radweg`, `Gehweg mit Zusatzzeichen`, `Fußgängerzone`, `Sonstige Wege`). The segment's own `fuehr` has to be one of these as well; crossings (`Kreuzungsweg`) are left out (`cyclewayType()`).
 - Ways whose TILDA row has no own `smoothness` (`smoothness_source` is not `tag` or `tag_normalized`). The row comes from the TILDA table that the segment was matched from (`data_source`).
 - One task per OSM way and side. A `tilda_id` like `way/123/cycleway/left` is a cycleway mapped on the road: the task selects the road `way/123` and the options write `cycleway:left:smoothness` (TILDA reads `cycleway:<side>:`, `cycleway:both:` and `cycleway:` keys, `sidewalk:` the same way). `task_id` is `way-<id>` or `way-<id>-cycleway-left`.
-- Order: all ways with a surface that is often uneven (paving stones, concrete, sett, cobblestone, unpaved, other non-asphalt), then ways without `surface`, then a 10 % sample of the asphalt ways per district (`Bezirksnummer` of the edge, `asphaltShare`). The sample takes the first ways by a hash of the TILDA id, so it is the same on every run. Inside a group ways with images come first, then by surface and id.
+- Order: all ways with a surface that is often uneven (paving stones, concrete, sett, cobblestone, unpaved, other non-asphalt), then ways without `surface`, then the asphalt ways. Inside a group ways with images come first, then by surface and id.
+- Packages (`packages.ts`): the time estimate (`lib/estimate.ts`, 45 s per task with images, 150 s without) is summed per district (`Bezirksnummer` of the edge, the longest one of the way). The districts lie in a ring of neighbours (Spandau, Charlottenburg-Wilmersdorf, Steglitz-Zehlendorf, … Pankow, Reinickendorf); the ring is cut into runs so that each package has about 12 hours (`packageHours`) and the longest one as few as possible. One MAID file per package, `list_id` `rvn-smoothness-2026-12-<n>`; a new run deletes the old files first.
 - Description: kind of way, OSM `surface`, the value TILDA estimated and where it comes from, the side of the road (also by compass, "Südseite"), the link to the [overview of surface and smoothness images](https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/).
 - Options `smoothness` good / intermediate / bad / very_bad with `smoothness:mapillary` (the newest image of the task). For a side cycleway both keys carry the prefix; the image is then the newest one of which the side is known, and the tag is left out when there is none. No `check_date`: Maid has no placeholder for the day the mapper answers.
 

@@ -9,7 +9,7 @@ The SurfaceAI repository is only read: its model code (`src/modules/Models.py`, 
 the global config and the weights in `models/`.
 
     uv run --project smoothness/surfaceai python smoothness/surfaceai/classify.py \
-        --input ../smoothness-2026-12/maid/rvn-smoothness-2026-12.json
+        --input ../smoothness-2026-12/maid/rvn-smoothness-2026-12-1.json
 """
 
 import argparse

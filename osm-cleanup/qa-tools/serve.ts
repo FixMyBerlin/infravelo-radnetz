@@ -1,3 +1,4 @@
+import { readdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { flagValue, log, today } from './lib/cli.ts'
 import { exists } from './lib/inputs.ts'
@@ -6,6 +7,8 @@ import { localMaidUrl, maidLink, monthsBefore, type MaidView } from './lib/maid-
 // Serves the two task lists on this computer and prints Maid links that open them with the view of
 // each list. Maid fetches `tasks=<address>` itself; `http:` is allowed for localhost only, and the
 // answer needs a CORS header, which this server sends.
+
+const smoothnessDir = join(import.meta.dir, '..', 'smoothness-2026-12', 'maid')
 
 /** Months of photos shown on the map: the same window as the image choice of the lists. */
 const photoMonths = 24
@@ -47,18 +50,22 @@ export const lists: { name: string; file: string; view: (asOf: string) => MaidVi
       source: 'mapillary',
     }),
   },
-  {
-    name: 'smoothness',
-    file: join(import.meta.dir, '..', 'smoothness-2026-12', 'maid', 'rvn-smoothness-2026-12.json'),
-    view: (asOf) => ({
-      lens: 'bike-infrastructure',
-      photoOverlay: ['mapillary'],
-      photoType: 'flat',
-      photosFrom: monthsBefore(asOf, photoMonths),
-      comment: 'Oberflächenzustand (smoothness) mit Mapillary-Bildern bewertet',
-      source: 'mapillary',
-    }),
-  },
+  // One list per package of the smoothness tasks
+  ...(await readdir(smoothnessDir).catch(() => []))
+    .filter((name) => name.endsWith('.json'))
+    .toSorted()
+    .map((name) => ({
+      name: name.replace(/^rvn-/, '').replace(/-2026-12|\.json$/g, ''),
+      file: join(smoothnessDir, name),
+      view: (asOf: string): MaidView => ({
+        lens: 'bike-infrastructure',
+        photoOverlay: ['mapillary'],
+        photoType: 'flat',
+        photosFrom: monthsBefore(asOf, photoMonths),
+        comment: 'Oberflächenzustand (smoothness) mit Mapillary-Bildern bewertet',
+        source: 'mapillary',
+      }),
+    })),
 ]
 
 async function main() {

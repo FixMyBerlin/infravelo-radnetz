@@ -3,10 +3,10 @@ import {
   buildOptions,
   compareRanked,
   describeTask,
+  listHeader,
   parseSuggestions,
   parseTildaId,
   pickTildaRow,
-  sampleByDistrict,
   smoothnessKeys,
   surfaceInfo,
   taskIdOf,
@@ -63,34 +63,6 @@ test('surface groups', () => {
   expect(surfaceInfo(null).group).toBe('unknown')
   expect(surfaceInfo('paving_stones:lanes').label).toBe('Pflaster')
   expect(surfaceInfo('wood').group).toBe('prone')
-})
-
-test('sample: a share per district, always the same ways', () => {
-  const items = Array.from({ length: 100 }, (_, index) => ({
-    id: `way/${index}`,
-    district: index < 60 ? '01' : index < 95 ? '02' : '03',
-  }))
-  const pick = () =>
-    sampleByDistrict(
-      items,
-      0.1,
-      (item) => item.id,
-      (item) => item.district,
-    )
-  const first = pick()
-  // 60 -> 6, 35 -> 4 (rounded up), 5 -> 1
-  expect(first.filter((item) => item.district === '01')).toHaveLength(6)
-  expect(first.filter((item) => item.district === '02')).toHaveLength(4)
-  expect(first.filter((item) => item.district === '03')).toHaveLength(1)
-  expect(pick().map((item) => item.id)).toEqual(first.map((item) => item.id))
-  // Another order of the input gives the same ways
-  const reversed = sampleByDistrict(
-    items.toReversed(),
-    0.1,
-    (item) => item.id,
-    (item) => item.district,
-  )
-  expect(new Set(reversed.map((item) => item.id))).toEqual(new Set(first.map((item) => item.id)))
 })
 
 test('order: group, then images, then SurfaceAI confidence', () => {
@@ -192,4 +164,12 @@ test('description: a cycleway beside a road names the side also by compass', () 
   })
   expect(loop).toContain('rechten Seite')
   expect(loop).not.toContain('Nordseite')
+})
+
+test('list header: one list id and title per package', () => {
+  const header = listHeader(2, 3, 'Mitte, Pankow')
+  expect(header.list_id).toBe('rvn-smoothness-2026-12-2')
+  expect(header.title).toBe('Oberfläche bewerten im Radnetz, Paket 2 von 3')
+  expect(header.description).toContain('Bezirke: Mitte, Pankow.')
+  expect(header.description).toContain('`smoothness`')
 })

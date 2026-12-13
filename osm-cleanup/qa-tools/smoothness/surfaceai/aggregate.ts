@@ -2,7 +2,7 @@ import { Database } from 'bun:sqlite'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { flagValue, log, today } from '../../lib/cli.ts'
-import { outputFile } from '../tasks.ts'
+import { outputDir, packageListId } from '../tasks.ts'
 import {
   suggest,
   type ImagePrediction,
@@ -19,7 +19,7 @@ import {
 const smoothnessDir = join(import.meta.dir, '..')
 export const surfaceAiDir = join(smoothnessDir, 'data', 'surfaceai')
 export const classificationsFile = join(surfaceAiDir, 'classifications.sqlite')
-const defaultTasks = outputFile
+const defaultTasks = join(outputDir, `${packageListId(1)}.json`)
 const defaultOut = join(smoothnessDir, 'data', 'surfaceai.csv')
 
 export type TaskFeature = {
