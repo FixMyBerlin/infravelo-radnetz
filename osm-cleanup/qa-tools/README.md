@@ -2,10 +2,10 @@
 
 Bun/TypeScript tools that build MAID task lists ([Maid](https://github.com/osm-editor-kit/maid), format `packages/tasks/FORMAT.md`) for the cleanup projects in `osm-cleanup/`. Each topic has its own folder here with its scripts; the finished lists and their README go to `osm-cleanup/<topic>-<yyyy-mm>/`.
 
-| Folder     | Content                                                                                                                  |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `lib/`     | shared code: inputs, DuckDB, the ways of the network (Datensatz B), Mapillary images, Maid file and links, time estimate |
-| `serve.ts` | serves the lists on this computer and prints Maid links with the view of each list                                       |
+| Folder     | Content                                                                                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lib/`     | shared code: inputs, DuckDB, the ways of the network (Datensatz B), Mapillary images, Maid file and links, time estimate, packages of about 12 hours by district |
+| `serve.ts` | serves the lists on this computer and prints Maid links with the view of each list                                                                               |
 
 ```bash
 cd osm-cleanup/qa-tools

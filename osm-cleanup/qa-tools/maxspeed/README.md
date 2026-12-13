@@ -1,6 +1,6 @@
 # maxspeed against the Senate speed limits
 
-Compares OSM `maxspeed` and `maxspeed:conditional` (via TILDA) on carriageways and bicycle roads along the REN+ network with the speed limits ordered by the Senate, looks for speed signs on Mapillary, and builds the MAID task list `osm-cleanup/maxspeed-2026-12/maid/rvn-maxspeed-2026-12.json` (README of the list: `osm-cleanup/maxspeed-2026-12/README.md`). Output columns, values and the MAID texts are German: they are read by mappers in Berlin.
+Compares OSM `maxspeed` and `maxspeed:conditional` (via TILDA) on carriageways and bicycle roads along the REN+ network with the speed limits ordered by the Senate, looks for speed signs on Mapillary, and builds the MAID task lists `osm-cleanup/maxspeed-2026-12/maid/rvn-maxspeed-2026-12-<n>.json`, one per package of about 12 hours (README of the list: `osm-cleanup/maxspeed-2026-12/README.md`). Output columns, values and the MAID texts are German: they are read by mappers in Berlin.
 
 ```bash
 cd osm-cleanup/qa-tools
@@ -12,7 +12,7 @@ bun run maxspeed --no-classify        # plain comparison without `richtungsbezog
 bun run maxspeed --as-of=2026-12-02   # date for the 24-month window of the signs (default: today)
 bun run maxspeed-tasks --as-of=2026-12-02   # task list from the comparison
 # check the list in the Maid repository (absolute path)
-bun run tasks-check /path/to/infravelo-radnetz/osm-cleanup/maxspeed-2026-12/maid/rvn-maxspeed-2026-12.json
+bun run tasks-check /path/to/infravelo-radnetz/osm-cleanup/maxspeed-2026-12/maid/rvn-maxspeed-2026-12-1.json
 ```
 
 ## Inputs
@@ -87,6 +87,8 @@ Time estimate (`estimateKinds`, in `data/output/rvn-maxspeed-2026-12.statistik.j
 ## Run of 2026-12-13, ways from Datensatz B
 
 Same inputs as below, but the comparison ran again with the ways of the network taken from Datensatz B of the REN+ (`lib/network.ts`) instead of the buffer around `ren_netz.gpkg` with 20 m minimum length: 24,938 carriageway ways, 42,137 points, 2,587 deviating sections. **897 tasks** (48.5 km): 620 speed, 277 timed values only; 522 of the 523 earlier tasks stay, 375 are new (mostly short ways at junctions that the 20 m rule had left out). 887 tasks have images, 247 images of a sign; 62 living streets without options; 32 ways left out far from the Detailnetz edge. Time: about 19.3 hours by task. Two Mapillary boxes did not answer; a new run fills them from the API.
+
+The second run of `maxspeed-tasks` (with Datensatz B of 2026-12-13 21:36) has 896 tasks: Buntzelstraße (way 1573763461) is now a Radfahrstreifen in B. They are split into two packages of neighbouring districts (`cutRing()` in `lib/packages.ts`): 451 tasks, about 9.6 hours (Treptow-Köpenick to Mitte), and 445 tasks, about 9.7 hours (Pankow to Neukölln). Two Mapillary boxes still did not answer (HTTP 500).
 
 ## Run of 2026-12-13 (buffer selection, replaced)
 

@@ -2,13 +2,16 @@
 
 A MAID task list: streets of the Radvorrangnetz where cycling rides in mixed traffic and OSM differs from the speed limit the Senate ordered: the permanent `maxspeed` (or OSM has no value), or the timed `maxspeed:conditional`. A human looks at the Mapillary images and picks the value that is right.
 
-| List | Tasks |
-| --- | ---: |
-| `maid/rvn-maxspeed-2026-12.json` (`list_id` `rvn-maxspeed-2026-12`) | 897 (48.5 km): 620 for the speed, 277 for timed values only |
+Two packages of neighbouring districts, one list each: 896 tasks (48.5 km), 620 for the speed and 276 for timed values only.
 
-## Work package
+| List (`list_id` = file name) | Districts | Tasks | Estimate |
+| --- | --- | ---: | ---: |
+| `maid/rvn-maxspeed-2026-12-1.json` | Treptow-Köpenick, Marzahn-Hellersdorf, Lichtenberg, Friedrichshain-Kreuzberg, Mitte | 451 (25.0 km): 344 speed, 107 timed | ~9.6 h |
+| `maid/rvn-maxspeed-2026-12-2.json` | Pankow, Reinickendorf, Spandau, Charlottenburg-Wilmersdorf, Steglitz-Zehlendorf, Tempelhof-Schöneberg, Neukölln | 445 (23.4 km): 276 speed, 169 timed | ~9.7 h |
 
-The list is one package of work: about 19.3 hours by task (45 s with a sign image, 90 s for looking through images without a sign, 60 s for a living street, 180 s without images), about 5 workdays of 4 hours. These times are assumptions: measure the first 50 tasks. Maid's "Next" goes to the nearest open task, so the work runs area by area anyway.
+## Work packages
+
+All tasks take about 19.3 hours (45 s with a sign image, 90 s for looking through images without a sign, 60 s for a living street, 180 s without images). Packages are about 12 hours (3 workdays of 4 hours), so there are two; the ring of districts is cut where both packages get about the same time (`lib/packages.ts`, as for the smoothness list). Each task has its district in the property `bezirk`: the Bezirksnummer of Datensatz B over the most length of the way. These times are assumptions: measure the first 50 tasks. Maid's "Next" goes to the nearest open task, so the work runs area by area anyway.
 
 ## Selection
 
@@ -50,7 +53,7 @@ Generated on 2026-12-13 with [`qa-tools/maxspeed`](../qa-tools/maxspeed/README.m
 ```bash
 cd osm-cleanup/qa-tools
 bun run maxspeed --as-of=2026-12-02
-bun run maxspeed-tasks --as-of=2026-12-02   # writes maid/rvn-maxspeed-2026-12.json
+bun run maxspeed-tasks --as-of=2026-12-02   # writes maid/rvn-maxspeed-2026-12-<n>.json
 ```
 
 Check the list with `bun run tasks-check <file>` in the [Maid](https://github.com/osm-editor-kit/maid) repository (format: `packages/tasks/FORMAT.md`). `list_id` and `task_id` stay the same across runs, so Maid keeps the progress when a regenerated list is loaded. The MAID texts are German on purpose: they are read by mappers in Berlin.

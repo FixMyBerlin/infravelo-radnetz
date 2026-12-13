@@ -15,6 +15,7 @@ import {
   type MaidTask,
 } from '../lib/maid.ts'
 import { imageDates } from '../lib/mapillary-images.ts'
+import { cutRing, districtRing, packageCount, packageName } from '../lib/packages.ts'
 import { toolsRoot } from '../lib/paths.ts'
 import { writeJson } from '../lib/sql.ts'
 import {
@@ -25,7 +26,6 @@ import {
   type WayQuery,
 } from '../lib/way-images.ts'
 import { radnetzInputs, tildaPath } from './inputs.ts'
-import { cutRing, districtRing, packageCount, packageName } from './packages.ts'
 import { cyclewayTypes, loadSegments, type Segment } from './segments.ts'
 
 // Maid task list "Oberfläche bewerten": tracks, two-way tracks and other paths of the Radvorrangnetz

@@ -1,7 +1,8 @@
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { flagValue, log, today } from '../lib/cli.ts'
 import { openDb, query, sqlString } from '../lib/db.ts'
+import { districtNames, loadDistricts } from '../lib/districts.ts'
 import { estimate, estimateLine, type EstimateKind } from '../lib/estimate.ts'
 import { wideRoadMaxDistanceM } from '../lib/image-selection.ts'
 import {
@@ -14,6 +15,7 @@ import {
   type MaidTask,
 } from '../lib/maid.ts'
 import { featureImages, type ImageRef } from '../lib/mapillary-images.ts'
+import { cutRing, districtRing, packageCount, packageName } from '../lib/packages.ts'
 import { radnetzFiles, radnetzPath, toolsRoot } from '../lib/paths.ts'
 import { writeJson } from '../lib/sql.ts'
 import {
@@ -32,14 +34,48 @@ import { params } from './params.ts'
 const dataDir = join(import.meta.dir, 'data')
 const outputDir = join(dataDir, 'output')
 export const listId = 'rvn-maxspeed-2026-12'
-/** The list is committed next to its README */
-export const listFile = join(toolsRoot, '..', 'maxspeed-2026-12', 'maid', `${listId}.json`)
+/** The lists are committed next to their README, one per package of about 12 hours. */
+export const listDir = join(toolsRoot, '..', 'maxspeed-2026-12', 'maid')
+export function packageListId(number: number) {
+  return `${listId}-${number}`
+}
 const statisticsFile = join(outputDir, `${listId}.statistik.json`)
 
 // --- Ways in mixed traffic ---
 
 /** `fuehr` of Datensatz B where cycling shares the carriageway with motor traffic. */
 export const mixedTrafficPrefix = 'Mischverkehr mit motorisiertem Verkehr'
+
+/**
+ * District of each OSM way: the Bezirksnummer of Datensatz B that names the way over the most length.
+ */
+export function wayDistricts(
+  segments: {
+    tilda_id: string | null
+    tilda_ids: string | null
+    Bezirksnummer: string | null
+    laenge: number | null
+  }[],
+) {
+  const lengths = new Map<number, Map<string, number>>()
+  for (const segment of segments) {
+    if (!segment.Bezirksnummer) continue
+    for (const id of new Set(wayIdsOf(`${segment.tilda_id ?? ''};${segment.tilda_ids ?? ''}`))) {
+      const byDistrict = lengths.get(id) ?? new Map<string, number>()
+      byDistrict.set(
+        segment.Bezirksnummer,
+        (byDistrict.get(segment.Bezirksnummer) ?? 0) + (segment.laenge ?? 0),
+      )
+      lengths.set(id, byDistrict)
+    }
+  }
+  const districts = new Map<number, string>()
+  for (const [id, byDistrict] of lengths) {
+    const [best] = [...byDistrict].toSorted((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    if (best) districts.set(id, best[0])
+  }
+  return districts
+}
 
 /** OSM way ids of a `tilda_ids` list; `way/<id>/cycleway/<side>` names the road `<id>`. */
 export function wayIdsOf(tildaIds: string | null) {
@@ -676,13 +712,15 @@ function speedOptions(way: Way, images: WayImages, kind: OsmValueKind): MaidOpti
 // --- List ---
 
 /** Header of the list. */
-export const listHeader = {
-  list_id: listId,
-  title: 'Tempo prüfen im Radvorrangnetz',
-  description:
-    'Straßen im Radvorrangnetz, auf denen der Radverkehr im Mischverkehr mit dem Autoverkehr fährt und bei denen OSM und die Tempolimits des Senats voneinander abweichen: beim dauerhaften Tempo (`maxspeed`) oder beim zeitlichen (`maxspeed:conditional`). ' +
-    'Schau dir die Mapillary-Bilder an und wähle, welcher Wert stimmt. Ist es unklar, überspringe die Aufgabe. ' +
-    'Mapillary-Bilder: CC BY-SA 4.0, © Mapillary. Senatsdaten: dl-de/zero-2.0. OSM-Daten: ODbL.',
+export function listHeader(number: number, count: number, districts: string) {
+  return {
+    list_id: packageListId(number),
+    title: `Tempo prüfen im Radvorrangnetz, Paket ${number} von ${count}`,
+    description:
+      `Straßen im Radvorrangnetz, auf denen der Radverkehr im Mischverkehr mit dem Autoverkehr fährt und bei denen OSM und die Tempolimits des Senats voneinander abweichen: beim dauerhaften Tempo (\`maxspeed\`) oder beim zeitlichen (\`maxspeed:conditional\`). Bezirke: ${districts}. ` +
+      'Schau dir die Mapillary-Bilder an und wähle, welcher Wert stimmt. Ist es unklar, überspringe die Aufgabe. ' +
+      'Mapillary-Bilder: CC BY-SA 4.0, © Mapillary. Senatsdaten: dl-de/zero-2.0. OSM-Daten: ODbL.',
+  }
 }
 
 /** Words that must not be in the list: it stays a plain data check. */
@@ -808,8 +846,16 @@ async function main() {
     fuehr: string | null
     tilda_id: string | null
     tilda_ids: string | null
-  }>(db, `SELECT fuehr, tilda_id, tilda_ids FROM ST_Read(${sqlString(`/vsigzip/${datensatzB}`)})`)
+    Bezirksnummer: string | null
+    laenge: number | null
+  }>(
+    db,
+    `SELECT fuehr, tilda_id, tilda_ids, Bezirksnummer, "Länge"::DOUBLE AS laenge
+     FROM ST_Read(${sqlString(`/vsigzip/${datensatzB}`)})`,
+  )
   const mixed = mixedTrafficWays(segments)
+  const districtOf = wayDistricts(segments)
+  const names = districtNames(await loadDistricts(db))
   log(
     'tasks',
     `${segments.length} segments in Datensatz B, ${mixed.size} OSM ways in mixed traffic`,
@@ -977,7 +1023,7 @@ async function main() {
   )
 
   const tasks: MaidTask[] = []
-  const placed: { way: Way; images: WayImages }[] = []
+  const placed: { way: Way; images: WayImages; task: MaidTask; district: string }[] = []
   const counts = {
     byVerdict: {} as Record<string, number>,
     byKind: {} as Record<string, number>,
@@ -992,7 +1038,8 @@ async function main() {
     if (!road) continue
     const images = wayImages.get(way.osmId)!
     const geometry = JSON.parse(road.geometry) as { type: string; coordinates: unknown }
-    tasks.push({
+    const district = districtOf.get(way.osmId) ?? '?'
+    const task: MaidTask = {
       type: 'Feature',
       geometry: { type: geometry.type, coordinates: roundCoordinates(geometry.coordinates) },
       properties: {
@@ -1005,9 +1052,11 @@ async function main() {
         art: way.speedDiffers === false ? 'nur_zeitlich' : 'tempo',
         ...(way.speedDiffers === false ? {} : { urteil: way.verdict }),
         ...(way.condition?.status ? { zeitlich: way.condition.status } : {}),
+        bezirk: district,
       },
-    })
-    placed.push({ way, images })
+    }
+    tasks.push(task)
+    placed.push({ way, images, task, district })
     const kind = way.speedDiffers === false ? 'nur_zeitlich' : 'tempo'
     counts.byKind[kind] = (counts.byKind[kind] ?? 0) + 1
     if (kind === 'tempo') counts.byVerdict[way.verdict] = (counts.byVerdict[way.verdict] ?? 0) + 1
@@ -1019,10 +1068,54 @@ async function main() {
     counts.metres += way.lengthM
   }
 
-  const file = maidFile(listHeader, tasks)
-  assertPublic(file)
-  await writeJson(file, listFile)
-  log('tasks', `${tasks.length} tasks -> ${listFile}`)
+  // Packages of about 12 hours, each a run of neighbouring districts
+  const unknownDistricts = placed.filter((item) => !districtRing.includes(item.district))
+  if (unknownDistricts.length) {
+    throw new Error(`${unknownDistricts.length} tasks without a known district`)
+  }
+  const timeOf = (items: typeof placed) =>
+    estimate(
+      items,
+      estimateKinds,
+      ({ way, images }) => estimateKindOf(way, images),
+      ({ way }) => way.lengthM,
+    )
+  const hoursByDistrict = new Map(
+    districtRing.map((district) => [
+      district,
+      timeOf(placed.filter((item) => item.district === district)).stunden_nach_aufgaben,
+    ]),
+  )
+  const packages = cutRing(hoursByDistrict, packageCount(timeOf(placed).stunden_nach_aufgaben))
+  for (const name of await readdir(listDir)) {
+    if (name.startsWith(listId) && name.endsWith('.json')) await unlink(join(listDir, name))
+  }
+  const packageStatistics = []
+  for (const [index, pack] of packages.entries()) {
+    const number = index + 1
+    const items = placed.filter((item) => pack.districts.includes(item.district))
+    const districts = packageName(pack.districts, names)
+    const file = maidFile(
+      listHeader(number, packages.length, districts),
+      items.map((item) => item.task),
+    )
+    assertPublic(file)
+    const path = join(listDir, `${packageListId(number)}.json`)
+    await writeJson(file, path)
+    const time = timeOf(items)
+    log('tasks', `package ${number} (${districts}): ${estimateLine(time)} -> ${path}`)
+    packageStatistics.push({
+      liste: packageListId(number),
+      bezirke: pack.districts.map((district) => `${district} ${names[district]}`),
+      aufgaben: items.length,
+      nach_art: {
+        tempo: items.filter((item) => item.way.speedDiffers !== false).length,
+        nur_zeitlich: items.filter((item) => item.way.speedDiffers === false).length,
+      },
+      zeit: time,
+    })
+  }
+  log('tasks', `${tasks.length} tasks in ${packages.length} packages`)
   log('tasks', `by verdict ${JSON.stringify(counts.byVerdict)}`)
   log(
     'tasks',
@@ -1034,12 +1127,7 @@ async function main() {
   )
   log('tasks', `${counts.withImages} tasks with images, ${counts.withSignImages} with sign images`)
 
-  const time = estimate(
-    placed,
-    estimateKinds,
-    ({ way, images }) => estimateKindOf(way, images),
-    ({ way }) => way.lengthM,
-  )
+  const time = timeOf(placed)
   log('tasks', `time: ${estimateLine(time)}`)
   await writeJson(
     {
@@ -1058,6 +1146,7 @@ async function main() {
         ohne_tilda_geometrie: withoutRoad,
       },
       zeit: time,
+      pakete: packageStatistics,
     },
     statisticsFile,
   )

@@ -8,6 +8,7 @@ import {
   conditionText,
   describeTask,
   listHeader,
+  wayDistricts,
   estimateKindOf,
   mergeSections,
   mergeSigns,
@@ -481,7 +482,26 @@ test('description and header name no scoring, and the guard finds such words', (
     100,
   )
   expect(() => assertPublic(living)).not.toThrow()
-  expect(() => assertPublic(listHeader)).not.toThrow()
+  expect(() => assertPublic(listHeader(1, 2, 'Mitte, Pankow'))).not.toThrow()
   expect(() => assertPublic({ properties: { punkte_osm: 40 } })).toThrow('punkte')
   expect(() => assertPublic({ description: 'Befahrung' })).toThrow()
+})
+
+test('wayDistricts takes the district that names the way over the most length', () => {
+  const districts = wayDistricts([
+    { tilda_id: 'way/1', tilda_ids: 'way/1;way/2', Bezirksnummer: '01', laenge: 30 },
+    { tilda_id: 'way/1', tilda_ids: 'way/1', Bezirksnummer: '02', laenge: 80 },
+    { tilda_id: 'way/2/cycleway/left', tilda_ids: null, Bezirksnummer: '01', laenge: 10 },
+    { tilda_id: 'way/3', tilda_ids: null, Bezirksnummer: null, laenge: 50 },
+  ])
+  expect(districts.get(1)).toBe('02')
+  expect(districts.get(2)).toBe('01')
+  expect(districts.has(3)).toBe(false)
+})
+
+test('listHeader names the package and its districts', () => {
+  const header = listHeader(2, 3, 'Mitte, Pankow')
+  expect(header.list_id).toBe('rvn-maxspeed-2026-12-2')
+  expect(header.title).toBe('Tempo prüfen im Radvorrangnetz, Paket 2 von 3')
+  expect(header.description).toContain('Bezirke: Mitte, Pankow.')
 })
