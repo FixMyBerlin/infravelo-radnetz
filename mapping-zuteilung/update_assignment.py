@@ -21,7 +21,8 @@ Die Zuteilung steht in zwei eingecheckten Tabellen:
    die lfd_nr (bei Teilung das längste Stück; die anderen Stücke bekommen eine neue
    lfd_nr mit vorgaenger_lfd_nr, ihre Erledigt-Markierung erben sie). Die Zeile in
    assignment.csv bekommt die neue element_nr.
-   Eine neue Kante, die auf einer Kante der letzten Ausgabe (output/zuteilung_netz_basis.geojson) liegt, die nicht
+   Eine neue Kante, die ganz (mind. 95 % innerhalb 3 m) auf einer Kante der letzten Ausgabe
+   (output/zuteilung_netz_basis.geojson) liegt, die nicht
    mehr im Netz ist, bekommt deren lfd_nr als vorgaenger_lfd_nr und erbt so ihre Erledigt-Markierung: eine Kante,
    die die App geteilt oder umbenannt hat und die netzstaende/kanten.csv nicht kennt. vorgaenger_lfd_nr bleibt in
    assignment.csv stehen und gilt bei jedem Lauf.
@@ -65,16 +66,16 @@ MATCH_DISTANCE_M = 3
 # carries over
 INHERITING_RELATIONS = (kanten_historie.UMBENANNT, kanten_historie.GETEILT, kanten_historie.GEKUERZT)
 
-# A new edge inherits the done mark of an edge of the last output that is gone from the network when at least
-# LIES_ON_SHARE of the new edge, and at least LIES_ON_MIN_M, lie within LIES_ON_BUFFER_M of the gone edge (an edge
-# split or renamed in the app or by a release that netzstaende/kanten.csv does not know). The edges of the last
+# A new edge inherits the done mark of an edge of the last output that is gone from the network only when it lies
+# completely on that edge: at least LIES_ON_SHARE of it within LIES_ON_BUFFER_M (the output is simplified by 1 m and
+# rounded). That is an edge split or renamed in the app or by a release that netzstaende/kanten.csv does not know.
+# Anything less stays open: a done mark must never cover a stretch nobody checked. The edges of the last
 # output come from BASE_OUTPUT_PATH: a copy of the output that a run writes only when assignment.csv holds all its
 # edges, so a --dry-run with new edges does not take the gone edges away before the run that records them.
 OUTPUT_PATH = OUTPUT_DIR / 'zuteilung_netz.geojson'
 BASE_OUTPUT_PATH = OUTPUT_DIR / 'zuteilung_netz_basis.geojson'
-LIES_ON_BUFFER_M = 10
-LIES_ON_SHARE = 0.7
-LIES_ON_MIN_M = 20
+LIES_ON_BUFFER_M = 3
+LIES_ON_SHARE = 0.95
 
 # Gebiet außerhalb Berlins: je Bezirk mit Außengrenze eine Zusatzfläche als Planungsraum
 DISTRICTS_PATH = Path(__file__).resolve().parent.parent / 'data' / 'Berlin Bezirke.gpkg'
@@ -160,7 +161,7 @@ def predecessors_from_previous_output(network: gpd.GeoDataFrame, new_index: pd.I
     previous = gpd.read_file(path, columns=['lfd_nr']).to_crs(CRS_METRIC)
     gone = previous[~previous['lfd_nr'].isin(network['lfd_nr'])]
     excluded = joined_successors()
-    found = []
+    found, partial = [], []
     for index in new_index:
         if pd.notna(network.at[index, 'vorgaenger_lfd_nr']) or network.at[index, 'element_nr'] in excluded:
             continue
@@ -168,13 +169,20 @@ def predecessors_from_previous_output(network: gpd.GeoDataFrame, new_index: pd.I
         candidates = gone[gone.dwithin(line, LIES_ON_BUFFER_M)]
         if candidates.empty:
             continue
-        overlap = candidates.geometry.buffer(LIES_ON_BUFFER_M).intersection(line).length
-        shares = overlap / line.length
-        if shares.max() >= LIES_ON_SHARE and overlap[shares.idxmax()] >= LIES_ON_MIN_M:
+        shares = candidates.geometry.buffer(LIES_ON_BUFFER_M).intersection(line).length / line.length
+        if shares.max() >= LIES_ON_SHARE:
             predecessor = int(candidates.loc[shares.idxmax(), 'lfd_nr'])
             network.at[index, 'vorgaenger_lfd_nr'] = predecessor
             found.append(f"lfd_nr {network.at[index, 'lfd_nr']} ({network.at[index, 'element_nr']}) "
                          f"liegt auf lfd_nr {predecessor}")
+        elif shares.max() > 0.1:
+            partial.append(f"lfd_nr {network.at[index, 'lfd_nr']} ({network.at[index, 'element_nr']}) liegt zu "
+                           f"{shares.max():.0%} auf lfd_nr {int(candidates.loc[shares.idxmax(), 'lfd_nr'])}")
+    if partial:
+        logging.warning(f"Nur teilweise auf einer verschwundenen Kante, bleiben offen (prüfen, ob von Hand "
+                        f"vorgaenger_lfd_nr in assignment.csv): {len(partial)}")
+        for line in partial:
+            logging.warning(f"  {line}")
     if found:
         logging.info(f"Vorgänger aus der letzten Ausgabe: {len(found)}")
         for line in found:
