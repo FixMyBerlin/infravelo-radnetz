@@ -4,7 +4,7 @@ A MAID task list: OSM ways of the Radvorrangnetz whose `surface` gives no Oberfl
 
 | List | Tasks |
 | --- | ---: |
-| `maid/rvn-surface-2026-12.json` (`list_id` `rvn-surface-2026-12`) | 42 (3.0 km of pieces) |
+| `maid/rvn-surface-2026-12.json` (`list_id` `rvn-surface-2026-12`) | 41 (3.0 km of pieces) |
 
 ## Selection
 
@@ -15,23 +15,24 @@ A piece of Datensatz B on an edge direction of the Radvorrangnetz has a gap when
 
 | | Datensatz B | Datensatz C |
 | --- | ---: | ---: |
-| Pieces or edge directions with a gap, crossings included | 103 pieces, 4.1 km | – |
-| without crossings | 89 pieces, 3.9 km, on 82 edge directions (49 edges) | 14 edge directions (10 edges), 2.5 km |
+| Pieces or edge directions with a gap, crossings included | 102 pieces, 4.1 km | – |
+| without crossings | 88 pieces, 3.9 km, on 81 edge directions (49 edges) | 14 edge directions (10 edges), 2.5 km |
 
 In Datensatz C 8 edge directions have "NICHT-GEFUNDEN" and 6 "Sonstige" (districts 05: 6, 02: 3, 06: 3, 11: 2).
 
-Each OSM way of such a piece is one task (`task_id` `way-<id>`, or `way-<id>-cycleway-<side>` for a cycleway mapped on the road line, tag `cycleway:<side>:surface`). 36 ways have no `surface`, 6 have `surface=paved`.
+Each OSM way of such a piece is one task (`task_id` `way-<id>`, or `way-<id>-cycleway-<side>` for a cycleway mapped on the road line, tag `cycleway:<side>:surface`). 35 ways have no `surface`, 6 have `surface=paved`.
 
 Order: first the 11 ways on an edge direction whose `ofm` is missing in Datensatz C too (property `in_c`), then the others; inside each group by district and name.
 
 | Kind of way of the piece | Ways |
 | --- | ---: |
 | Sonstige Wege | 15 |
-| Radweg | 10 |
 | Mischverkehr on the carriageway | 10 |
+| Radweg | 8 |
 | Führung unklar (`[TODO]` in B) | 7 |
+| Gehweg, Radverkehr frei | 1 |
 
-`edge_directions.csv` lists the 82 edge directions of Datensatz B with a gap: `fehlt_m` is the length of the pieces without `ofm`, `ofm_c` and `c_ohne_ofm` the value in Datensatz C, `nur_wood_metal` whether only wood or metal ways cause it, `osm_ways` the ways.
+`edge_directions.csv` lists the 81 edge directions of Datensatz B with a gap: `fehlt_m` is the length of the pieces without `ofm`, `ofm_c` and `c_ohne_ofm` the value in Datensatz C, `nur_wood_metal` whether only wood or metal ways cause it, `osm_ways` the ways.
 
 ### Not in the list: wood and metal
 
@@ -39,7 +40,7 @@ Order: first the 11 ways on an edge direction whose `ofm` is missing in Datensat
 
 ### Overlap with the smoothness list
 
-17 tasks are also in `osm-cleanup/smoothness-2026-12/` (group "no `surface`", property `in_smoothness_liste`). That list asks for `smoothness`, this one for `surface`; the task description says so. Ways that only lack `smoothness` are not in this list.
+16 tasks are also in `osm-cleanup/smoothness-2026-12/` (group "no `surface`", property `in_smoothness_liste`). That list asks for `smoothness`, this one for `surface`; the task description says so. Ways that only lack `smoothness` are not in this list.
 
 ## Options and tags
 
@@ -47,11 +48,11 @@ Ten buttons, each writes `surface` (or `cycleway:<side>:surface`): `asphalt`, `c
 
 ## Effort
 
-About 5 minutes per way (find the way in infra3D or the aerial image, pick the button, a few need a look along the whole way): 42 × 5 min ≈ 3.5 hours. One package, well below 12 hours.
+About 5 minutes per way (find the way in infra3D or the aerial image, pick the button, a few need a look along the whole way): 41 × 5 min ≈ 3.5 hours. One package, well below 12 hours.
 
 ## How it was made
 
-Generated on 2026-12-13 from the TILDA export of 2026-12-10 (`processing/data-raw-tilda/`) and Datensatz B and C of the renewed network of the run of 2026-12-13 (`processing/output/snapping_converted_bikelanes_ren.fgb`, `processing/output/aggregated_rvn_final_ren.gpkg`), run from the repository root:
+Generated on 2026-12-13 from the TILDA export of 2026-12-13 (`processing/data-raw-tilda/`) and Datensatz B and C of the renewed network of the run of 2026-12-13 (evening) (`processing/output/snapping_converted_bikelanes_ren.fgb`, `processing/output/aggregated_rvn_final_ren.gpkg`), run from the repository root:
 
 ```bash
 .venv/bin/python -I osm-cleanup/surface-2026-12/scripts/build_maid.py processing osm-cleanup/surface-2026-12/maid

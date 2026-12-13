@@ -41,6 +41,7 @@ NO_CLASS = {"wood", "metal"}
 SHORT_FUEHR = {
     "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)": "Sonstiger Weg",
     "Gemeinsamer Geh- und Radweg mit Z240": "Gemeinsamer Geh- und Radweg",
+    'Gehweg mit Zusatzzeichen "Radverkehr frei" (Z239 mit Z1022-10)': "Gehweg, Radverkehr frei",
     "Mischverkehr mit motorisiertem Verkehr": "Mischverkehr auf der Fahrbahn",
     "[TODO] Klärung notwendig": "Führung unklar",
     "[TODO] Führung fehlt": "Führung unklar",

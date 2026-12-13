@@ -22,8 +22,6 @@ element_nr,ri,bezirk,fuehr,laenge_m,ofm_c,c_ohne_ofm,fehlt_m,nur_wood_metal,osm_
 28570014_28570015.01,1,05,Radweg,377.3,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,17.7,False,way/1363415652
 28570015_29570021.01,0,05,Radweg,60.5,Sonstige,True,51.2,False,way/1363415639
 28570015_29570021.01,1,05,Radweg,60.5,Sonstige,True,51.3,False,way/1363415652
-29480021_29480006.01,0,05,Radweg,108.7,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,13.8,False,way/1479993420/cycleway/left
-29480021_29480006.01,1,05,Mischverkehr auf der Fahrbahn,108.7,Asphalt,False,13.8,False,way/1479993420/cycleway/right
 31520023_31520024.01,0,05,Sonstiger Weg,81.3,Asphalt,False,3.7,False,way/25332881
 31520023_31520024.01,1,05,Sonstiger Weg,81.3,Asphalt,False,3.7,False,way/25332881
 32540002_32540003.02,0,05,Mischverkehr auf der Fahrbahn,171.6,Asphalt,False,30.1,False,way/1457536493
@@ -48,6 +46,7 @@ element_nr,ri,bezirk,fuehr,laenge_m,ofm_c,c_ohne_ofm,fehlt_m,nur_wood_metal,osm_
 42610029_0433.01,1,12,Sonstiger Weg,93.4,Ungebunden,False,16.1,False,way/1521946683
 43480008_43490043.03,0,07,Radweg,1518.5,Asphalt,False,14.8,True,way/518576135
 43480008_43490043.03,1,07,Radweg,1518.5,Asphalt,False,14.8,True,way/518576135
+43560164_44560022.01,0,01,Radfahrstreifen,104.8,Asphalt,False,5.6,False,way/1584004426
 44550052_44550020.01,0,01,Sonstiger Weg,287.4,Asphalt,False,94.1,True,way/15405394
 44550052_44550020.01,1,01,Sonstiger Weg,287.4,Asphalt,False,94.1,True,way/15405394
 44560030_44560020.01,0,,,,,False,4.5,False,way/1424101160
@@ -65,7 +64,7 @@ element_nr,ri,bezirk,fuehr,laenge_m,ofm_c,c_ohne_ofm,fehlt_m,nur_wood_metal,osm_
 49520015_49520052.01,1,,,,,False,17.2,True,way/1120553296
 49530038_49530030.01,0,02,Radweg,59.5,NICHT-GEFUNDEN,True,43.7,False,way/4686105/cycleway/right
 49600022_49600023.01,0,03,Radweg,214.4,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,65.7,False,way/1226262364/cycleway/left
-49600022_49600023.01,1,03,"Gehweg mit Zusatzzeichen ""Radverkehr frei"" (Z239 mit Z1022-10)",214.4,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,65.7,False,way/1226262364/cycleway/right
+49600022_49600023.01,1,03,"Gehweg, Radverkehr frei",214.4,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,65.7,False,way/1226262364/cycleway/right
 50440025_50440024.01,1,08,Radweg,79.1,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,10.7,False,way/1570651720
 51630004_51630020.02,0,03,Mischverkehr auf der Fahrbahn,148.8,Asphalt,False,19.4,False,way/1299796019
 51630004_51630020.02,1,03,Mischverkehr auf der Fahrbahn,148.8,Asphalt,False,19.4,False,way/1299796019
@@ -76,7 +75,7 @@ element_nr,ri,bezirk,fuehr,laenge_m,ofm_c,c_ohne_ofm,fehlt_m,nur_wood_metal,osm_
 53510006_53510008.02,0,11,Mischverkehr auf der Fahrbahn,227.0,Sonstige,True,215.9,False,way/1047402016
 53510008_54510027.03,0,11,Mischverkehr auf der Fahrbahn,582.6,Sonstige,True,530.3,False,way/1050730207
 57420042_57420046.01,0,09,Mischverkehr auf der Fahrbahn,113.1,Asphalt,False,13.2,False,way/1576480326
-57420042_57420046.01,1,09,"Gehweg mit Zusatzzeichen ""Radverkehr frei"" (Z239 mit Z1022-10)",113.1,Asphalt,False,11.5,False,way/1576480326
+57420042_57420046.01,1,09,"Gehweg, Radverkehr frei",113.1,Asphalt,False,11.5,False,way/1576480326
 58430045_58430004.01,0,,,,,False,25.7,True,way/27051271
 58430045_58430004.01,1,,,,,False,25.7,True,way/27051271
 58460038_0260.01,0,09,Sonstiger Weg,649.1,"Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",False,115.4,True,way/24522970
