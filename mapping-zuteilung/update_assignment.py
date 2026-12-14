@@ -28,8 +28,9 @@ Die Zuteilung steht in zwei eingecheckten Tabellen:
    assignment.csv stehen und gilt bei jedem Lauf.
 3. Kanten außerhalb Berlins (Mittelpunkt außerhalb der Bezirke) gehören zum Gebiet
    Umland: Planungsraum ist die Zusatzfläche ihres Bezirks aus
-   data/Berlin Bezirke Zusatzflächen.gpkg (plr_id umland_<Bezirksnummer>), der Account
-   steht wie bei den PLR in assignment_plr.csv. Die lfd_nr bleibt.
+   data/Berlin Bezirke Zusatzflächen.gpkg (plr_id umland_<Bezirksnummer>), beschnitten auf
+   500 m um Berlin (UMLAND_BUFFER_M); Kanten weiter draußen kommen zur nächsten Zusatzfläche.
+   Der Account steht wie bei den PLR in assignment_plr.csv. Die lfd_nr bleibt.
 4. Kanten aus assignment.csv, die nicht mehr im Netz sind, fehlen in der Ausgabe;
    ihre Nummer wird nicht wieder vergeben.
 5. Bearbeitungsstand aus dem Editor, Statistik und Ausgabe wie bei der Ersterfassung
@@ -82,6 +83,9 @@ DISTRICTS_PATH = Path(__file__).resolve().parent.parent / 'data' / 'Berlin Bezir
 EXTENSIONS_PATH = Path(__file__).resolve().parent.parent / 'data' / 'Berlin Bezirke Zusatzflächen.gpkg'
 UMLAND_BEZIRK = 'Umland (außerhalb Berlins)'
 UMLAND_PLR_PREFIX = 'umland_'
+# The Umland areas reach only this far beyond the Berlin boundary, like the marked area of the region in TILDA.
+# Edges further out still go to the nearest Umland area.
+UMLAND_BUFFER_M = 500
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO,
                     format='%(asctime)s - %(levelname)s - %(message)s')
@@ -193,6 +197,9 @@ def predecessors_from_previous_output(network: gpd.GeoDataFrame, new_index: pd.I
 def umland_plr(lor: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     """Die Zusatzflächen außerhalb Berlins als Planungsräume des Bezirks UMLAND_BEZIRK, Spalten wie lor."""
     extensions = gpd.read_file(EXTENSIONS_PATH).to_crs(CRS_METRIC)
+    berlin = gpd.read_file(DISTRICTS_PATH).to_crs(CRS_METRIC).geometry.union_all()
+    extensions['geometry'] = extensions.geometry.intersection(berlin.buffer(UMLAND_BUFFER_M))
+    extensions = extensions[~extensions.geometry.is_empty]
     number = extensions['gem'].str[-2:]
     # bez in den LOR-Daten: "12 - Reinickendorf"
     districts = lor['bez'].drop_duplicates()
