@@ -42,4 +42,4 @@ Liegen auf einer Seite eines OSM-Wegs Radweg und Gehweg an der Mittellinie, gibt
 
 ## Veröffentlichen
 
-Nach TILDA geht der Stand mit `bearbeitungsstand/4_publish_bearbeitungsstand.sh`: Es baut die Liste neu und lädt den Datensatz `infravelo-ren-kartierung-tracks` hoch.
+Nach TILDA geht der Stand mit `bearbeitungsstand/4_publish_bearbeitungsstand.sh`: Es setzt den Bearbeitungsstand in der eingecheckten Liste in `tilda-static-data` neu und lädt den Datensatz `infravelo-ren-kartierung-tracks` hoch. Eine neu gebaute Liste kommt mit `--neu-bauen` dorthin.

@@ -36,7 +36,7 @@ flowchart TD
     F3 -->|"Voraussetzung: mapillary_sequenzen.fgb"| B7
     B -->|"Voraussetzung: processing/data-raw-tilda/bikelanes.fgb"| C4
 
-    subgraph D["Upload nach TILDA (nur von Hand)"]
+    subgraph D["Upload nach TILDA"]
         direction TB
         D1[processing/3_publish_ergebnisse_tilda.sh]
         D2[bearbeitungsstand/4_publish_bearbeitungsstand.sh]
@@ -132,9 +132,9 @@ flowchart TD
     - importiert `processing/helpers/knoten_ids.py`
   - `knotenpunkte/merge_bewertungen.py`
   - `tilda-pseudo-tags/build_csv.py`
-- `bearbeitungsstand/4_publish_bearbeitungsstand.sh`
-  - `mapping-zuteilung/update_assignment.py`
-  - `ren-kartierung-tracks/build_kartierung_tracks.py`
+- `bearbeitungsstand/4_publish_bearbeitungsstand.sh` (täglich, auch unbeaufsichtigt)
+  - `bearbeitungsstand/apply_status.py`
+  - nur mit `--neu-bauen`: `mapping-zuteilung/update_assignment.py`, `ren-kartierung-tracks/build_kartierung_tracks.py`
 
 ## Eigenständige Skripte (von keinem Skript oben aufgerufen)
 

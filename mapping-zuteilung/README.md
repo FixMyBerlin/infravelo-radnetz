@@ -7,7 +7,8 @@ Teilt das Kartierungsnetz auf die Mapping-Accounts auf: Pro Bezirk bekommt jeder
 | Phase | Skript | Wann |
 |---|---|---|
 | Ersterfassung | `assign_accounts.py` | einmalig; bricht ab, solange `assignment.csv` existiert |
-| **Update** | `update_assignment.py` | nur von Hand, auf Anweisung: nach einem neuen Netz (`./build_mapper_outputs.sh`) und um den Bearbeitungsstand zu übertragen (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`) |
+| **Update** | `update_assignment.py` | nur von Hand, auf Anweisung, nach einem neuen Netz (`./build_mapper_outputs.sh`, nach TILDA mit `bearbeitungsstand/4_publish_bearbeitungsstand.sh --neu-bauen`) |
+| Bearbeitungsstand | `bearbeitungsstand/4_publish_bearbeitungsstand.sh` | täglich, auch unbeaufsichtigt; ändert nur den Stand „erledigt“ im eingecheckten Datensatz, nie `assignment.csv` |
 
 Gemeinsam genutzt: `assignment_output.py` (Tabellen der Zuteilung, Bearbeitungsstand, Statistik, Editor-Links, Ausgabe).
 
@@ -26,7 +27,9 @@ Gemeinsam genutzt: `assignment_output.py` (Tabellen der Zuteilung, Bearbeitungss
 
 Die `lfd_nr` der Zuteilung ist damit eine eigene Nummer. Sie ist anfangs gleich der `lfd_nr` des REN+-Netzes vom 2026-10-26, weicht aber ab, sobald `ren-network/merge_networks.py` das Netz neu nummeriert (dort ist `lfd_nr` nur eine laufende Nummer nach `element_nr`).
 
-Für den Stand in TILDA nicht einzeln aufrufen, sondern `bearbeitungsstand/4_publish_bearbeitungsstand.sh` (siehe [`bearbeitungsstand/`](../bearbeitungsstand/README.md)).
+## Unbeaufsichtigter Lauf
+
+Der tägliche Lauf (`bearbeitungsstand/4_publish_bearbeitungsstand.sh`, siehe [`bearbeitungsstand/`](../bearbeitungsstand/README.md#stand-in-tilda-aktualisieren)) ruft `update_assignment.py` nicht auf. Er nimmt den eingecheckten Datensatz in `tilda-static-data` und setzt dort nur den Bearbeitungsstand neu. Er kann also keine neuen Kanten finden, keine `lfd_nr` vergeben und `assignment.csv` nicht ändern, und er hängt nicht vom lokal gebauten Netz (`ren-network/output/`) des Rechners ab, auf dem er läuft. Neue Kanten kommen nur von Hand in die Zuteilung: `update_assignment.py` (über `./build_mapper_outputs.sh`), `assignment.csv` committen und pushen, dann `4_publish_bearbeitungsstand.sh --neu-bauen`.
 
 ## Zuteilung (eingecheckt)
 
