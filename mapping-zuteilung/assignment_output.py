@@ -52,7 +52,8 @@ EDITOR_URL = (
 EDITOR_ZOOM_EDGE = 19
 EDITOR_ZOOM_AREA = 15
 
-NETWORK_COLUMNS = ['lfd_nr', 'element_nr', 'strassenname', 'radverkehrsnetz', 'hauptverkehrsstrasse',
+NETWORK_COLUMNS = ['lfd_nr', 'element_nr', 'strassenname', 'radverkehrsnetz', 'netz_quellen', 'routen_fernradweg',
+                   'nur_radfernweg', 'hauptverkehrsstrasse',
                    'laenge_m', 'reihenfolge', 'bezirk', 'abgabe', 'plr_id', 'plr_name', 'account', 'bearbeitungsstand',
                    'erledigt_von', 'erledigt_am', 'editor_markdown', 'geometry']
 
@@ -72,6 +73,18 @@ def abgabe(bezirk: str) -> str:
 # Delivery 1 is the Radvorrangnetz, in every district. An edge of the Radvorrangnetz belongs to it and to the
 # delivery of its area, so its `abgabe` lists both, joined by ";" (map filter kind "list"). Areas keep one delivery.
 ABGABE_RVN = 'Abgabe 1: Radvorrangnetz'
+
+
+# Networks of the Senate: an edge in none of them (not even in part) is in the network only for a tourist route
+# (Radfernweg): taken from the Detailnetz or drawn in the app. Mapillary uses other age limits for these.
+SENATSNETZE = {'radverkehrsnetz', 'hauptstrassennetz', 'radschnellverbindungen'}
+
+
+def nur_radfernweg(netz_quellen, netz_quellen_teilweise, routen_fernradweg) -> str:
+    """'ja' if the edge is on a tourist route and in none of SENATSNETZE, else 'nein'."""
+    quellen = {item.strip() for value in (netz_quellen, netz_quellen_teilweise)
+               if isinstance(value, str) for item in value.split(';')}
+    return 'ja' if isinstance(routen_fernradweg, str) and routen_fernradweg and not quellen & SENATSNETZE else 'nein'
 
 
 def abgabe_der_netzkante(bezirk: str, radverkehrsnetz: str) -> str:
@@ -133,6 +146,8 @@ def write_outputs(network: gpd.GeoDataFrame, areas: gpd.GeoDataFrame, simplify_m
     """
     network = network.copy()
     network['km'] = network.length / 1000
+    network['nur_radfernweg'] = [nur_radfernweg(*values) for values in zip(
+        network['netz_quellen'], network['netz_quellen_teilweise'], network['routen_fernradweg'])]
     network['abgabe'] = [abgabe_der_netzkante(b, r) for b, r in zip(network['bezirk'], network['radverkehrsnetz'])]
     status_fetched_at = add_status(network, 'lfd_nr', 'mapping', predecessor_column='vorgaenger_lfd_nr',
                                    predecessor_of=predecessor_of)
