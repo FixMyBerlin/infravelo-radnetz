@@ -140,6 +140,7 @@ flowchart TD
 
 - `mapillary-abdeckung/download_sequences.py` (Mapillary-Fotostand mit Stichtag, über das Drive Eingang von `befahrungsbedarf/build.py`)
 - `knotenpunkte/download_lsa.py`
+- `knotenpunkte/build_rvn_check.py` (Knoten für das Gebiet `berlin-rvn-check` der Knotenpunkt-App)
 - `gruenanlagen/build_gruenanlagen.py` (Grünanlagen am REN+, Eingang von `processing/scripts/flag_gruenanlagen.py`)
 - `graph-interface/load.sh`
 - `graph-interface/bikegraph/graph.sh`

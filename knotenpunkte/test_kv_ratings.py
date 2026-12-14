@@ -140,6 +140,17 @@ class MergeStatusTest(unittest.TestCase):
         self.assertEqual(list(merged["KP_Nichtbetrachten"]), [1, 0])
         self.assertEqual(merged.loc[1, "Furt_rot"], "teilweise")
 
+    def test_later_dataset_wins(self):
+        berlin = pd.DataFrame([{"node_id": "1", "Furt_rot": "keine"},
+                               {"node_id": "2", "Furt_rot": "keine"}]).set_index("node_id")
+        check = pd.DataFrame([{"node_id": "2", "Furt_rot": "gänzlich"},
+                              {"node_id": "3", "Furt_rot": "teilweise"}]).set_index("node_id")
+        with self.assertLogs(level="WARNING") as logs:
+            combined = mb.combine([("berlin", berlin), ("berlin-rvn-check", check)])
+        self.assertEqual(combined["Furt_rot"].to_dict(), {"1": "keine", "2": "gänzlich", "3": "teilweise"})
+        self.assertNotIn("dataset", combined.columns)
+        self.assertIn("'2': 'berlin-rvn-check'", logs.output[0])
+
     def test_to_rate_includes_2025_nodes_without_rating(self):
         import build_knotenpunkte
         nodes = pd.DataFrame({"bearbeitet_2025": ["ja", "ja", "nein"], "KP_Nichtbetrachten": [0, None, None]})
@@ -156,13 +167,17 @@ class CheckTest(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
-    def check(self, changed=()):
-        return mb.check("berlin", self.delivery, self.state, self.nodes, changes=lambda state: list(changed))
+    def check(self, changed=None, datasets=("berlin", "berlin-rvn-check")):
+        changed = changed or {}
+        return mb.check(list(datasets), self.delivery, self.state, self.nodes,
+                        changes=lambda state: list(changed.get(state["dataset"], [])))
 
-    def write(self, nodes_mtime=1000, delivery_mtime=2000, dataset="berlin"):
+    def write(self, nodes_mtime=1000, delivery_mtime=2000, datasets=("berlin", "berlin-rvn-check"), state=None):
         self.nodes.write_text("x")
         self.delivery.write_text("x")
-        self.state.write_text(json.dumps({"dataset": dataset, "entries": 1, "updated_at": "2026-11-30T10:00:00Z"}))
+        if state is None:
+            state = {"datasets": [{"dataset": d, "entries": 1, "updated_at": "2026-11-30T10:00:00Z"} for d in datasets]}
+        self.state.write_text(json.dumps(state))
         os.utime(self.nodes, (nodes_mtime, nodes_mtime))
         os.utime(self.delivery, (delivery_mtime, delivery_mtime))
 
@@ -174,12 +189,17 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(self.check()[0], mb.MERGE_NEEDED)
 
     def test_other_dataset_needs_a_merge(self):
-        self.write(dataset="test-gebiet")
+        self.write(datasets=("test-gebiet",))
         self.assertEqual(self.check()[0], mb.MERGE_NEEDED)
+
+    def test_state_of_one_dataset_needs_a_merge_for_two(self):
+        self.write(state={"dataset": "berlin", "entries": 1, "updated_at": "2026-11-30T10:00:00Z"})
+        self.assertEqual(self.check()[0], mb.MERGE_NEEDED)
+        self.assertEqual(self.check(datasets=("berlin",))[0], mb.CURRENT)
 
     def test_changed_ratings(self):
         self.write()
-        code, message = self.check(["berlin:1", "berlin:2"])
+        code, message = self.check({"berlin": ["berlin:1"], "berlin-rvn-check": ["berlin-rvn-check:2"]})
         self.assertEqual(code, mb.KV_CHANGED)
         self.assertIn("2 Bewertungen", message)
 

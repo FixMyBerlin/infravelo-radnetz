@@ -65,6 +65,7 @@ In `knotenpunkte/output/`:
 | `pruefliste.csv` | Auffälligkeiten mit `lon`/`lat`: Lage-Rückfälle, 2025-Knoten ohne Treffer, abweichende Werte 2025, Knoten, die das Netz nicht erreicht, Kanten ohne Knoten |
 | `knotenpunkte_abgabe.gpkg` / `.geojson` | Abgabestand nach `merge_bewertungen.py`; daraus liest die Prozessierung die Knoten für die Kreuzungswege (`KP_Nichtbetrachten = 0`, `processing/helpers/knotenpunkte.py`) |
 | `knotenpunkte_abgabe_kv.json` | Stand der KV-Datenbank beim letzten `merge_bewertungen.py` (Bereich, Zahl der Einträge, letzte Änderung), für `--pruefen` |
+| `knotenpunkte_rvn_check.geojson` | Knoten für das Gebiet `berlin-rvn-check` (`build_rvn_check.py`), siehe [Nachprüfung Radvorrangnetz](#nachprüfung-radvorrangnetz-berlin-rvn-check) |
 
 ## Attribute
 
@@ -95,12 +96,34 @@ Knotendatei, ML-Ergebnis, Knotenpunkt-App und Abgabe nutzen dieselben Attribute 
 
 1. **ML:** `knotenpunkte_bewerten.geojson` nach `infravelo-ml-knotenpunkte/_input/bewerten.geojson` kopieren. Dann `04_vorhersage.py` und `06_export_knotenpunkte.py` ausführen, das ergibt `knotenpunkte_vorschlaege.json`.
 2. **App, in jedem Browser, der bewertet:** Einen Bereich anlegen, z. B. `infravelo-2026`, und `knotenpunkte_bewerten.geojson` importieren. Unter demselben Bereich die Vorschläge hochladen. Knoten und Vorschläge liegen nur lokal im Browser, die Bewertungen werden geteilt.
-3. **Abgabe:** `merge_bewertungen.py` liest die Bewertungen direkt aus der KV-Datenbank der App (`kv_ratings.py`: Projekt `knotenpunkte`, Bereich `berlin`, nur lesend, ohne Anmeldung; Adresse und öffentlicher Projekt-Schlüssel stehen als Konstanten im Code wie in der App) und legt sie auf `knotenpunkte_gesamt.gpkg`:
+3. **Abgabe:** `merge_bewertungen.py` liest die Bewertungen direkt aus der KV-Datenbank der App (`kv_ratings.py`: Projekt `knotenpunkte`, Gebiete `berlin` und `berlin-rvn-check`, nur lesend, ohne Anmeldung; Adresse und öffentlicher Projekt-Schlüssel stehen als Konstanten im Code wie in der App) und legt sie auf `knotenpunkte_gesamt.gpkg`:
 
    ```bash
-   python knotenpunkte/merge_bewertungen.py             # Bereich berlin
+   python knotenpunkte/merge_bewertungen.py             # Gebiete berlin und berlin-rvn-check
+   python knotenpunkte/merge_bewertungen.py --dataset test-gebiet   # nur dieses Gebiet
    python knotenpunkte/merge_bewertungen.py --pruefen   # nur prüfen, ob sich seit dem letzten Lauf etwas geändert hat
    python knotenpunkte/kv_ratings.py                    # nur zählen, was in der KV-Datenbank liegt
    ```
 
-   Übernommen wird jede vollständige Bewertung (`status = complete`), auch für Knoten von 2025: Eine Bewertung aus der App ersetzt die Werte von 2025. Einträge, die nicht zum Schema der App passen, meldet das Skript und überspringt sie. Ohne Verbindung zur KV-Datenbank bricht es ab.
+   Übernommen wird jede vollständige Bewertung (`status = complete`), auch für Knoten von 2025: Eine Bewertung aus der App ersetzt die Werte von 2025. Ist ein Knoten in beiden Gebieten vollständig bewertet, gilt die Bewertung aus `berlin-rvn-check` (das zuletzt genannte Gebiet); das Skript meldet diese Knoten. Einträge, die nicht zum Schema der App passen, meldet das Skript und überspringt sie. Ohne Verbindung zur KV-Datenbank bricht es ab. `knotenpunkte_abgabe_kv.json` hält den Stand je Gebiet.
+
+## Nachprüfung Radvorrangnetz (`berlin-rvn-check`)
+
+Ein Teil der 2025 bewerteten Knoten am Radvorrangnetz wird in der Knotenpunkt-App im eigenen Gebiet `berlin-rvn-check` erneut bewertet. `build_rvn_check.py` stellt die Knoten zusammen:
+
+```bash
+python knotenpunkte/build_rvn_check.py    # -> output/knotenpunkte_rvn_check.geojson
+```
+
+| Anlass | Quelle |
+|---|---|
+| ML | Das Modell sieht auf dem Luftbild 2026 eine Änderung gegenüber 2025: `infravelo-ml-knotenpunkte/_output/app_rvn_2026/knoten.geojson` (`07_bestand_differenz.py`, Spalte `ml_aenderungen`), anderer Pfad mit `--ml` |
+| LSA | Ampel 2026 neu gebaut oder umgebaut, mit Knoten am Radvorrangnetz: `lsa_inbetriebnahmen_2026_rvn.geojson` aus dem Projektordner (`Datenbereitstellung von infraVelo/2026 LSA Inbetriebnahmen/Auswertung RVN`), anderer Pfad mit `--lsa` |
+
+- Lage und Attribute kommen aus `knotenpunkte_gesamt.geojson`, die Spalten sind dieselben wie in `knotenpunkte_bewerten.geojson`.
+- `pruefhinweis` nennt Anlass und Grund als Text, z. B. `Anlass ML: Furt_rot: keine → gänzlich (0.87)` oder `Anlass LSA 002344: Ersatzbau: Bewertung (2025) prüfen, …`, bei beiden Anlässen durch ` | ` getrennt.
+- Bei einem LSA-Neubau (Maßnahmenart `Neubau`) bleibt `LSA_KP` leer.
+- Knoten, die heute nicht mehr im Netz sind, und Ampeln ohne Knoten fallen weg; das Skript nennt sie.
+- ML-Vorschläge gibt es für dieses Gebiet nicht. Ohne Vorschläge zeigt die App alle Attribute.
+- Die App zeigt `pruefhinweis` über dem Formular als „Prüfhinweis“, eine Zeile je Anlass.
+- `merge_bewertungen.py` liest das Gebiet mit; eine vollständige Bewertung dort ersetzt die aus `berlin` und die von 2025.
