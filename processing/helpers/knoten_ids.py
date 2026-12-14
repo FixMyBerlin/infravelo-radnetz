@@ -399,3 +399,21 @@ def explore_direction(G, start_coord, exclude_idx, rvn_gdf, nodes_gdf, processed
                     queue.append((neighbor_coord, depth + 1))
     
     return found_segments, None
+
+
+def tatsaechliche_endknoten(kanten):
+    """(Anfang, Ende) je Kante: die Knoten, an denen die Kante wirklich beginnt und endet.
+
+    Eine Kante, die ihre element_nr behält, nennt mit von_knoten/bis_knoten die Knoten dieser Nummer; liegt ein Ende
+    woanders (die Kante ist verkürzt und endet an einem virtuellen oder einem anderen Knoten), steht der tatsächliche
+    Knoten in knoten_anfang/knoten_ende (ren-network/auto_nodes.py), sonst sind diese leer. Gilt für beginnt_bei_vp
+    und endet_bei_vp in Datensatz C und für die Knotenliste; die element_nr bleibt.
+    """
+    def ende(spalte, benannt):
+        if spalte not in kanten.columns:
+            return kanten[benannt]
+        wert = kanten[spalte]
+        gesetzt = wert.notna() & (wert.astype(str).str.strip() != "")
+        return wert.where(gesetzt, kanten[benannt])
+    return ende("knoten_anfang", "von_knoten"), ende("knoten_ende", "bis_knoten")
+

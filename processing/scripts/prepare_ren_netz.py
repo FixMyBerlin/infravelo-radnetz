@@ -41,7 +41,7 @@ from shapely.geometry import LineString, MultiLineString
 
 sys.path.append(str(Path(__file__).parent.parent))
 sys.path.append(str(Path(__file__).resolve().parents[2] / "data"))
-from helpers import kante_quelle, netz_aenderung, netz_vertrag, netzattribut  # noqa: E402
+from helpers import kante_quelle, knoten_ids, netz_aenderung, netz_vertrag, netzattribut  # noqa: E402
 from helpers.netz import MATCHING_NETZ, QUELLE_LAYER, add_quelle_argument, waehle_quelle  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
 
@@ -140,8 +140,7 @@ def vorbereiten(quelle, knoten, korrigiert, modus="fehler", pfad="Eingangsnetz")
     pruefe_virtuelle_knoten(gdf, knoten, modus, pfad)
     gdf = drehe_gegenrichtung(gdf)
 
-    gdf["beginnt_bei_vp"] = gdf["von_knoten"]
-    gdf["endet_bei_vp"] = gdf["bis_knoten"]
+    gdf["beginnt_bei_vp"], gdf["endet_bei_vp"] = knoten_ids.tatsaechliche_endknoten(gdf)
     gdf[kante_quelle.ATTRIBUT] = kante_quelle.bestimme(gdf)
     gdf[netz_aenderung.ATTRIBUT] = netz_aenderung.bestimme(gdf)
     for attr in netzattribut.alle():

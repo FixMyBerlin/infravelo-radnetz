@@ -6,7 +6,8 @@ build_knotenpunkte.py
 Erstellt den Knotenpunkt-Datensatz für alle Netzknoten des REN+-Netzes
 (Radverkehrsnetz, Radschnellverbindungen, Hauptstraßennetz).
 
-Knoten sind die von_knoten / bis_knoten der REN+-Kanten, ergänzt um die
+Knoten sind die tatsächlichen Enden der REN+-Kanten (knoten_anfang/knoten_ende, sonst von_knoten/bis_knoten;
+helpers.knoten_ids.tatsaechliche_endknoten), ergänzt um die
 manuell gepflegten virtuellen Knoten. Die Lage kommt aus den
 Verbindungspunkten des Detailnetzes.
 
@@ -61,7 +62,7 @@ sys.path.append(str(ROOT / "data"))
 import merge_networks as ren  # noqa: E402
 from auto_nodes import is_proposal  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
-from helpers.knoten_ids import assign_node_ids_to_points  # noqa: E402
+from helpers.knoten_ids import assign_node_ids_to_points, tatsaechliche_endknoten  # noqa: E402
 from helpers.district_assignment import assign_district_to_points  # noqa: E402
 
 CRS = f"EPSG:{ren.DEFAULT_CRS}"
@@ -145,6 +146,8 @@ def load_network():
         raise SystemExit(f"Fehlt: {NETWORK_PATH}\nErst ren-network/merge_networks.py, netzanpassungen/match_cycle_routes.py und \n"
                          "netzanpassungen/apply_app_result.py (bzw. mit --ohne-export) ausführen.")
     network = gpd.read_file(NETWORK_PATH, layer=ren.OUTPUT_LAYER).to_crs(CRS)
+    # Nodes are where the edges really end, not the nodes named by a kept element_nr
+    network["von_knoten"], network["bis_knoten"] = tatsaechliche_endknoten(network)
     logging.info(f"REN+: {len(network)} Kanten")
     return network
 

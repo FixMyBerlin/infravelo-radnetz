@@ -212,6 +212,14 @@ class VorbereitenTest(unittest.TestCase):
         self.assertEqual(out["endet_bei_vp"][0], "0002")
         self.assertEqual(out["element_nr"][0], "0001_0002.01")
 
+    def test_vp_aus_tatsaechlichen_enden(self):
+        # Kept element_nr 0001_0002.01, but the edge really ends at virtual node 0054 (knoten_ende);
+        # the start has no other node (empty knoten_anfang): the named node stays
+        out = prn.vorbereiten(quelle(knoten_anfang=[None], knoten_ende=["0054"]), knoten(("0054", 100, 0)), True)
+        self.assertEqual(out["beginnt_bei_vp"][0], "0001")
+        self.assertEqual(out["endet_bei_vp"][0], "0054")
+        self.assertEqual(out["element_nr"][0], "0001_0002.01")
+
     def test_ausgeschlossen_nur_korrigiert(self):
         gdf = quelle(element_nr=["a", "b"], von_knoten=["0001", "0001"], bis_knoten=["0002", "0002"],
                      strassenname=["x", "y"], strassenklasse=["I", "I"], verkehrsrichtung=["B", "B"],
