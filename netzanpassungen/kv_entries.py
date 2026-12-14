@@ -61,8 +61,9 @@ def read_env(path=ENV_PATH):
                 values[key.strip()] = value.strip().strip('"').strip("'")
     missing = [key for key in ENV_KEYS if not values.get(key)]
     if missing:
-        raise SystemExit(f"{', '.join(missing)} missing in {path}. Copy them from the .env of the Netzanpassungen "
-                         "app (infravelo-apps/netzanpassungen/.env), see .env.example; or pass --export <file>.")
+        raise SystemExit(f"{', '.join(missing)} missing in {path}. Take them from infravelo-apps (kvBaseUrl in "
+                         "shared/config/shared.const.ts, kvProject and kvApiKey in "
+                         "netzanpassungen/src/config/app.const.ts), see .env.example.")
     return {key: values[key] for key in ENV_KEYS}
 
 

@@ -6,16 +6,13 @@
 /netzquellen/radverkehrsnetz_2026-12-08.gpkg
 /netzquellen/radschnellverbindungen.gpkg
 /netzquellen/touristisches_radnetz.gpkg
+/netzquellen/knotenpunkte_2025.geojson
 /Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb
 /Berlin Straßenabschnitte Detailnetz 2026-10-06.fgb
 /Berlin Verbindungspunkte Detailnetz.fgb
 
 # Loaded from TILDA by a script (data/download_tilda.sh processing)
 /TILDA Routing Berlin.gpkg
-
-# Delivery 2025 of the nodes, gzip of tilda-static-data region-infravelo/infravelo-datensatz-knoten-fortlaufend
-# (knotenpunkte/build_knotenpunkte.py); not in the Drive yet
-/netzquellen/knotenpunkte_2025.geojson.gz
 
 # Old input kept locally to look things up; no script reads it
 /netzquellen/_unused/260414_Radfernwege_SenMVKU.gpkg

@@ -40,7 +40,7 @@ Schritt 4 läuft auch in `processing/2_process_tilda.sh` (Schritt 4 dort, mit R�
 | `data/Berlin Verbindungspunkte Detailnetz.fgb`, `data/Berlin Straßenabschnitte Detailnetz*.fgb` | Lage und `okstra_id` der Knoten |
 | `netzanpassungen/output/virtuelle_knoten.gpkg` | Virtuelle Knoten, nur `status = aktiv`: alle Knoten der App Netzanpassungen, darunter die 53 von 2025, die die App einmalig als Einträge übernommen hat (`netzanpassungen/apply_app_result.py` schreibt die Datei, `read_active()` aus `data/virtuelle_knotenpunkte.py` liest sie; ohne die Datei bricht das Skript ab). Regeln: [VIRTUELLE-KNOTENPUNKTE.md](../data/VIRTUELLE-KNOTENPUNKTE.md) |
 | `data/Berlin Bezirke.gpkg`, `data/Berlin Bezirke Zusatzflächen.gpkg` | Bezirksnummer |
-| `data/netzquellen/knotenpunkte_2025.geojson.gz` | Lieferung 2025, gzip von `knotenpunkte_mit_id_und_bezirken.geojson` aus `tilda-static-data` (`region-infravelo/infravelo-datensatz-knoten-fortlaufend`) |
+| `data/netzquellen/knotenpunkte_2025.geojson` | Lieferung 2025 aus dem gemeinsamen Drive (`data/download_inputs.py`), Kopie von `knotenpunkte_mit_id_und_bezirken.geojson` aus `tilda-static-data` (`region-infravelo/infravelo-datensatz-knoten-fortlaufend`) |
 | `data/netzquellen/lsa.gpkg`, `osm_ampeln.gpkg` | Ampeln aus Open Data (WFS `lsa`) und OSM, von `download_lsa.py` |
 
 ## Ablauf

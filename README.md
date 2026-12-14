@@ -42,7 +42,7 @@ Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 | 3 | `netzanpassungen/apply_app_result.py` | `ren_netz.gpkg` (Kunde), `ren_netz_korrigiert.gpkg` (Matching, Mapping), Kartierung, `virtuelle_knoten.gpkg` |
 | – | `data/virtuelle_knotenpunkte.py pruefen` | Prüfung der virtuellen Knoten |
 
-Voraussetzungen: `.env` mit `INPUTS_DRIVE_FOLDER_URL` (Eingangsdaten) und `VITE_KV_BASE_URL`, `VITE_KV_PROJECT`, `VITE_KV_API_KEY` (Lesezugriff auf die App, Werte wie in `infravelo-apps/netzanpassungen/.env`), siehe `.env.example`; `tilda-static-data` als Schwesterordner (Lieferung 2025).
+Voraussetzungen: `.env` mit `INPUTS_DRIVE_FOLDER_URL` (Eingangsdaten) und `VITE_KV_BASE_URL`, `VITE_KV_PROJECT`, `VITE_KV_API_KEY` (Lesezugriff auf die KV-Datenbank der App, auch für Schritt 1; die Werte sind Konstanten in infravelo-apps, `shared/config/shared.const.ts` und `netzanpassungen/src/config/app.const.ts`), siehe `.env.example`; `tilda-static-data` als Schwesterordner (Lieferung 2025).
 
 ### Ausgaben für TILDA und die Mapper: nur von Hand
 

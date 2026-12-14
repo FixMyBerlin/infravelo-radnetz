@@ -19,6 +19,10 @@
     "size": 184320,
     "sha256": "d57fa2172be0c4bd0387bc4916cd222dd330b72b0135816bddf393b871de8dd5"
   },
+  "netzquellen_knotenpunkte_2025.geojson": {
+    "size": 2862080,
+    "sha256": "33e2c46f403a2a73d797f2b67ee0459235d710e8b4544eb10c62cbd7d91fb80c"
+  },
   "detailnetz_strassenabschnitte_2026-10-06.fgb": {
     "size": 19298168,
     "sha256": "462ac54a6e1f72cebf80801e9042c81cd1a2a1b8cd6a25a23e62310238c2fce8"

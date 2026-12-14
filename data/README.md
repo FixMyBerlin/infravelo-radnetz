@@ -62,6 +62,7 @@ Einige Eingangsdaten liegen nicht im Repo und werden auch von keinem Skript gela
 | `netzquellen_radverkehrsnetz_2026-12-08.gpkg` | `data/netzquellen/radverkehrsnetz_2026-12-08.gpkg` |
 | `netzquellen_radschnellverbindungen.gpkg` | `data/netzquellen/radschnellverbindungen.gpkg` |
 | `netzquellen_touristisches_radnetz.gpkg` | `data/netzquellen/touristisches_radnetz.gpkg` |
+| `netzquellen_knotenpunkte_2025.geojson` | `data/netzquellen/knotenpunkte_2025.geojson` (Knoten der Lieferung 2025, Kopie von `knotenpunkte_mit_id_und_bezirken.geojson` aus `tilda-static-data`, `region-infravelo/infravelo-datensatz-knoten-fortlaufend`; für `knotenpunkte/build_knotenpunkte.py`) |
 | `detailnetz_strassenabschnitte_2026-10-06.fgb` | `data/Berlin Straßenabschnitte Detailnetz 2026-10-06.fgb` |
 | `Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb` | `data/Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb` |
 | `detailnetz_verbindungspunkte.fgb` | `data/Berlin Verbindungspunkte Detailnetz.fgb` |
@@ -80,4 +81,4 @@ Neue Eingangsdaten ins Drive bringen:
 
 Der Mapillary-Fotostand (`mapillary_sequenzen.fgb`) liegt im Drive, obwohl ein Skript ihn erzeugt: Er soll bei allen gleich sein und nur alle 2 Monate neu entstehen. Ein neuer Stand ersetzt die Datei unter demselben Namen; `download_sequences.py` trägt die Prüfsumme selbst in `inputs.json` ein. Ihn lädt nur der Befahrungsbedarf (`download_inputs.py --mapillary`), nicht die Netz-Pipeline, siehe [mapillary-abdeckung/README.md](../mapillary-abdeckung/README.md#fotostand-erneuern).
 
-Nicht im Drive, weil ein Skript sie lädt: die TILDA-Exporte (`data/download_tilda.sh processing`) und die Ampeln (`knotenpunkte/download_lsa.py`). Für die Knotenpunkte fehlt noch `data/netzquellen/knotenpunkte_2025.geojson.gz` (liegt bei Henri).
+Nicht im Drive, weil ein Skript sie lädt: die TILDA-Exporte (`data/download_tilda.sh processing`) und die Ampeln (`knotenpunkte/download_lsa.py`).

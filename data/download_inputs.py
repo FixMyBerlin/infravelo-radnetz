@@ -74,6 +74,7 @@ INPUT_FILES = {
        for stand in RADVERKEHRSNETZ_STAENDE},
     'netzquellen_radschnellverbindungen.gpkg': 'data/netzquellen/radschnellverbindungen.gpkg',
     'netzquellen_touristisches_radnetz.gpkg': 'data/netzquellen/touristisches_radnetz.gpkg',
+    'netzquellen_knotenpunkte_2025.geojson': 'data/netzquellen/knotenpunkte_2025.geojson',
     'detailnetz_strassenabschnitte_2026-10-06.fgb': 'data/Berlin Straßenabschnitte Detailnetz 2026-10-06.fgb',
     'Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb': 'data/Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb',
     'detailnetz_verbindungspunkte.fgb': 'data/Berlin Verbindungspunkte Detailnetz.fgb',

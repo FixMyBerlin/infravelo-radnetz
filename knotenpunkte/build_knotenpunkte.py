@@ -26,7 +26,7 @@ INPUT:
 - data/Berlin Straßenabschnitte Detailnetz.fgb (jüngster Stand)
 - netzanpassungen/output/virtuelle_knoten.gpkg (apply_app_result.py, aus der App Netzanpassungen)
 - data/Berlin Bezirke.gpkg, data/Berlin Bezirke Zusatzflächen.gpkg (nodes outside Berlin)
-- data/netzquellen/knotenpunkte_2025.geojson.gz
+- data/netzquellen/knotenpunkte_2025.geojson (data/download_inputs.py, gemeinsames Drive)
   (tilda-static-data: region-infravelo/infravelo-datensatz-knoten-fortlaufend)
 - data/netzquellen/lsa.gpkg, data/netzquellen/osm_ampeln.gpkg (download_lsa.py)
 
@@ -41,9 +41,7 @@ OUTPUT:
 - knotenpunkte/output/pruefliste.csv
 """
 
-import gzip
 import hashlib
-import io
 import json
 import logging
 import sys
@@ -70,7 +68,7 @@ DISTRICT_NOTE_COLUMN = "Bezirksnummer" + ren.NOTE_SUFFIX
 NODE_ID = ren.NODE_ID_COLUMN  # "Knotenpunkt‐ID" mit U+2010 wie in der Lieferung 2025
 
 NETWORK_PATH = ren.OUTPUT_DIR / "ren_netz.gpkg"  # Schritt 3 (netzanpassungen/apply_app_result.py)
-NODES_2025_PATH = ROOT / "data" / "netzquellen" / "knotenpunkte_2025.geojson.gz"
+NODES_2025_PATH = ROOT / "data" / "netzquellen" / "knotenpunkte_2025.geojson"
 LSA_PATH = ROOT / "data" / "netzquellen" / "lsa.gpkg"
 OSM_SIGNALS_PATH = ROOT / "data" / "netzquellen" / "osm_ampeln.gpkg"
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
@@ -351,8 +349,7 @@ def add_lsa(nodes):
 
 
 def load_nodes_2025():
-    with gzip.open(NODES_2025_PATH) as file:
-        nodes_2025 = gpd.read_file(io.BytesIO(file.read())).to_crs(CRS)
+    nodes_2025 = gpd.read_file(NODES_2025_PATH).to_crs(CRS)
     # MultiPoint mit einem Punkt
     nodes_2025["geometry"] = nodes_2025.geometry.representative_point()
     nodes_2025["node_id"] = nodes_2025[NODE_ID].map(id_text)
