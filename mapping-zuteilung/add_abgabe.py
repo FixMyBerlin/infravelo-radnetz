@@ -17,7 +17,7 @@ apply_app_result.py write the field themselves; this script is for the files wri
 import json
 from pathlib import Path
 
-from assignment_output import OUTPUT_DIR, abgabe, bezirke
+from assignment_output import OUTPUT_DIR, abgabe, abgabe_der_netzkante, bezirke
 
 KARTIERUNG_DIR = Path(__file__).resolve().parent.parent / "ren-network" / "output"
 
@@ -45,7 +45,8 @@ def add(path, after, value_of=lambda properties: abgabe(properties["bezirk"])):
 
 
 if __name__ == "__main__":
-    add(OUTPUT_DIR / "zuteilung_netz.geojson", "bezirk")
+    add(OUTPUT_DIR / "zuteilung_netz.geojson", "bezirk",
+        lambda properties: abgabe_der_netzkante(properties["bezirk"], properties["radverkehrsnetz"]))
     add(OUTPUT_DIR / "zuteilung_gebiete.geojson", "bezirk")
     for name in ("ren_netz_kartierung.geojson", "ren_netz_kartierung_korrigiert.geojson"):
         add(KARTIERUNG_DIR / name, "bezirksnummer_hinweis",

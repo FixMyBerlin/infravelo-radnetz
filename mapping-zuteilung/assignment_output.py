@@ -69,6 +69,17 @@ def abgabe(bezirk: str) -> str:
     return bezirke.abgaben()[bezirke.abgabe_nr(number) if number.isdigit() else UMLAND_ABGABE_NR]
 
 
+# Delivery 1 is the Radvorrangnetz, in every district. An edge of the Radvorrangnetz belongs to it and to the
+# delivery of its area, so its `abgabe` lists both, joined by ";" (map filter kind "list"). Areas keep one delivery.
+ABGABE_RVN = 'Abgabe 1: Radvorrangnetz'
+
+
+def abgabe_der_netzkante(bezirk: str, radverkehrsnetz: str) -> str:
+    """`abgabe` of an edge in the Zuteilung: the delivery of its area, for the Radvorrangnetz led by ABGABE_RVN."""
+    area = abgabe(bezirk)
+    return f'{ABGABE_RVN}; {area}' if radverkehrsnetz == 'Radvorrangnetz' else area
+
+
 def endpoints(geometries) -> list:
     """Je Geometrie (anfang_x, anfang_y, ende_x, ende_y): erste und letzte Koordinate."""
     coordinates = [shapely.get_coordinates(geometry) for geometry in geometries]
@@ -122,7 +133,7 @@ def write_outputs(network: gpd.GeoDataFrame, areas: gpd.GeoDataFrame, simplify_m
     """
     network = network.copy()
     network['km'] = network.length / 1000
-    network['abgabe'] = network['bezirk'].map(abgabe)
+    network['abgabe'] = [abgabe_der_netzkante(b, r) for b, r in zip(network['bezirk'], network['radverkehrsnetz'])]
     status_fetched_at = add_status(network, 'lfd_nr', 'mapping', predecessor_column='vorgaenger_lfd_nr',
                                    predecessor_of=predecessor_of)
     network['km_erledigt'] = network['km'].where(network['bearbeitungsstand'] == STATUS_DONE, 0)
