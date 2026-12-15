@@ -9,7 +9,6 @@ Merkzettel für neue Prüfungen. Sie ergänzen die bestehenden Prüfungen in `ru
 | Prüfung | Datensatz | Regel |
 |---|---|---|
 | Zwei Knotenpunkte je Kante | B, C | Jede Kante hat an beiden Enden einen Knotenpunkt. Keine Kante mit nur einem oder gar keinem. |
-| Beide Richtungen vorhanden | C | Zu jeder Kante gibt es genau eine Kante mit `ri=0` und eine mit `ri=1`. |
 | `element_nr` eindeutig | C | Jede `element_nr` kommt je Richtung nur einmal vor. |
 | Virtuelle Knotenpunkte einheitlich | K, B, C | Alle virtuellen Knotenpunkte folgen einem einheitlichen Muster, das noch festzulegen ist (z. B. Präfix `V`, Stellenzahl). |
 | Virtuelle Knotenpunkte teilen Kanten | K, B, C | Jeder virtuelle Knotenpunkt muss mindestens eine Kante teilen, also Start- oder Endpunkt von mindestens einer Kante sein, die dadurch entstanden ist. Ein virtueller Knotenpunkt ohne Auswirkung auf eine Kante deutet auf einen Fehler hin (z. B. verwaister Knoten oder Teilung, die nicht stattgefunden hat). |
