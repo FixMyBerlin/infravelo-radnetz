@@ -20,6 +20,8 @@ export type MaidView = {
   overlays?: string
   /** Map feature filters, `<filter>:<hidden|readonly>`, e.g. `buildings:readonly` */
   filters?: string[]
+  /** Data layers with their options, in the notation of Maid's `docs/architecture/08-url-state.md`, "Data layers in a link" */
+  data?: string[]
   /** Changeset comment, hashtags and source, read once at start */
   comment?: string
   hashtags?: string
@@ -37,6 +39,7 @@ export function maidLink(maidUrl: string, tasksUrl: string, view: MaidView) {
   if (view.background) url.searchParams.set('bg', view.background)
   if (view.overlays) url.searchParams.set('overlays', view.overlays)
   if (view.filters?.length) url.searchParams.set('filters', view.filters.join(','))
+  if (view.data?.length) url.searchParams.set('data', view.data.join(','))
   if (view.comment) url.searchParams.set('comment', view.comment)
   if (view.hashtags) url.searchParams.set('hashtags', view.hashtags)
   if (view.source) url.searchParams.set('source', view.source)

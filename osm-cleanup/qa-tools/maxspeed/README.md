@@ -116,7 +116,7 @@ So no carriageway without a speed value is missing from the list.
 
 ## Maid view
 
-A task file cannot switch layers, photos or the background. Maid's URL parameters can, so `bun run serve` prints a link with this view: lens `maxspeed`, background `Berlin-2026` without overlays, everything but the streets hidden or read-only (`filters`), Mapillary on the map with the sign dots (`photo_overlay=mapillary,mapillary-signs`), photos of the last 24 months, photos and panoramas, changeset `comment=Höchstgeschwindigkeit mit Mapillary-Bildern geprüft #fmc-nebennetz` and `source=mapillary`. Maid's "Next" goes to the nearest open task, so the order of the file does not decide the route on the map.
+A task file cannot switch layers, photos or the background. Maid's URL parameters can, so `bun run serve` prints a link with this view: lens `maxspeed`, background `Berlin-2026` without overlays, everything but the streets hidden or read-only (`filters`), the Radvorrangnetz as a data layer (`data`), Mapillary on the map with the sign dots (`photo_overlay=mapillary,mapillary-signs`), photos of the last 24 months, photos and panoramas, changeset `comment=Höchstgeschwindigkeit mit Mapillary-Bildern geprüft #fmc-nebennetz` and `source=mapillary`. Maid's "Next" goes to the nearest open task, so the order of the file does not decide the route on the map.
 
 ## Open questions
 

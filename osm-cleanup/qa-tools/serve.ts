@@ -14,6 +14,11 @@ const smoothnessDir = join(import.meta.dir, '..', 'smoothness-2026-12', 'maid')
 /** Months of photos shown on the map: the same window as the image choice of the lists. */
 const photoMonths = 24
 
+/** TILDA upload shown under the streets: the whole network, filtered to the Radvorrangnetz. */
+const networkLayers = [
+  'https://tilda-geo.de/api/uploads/infravelo-ren-netz.pmtiles;name:Radvorrangnetz;color:c800ff;filter:radverkehrsnetz=Radvorrangnetz',
+]
+
 /** Map filters that leave the streets editable and hide or lock the rest. */
 const streetOnlyFilters = [
   'past_future:readonly',
@@ -25,9 +30,9 @@ const streetOnlyFilters = [
   'power:hidden',
   'water:hidden',
   'area_highway:readonly',
-  'rail:readonly',
-  'buildings:readonly',
-  'landuse:readonly',
+  'rail:hidden',
+  'buildings:hidden',
+  'landuse:hidden',
   'shops:hidden',
   'points:hidden',
   'others:readonly',
@@ -51,6 +56,7 @@ export const lists: { name: string; file: string; view: (asOf: string) => MaidVi
         background: 'Berlin-2026',
         overlays: 'none',
         filters: streetOnlyFilters,
+        data: networkLayers,
         comment: 'Höchstgeschwindigkeit mit Mapillary-Bildern geprüft #fmc-nebennetz',
         source: 'mapillary',
       }),
