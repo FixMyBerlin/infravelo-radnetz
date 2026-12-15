@@ -41,17 +41,17 @@ export const lists: { name: string; file: string; view: (asOf: string) => MaidVi
     .map((name) => ({
       name: name.replace(/^rvn-/, '').replace(/-2026-12|\.json$/g, ''),
       file: join(maxspeedDir, name),
-      // Tobias' view for the speed check: bicycle lens, Berlin aerial imagery, everything that is not
-      // the street hidden or read-only, Mapillary photos with the sign dots
+      // Tobias' view for the speed check: max speed lens, Berlin aerial imagery, everything that is
+      // not the street hidden or read-only, Mapillary photos with the sign dots
       view: (asOf: string): MaidView => ({
-        lens: 'bike-infrastructure',
+        lens: 'maxspeed',
         photoOverlay: ['mapillary', 'mapillary-signs'],
         photoType: 'flat,panoramic',
         photosFrom: monthsBefore(asOf, photoMonths),
         background: 'Berlin-2026',
         overlays: 'none',
         filters: streetOnlyFilters,
-        comment: 'Höchstgeschwindigkeit mit Mapillary-Bildern geprüft',
+        comment: 'Höchstgeschwindigkeit mit Mapillary-Bildern geprüft #fmc-nebennetz',
         source: 'mapillary',
       }),
     })),

@@ -6,7 +6,7 @@
 export const localMaidUrl = 'http://localhost:5176/'
 
 export type MaidView = {
-  /** Map style; `bike-infrastructure` is TILDA's bicycle classification with sign icons (maid-bicycle only) */
+  /** Map style; `bike-infrastructure` is TILDA's bicycle classification with sign icons (maid-bicycle only), `maxspeed` colours streets by speed */
   lens?: string
   /** Photo providers and the Mapillary sign dots, e.g. `mapillary`, `mapillary-signs` */
   photoOverlay?: string[]
