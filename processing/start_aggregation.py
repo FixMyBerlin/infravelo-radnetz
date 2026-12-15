@@ -194,6 +194,9 @@ TILDA_COLUMN_ORDER += [c for attr in TILDA_ATTRIBUTES for c in (attr, attr + SHA
 
 # Logger für signifikante Änderungen: schreibt in eine eigene Datei im Ordner logs/ der Ausgabe, nicht ins Terminal
 CHANGES_LOGGER = logging.getLogger("signifikante_aenderungen")
+# Nur open_changes_log schaltet ihn ein; ohne eigenes Level erbte er INFO vom Root-Logger, sobald ein Skript
+# logging.basicConfig aufruft (im gemeinsamen Testlauf), und aggregate_edge_group suchte dann Änderungen
+CHANGES_LOGGER.setLevel(logging.WARNING)
 CHANGES_LOG_SUFFIX = "_signifikante_aenderungen.log"
 
 # Spalten, die nach der Aggregation gelöscht werden sollen
@@ -1426,12 +1429,16 @@ def process(input_path, output_path, crs, clip_region=None, data_dir="./data", a
         result_gdf = aggregate_network(gdf, aggregate_edge_group_tilda)
     else:
         output_file = regional_output_file(output_path.split(":")[0], clip_region)
+        level, propagate = CHANGES_LOGGER.level, CHANGES_LOGGER.propagate
         changes_log_path, changes_handler, changes_counter = open_changes_log(output_file)
         try:
             result_gdf = aggregate_network(gdf)
         finally:
             CHANGES_LOGGER.removeHandler(changes_handler)
             changes_handler.close()
+            # Logger zurücksetzen, sonst sucht jeder spätere Aufruf im selben Prozess (Tests) signifikante Änderungen
+            CHANGES_LOGGER.setLevel(level)
+            CHANGES_LOGGER.propagate = propagate
         logging.info(f"Signifikante Änderungen in {changes_counter.count} Kanten → {changes_log_path}")
     result_gdf = result_gdf.drop(columns=[c for c in HELPER_COLUMNS if c in result_gdf.columns])
 
