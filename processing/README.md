@@ -56,7 +56,7 @@ processing/2_process_tilda.sh --neu-uebersetzen # Schritt 2 auch, wenn seine Aus
 ../.venv/bin/python ../befahrungsbedarf/build.py      #    Befahrungsbedarf aus Datensatz B, Abgleich mit der Prüfliste
 ```
 
-Schritt 8 meldet am Ende, wie viele Strecken mit Befahrungsbedarf der Prüfliste „Foto-Befahrung“ fehlen und hochgeladen werden sollten ([befahrungsbedarf/README.md](../befahrungsbedarf/README.md#turnus)). Er braucht den Mapillary-Fotostand aus dem Drive. Schlägt er fehl, ist das nur eine Warnung: Die Lieferdateien liegen dann schon vor, und der Exit-Code bleibt unverändert.
+Schritt 8 meldet am Ende, wie viele Strecken mit Befahrungsbedarf der Prüfliste „Foto-Befahrung“ fehlen und hochgeladen werden sollten ([befahrungsbedarf/README.md](../befahrungsbedarf/README.md#turnus)). Er braucht den Mapillary-Fotostand aus S3. Schlägt er fehl, ist das nur eine Warnung: Die Lieferdateien liegen dann schon vor, und der Exit-Code bleibt unverändert.
 
 Schritt 4 holt die Bewertungen der Knotenpunkt-App aus deren KV-Datenbank und schreibt `../knotenpunkte/output/knotenpunkte_abgabe.gpkg`, daraus liest Schritt 5 die Knoten für die Kreuzungswege. Vorher prüft `merge_bewertungen.py --pruefen` mit einer kleinen Anfrage, ob sich seit dem letzten Abgleich Bewertungen geändert haben. Ist alles aktuell, entfällt der Schritt. Gibt es neue Bewertungen, fragt das Skript im Terminal, ob es sie übernehmen soll (Enter = ja, `n` behält den alten Stand); ohne Terminal übernimmt es sie. Fehlt `knotenpunkte_abgabe.gpkg` oder ist `knotenpunkte_gesamt.gpkg` neuer, läuft der Abgleich ohne Rückfrage. Ohne Verbindung zur KV-Datenbank bricht der Lauf ab.
 
@@ -220,7 +220,7 @@ Eine Spalte, `in_gruenanlage`: leer, wenn weniger als 50 % der Länge der Zeile 
 
 In B gilt das je Stück, in C je `element_nr` und `ri` auf der Geometrie der Zeile. Die Flächen werden vorher um 0,5 m nach innen verkleinert, damit eine Kante genau auf einer Flurstücksgrenze nicht zählt; wo sich Flächen überlappen, zählt die Länge einmal. Genannt werden die Flächen mit mindestens 1 m der Zeile, immer aber die mit der größten Länge. Die Flächen sind Flurstücke: Straßen durch und entlang eines Parks sind eigene Flurstücke und liegen deshalb außerhalb; Mittelstreifen mit Grün sind dagegen teils Grünanlagen.
 
-Die Flächen kommen aus `../gruenanlagen/output/gruenanlagen.gpkg` (Grünanlagenbestand des Geoportals Berlin, nur Flächen am REN+). Die Datei liegt im Drive der Eingangsdaten und kommt mit `.venv/bin/python data/download_inputs.py`; neu erzeugt wird sie von Hand mit `gruenanlagen/build_gruenanlagen.py` nach einem neuen REN+. Fehlt sie, bricht Schritt 5 mit diesem Hinweis ab. Details und die Wahl der Quelle: [gruenanlagen/README.md](../gruenanlagen/README.md). Das Skript ändert B und C in place und läuft auch einzeln auf einem vorhandenen Ergebnis (`python scripts/flag_gruenanlagen.py [--clip …] [--nur B|C]`).
+Die Flächen kommen aus `../gruenanlagen/output/gruenanlagen.gpkg` (Grünanlagenbestand des Geoportals Berlin, nur Flächen am REN+). Die Datei liegt bei den Eingangsdaten in S3 und kommt mit `.venv/bin/python data/download_inputs.py`; neu erzeugt wird sie von Hand mit `gruenanlagen/build_gruenanlagen.py` nach einem neuen REN+. Fehlt sie, bricht Schritt 5 mit diesem Hinweis ab. Details und die Wahl der Quelle: [gruenanlagen/README.md](../gruenanlagen/README.md). Das Skript ändert B und C in place und läuft auch einzeln auf einem vorhandenen Ergebnis (`python scripts/flag_gruenanlagen.py [--clip …] [--nur B|C]`).
 
 ### 4. Validierung (`run_validation.sh`)
 

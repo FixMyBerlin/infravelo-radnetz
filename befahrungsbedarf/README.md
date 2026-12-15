@@ -17,7 +17,7 @@ Die Prüfliste „Foto-Befahrung“ ist der Arbeitsstand. Ein Lauf ersetzt sie n
 
 Allein: `python befahrungsbedarf/download_pruefliste.py && python befahrungsbedarf/build.py`, nach einem Lauf von `processing/2_process_tilda.sh`.
 
-**Etwa alle 2 Monate** den Mapillary-Fotostand erneuern ([`mapillary-abdeckung/`](../mapillary-abdeckung/README.md#fotostand-erneuern)). Er liegt im gemeinsamen Drive, damit alle mit denselben Fotos rechnen.
+**Etwa alle 2 Monate** den Mapillary-Fotostand erneuern ([`mapillary-abdeckung/`](../mapillary-abdeckung/README.md#fotostand-erneuern)). Er liegt in S3, damit alle mit denselben Fotos rechnen.
 
 ## Stand des letzten Laufs
 
@@ -32,7 +32,7 @@ Fotos zählen ab dem festen Stichtag der Leistungsbeschreibung (siehe [Fotos](#f
 | `../ren-network/output/ren_netz_korrigiert.gpkg` | REN+-Netz mit den Lagekorrekturen, auf dem die Mapper arbeiten; verwendet wird nur das Kartierungs-Netz (`bearbeitet_2025` nicht `ja`). Wird direkt aus `ren-network/output/` gelesen, nicht aus `data/` | Schritt 3, [`netzanpassungen/apply_app_result.py`](../ren-network/README.md#ergebnisnetze-schritt-3) |
 | `../processing/data-raw-tilda/bikelanes.fgb`, `roads.fgb`, `roadsPathClasses.fgb`, `tilda_export.json` | TILDA-Wege der Region infravelo und ihre Datenstände | `data/download_tilda.sh processing`, Schritt 1 der Lieferung |
 | `../processing/output/snapping_converted_bikelanes_ren_korrigiert.fgb` | Datensatz B auf dem korrigierten Netz: `tilda_id`, `tilda_ids` je Netzkante | Schritt 5 der Lieferung |
-| `../mapillary-abdeckung/data/mapillary_sequenzen.fgb` | Mapillary-Fotostand: Sequenzen ab dem Stichtag | gemeinsames Drive, `build.py` lädt ihn selbst (`data/download_inputs.py --mapillary`), erzeugt von [`mapillary-abdeckung/download_sequences.py`](../mapillary-abdeckung/README.md) |
+| `../mapillary-abdeckung/data/mapillary_sequenzen.fgb` | Mapillary-Fotostand: Sequenzen ab dem Stichtag | S3-Bucket, `build.py` lädt ihn selbst (`data/download_inputs.py --mapillary`), erzeugt von [`mapillary-abdeckung/download_sequences.py`](../mapillary-abdeckung/README.md) |
 | `pruefliste.geojson`, `pruefliste.json` | Prüfliste „Foto-Befahrung“ und wann sie geladen wurde | `download_pruefliste.py` |
 
 `download_pruefliste.py` braucht das MCP-Token für TILDA Production (`TILDA_MCP_TOKEN` in der `.env`, siehe `.env.example`). Ohne Token rechnet `build.py` mit der zuletzt gespeicherten Liste.
@@ -207,7 +207,7 @@ Staging hat keine Liste „Foto-Befahrung“; die Nachträge stehen nur auf Prod
 
 - **Auswahl über Datensatz B**: Bedarf haben nur Wege, die das Matching einer Netzkante zugeordnet hat. Der Puffer um das Netz bleibt für die Nachbarregeln und die Kontrolldatei; die Wege daraus, die B nicht verwendet (am 2026-12-10 rund 104 km), sind vor allem Gehwege und Pfade neben dem Netz.
 - **Ein TILDA-Export**: Befahrungsbedarf, Fotostand und Kartierung-Tracks lesen den Export der Prozessierung. Nur so passen die IDs zu Datensatz B.
-- **Fotostand als Datei im Drive**: Die Sequenzen ändern sich nur mit neuen Fotos, die Wege mit jedem Export. Deshalb liegt der Fotostand fest im Drive und die Abdeckung je Weg wird bei jedem Lauf gerechnet; so bekommen auch neu gezeichnete Wege (neue OSM-IDs) ihre Fotos.
+- **Fotostand als Datei in S3**: Die Sequenzen ändern sich nur mit neuen Fotos, die Wege mit jedem Export. Deshalb liegt der Fotostand fest in S3 und die Abdeckung je Weg wird bei jedem Lauf gerechnet; so bekommen auch neu gezeichnete Wege (neue OSM-IDs) ihre Fotos.
 - **Fotos ab 2024**: Fester Stichtag 2024-01-01, nachgerechnet in `mapillary-abdeckung/`. Das rollierende 30-Monats-Fenster von vizsim würde Fotos aus 2024 nach und nach verlieren.
 - **Panoramen zählen, einfache Fotos nicht**: Nur `pano` gilt als abgedeckt. Wege mit `regular` bleiben mit niedrigster Priorität (3) im Bedarf, damit sie später ebenfalls befahren werden können.
 - **Kfz-Befahrung 2025**: Befahren wurden öffentliche Straßen, keine Zufahrten, Wirtschaftswege oder Privatstraßen. Führungen direkt auf der Fahrbahn sind auf den Fotos sichtbar. Im Seitenraum (z. B. Hochbordradweg, gemeinsamer Geh- und Radweg) hängt die Sicht von parkenden Fahrzeugen ab, deshalb `unsicher` und Priorität 2.

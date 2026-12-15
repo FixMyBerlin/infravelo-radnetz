@@ -11,17 +11,16 @@ Der Ordner hält den **Mapillary-Fotostand**: alle Mapillary-Sequenzen in Berlin
 
 ## Fotostand erneuern
 
-Etwa alle 2 Monate, damit neue Fotos zählen. Der Fotostand liegt im gemeinsamen Google Drive, damit alle mit denselben Fotos rechnen.
+Etwa alle 2 Monate, damit neue Fotos zählen. Der Fotostand liegt im gemeinsamen S3-Bucket, damit alle mit denselben Fotos rechnen.
 
 1. Laden (etwa 5 Minuten, braucht den TILDA-Export der Prozessierung für die Ausdehnung):
    ```bash
    MAPILLARY_TOKEN=... .venv/bin/python mapillary-abdeckung/download_sequences.py
    ```
-   Das ersetzt `data/mapillary_sequenzen.fgb` und trägt ihre Prüfsumme in `data/inputs.json` ein.
-2. Im Drive-Ordner `mapillary_sequenzen.fgb` durch die neue Datei ersetzen (gleicher Name, im Drive gibt es immer nur einen Stand).
-3. `data/inputs.json` committen. Erst pushen, wenn die Datei im Drive ersetzt ist, sonst bricht bei den anderen der Befahrungsbedarf ab.
+   Das ersetzt `data/mapillary_sequenzen.fgb`, lädt sie nach S3 hoch und trägt die neue Version in `data/inputs.json` ein. Bricht nur das Hochladen ab: `.venv/bin/python data/download_inputs.py --upload mapillary-abdeckung/data/mapillary_sequenzen.fgb`.
+2. `data/inputs.json` committen.
 
-Die anderen bekommen den neuen Stand beim nächsten Lauf von `befahrungsbedarf/build.py` (oder mit `.venv/bin/python data/download_inputs.py --mapillary`): Ihre Datei weicht dann von `inputs.json` ab, also lädt es die aus dem Drive. Die Netz-Pipeline (`1_build_ren_netz.sh`) lädt den Fotostand nicht. Weil `download_sequences.py` die Prüfsumme sofort einträgt, ersetzt die Abfrage einen frisch geladenen Stand nie durch den alten aus dem Drive. Der Stand ist das jüngste Aufnahmedatum in der Datei; `build.py` nennt es in `output/stand.md`.
+Die anderen bekommen den neuen Stand beim nächsten Lauf von `befahrungsbedarf/build.py` (oder mit `.venv/bin/python data/download_inputs.py --mapillary`): Ihre Datei weicht dann von `inputs.json` ab, also lädt es die aus S3. Die Netz-Pipeline (`1_build_ren_netz.sh`) lädt den Fotostand nicht. Der Stand ist das jüngste Aufnahmedatum in der Datei; `build.py` nennt es in `output/stand.md`.
 
 `MAPILLARY_TOKEN` ist ein Client-Token von [mapillary.com/dashboard/developers](https://www.mapillary.com/dashboard/developers) (Bitwarden). Das Token steht nie im Repo und nie in einer Fehlermeldung.
 
@@ -55,7 +54,7 @@ Gemessen wird an der Geometrie des TILDA-Wegs. Bei Radwegen, die TILDA aus der S
 | `../processing/data-raw-tilda/*.fgb` | TILDA-Export der Prozessierung, nur für die Ausdehnung des Gebiets |
 | `../data/Berlin Bezirke.gpkg`, `../data/Berlin Bezirke Zusatzflächen.gpkg` | Gebiet |
 | `data/tiles/` | zwischengespeicherte Kacheln (nicht versioniert) |
-| `data/mapillary_sequenzen.fgb` | Fotostand: Linien mit `captured_at` (UTC) und `is_pano`, etwa 27 MB; im Drive, nicht versioniert |
+| `data/mapillary_sequenzen.fgb` | Fotostand: Linien mit `captured_at` (UTC) und `is_pano`, etwa 27 MB; in S3, nicht im Repo |
 
 ## Prüfung gegen vizsim
 

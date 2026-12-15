@@ -31,7 +31,7 @@ flowchart TD
 
     subgraph F["Fotostand (von Hand, etwa alle 2 Monate)"]
         direction TB
-        F2[mapillary-abdeckung/download_sequences.py] --> F3["gemeinsames Drive<br/>(data/download_inputs.py)"]
+        F2[mapillary-abdeckung/download_sequences.py] --> F3["S3-Bucket<br/>(data/download_inputs.py)"]
     end
     F3 -->|"Voraussetzung: mapillary_sequenzen.fgb"| B7
     B -->|"Voraussetzung: processing/data-raw-tilda/bikelanes.fgb"| C4
@@ -138,7 +138,7 @@ flowchart TD
 
 ## Eigenständige Skripte (von keinem Skript oben aufgerufen)
 
-- `mapillary-abdeckung/download_sequences.py` (Mapillary-Fotostand mit Stichtag, über das Drive Eingang von `befahrungsbedarf/build.py`)
+- `mapillary-abdeckung/download_sequences.py` (Mapillary-Fotostand mit Stichtag, über S3 Eingang von `befahrungsbedarf/build.py`)
 - `knotenpunkte/download_lsa.py`
 - `knotenpunkte/build_rvn_check.py` (Knoten für das Gebiet `berlin-rvn-check` der Knotenpunkt-App)
 - `gruenanlagen/build_gruenanlagen.py` (Grünanlagen am REN+, Eingang von `processing/scripts/flag_gruenanlagen.py`)

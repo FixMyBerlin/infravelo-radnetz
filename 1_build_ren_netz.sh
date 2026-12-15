@@ -3,7 +3,7 @@ set -euo pipefail
 
 # REN+ network pipeline in one command (docs/network-pipeline.md):
 #   0. netzanpassungen/compare_app_input.py --vorab  before anything else: could the result be released? (code of
-#                                            both repos committed, infravelo-apps and bun there); stops at once
+#                                            both repos committed, infravelo-apps, bun and S3 there); stops at once
 #                                            if not, instead of after the whole build (skipped with --ohne-freigabe)
 #   1. ren-network/merge_networks.py         step 1: raw network, node proposals;
 #      ren-network/check_regression_spots.py the places where step 1 broke hand work before
@@ -16,17 +16,17 @@ set -euo pipefail
 #   5. data/virtuelle_knotenpunkte.py pruefen  check the virtual nodes
 #   6. netzanpassungen/check_parallel_edges.py warns about edges lying on each other
 #                                            (ren-network/output/parallele_kanten.csv), never stops the run
-#   7. knotenpunkte/build_knotenpunkte.py    node list of the new network (knotenpunkte_gesamt.gpkg, state of the
-#                                            nodes for the app: knotenpunkte/knotenpunkte_bewerten_stand.json, checked
-#                                            in). Inputs: ren_netz.gpkg, virtuelle_knoten.gpkg, Detailnetz; the files
+#   7. knotenpunkte/build_knotenpunkte.py    node list of the new network (knotenpunkte_gesamt.gpkg, node file of
+#                                            the Knotenpunkt app). Inputs: ren_netz.gpkg, virtuelle_knoten.gpkg, Detailnetz; the files
 #                                            in data/netzquellen/ (LSA, OSM signals, nodes 2025) only change by hand.
 #                                            The ratings of the Knotenpunkt app come later (processing/2_process_tilda.sh)
-#   8. netzanpassungen/compare_app_input.py --freigeben  release gate: compares the new app input file with
-#                                            the released one (queues of the app against the KV entries);
-#                                            only without errors it is copied to
-#                                            netzanpassungen/output/released/ („freigegeben“). The app imports
-#                                            only that copy. Report: netzanpassungen/output/vergleich_eingabedatei.md
-#                                            With --ohne-freigabe it only compares and writes the report.
+#   8. netzanpassungen/compare_app_input.py --freigeben  release gate: compares the new app input file with the
+#                                            released one (queues of the app against the KV entries), says what is
+#                                            open and asks „Trotzdem freigeben?“. Only then it uploads the files for
+#                                            the apps to S3 (generiert/<gebiet>/, netzanpassungen/shared_release.py)
+#                                            and to netzanpassungen/output/released/; the apps import only those.
+#                                            Report: netzanpassungen/output/vergleich_eingabedatei.md
+#                                            With --ohne-freigabe it only compares; nothing leaves this machine.
 # The outputs for TILDA and the Mapper (mask, Zuteilung, Kartierung tracks) are not part of it: they run only
 # by hand with ./build_mapper_outputs.sh, after this script. The Befahrungsbedarf is step 8 of
 # processing/2_process_tilda.sh.
@@ -37,19 +37,18 @@ set -euo pipefail
 #   ./1_build_ren_netz.sh                       # steps 1 to 3, app entries of area berlin from the KV database
 #   ./1_build_ren_netz.sh --gebiet neukoelln    # another area of the app
 #   ./1_build_ren_netz.sh --export <file>.json  # app export „Alle Einträge“ instead of the KV database
-#   ./1_build_ren_netz.sh --akzeptieren sackgassen:k:58550028   # accept one error of the release gate
-#                                               # (repeatable; written to the manifest of the release)
+#   ./1_build_ren_netz.sh --trotz-offener-punkte  # release without the question, whatever is open
 #   ./1_build_ren_netz.sh --ohne-freigabe       # build with uncommitted code: no pre-check, nothing released
 #
-# Needs .env with INPUTS_DRIVE_FOLDER_URL (input data) and VITE_KV_BASE_URL, VITE_KV_PROJECT,
-# VITE_KV_API_KEY (app entries), see .env.example. Uploading to TILDA stays a separate step
+# Needs .env with the access to S3 (input data, released state), see .env.example. Uploading to TILDA stays a
+# separate step
 # (bearbeitungsstand/4_publish_bearbeitungsstand.sh, processing/3_publish_ergebnisse_tilda.sh).
 
 REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 PYTHON="${PYTHON:-$REPO_DIR/.venv/bin/python}"
 GEBIET="berlin"
 EXPORT=""
-ACCEPT=()
+OPEN_POINTS=()
 RELEASE=1
 
 while [[ $# -gt 0 ]]; do
@@ -62,9 +61,9 @@ while [[ $# -gt 0 ]]; do
             EXPORT="$2"
             shift 2
             ;;
-        --akzeptieren)
-            ACCEPT+=(--akzeptieren "$2")
-            shift 2
+        --trotz-offener-punkte)
+            OPEN_POINTS=(--trotz-offener-punkte)
+            shift
             ;;
         --ohne-freigabe)
             RELEASE=0
@@ -75,11 +74,11 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         -h|--help)
-            sed -n '4,46p' "$0"
+            sed -n '4,45p' "$0"
             exit 0
             ;;
         *)
-            echo "Unknown argument: $1 (allowed: --gebiet <area>, --export <file>, --akzeptieren <queue>:<id>, --ohne-freigabe)" >&2
+            echo "Unknown argument: $1 (allowed: --gebiet <area>, --export <file>, --trotz-offener-punkte, --ohne-freigabe)" >&2
             exit 1
             ;;
     esac
@@ -95,7 +94,7 @@ cd "$REPO_DIR"
 # Pre-check of the release gate (step 0), before the status line: it takes a second and is not one of the timed steps
 if (( RELEASE )); then
     echo "=== Pre-check of the release"
-    if ! "$PYTHON" netzanpassungen/compare_app_input.py --vorab; then
+    if ! "$PYTHON" netzanpassungen/compare_app_input.py --vorab --gebiet "$GEBIET"; then
         echo "✗ Pre-check of the release: nothing built" >&2
         exit 1
     fi
@@ -143,7 +142,7 @@ fi
 if [[ -n "$EXPORT" ]]; then
     GATE+=(--export "$EXPORT")
 fi
-run "Release gate of the app input file" "$PYTHON" netzanpassungen/compare_app_input.py "${GATE[@]}" ${ACCEPT[@]+"${ACCEPT[@]}"}
+run "Release gate of the app input file" "$PYTHON" netzanpassungen/compare_app_input.py "${GATE[@]}" ${OPEN_POINTS[@]+"${OPEN_POINTS[@]}"}
 
 echo ""
 echo "Done in $(status_fmt "$(status_elapsed)"). Outputs for TILDA and the Mapper only by hand: ./build_mapper_outputs.sh"

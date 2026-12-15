@@ -2,7 +2,7 @@
 """
 Lädt den Mapillary-Fotostand: alle Sequenzen ab dem Stichtag in Berlin und im Ring um Berlin.
 
-Der Fotostand ist eine Datei, die etwa alle 2 Monate neu entsteht und über das gemeinsame Drive verteilt wird
+Der Fotostand ist eine Datei, die etwa alle 2 Monate neu entsteht und über S3 verteilt wird
 (data/download_inputs.py), damit alle mit denselben Fotos rechnen. Die Abdeckung je Weg rechnet coverage.py erst
 bei jedem Lauf von befahrungsbedarf/build.py, für die Wege des TILDA-Exports dieses Laufs.
 
@@ -20,9 +20,9 @@ INPUT:
 OUTPUT:
 - data/mapillary_sequenzen.fgb: Linien mit captured_at (UTC) und is_pano, ersetzt den vorigen Stand. Der Stand
   ist das jüngste Aufnahmedatum darin.
-- ihre Prüfsumme in data/inputs.json
+- ihre Prüfsumme und S3-Version in data/inputs.json
 
-Danach die Datei im Drive ersetzen und data/inputs.json committen (README.md, "Fotostand erneuern").
+Die Datei lädt das Skript gleich nach S3 hoch. Danach data/inputs.json committen (README.md, "Fotostand erneuern").
 """
 
 import argparse
@@ -42,7 +42,7 @@ import pandas as pd
 import pyogrio
 import requests
 import shapely
-from download_inputs import MAPILLARY_FILES, mapillary_path, write_manifest
+from download_inputs import MAPILLARY_FILES, mapillary_path, upload
 from mapillary_coverage import SINCE
 from shapely.geometry import shape
 
@@ -189,8 +189,7 @@ def main():
     pano = int(sequences['is_pano'].sum())
     logging.info(f"Geschrieben: {path} ({path.stat().st_size / 1e6:.1f} MB), Fotos ab {since.date()} bis "
                  f"{sequences['captured_at'].max()[:10]}, {pano} Panorama- und {len(sequences) - pano} andere Stücke")
-    write_manifest(MAPILLARY_FILES)
-    logging.info(f'Nächste Schritte: {path.name} im Drive ersetzen, dann data/inputs.json committen')
+    upload(MAPILLARY_FILES)
 
 
 if __name__ == '__main__':

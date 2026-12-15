@@ -43,7 +43,7 @@ TRENNER = "; "
 def lies_flaechen(pfad=FLAECHEN):
     """Areas from gruenanlagen/build_gruenanlagen.py with columns name, id and widmung, in EPSG:25833."""
     if not Path(pfad).exists():
-        raise SystemExit(f"{pfad} fehlt. Aus dem Drive laden (im Projekt-Root): .venv/bin/python data/download_inputs.py "
+        raise SystemExit(f"{pfad} fehlt. Aus S3 laden (im Projekt-Root): .venv/bin/python data/download_inputs.py "
                          "(oder neu erzeugen: gruenanlagen/build_gruenanlagen.py, siehe gruenanlagen/README.md)")
     flaechen = gpd.read_file(pfad, layer=FLAECHEN_LAYER)
     return flaechen[["name", "id", "widmung", "geometry"]].to_crs(25833)

@@ -80,7 +80,7 @@ markiert; die Kartierung und processing/scripts/prepare_ren_netz.py lassen sie w
 Zu beiden Netzen gibt es die Kartierung (ohne bearbeitet_2025 = ja und ohne ausgeschlossene Kanten).
 
 INPUT:
-- Einträge der App: standardmäßig direkt aus ihrer KV-Datenbank (kv_entries.py, Gebiet --gebiet, Zugang aus .env),
+- Einträge der App: standardmäßig direkt aus ihrer KV-Datenbank (kv_entries.py, Gebiet --gebiet),
   mit --export aus einer JSON-Datei des App-Exports „Alle Einträge“ ({gebiet, exported_at, entries});
   mit --ohne-export ohne Einträge
 - netzanpassungen/output/ren_netz_auto.gpkg (match_cycle_routes.py)

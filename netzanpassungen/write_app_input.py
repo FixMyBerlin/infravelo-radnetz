@@ -45,11 +45,11 @@ Die Datei enthält FeatureCollections in WGS84:
 
 INPUT:
 - data/Berlin Straßenabschnitte Detailnetz.fgb (jüngster Stand)
-- KV-Datenbank der App (VITE_KV_* in .env): die 53 von 2025, nur damit an ihnen kein Knotenvorschlag entsteht
+- KV-Datenbank der App (kv_entries.py): die 53 von 2025, nur damit an ihnen kein Knotenvorschlag entsteht
 - ren-network/output/virtuelle_knoten_vorschlaege.gpkg (merge_networks.py, Schritt 1)
 - ren-network/output/automatische_aenderungen.geojson (merge_networks.py, Schritt 1)
 - netzanpassungen/output/ren_netz_auto.gpkg und radfernweg_abschnitte.gpkg (match_cycle_routes.py)
-- data/netzquellen/touristisches_radnetz.gpkg (aus dem Drive, data/download_inputs.py)
+- data/netzquellen/touristisches_radnetz.gpkg (aus S3, data/download_inputs.py)
 - data/netzquellen/radverkehrsnetz_<Stand>.gpkg (RADVERKEHRSNETZ_STAND), hauptstrassennetz.gpkg, radschnellverbindungen.gpkg and
   data/Berlin Verbindungspunkte Detailnetz.fgb (read like merge_networks.py, for quellnetze)
 
@@ -413,7 +413,7 @@ def main():
     argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     gebiet = "berlin"
 
-    # Gleiche Eingangsdaten für alle: vor jedem Lauf aus dem gemeinsamen Drive-Ordner
+    # Gleiche Eingangsdaten für alle: vor jedem Lauf aus S3
     ren.download_inputs()
     detail, detail_source = load_detailnetz()
     nodes, off_nodes = nodes_from_edges(detail)

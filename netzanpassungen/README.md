@@ -27,7 +27,7 @@ python netzanpassungen/test_check_parallel_edges.py
 | `write_app_input.py` (`export_app_daten.py`) | schreibt `netzanpassungen_<gebiet>.json` für die App |
 | `apply_app_result.py` (`import_app_export.py`) | Schritt 3: Einträge der App auf `ren_netz_auto.gpkg` anwenden, Ergebnisnetze, Kartierung und `virtuelle_knoten.gpkg` schreiben |
 | `check_parallel_edges.py` (neu) | warns about pairs of edges in `ren_netz.gpkg` that lie on each other, with a likely cause per pair (`parallele_kanten.csv`); last step of `1_build_ren_netz.sh`, never stops it |
-| `kv_entries.py` (neu) | liest alle Einträge eines Gebiets aus der KV-Datenbank der App (nur lesend, Zugang aus `.env`: `VITE_KV_BASE_URL`, `VITE_KV_PROJECT`, `VITE_KV_API_KEY`, siehe `.env.example`) |
+| `kv_entries.py` (neu) | liest alle Einträge eines Gebiets aus der KV-Datenbank der App (nur lesend) |
 
 ## Schritt 2: Radfernwege zuordnen
 
@@ -52,9 +52,9 @@ Der Schlüssel `ref` ist der der App (`line_refs` in `write_app_input.py`, entsp
 |---|---|
 | `data/Berlin Straßenabschnitte Detailnetz*.fgb` | Detailnetzkanten, jüngster Stand wie in `merge_networks.py` |
 | `netzanpassungen/output/ren_netz_auto.gpkg`, `radfernweg_abschnitte.gpkg` | Ergebnis von Schritt 2 |
-| KV-Datenbank der App (`read_registry()`, `VITE_KV_*` in `.env`) | die 53 virtuellen Knoten von 2025: nur um an ihnen keinen Knotenvorschlag zu machen; sie stehen nicht in der Datei |
+| KV-Datenbank der App (`read_registry()`) | die 53 virtuellen Knoten von 2025: nur um an ihnen keinen Knotenvorschlag zu machen; sie stehen nicht in der Datei |
 | `ren-network/output/virtuelle_knoten_vorschlaege.gpkg` | Knotenvorschläge von Schritt 1 |
-| `data/netzquellen/touristisches_radnetz.gpkg` | Radfernwege, aus dem Drive (`data/download_inputs.py`, läuft zu Beginn) |
+| `data/netzquellen/touristisches_radnetz.gpkg` | Radfernwege, aus S3 (`data/download_inputs.py`, läuft zu Beginn) |
 | `data/netzquellen/radverkehrsnetz_<Stand>.gpkg` (`RADVERKEHRSNETZ_STAND`), `hauptstrassennetz.gpkg`, `radschnellverbindungen.gpkg`, `data/Berlin Verbindungspunkte Detailnetz.fgb` | Quellnetze für `quellnetze`, gelesen wie in Schritt 1 (`merge_networks.py`) |
 
 Ausgabe in `netzanpassungen/output/`:
@@ -73,7 +73,7 @@ Ausgabe in `netzanpassungen/output/`:
 
 ## Schritt 3: App-Ergebnis anwenden
 
-`apply_app_result.py` liest alle Einträge eines Gebiets direkt aus der KV-Datenbank der App (`kv_entries.py`: `GET …/v1/projects/{VITE_KV_PROJECT}/entries?tag=<gebiet>`, seitenweise, nur lesend, ohne OSM-Login; Zugang aus `.env`). Ersatzweise nimmt `--export` eine JSON-Datei des App-Exports „Alle Einträge“ (`{gebiet, exported_at, entries}`). Gelöschte Einträge (`geloescht`) zählen nicht, außer gelöschte virtuelle Knoten, die mit `status = geloescht` in `virtuelle_knoten.gpkg` bleiben. Dazu liest es `ren_netz_auto.gpkg`, die 53 Knoten von 2025 und die Knotenvorschläge von Schritt 1 und schreibt:
+`apply_app_result.py` liest alle Einträge eines Gebiets direkt aus der KV-Datenbank der App (`kv_entries.py`: `GET …/v1/projects/netzanpassungen/entries?tag=<gebiet>`, seitenweise, nur lesend, ohne OSM-Login). Ersatzweise nimmt `--export` eine JSON-Datei des App-Exports „Alle Einträge“ (`{gebiet, exported_at, entries}`). Gelöschte Einträge (`geloescht`) zählen nicht, außer gelöschte virtuelle Knoten, die mit `status = geloescht` in `virtuelle_knoten.gpkg` bleiben. Dazu liest es `ren_netz_auto.gpkg`, die 53 Knoten von 2025 und die Knotenvorschläge von Schritt 1 und schreibt:
 
 - `ren-network/output/ren_netz.gpkg` (**Kunde**: Originallage, mit Radfernwegen, Richtung, Fahrbahn, Ausschluss, alles markiert) und `ren_netz_korrigiert.gpkg` (**Matching und Mapping**: zusätzlich die Lagekorrekturen mit `lage_korrigiert` und Kennzahlen), jeweils mit `.geojson` und der Kartierung (`ren_netz_kartierung.gpkg`, `ren_netz_kartierung_korrigiert.gpkg`: ohne `bearbeitet_2025 = ja` und ohne ausgeschlossene Kanten). Spalten, Prüfungen (5 cm gegen `original_coordinates`, Wiederholung des Protokolls) und die Verwendung: [`ren-network/README.md`](../ren-network/README.md#ergebnisnetze-schritt-3).
 - `ren-network/output/korrekturen_konflikte.csv` und `radfernweg_zuordnungen.csv`

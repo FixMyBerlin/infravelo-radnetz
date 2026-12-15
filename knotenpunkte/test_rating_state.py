@@ -40,10 +40,10 @@ class RatingStateTest(unittest.TestCase):
     def test_same_nodes_keep_the_state_and_its_time(self):
         self.write([feature("1"), feature("2")])
         first = self.run_at(8)
+        self.state.write_text(json.dumps(first), encoding="utf-8")  # released
         self.write([feature("1"), feature("2")])
         second = self.run_at(9)
         self.assertEqual(first, second)
-        self.assertEqual(second["knoten"], 2)
         metadata = json.loads(self.geojson.read_text(encoding="utf-8"))["metadata"]
         self.assertEqual((metadata["stand"], metadata["generated_at"]), (first["stand"], "2026-12-01T08:00:00+00:00"))
 
@@ -53,7 +53,8 @@ class RatingStateTest(unittest.TestCase):
         self.write([feature("1", x=13.5)])
         second = self.run_at(9)
         self.assertNotEqual(first["stand"], second["stand"])
-        self.assertEqual(json.loads(self.state.read_text(encoding="utf-8"))["generated_at"], "2026-12-01T09:00:00+00:00")
+        self.assertEqual(second["generated_at"], "2026-12-01T09:00:00+00:00")
+        self.assertFalse(self.state.exists())  # only the release writes it
 
 
 if __name__ == "__main__":

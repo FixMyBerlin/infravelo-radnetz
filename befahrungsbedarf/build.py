@@ -13,7 +13,7 @@ Eingabe:
   Prozessierung, data/download_tilda.sh processing; derselbe Export, aus dem Datensatz B entsteht)
 - processing/output/snapping_converted_bikelanes_ren_korrigiert.fgb  (Datensatz B auf dem korrigierten Netz): Bedarf
   haben nur Wege, die B verwendet (tilda_ids)
-- mapillary-abdeckung/data/mapillary_sequenzen.fgb  (Fotostand aus dem gemeinsamen Drive, data/download_inputs.py;
+- mapillary-abdeckung/data/mapillary_sequenzen.fgb  (Fotostand aus S3, data/download_inputs.py;
   Abdeckung je Weg mit mapillary-abdeckung/mapillary_coverage.py, ersetzt das TILDA-Attribut mapillary_coverage)
 - befahrungsbedarf/data/pruefliste.geojson  (Prüfliste „Foto-Befahrung“, download_pruefliste.py)
 

@@ -26,7 +26,7 @@ INPUT:
 - data/Berlin Straßenabschnitte Detailnetz.fgb (jüngster Stand)
 - netzanpassungen/output/virtuelle_knoten.gpkg (apply_app_result.py, aus der App Netzanpassungen)
 - data/Berlin Bezirke.gpkg, data/Berlin Bezirke Zusatzflächen.gpkg (nodes outside Berlin)
-- data/netzquellen/knotenpunkte_2025.geojson (data/download_inputs.py, gemeinsames Drive)
+- data/netzquellen/knotenpunkte_2025.geojson (data/download_inputs.py, aus S3)
   (tilda-static-data: region-infravelo/infravelo-datensatz-knoten-fortlaufend)
 - data/netzquellen/lsa.gpkg, data/netzquellen/osm_ampeln.gpkg (download_lsa.py)
 
@@ -35,9 +35,9 @@ OUTPUT:
 - knotenpunkte/output/knotenpunkte_bewerten.geojson (WGS84, alle Knoten ohne Bewertung von 2025: bearbeitet_2025 = nein
   und die 2025 gelieferten Knoten ohne KP_Nichtbetrachten, z. B. virtuelle Knoten von 2025); in `metadata` der Stand
   (Hash der Knoten) und generated_at
-- knotenpunkte/knotenpunkte_bewerten_stand.json (eingecheckt): derselbe Stand, die Zahl der Knoten und wann es ihn
-  zuerst gab. Die Knotenpunkt-App liest die Datei von GitHub (main) und zeigt einen Hinweis, wenn ihre importierte
-  Knotendatei einen anderen Stand hat. Ändern sich die Knoten nicht, bleibt die Datei unverändert.
+  Nicht geschrieben, nur gelesen: knotenpunkte/knotenpunkte_bewerten_stand.json (eingecheckt), der Stand der letzten
+  Freigabe. Die Freigabe schreibt ihn (netzanpassungen/compare_app_input.py --freigeben). Die Knotenpunkt-App liest ihn
+  von GitHub (main) und zeigt einen Hinweis, wenn ihre importierte Knotendatei einen anderen Stand hat.
 - knotenpunkte/output/pruefliste.csv
 """
 
@@ -490,25 +490,22 @@ def rating_state(features):
 
 
 def write_rating_state(geojson_path, state_path, now=None):
-    """Schreibt den Stand in `metadata` der Datei für die App und in die eingecheckte Stand-Datei.
+    """Schreibt den Stand in `metadata` der Datei für die App.
 
-    Die Stand-Datei ändert sich nur, wenn sich die Knoten ändern; generated_at nennt dann den ersten Lauf mit
-    diesem Stand. Die Datei für die App trägt denselben generated_at."""
+    `state_path` ist die eingecheckte Stand-Datei der letzten Freigabe, hier nur gelesen: Sind die Knoten dieselben,
+    behält die Datei deren generated_at. Die Freigabe schreibt sie neu (netzanpassungen/compare_app_input.py)."""
     collection = json.loads(Path(geojson_path).read_text(encoding="utf-8"))
     stand = rating_state(collection["features"])
-    previous = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
-    if previous.get("stand") == stand:
-        state = previous
+    released = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+    if released.get("stand") == stand:
+        generated_at = released["generated_at"]
     else:
-        now = now or datetime.now(timezone.utc)
-        state = {"stand": stand, "generated_at": now.isoformat(timespec="seconds"),
-                 "knoten": len(collection["features"]), "datei": "knotenpunkte_bewerten.geojson"}
-        state_path.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        logging.info(f"Neuer Stand der Knoten für die App: {stand} (Datei {state_path.name} einchecken)")
-    collection["metadata"] = {**collection.get("metadata", {}), "stand": stand,
-                              "generated_at": state["generated_at"], "source": "infravelo-radnetz"}
+        generated_at = (now or datetime.now(timezone.utc)).isoformat(timespec="seconds")
+        logging.info(f"Neuer Stand der Knoten für die App: {stand} (gilt ab der Freigabe)")
+    collection["metadata"] = {**collection.get("metadata", {}), "stand": stand, "generated_at": generated_at,
+                              "source": "infravelo-radnetz"}
     Path(geojson_path).write_text(json.dumps(collection, ensure_ascii=False), encoding="utf-8")
-    return state
+    return collection["metadata"]
 
 
 def write_outputs(nodes):

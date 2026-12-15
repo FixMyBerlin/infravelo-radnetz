@@ -1,4 +1,4 @@
-# Input data from the shared Google Drive folder (data/download_inputs.py)
+# Input data from S3 (data/download_inputs.py)
 /data/lor_plr_2021.geojson
 
 # Output of update_assignment.py

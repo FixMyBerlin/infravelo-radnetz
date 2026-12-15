@@ -1,6 +1,5 @@
-# Input data from the shared Google Drive folder (INPUT_FILES in download_inputs.py, size and checksum in
-# inputs.json). Every other local file in data/ shows in `git status`: it belongs in the repo or in the Drive.
-# New Drive file: add it here and in INPUT_FILES.
+# Input data from S3 (INPUT_FILES in download_inputs.py, size, checksum and version in inputs.json). Every other local
+# file in data/ shows in `git status`: it belongs in the repo or in S3. New S3 file: add it here and in INPUT_FILES.
 /netzquellen/hauptstrassennetz.gpkg
 /netzquellen/radverkehrsnetz_2026-09-29.gpkg
 /netzquellen/radverkehrsnetz_2026-12-08.gpkg

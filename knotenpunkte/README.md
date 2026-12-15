@@ -40,7 +40,7 @@ Schritt 4 läuft auch in `processing/2_process_tilda.sh` (Schritt 4 dort, mit R�
 | `data/Berlin Verbindungspunkte Detailnetz.fgb`, `data/Berlin Straßenabschnitte Detailnetz*.fgb` | Lage und `okstra_id` der Knoten |
 | `netzanpassungen/output/virtuelle_knoten.gpkg` | Virtuelle Knoten, nur `status = aktiv`: alle Knoten der App Netzanpassungen, darunter die 53 von 2025, die die App einmalig als Einträge übernommen hat (`netzanpassungen/apply_app_result.py` schreibt die Datei, `read_active()` aus `data/virtuelle_knotenpunkte.py` liest sie; ohne die Datei bricht das Skript ab). Regeln: [VIRTUELLE-KNOTENPUNKTE.md](../data/VIRTUELLE-KNOTENPUNKTE.md) |
 | `data/Berlin Bezirke.gpkg`, `data/Berlin Bezirke Zusatzflächen.gpkg` | Bezirksnummer |
-| `data/netzquellen/knotenpunkte_2025.geojson` | Lieferung 2025 aus dem gemeinsamen Drive (`data/download_inputs.py`), Kopie von `knotenpunkte_mit_id_und_bezirken.geojson` aus `tilda-static-data` (`region-infravelo/infravelo-datensatz-knoten-fortlaufend`) |
+| `data/netzquellen/knotenpunkte_2025.geojson` | Lieferung 2025 aus S3 (`data/download_inputs.py`), Kopie von `knotenpunkte_mit_id_und_bezirken.geojson` aus `tilda-static-data` (`region-infravelo/infravelo-datensatz-knoten-fortlaufend`) |
 | `data/netzquellen/lsa.gpkg`, `osm_ampeln.gpkg` | Ampeln aus Open Data (WFS `lsa`) und OSM, von `download_lsa.py` |
 
 ## Ablauf
@@ -60,7 +60,7 @@ In `knotenpunkte/output/`:
 |---|---|
 | `knotenpunkte_gesamt.gpkg` / `.geojson` | Alle Knoten (GPKG in EPSG:25833, GeoJSON in WGS84). Grundlage von `knotenpunkte_abgabe.gpkg` |
 | `knotenpunkte_bewerten.geojson` | Alle Knoten ohne Bewertung von 2025 (`bearbeitet_2025 = nein` und die 43 virtuellen Knoten von 2025 ohne `KP_Nichtbetrachten`), Eingabe für App und ML; in `metadata` der Stand (Hash der Knoten) und `generated_at` |
-| `../knotenpunkte_bewerten_stand.json` | Eingecheckt, nicht in `output/`: derselbe Stand, die Zahl der Knoten und wann es ihn zuerst gab. Ändert sich nur, wenn sich die Knoten ändern. Nach einer Änderung einchecken und pushen: Die Knotenpunkt-App liest die Datei von GitHub (`main`) und zeigt „Neue Knotendaten“, bis die neue Datei importiert ist |
+| `../knotenpunkte_bewerten_stand.json` | Eingecheckt, nicht in `output/`: der Stand der zuletzt freigegebenen Knoten, ihre Zahl und wann es ihn zuerst gab. Nur die Freigabe am Ende von `1_build_ren_netz.sh` schreibt ihn, und nur, wenn sich die Knoten geändert haben. Danach einchecken und pushen: Die Knotenpunkt-App liest die Datei von GitHub (`main`) und zeigt „Neue Knotendaten“, bis die neue Datei importiert ist. Zum Importieren: `netzanpassungen/output/released/knotenpunkte_bewerten.geojson` |
 | `knotenpunkte_vorschlaege.json` | ML-Vorschläge je Knoten und Attribut aus `infravelo-ml-knotenpunkte`, hier abgelegt für den Upload in die App |
 | `pruefliste.csv` | Auffälligkeiten mit `lon`/`lat`: Lage-Rückfälle, 2025-Knoten ohne Treffer, abweichende Werte 2025, Knoten, die das Netz nicht erreicht, Kanten ohne Knoten |
 | `knotenpunkte_abgabe.gpkg` / `.geojson` | Abgabestand nach `merge_bewertungen.py`; daraus liest die Prozessierung die Knoten für die Kreuzungswege (`KP_Nichtbetrachten = 0`, `processing/helpers/knotenpunkte.py`) |

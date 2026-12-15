@@ -1,5 +1,5 @@
 # Mapillary tiles cache, refreshed after 7 days
 /data/tiles/
 
-# Mapillary photo state (download_sequences.py, shared Drive via data/download_inputs.py)
+# Mapillary photo state (download_sequences.py, shared in S3 via data/download_inputs.py)
 /data/mapillary_sequenzen.fgb

@@ -204,7 +204,7 @@ fi
 # Flächen für das Grünanlagen-Flag in Schritt 5: vor dem Lauf prüfen, nicht erst nach dem Rückmatching
 if [ ! -f ../gruenanlagen/output/gruenanlagen.gpkg ]; then
     echo "❌ Fehler: ../gruenanlagen/output/gruenanlagen.gpkg fehlt (Flächen für das Grünanlagen-Flag)."
-    echo "Aus dem Drive laden (im Projekt-Root): .venv/bin/python data/download_inputs.py"
+    echo "Aus S3 laden (im Projekt-Root): .venv/bin/python data/download_inputs.py"
     exit 1
 fi
 

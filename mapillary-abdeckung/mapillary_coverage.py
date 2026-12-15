@@ -30,7 +30,7 @@ CRS = 'EPSG:25833'
 
 
 def load_sequences(path: Path | None = None) -> gpd.GeoDataFrame:
-    """Sequenzen des Fotostands; lädt ihn vorher aus dem gemeinsamen Drive, wenn er fehlt oder veraltet ist."""
+    """Sequenzen des Fotostands; lädt ihn vorher aus S3, wenn er fehlt oder veraltet ist."""
     if path is None:
         download(MAPILLARY_FILES)
         path = mapillary_path()

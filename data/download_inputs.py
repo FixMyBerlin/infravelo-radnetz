@@ -3,46 +3,39 @@
 """
 download_inputs.py
 --------------------------------------------------------------------
-Lädt die Eingangsdaten, die nicht im Repo liegen, aus dem gemeinsamen
-Google-Drive-Ordner und legt sie an ihre Stelle im Repo. So rechnen alle mit
-denselben Dateien.
+Lädt die statischen Eingangsdaten, die nicht im Repo liegen, aus dem gemeinsamen S3-Bucket (s3_store.py, Ordner
+statisch/) und legt sie an ihre Stelle im Repo. So rechnen alle mit denselben Dateien.
 
-Der Ordner im Drive ist flach: INPUT_FILES ordnet jedem Dateinamen dort seinen
-Pfad im Repo zu.
-data/inputs.json (eingecheckt) hält Größe und Prüfsumme jeder Datei fest.
-Geladen werden nur Dateien, die lokal fehlen oder davon abweichen; stimmen alle,
-braucht das Skript weder Netz noch Link. Der Freigabe-Link steht in .env
-(INPUTS_DRIVE_FOLDER_URL, siehe .env.example); fehlt er, bricht das Skript ab.
-Weicht eine heruntergeladene Datei ab, bricht es ebenfalls ab, bevor es etwas
-überschreibt.
+data/inputs.json (eingecheckt) hält je Datei Größe, Prüfsumme und S3-Version fest. Geladen werden nur Dateien, die
+lokal fehlen oder davon abweichen; stimmen alle, braucht das Skript weder Netz noch Zugang. Weicht eine
+heruntergeladene Datei ab, bricht es ab, bevor es etwas überschreibt. Weil die Version feststeht, bekommt auch ein
+älterer Commit seine Dateien.
 
 Aufruf (im Projekt-Root):
     .venv/bin/python data/download_inputs.py                    # herunterladen und prüfen (ohne Mapillary-Fotostand)
     .venv/bin/python data/download_inputs.py --mapillary        # nur den Mapillary-Fotostand
-    .venv/bin/python data/download_inputs.py --stage <ordner>   # Dateien zum Hochladen ins Drive sammeln
-    .venv/bin/python data/download_inputs.py --write-manifest   # inputs.json aus den lokalen Dateien schreiben
+    .venv/bin/python data/download_inputs.py --upload <pfad>…   # neue Dateien hochladen, inputs.json schreiben
 
 Wird außerdem zu Beginn von ren-network/merge_networks.py und
 netzanpassungen/write_app_input.py aufgerufen.
 """
 
 import argparse
-import hashlib
 import json
 import logging
-import shutil
+import os
 import sys
-import tempfile
-import unicodedata
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parent))
+import s3_store  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
-ENV_PATH = ROOT / '.env'
 MANIFEST_PATH = ROOT / 'data' / 'inputs.json'
-ENV_KEY = 'INPUTS_DRIVE_FOLDER_URL'
+S3_PREFIX = 'statisch'
 
 # Stände des Radverkehrsnetzes (Geoportal, Layer radverkehrsnetz:radverkehrsnetz), benannt nach dem Tag des Abrufs.
-# Jeder Stand ist eine eigene Datei, im Drive wird keine ersetzt (netzstaende/README.md). Die Pipeline rechnet mit
+# Jeder Stand ist eine eigene Datei, keine wird ersetzt (netzstaende/README.md). Die Pipeline rechnet mit
 # RADVERKEHRSNETZ_STAND; ältere Stände braucht der Abgleich alter mit neuen Kanten.
 RADVERKEHRSNETZ_STAENDE = ('2026-09-29', '2026-12-08')
 RADVERKEHRSNETZ_STAND = '2026-12-08'
@@ -55,126 +48,93 @@ def radverkehrsnetz_path(stand: str = RADVERKEHRSNETZ_STAND) -> Path:
     return ROOT / 'data' / 'netzquellen' / f'radverkehrsnetz_{stand}.gpkg'
 
 
-# Mapillary-Fotostand (mapillary-abdeckung/download_sequences.py): eine Datei, die jeder neue Stand ersetzt. Das
-# Skript trägt ihre Prüfsumme gleich in inputs.json ein (write_manifest mit Namen), damit dieser Download den neuen
-# Stand nicht mit dem alten aus dem Drive überschreibt. Nur der Befahrungsbedarf braucht sie: download() ohne Namen
-# (Netz-Pipeline) lässt sie aus, mapillary-abdeckung/mapillary_coverage.py lädt sie mit download(MAPILLARY_FILES).
-MAPILLARY_FILES = ('mapillary_sequenzen.fgb',)
+# Mapillary-Fotostand: eine Datei, die jeder neue Stand ersetzt (mapillary-abdeckung/download_sequences.py lädt ihn
+# gleich hoch). Nur der Befahrungsbedarf braucht sie: download() ohne Namen (Netz-Pipeline) lässt sie aus,
+# mapillary-abdeckung/mapillary_coverage.py lädt sie mit download(MAPILLARY_FILES).
+MAPILLARY_FILES = ('mapillary-abdeckung/data/mapillary_sequenzen.fgb',)
 
 
 def mapillary_path() -> Path:
-    return ROOT / 'mapillary-abdeckung' / 'data' / 'mapillary_sequenzen.fgb'
+    return ROOT / MAPILLARY_FILES[0]
 
 
-# Eingangsdaten, die weder im Repo liegen noch von einem Skript geladen werden:
-# Dateiname im Drive (flach) → Pfad im Repo
-INPUT_FILES = {
-    'netzquellen_hauptstrassennetz.gpkg': 'data/netzquellen/hauptstrassennetz.gpkg',
-    **{f'netzquellen_radverkehrsnetz_{stand}.gpkg': f'data/netzquellen/radverkehrsnetz_{stand}.gpkg'
-       for stand in RADVERKEHRSNETZ_STAENDE},
-    'netzquellen_radschnellverbindungen.gpkg': 'data/netzquellen/radschnellverbindungen.gpkg',
-    'netzquellen_touristisches_radnetz.gpkg': 'data/netzquellen/touristisches_radnetz.gpkg',
-    'netzquellen_knotenpunkte_2025.geojson': 'data/netzquellen/knotenpunkte_2025.geojson',
-    'detailnetz_strassenabschnitte_2026-10-06.fgb': 'data/Berlin Straßenabschnitte Detailnetz 2026-10-06.fgb',
-    'Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb': 'data/Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb',
-    'detailnetz_verbindungspunkte.fgb': 'data/Berlin Verbindungspunkte Detailnetz.fgb',
-    'lor_planungsraeume_2021.geojson': 'mapping-zuteilung/data/lor_plr_2021.geojson',
-    'gruenanlagen.gpkg': 'gruenanlagen/output/gruenanlagen.gpkg',
-    **{name: f'mapillary-abdeckung/data/{name}' for name in MAPILLARY_FILES},
-}
+# Eingangsdaten, die weder im Repo liegen noch von einem Skript geladen werden (Pfad im Repo, im Bucket derselbe Pfad
+# unter statisch/)
+INPUT_FILES = (
+    'data/netzquellen/hauptstrassennetz.gpkg',
+    *(f'data/netzquellen/radverkehrsnetz_{stand}.gpkg' for stand in RADVERKEHRSNETZ_STAENDE),
+    'data/netzquellen/radschnellverbindungen.gpkg',
+    'data/netzquellen/touristisches_radnetz.gpkg',
+    'data/netzquellen/knotenpunkte_2025.geojson',
+    'data/Berlin Straßenabschnitte Detailnetz 2026-10-06.fgb',
+    'data/Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb',
+    'data/Berlin Verbindungspunkte Detailnetz.fgb',
+    'mapping-zuteilung/data/lor_plr_2021.geojson',
+    'gruenanlagen/output/gruenanlagen.gpkg',
+    *MAPILLARY_FILES,
+)
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO,
                     format='%(asctime)s - %(levelname)s - %(message)s')
 
 
-def read_folder_url() -> str:
-    values = {}
-    if ENV_PATH.exists():
-        for line in ENV_PATH.read_text(encoding='utf-8').splitlines():
-            if '=' in line and not line.lstrip().startswith('#'):
-                key, value = line.split('=', 1)
-                values[key.strip()] = value.strip().strip('"').strip("'")
-    if not values.get(ENV_KEY):
-        raise SystemExit(f"{ENV_KEY} fehlt in {ENV_PATH}. Aus .env.example anlegen und den Freigabe-Link "
-                         "des Google-Drive-Ordners eintragen (von Tobias oder Henri).")
-    return values[ENV_KEY]
+def read_manifest() -> dict:
+    return json.loads(MANIFEST_PATH.read_text(encoding='utf-8')) if MANIFEST_PATH.exists() else {}
 
 
-def file_info(path: Path) -> dict:
-    digest = hashlib.sha256()
-    with open(path, 'rb') as file:
-        for block in iter(lambda: file.read(1 << 20), b''):
-            digest.update(block)
-    return {'size': path.stat().st_size, 'sha256': digest.hexdigest()}
-
-
-def write_manifest(names=None):
-    """Schreibt inputs.json aus den lokalen Dateien; mit names nur deren Einträge, die übrigen bleiben."""
-    names = list(names or INPUT_FILES)
-    missing = [INPUT_FILES[name] for name in names if not (ROOT / INPUT_FILES[name]).exists()]
+def upload(names, store=None):
+    """Lädt die lokalen Dateien names nach S3 und trägt sie in inputs.json ein; die übrigen Einträge bleiben."""
+    names = list(names)
+    unknown = [name for name in names if name not in INPUT_FILES]
+    if unknown:
+        raise SystemExit(f"Nicht in INPUT_FILES (data/download_inputs.py): {unknown}")
+    missing = [name for name in names if not (ROOT / name).exists()]
     if missing:
         raise SystemExit(f"Fehlen lokal: {missing}")
-    manifest = json.loads(MANIFEST_PATH.read_text(encoding='utf-8')) if MANIFEST_PATH.exists() else {}
-    manifest.update({name: file_info(ROOT / INPUT_FILES[name]) for name in names})
-    manifest = {name: manifest[name] for name in INPUT_FILES if name in manifest}
-    MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    logging.info(f"Geschrieben: {MANIFEST_PATH} ({len(names)} von {len(manifest)} Einträgen neu)")
+    manifest = read_manifest()
+    changed = [name for name in names if not (manifest.get(name, {}).get('version_id')
+                                              and s3_store.same_content(ROOT / name, manifest[name]))]
+    if not changed:
+        logging.info('Nichts hochzuladen: alle Dateien sind wie in data/inputs.json')
+        return
+    store = store or s3_store.open_store()
+    for name in changed:
+        info = store.upload(ROOT / name, s3_store.object_key(S3_PREFIX, name))
+        manifest[name] = {key: info[key] for key in ('size', 'sha256', 'version_id')}
+        # Nach jeder Datei schreiben: Bricht die nächste ab, ist diese schon eingetragen
+        ordered = {known: manifest[known] for known in INPUT_FILES if known in manifest}
+        MANIFEST_PATH.write_text(json.dumps(ordered, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        logging.info(f"Hochgeladen: {name} ({info['size'] / 1e6:.1f} MB)")
+    logging.info('data/inputs.json committen, dann bekommen die anderen die neuen Dateien')
 
 
-def stage(target: Path):
-    """Kopiert die Eingangsdaten unter ihrem Drive-Namen in einen flachen Ordner, der ins Drive kommt."""
-    target.mkdir(parents=True, exist_ok=True)
-    for name, relative in INPUT_FILES.items():
-        shutil.copy2((ROOT / relative).resolve(), target / name)
-    logging.info(f"{len(INPUT_FILES)} Dateien in {target}; den Inhalt dieses Ordners ins Drive kopieren")
-
-
-def download(names=None):
+def download(names=None, store=None):
     """Lädt die Eingangsdaten names (Standard: alle außer dem Mapillary-Fotostand)."""
     names = list(names or [name for name in INPUT_FILES if name not in MAPILLARY_FILES])
-    manifest = json.loads(MANIFEST_PATH.read_text(encoding='utf-8'))
+    manifest = read_manifest()
+    unlisted = [name for name in names if name not in manifest]
+    if unlisted:
+        raise SystemExit(f"Fehlen in data/inputs.json: {unlisted}. Mit --upload hochladen.")
     # Nur laden, was lokal fehlt oder von inputs.json abweicht
-    outdated = [name for name in names
-                if not (ROOT / INPUT_FILES[name]).exists() or file_info(ROOT / INPUT_FILES[name]) != manifest.get(name)]
+    outdated = [name for name in names if not s3_store.same_content(ROOT / name, manifest[name])]
     if not outdated:
         logging.info(f"{len(names)} Eingangsdaten lokal vorhanden und wie in data/inputs.json")
         return
-
-    import gdown
-
-    url = read_folder_url()
-    with tempfile.TemporaryDirectory() as temp:
-        gdown.download_folder(url, output=temp, quiet=True)
-        # Drive und macOS schreiben Umlaute unterschiedlich zusammengesetzt (NFC/NFD)
-        found = {unicodedata.normalize('NFC', path.name): path for path in Path(temp).rglob('*') if path.is_file()}
-        missing = [name for name in outdated if name not in found]
-        if missing:
-            raise SystemExit(f"Fehlen im Drive-Ordner: {missing}")
-        # Erst alle prüfen, dann kopieren: Ein Abbruch soll keine gemischten Eingangsdaten hinterlassen
-        differing = [name for name in outdated if file_info(found[name]) != manifest.get(name)]
-        if differing:
-            raise SystemExit(f"{differing} im Drive weicht von data/inputs.json ab. Ist das Drive neuer als "
-                             "das Repo, inputs.json mit --write-manifest neu schreiben und committen.")
-        for name in outdated:
-            destination = ROOT / INPUT_FILES[name]
-            destination.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(found[name], destination)
-    logging.info(f"{len(outdated)} von {len(names)} Eingangsdaten aus dem Drive geladen und geprüft")
+    store = store or s3_store.open_store()
+    store.fetch({ROOT / name: {**manifest[name], 'key': s3_store.object_key(S3_PREFIX, name)} for name in outdated})
+    logging.info(f"{len(outdated)} von {len(names)} Eingangsdaten aus S3 geladen und geprüft: {outdated}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split('\n\n')[0],
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--stage', type=Path, help='Dateien zum Hochladen in diesen Ordner kopieren')
-    parser.add_argument('--write-manifest', action='store_true', help='data/inputs.json neu schreiben')
+    parser.add_argument('--upload', nargs='+', metavar='PFAD', help='diese Dateien (Pfad im Repo) nach S3 hochladen')
     parser.add_argument('--mapillary', action='store_true', help='nur den Mapillary-Fotostand laden')
     args = parser.parse_args()
-    if args.mapillary:
+    if args.upload:
+        upload([os.path.relpath(Path(name).absolute(), ROOT) for name in args.upload])
+    elif args.mapillary:
         download(MAPILLARY_FILES)
-    elif args.write_manifest:
-        write_manifest()
-    elif args.stage:
-        stage(args.stage)
     else:
         download()
 

@@ -32,7 +32,7 @@ line_refs in write_app_input.py).
 INPUT:
 - ren-network/output/ren_netz_roh.gpkg (merge_networks.py)
 - data/Berlin Straßenabschnitte Detailnetz*.fgb (jüngster Stand)
-- data/netzquellen/touristisches_radnetz.gpkg (Drive, data/download_inputs.py)
+- data/netzquellen/touristisches_radnetz.gpkg (S3, data/download_inputs.py)
 
 OUTPUT (netzanpassungen/output/):
 - ren_netz_auto.gpkg (Layer ren_netz): Rohnetz + Spalten quelle, grund_aufnahme, routen_fernradweg,
@@ -648,7 +648,7 @@ def run(output_dir=OUTPUT_DIR, write=True, **kwargs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.parse_args()
-    # Gleiche Eingangsdaten für alle: vor jedem Lauf aus dem gemeinsamen Drive-Ordner
+    # Gleiche Eingangsdaten für alle: vor jedem Lauf aus S3
     ren.download_inputs()
     run()
 

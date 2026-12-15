@@ -39,11 +39,8 @@ sys.path.append(str(ROOT / "netzanpassungen"))
 
 import kv_entries  # noqa: E402
 
-KV_ENV = {
-    "VITE_KV_BASE_URL": "https://key-value-store.fixmycity.workers.dev",
-    "VITE_KV_PROJECT": "knotenpunkte",
-    "VITE_KV_API_KEY": "kv_ab5ba57070b560b4680c862fdfb7dfde8e3f111f",
-}
+KV_PROJECT = "knotenpunkte"
+KV_API_KEY = "kv_ab5ba57070b560b4680c862fdfb7dfde8e3f111f"
 ORIGIN = "http://127.0.0.1:33479"
 DATASET = "berlin"
 META_PREFIX = "_meta/"
@@ -121,7 +118,7 @@ def latest_change(entries):
 
 def fetch_ratings(dataset=DATASET, get_json=get_json, page_size=kv_entries.PAGE_SIZE):
     """All ratings of `dataset` from the KV database: (DataFrame with one row per node, state of the read)."""
-    export = kv_entries.fetch_entries(dataset, env=KV_ENV, get_json=get_json, page_size=page_size)
+    export = kv_entries.fetch_entries(dataset, project=KV_PROJECT, api_key=KV_API_KEY, get_json=get_json, page_size=page_size)
     ratings = ratings_from_entries(export["entries"], dataset)
     state = {"dataset": dataset, "entries": len(export["entries"]), "updated_at": latest_change(export["entries"])}
     logging.info(f"KV database knotenpunkte, dataset {dataset}: {len(ratings)} ratings, last change {state['updated_at']}")
@@ -130,14 +127,13 @@ def fetch_ratings(dataset=DATASET, get_json=get_json, page_size=kv_entries.PAGE_
 
 def changes_since(state, get_json=get_json):
     """Ids of the entries of `state['dataset']` changed after `state['updated_at']`."""
-    base = KV_ENV["VITE_KV_BASE_URL"].rstrip("/")
-    headers = {"X-Api-Key": KV_ENV["VITE_KV_API_KEY"], "Accept": "application/json", "User-Agent": kv_entries.USER_AGENT}
+    headers = kv_entries.request_headers(KV_API_KEY)
     query = {"tag": state["dataset"], "limit": kv_entries.PAGE_SIZE}
     if state.get("updated_at"):
         query["updated_since"] = state["updated_at"]
     changed = []
     for _ in range(kv_entries.MAX_PAGES):
-        page = get_json(f"{base}/v1/projects/{KV_ENV['VITE_KV_PROJECT']}/entries?{urllib.parse.urlencode(query)}", headers)
+        page = get_json(f"{kv_entries.KV_BASE_URL}/v1/projects/{KV_PROJECT}/entries?{urllib.parse.urlencode(query)}", headers)
         # updated_since may include the entry at exactly that time
         changed += [item["id"] for item in page.get("items") or []
                     if not state.get("updated_at") or (item.get("updated_at") or "") > state["updated_at"]]

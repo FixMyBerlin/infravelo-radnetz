@@ -35,8 +35,8 @@ Limits of the Geoportal data: it also holds green medians and street-side green 
 
 `processing/helpers/gruenanlagen.py`: a row counts as in a Grünanlage when at least 50 % of its length lies inside the areas, shrunk by 0.5 m so that an edge exactly on a parcel boundary stays outside; where areas overlap, that length counts once. `in_gruenanlage` then holds the areas with at least 1 m of the row (and always the longest one) as „NAME (ID) (WIDMUNG)“, sorted by length inside and joined with „; “; otherwise it is empty.
 
-## Shared input in Google Drive
+## Shared input in S3
 
-The file is not in the repo but in the shared Google Drive folder of the input data, as `gruenanlagen.gpkg`, so everybody flags with the same areas. `.venv/bin/python data/download_inputs.py` fetches it (size and checksum in `data/inputs.json`, see [data/README.md](../data/README.md#eingangsdaten-aus-google-drive)).
+The file is not in the repo but with the other input data in the shared S3 bucket, so everybody flags with the same areas. `.venv/bin/python data/download_inputs.py` fetches it (see [data/README.md](../data/README.md#eingangsdaten-aus-s3)).
 
-The WFS is live and the REN+ changes, so every build gives a new checksum. After a rebuild: `.venv/bin/python data/download_inputs.py --write-manifest`, commit `data/inputs.json`, upload the new file to the Drive folder in place of the old one.
+The WFS is live and the REN+ changes, so every build gives a new checksum. After a rebuild: `.venv/bin/python data/download_inputs.py --upload gruenanlagen/output/gruenanlagen.gpkg`, then commit `data/inputs.json`.

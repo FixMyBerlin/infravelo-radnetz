@@ -1,13 +1,13 @@
 # Netzstände
 
-Releases of the Berlin Radverkehrsnetz (Geoportal, layer `radverkehrsnetz:radverkehrsnetz`) that the pipeline knows, and the history of the REN+ edge numbers across them. Each release is its own file, named after the day it was fetched. A file in the Drive input folder is never replaced: a new release is a new file, so the old ids and lines stay available.
+Releases of the Berlin Radverkehrsnetz (Geoportal, layer `radverkehrsnetz:radverkehrsnetz`) that the pipeline knows, and the history of the REN+ edge numbers across them. Each release is its own file, named after the day it was fetched. A release in S3 (`statisch/`) is never replaced: a new release is a new file, so the old ids and lines stay available.
 
 The pipeline computes with one release, `RADVERKEHRSNETZ_STAND` in [`data/download_inputs.py`](../data/download_inputs.py). Older releases are kept for the comparison of old and new edges.
 
-| Release (fetched) | Date of the Senate | Label | Drive (input folder) | Local | Edges | sha256 |
-| --- | --- | --- | --- | --- | ---: | --- |
-| 2026-09-29 | – | Netz bis Dezember 2026 | `netzquellen_radverkehrsnetz_2026-09-29.gpkg` | `data/netzquellen/radverkehrsnetz_2026-09-29.gpkg` | 14,882 | `532cd759…3689` |
-| 2026-12-08 | 2026-11-18 | Netz ab Dezember 2026 | `netzquellen_radverkehrsnetz_2026-12-08.gpkg` | `data/netzquellen/radverkehrsnetz_2026-12-08.gpkg` | 14,899 | `29cfbd81…d887` |
+| Release (fetched) | Date of the Senate | Label | File | Edges | sha256 |
+| --- | --- | --- | --- | ---: | --- |
+| 2026-09-29 | – | Netz bis Dezember 2026 | `data/netzquellen/radverkehrsnetz_2026-09-29.gpkg` | 14,882 | `532cd759…3689` |
+| 2026-12-08 | 2026-11-18 | Netz ab Dezember 2026 | `data/netzquellen/radverkehrsnetz_2026-12-08.gpkg` | 14,899 | `29cfbd81…d887` |
 
 - 2026-09-29: the date of the GeoPackage (`gpkg_contents`), the day it was taken from the Geoportal. The Senate's date of that release is not known.
 - 2026-12-08: WFS download of that day. Date of the Senate: time stamp of the metadata record of the dataset in the Geoportal (record `1670bcb6-1065-4939-82e6-c39e12de9441`, read 2026-12-09). What changed against 2026-09-29 and what it does to the REN+: [`radverkehrsnetz-aenderungen/2026-11/README.md`](../radverkehrsnetz-aenderungen/2026-11/README.md).
@@ -46,7 +46,7 @@ The history starts with the REN+ released on 2026-12-03 (the mapper network in t
    ogr2ogr -f GPKG -nln radverkehrsnetz -nlt MULTILINESTRING "data/netzquellen/radverkehrsnetz_$(date +%F).gpkg" /tmp/radverkehrsnetz.geojson
    ```
 
-2. Add the date to `RADVERKEHRSNETZ_STAENDE`, the file to `data/.gitignore` and a row to the table above; write `data/inputs.json` with `data/download_inputs.py --write-manifest` and upload the file to the Drive under its Drive name.
+2. Add the date to `RADVERKEHRSNETZ_STAENDE`, the file to `data/.gitignore` and a row to the table above; upload the file with `data/download_inputs.py --upload data/netzquellen/radverkehrsnetz_<date>.gpkg` and commit `data/inputs.json`.
 3. Save the networks of the release in use, named by the old release: `ren-network/output/ren_netz.gpkg` as `netzstaende/vorher/ren_netz_<old>.gpkg` and `netzanpassungen/output/released/netzanpassungen_berlin.json` as `netzstaende/vorher/netzanpassungen_berlin_<old>.json`. The build overwrites the first (the mapper network in tilda-static-data only links to it), the release gate the second.
 4. Switch `RADVERKEHRSNETZ_STAND` and build without release: `./1_build_ren_netz.sh --ohne-freigabe`.
 5. Write the history and decide the rows of `pruefliste.csv` (`methode = hand`):

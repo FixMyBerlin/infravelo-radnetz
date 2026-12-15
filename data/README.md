@@ -44,41 +44,26 @@ Wir verwenden manuell gepflegte Listen von OpenStreetMap-Way-IDs, die das endgü
 - `override_ways.gpkg` – GeoPackage mit räumlichen Override-Geometrien zur gezielten Überschreibung von Attributen nach dem Snapping.
 - `override_ways.txt` – Textdatei mit Text-Overrides im Format `tilda_id|element_nr|ri|attributes_json` für attributbasierte Überschreibungen.
 
-## Eingangsdaten aus Google Drive
+## Eingangsdaten aus S3
 
-Einige Eingangsdaten liegen nicht im Repo und werden auch von keinem Skript geladen. Damit alle mit denselben Dateien rechnen, liegen sie in einem gemeinsamen Google-Drive-Ordner. Der Ordner ist für alle mit dem Link lesbar; der Link steht nur in der lokalen `.env` (`INPUTS_DRIVE_FOLDER_URL`, siehe `.env.example`) und nicht im Repo.
+Einige Eingangsdaten liegen nicht im Repo und werden auch von keinem Skript aus ihrer Quelle geladen. Damit alle mit denselben Dateien rechnen, liegen sie im gemeinsamen S3-Bucket unter `statisch/`, mit demselben Pfad wie im Repo. Der Zugang steht in der lokalen `.env` (siehe `.env.example`).
 
 ```bash
 .venv/bin/python data/download_inputs.py
 ```
 
-- `ren-network/merge_networks.py` und `netzanpassungen/write_app_input.py` rufen das zu Beginn jedes Laufs auf. Fehlt der Link, bricht der Lauf ab.
-- Der Ordner im Drive ist flach. `INPUT_FILES` im Skript ordnet jedem Dateinamen dort seinen Pfad im Repo zu:
+- `ren-network/merge_networks.py` und `netzanpassungen/write_app_input.py` rufen das zu Beginn jedes Laufs auf.
+- `INPUT_FILES` im Skript nennt die Dateien. `data/netzquellen/knotenpunkte_2025.geojson` (Knoten der Lieferung 2025, für `knotenpunkte/build_knotenpunkte.py`) ist eine Kopie von `knotenpunkte_mit_id_und_bezirken.geojson` aus `tilda-static-data`, `region-infravelo/infravelo-datensatz-knoten-fortlaufend`.
+- [`inputs.json`](./inputs.json) (eingecheckt) hält Größe, SHA-256 und S3-Version jeder Datei fest. Geladen wird nur, was lokal fehlt oder davon abweicht; stimmen alle Dateien, läuft das Skript auch ohne Netz und ohne Zugang. So sieht man im Diff, wann sich Eingangsdaten geändert haben, und ein älterer Commit bekommt seine damaligen Dateien.
 
-| Datei im Drive | Pfad im Repo |
-|---|---|
-| `netzquellen_hauptstrassennetz.gpkg` | `data/netzquellen/hauptstrassennetz.gpkg` |
-| `netzquellen_radverkehrsnetz_2026-09-29.gpkg` | `data/netzquellen/radverkehrsnetz_2026-09-29.gpkg` |
-| `netzquellen_radverkehrsnetz_2026-12-08.gpkg` | `data/netzquellen/radverkehrsnetz_2026-12-08.gpkg` |
-| `netzquellen_radschnellverbindungen.gpkg` | `data/netzquellen/radschnellverbindungen.gpkg` |
-| `netzquellen_touristisches_radnetz.gpkg` | `data/netzquellen/touristisches_radnetz.gpkg` |
-| `netzquellen_knotenpunkte_2025.geojson` | `data/netzquellen/knotenpunkte_2025.geojson` (Knoten der Lieferung 2025, Kopie von `knotenpunkte_mit_id_und_bezirken.geojson` aus `tilda-static-data`, `region-infravelo/infravelo-datensatz-knoten-fortlaufend`; für `knotenpunkte/build_knotenpunkte.py`) |
-| `detailnetz_strassenabschnitte_2026-10-06.fgb` | `data/Berlin Straßenabschnitte Detailnetz 2026-10-06.fgb` |
-| `Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb` | `data/Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb` |
-| `detailnetz_verbindungspunkte.fgb` | `data/Berlin Verbindungspunkte Detailnetz.fgb` |
-| `lor_planungsraeume_2021.geojson` | `mapping-zuteilung/data/lor_plr_2021.geojson` |
-| `gruenanlagen.gpkg` | `gruenanlagen/output/gruenanlagen.gpkg` (erzeugt von `gruenanlagen/build_gruenanlagen.py`, siehe unten) |
+Eine Eingangsdatei ersetzen oder hinzufügen:
 
-- [`inputs.json`](./inputs.json) (eingecheckt) hält Größe und SHA-256 jeder Datei fest. Geladen wird nur, was lokal fehlt oder davon abweicht; stimmen alle Dateien, läuft das Skript auch ohne Netz und ohne Link. Weicht eine Datei im Drive ab, bricht der Download ab, bevor er etwas überschreibt. So sieht man im Diff, wann sich Eingangsdaten geändert haben.
+1. Die Datei lokal an ihren Platz legen. Eine neue Datei in `INPUT_FILES` eintragen und ihren Pfad in die `.gitignore` des obersten Ordners schreiben (`data/.gitignore`, `mapping-zuteilung/.gitignore`, `gruenanlagen/.gitignore`). Jede `.gitignore` nennt ihre Dateien einzeln, ohne Muster. So zeigt `git status` jede lokale Datei, die weder eingecheckt noch in S3 noch eine bekannte Ausgabe ist.
+2. `.venv/bin/python data/download_inputs.py --upload <pfad>` lädt sie hoch und schreibt `inputs.json`.
+3. `inputs.json` committen. Erst damit gilt die neue Datei für die anderen.
 
-Neue Eingangsdaten ins Drive bringen:
+`gruenanlagen.gpkg` erzeugt ein Skript aus dem Geoportal (WFS, live) und dem REN+; jeder neue Lauf ändert die Prüfsumme. Damit die Prozessierung bei allen mit denselben Flächen rechnet, liegt das Ergebnis trotzdem in S3. Neu erzeugen heißt: `gruenanlagen/build_gruenanlagen.py`, dann Schritt 2 und 3 oben.
 
-1. Dateien lokal an ihren Platz legen, mit Drive-Namen in `INPUT_FILES` eintragen und ihren Pfad in die `.gitignore` des obersten Ordners schreiben (`data/.gitignore`, `mapping-zuteilung/.gitignore`, `gruenanlagen/.gitignore`). Jede `.gitignore` nennt ihre Dateien einzeln, ohne Muster. So zeigt `git status` jede lokale Datei, die weder eingecheckt noch im Drive noch eine bekannte Ausgabe ist.
-2. `.venv/bin/python data/download_inputs.py --write-manifest`, dann `inputs.json` committen.
-3. `.venv/bin/python data/download_inputs.py --stage <ordner>` sammelt die Dateien unter ihrem Drive-Namen; den Inhalt des Ordners ins Drive kopieren und dabei die vorhandenen Dateien ersetzen.
+Der Mapillary-Fotostand (`mapillary_sequenzen.fgb`) liegt in S3, obwohl ein Skript ihn erzeugt: Er soll bei allen gleich sein und nur alle 2 Monate neu entstehen. `download_sequences.py` lädt einen neuen Stand selbst hoch. Ihn lädt nur der Befahrungsbedarf (`download_inputs.py --mapillary`), nicht die Netz-Pipeline, siehe [mapillary-abdeckung/README.md](../mapillary-abdeckung/README.md#fotostand-erneuern).
 
-`gruenanlagen.gpkg` erzeugt ein Skript aus dem Geoportal (WFS, live) und dem REN+; jeder neue Lauf ändert die Prüfsumme. Damit die Prozessierung bei allen mit denselben Flächen rechnet, liegt das Ergebnis trotzdem im Drive. Neu erzeugen heißt: `gruenanlagen/build_gruenanlagen.py`, dann Schritt 2 und 3 oben.
-
-Der Mapillary-Fotostand (`mapillary_sequenzen.fgb`) liegt im Drive, obwohl ein Skript ihn erzeugt: Er soll bei allen gleich sein und nur alle 2 Monate neu entstehen. Ein neuer Stand ersetzt die Datei unter demselben Namen; `download_sequences.py` trägt die Prüfsumme selbst in `inputs.json` ein. Ihn lädt nur der Befahrungsbedarf (`download_inputs.py --mapillary`), nicht die Netz-Pipeline, siehe [mapillary-abdeckung/README.md](../mapillary-abdeckung/README.md#fotostand-erneuern).
-
-Nicht im Drive, weil ein Skript sie lädt: die TILDA-Exporte (`data/download_tilda.sh processing`) und die Ampeln (`knotenpunkte/download_lsa.py`).
+Nicht in S3, weil ein Skript sie lädt: die TILDA-Exporte (`data/download_tilda.sh processing`) und die Ampeln (`knotenpunkte/download_lsa.py`).

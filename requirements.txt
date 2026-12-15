@@ -9,8 +9,8 @@ networkx
 osmnx
 scikit-learn
 
-# Eingangsdaten aus Google Drive (data/download_inputs.py)
-gdown
+# Gemeinsamer S3-Bucket (data/s3_store.py)
+boto3
 
 # Knotenlisten aus dem OSM-Auszug (graph-interface/bikegraph/osm_nodes.py)
 osmium

@@ -1,2 +1,2 @@
-# gruenanlagen/build_gruenanlagen.py (Geoportal areas at the REN+); share via Drive, not the repo
+# gruenanlagen/build_gruenanlagen.py (Geoportal areas at the REN+); shared via S3, not the repo
 /output/gruenanlagen.gpkg

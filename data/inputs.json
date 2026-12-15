@@ -1,50 +1,62 @@
 {
-  "netzquellen_hauptstrassennetz.gpkg": {
+  "data/netzquellen/hauptstrassennetz.gpkg": {
     "size": 3088384,
-    "sha256": "50efbea71d7182582d2429213e5c9f3663a82807247b1973dfcda296c466523b"
+    "sha256": "50efbea71d7182582d2429213e5c9f3663a82807247b1973dfcda296c466523b",
+    "version_id": "VD1c.Ukv7i_5SZzMvhvbR5yqYliK8yCC"
   },
-  "netzquellen_radverkehrsnetz_2026-09-29.gpkg": {
+  "data/netzquellen/radverkehrsnetz_2026-09-29.gpkg": {
     "size": 4288512,
-    "sha256": "532cd7590ebf64e7880a43c8f7e6970a72e4ffc1c335192a947c3fe7ba033689"
+    "sha256": "532cd7590ebf64e7880a43c8f7e6970a72e4ffc1c335192a947c3fe7ba033689",
+    "version_id": "ryAKpuaEU9r53XJcRcmOmBqa6E.hM_B2"
   },
-  "netzquellen_radverkehrsnetz_2026-12-08.gpkg": {
+  "data/netzquellen/radverkehrsnetz_2026-12-08.gpkg": {
     "size": 4308992,
-    "sha256": "29cfbd81d44a7e71a4cbe830fbc79f67e213c9d90df5ac84bea8f258948bd887"
+    "sha256": "29cfbd81d44a7e71a4cbe830fbc79f67e213c9d90df5ac84bea8f258948bd887",
+    "version_id": "CsTwfNYmE8J48Q_Y6W6r5vnWEtvRUMs6"
   },
-  "netzquellen_radschnellverbindungen.gpkg": {
+  "data/netzquellen/radschnellverbindungen.gpkg": {
     "size": 311296,
-    "sha256": "e59954249d8c57873b357ab18dc17a403d501a6d404a9b9573589ecc6206f04d"
+    "sha256": "e59954249d8c57873b357ab18dc17a403d501a6d404a9b9573589ecc6206f04d",
+    "version_id": "ij7JQMblNqydlS1fuYPMGZHuHCLB8TkD"
   },
-  "netzquellen_touristisches_radnetz.gpkg": {
+  "data/netzquellen/touristisches_radnetz.gpkg": {
     "size": 184320,
-    "sha256": "d57fa2172be0c4bd0387bc4916cd222dd330b72b0135816bddf393b871de8dd5"
+    "sha256": "d57fa2172be0c4bd0387bc4916cd222dd330b72b0135816bddf393b871de8dd5",
+    "version_id": "UkuXXIhOEO20m4eHOCrVJ8B7GXuVKXj8"
   },
-  "netzquellen_knotenpunkte_2025.geojson": {
+  "data/netzquellen/knotenpunkte_2025.geojson": {
     "size": 2862080,
-    "sha256": "33e2c46f403a2a73d797f2b67ee0459235d710e8b4544eb10c62cbd7d91fb80c"
+    "sha256": "33e2c46f403a2a73d797f2b67ee0459235d710e8b4544eb10c62cbd7d91fb80c",
+    "version_id": "ZNDSKc3y4X.7DXtiKuRXZsh.Yaknq4NA"
   },
-  "detailnetz_strassenabschnitte_2026-10-06.fgb": {
+  "data/Berlin Straßenabschnitte Detailnetz 2026-10-06.fgb": {
     "size": 19298168,
-    "sha256": "462ac54a6e1f72cebf80801e9042c81cd1a2a1b8cd6a25a23e62310238c2fce8"
+    "sha256": "462ac54a6e1f72cebf80801e9042c81cd1a2a1b8cd6a25a23e62310238c2fce8",
+    "version_id": ".9mTLiZYjryHg0OMV0XG5lIvGd2OuSVB"
   },
-  "Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb": {
+  "data/Berlin Straßenabschnitte Detailnetz 2025-11-17.fgb": {
     "size": 17682024,
-    "sha256": "d7da97d212a7240d766693e2eea0f0895f311d72d259127c23dc51515fb6146f"
+    "sha256": "d7da97d212a7240d766693e2eea0f0895f311d72d259127c23dc51515fb6146f",
+    "version_id": "X2jgT8.4ktYVqfnAWfsGii3kA9pGDEVm"
   },
-  "detailnetz_verbindungspunkte.fgb": {
+  "data/Berlin Verbindungspunkte Detailnetz.fgb": {
     "size": 6070416,
-    "sha256": "d79d8e2f85617b41b30bf0cef5a9f1381f3d72f9914d537a276bcd473db76304"
+    "sha256": "d79d8e2f85617b41b30bf0cef5a9f1381f3d72f9914d537a276bcd473db76304",
+    "version_id": "8EAfB80t0S2oy.C9Fk5FZ36LPZW0RvgW"
   },
-  "lor_planungsraeume_2021.geojson": {
+  "mapping-zuteilung/data/lor_plr_2021.geojson": {
     "size": 5419337,
-    "sha256": "9e47d87da157c4a943c046d6a3bcee92fd9b9c74578b6f463987319153aeb831"
+    "sha256": "9e47d87da157c4a943c046d6a3bcee92fd9b9c74578b6f463987319153aeb831",
+    "version_id": "9qlDopNKC.CAjGoHeJKPNkqWWF3L4Rfj"
   },
-  "gruenanlagen.gpkg": {
+  "gruenanlagen/output/gruenanlagen.gpkg": {
     "size": 3407872,
-    "sha256": "4616c33625ebcda3a372db02042d0c7357da997223fbcffb349a5b67bb5ba57d"
+    "sha256": "4616c33625ebcda3a372db02042d0c7357da997223fbcffb349a5b67bb5ba57d",
+    "version_id": "9Ibz3FGczPcqBU9WeIVknG684Av9hJNE"
   },
-  "mapillary_sequenzen.fgb": {
+  "mapillary-abdeckung/data/mapillary_sequenzen.fgb": {
     "size": 26811728,
-    "sha256": "1bab98ebf3ada6656f754c73af505c9a0c29319759fb3cb8d7f61188da316d1a"
+    "sha256": "1bab98ebf3ada6656f754c73af505c9a0c29319759fb3cb8d7f61188da316d1a",
+    "version_id": "2pxIIZjmczx0ZdIr5WKi7cIIvT6LneHX"
   }
 }

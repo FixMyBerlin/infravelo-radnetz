@@ -6,14 +6,14 @@ kv_entries.py
 Reads all entries of one area (Gebiet) of the Netzanpassungen app directly from its KV database,
 read-only. Step 3 (apply_app_result.py) uses it by default instead of a manual export.
 
-    GET {VITE_KV_BASE_URL}/v1/projects/{VITE_KV_PROJECT}/entries?tag={gebiet}&limit=…&cursor=…
-    headers X-Api-Key: {VITE_KV_API_KEY}, Origin: http://127.0.0.1:33480
+    GET {KV_BASE_URL}/v1/projects/{KV_PROJECT}/entries?tag={gebiet}&limit=…&cursor=…
+    headers X-Api-Key: {KV_API_KEY}, Origin: http://127.0.0.1:33480
 
 The Origin is one the API allows (without it the API answers 403 origin_not_allowed). Reading needs no
 OSM login. The answer is `{items: [{id, data, tags, created_by, updated_by, created_at, updated_at, …}],
 next_cursor}`; pages are read until next_cursor is empty.
 
-The three values come from the .env in the repo root (same names as in the app, see .env.example).
+The three values are constants below, public like in the app.
 
 Every entry carries the area tag next to the tag of its kind (`korrektur`, `zuordnung`, `routenpruefung`, `sackgasse`, …), so
 one read by area returns all kinds, the checks of the app included: `route_check` (tag `routenpruefung`), `parallel_check`
@@ -41,30 +41,17 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-ENV_PATH = ROOT / ".env"
-ENV_KEYS = ("VITE_KV_BASE_URL", "VITE_KV_PROJECT", "VITE_KV_API_KEY")
+# The same constants as in infravelo-apps (shared/config/shared.const.ts, netzanpassungen/src/config/app.const.ts). The
+# key only selects the project and is public in the bundle of the app; writing needs an OSM login.
+KV_BASE_URL = "https://key-value-store.fixmycity.workers.dev"
+KV_PROJECT = "netzanpassungen"
+KV_API_KEY = "kv_020eee0e04379695bdd6f67a43f80811c4431cc2"
 ORIGIN = "http://127.0.0.1:33480"
 # Cloudflare in front of the KV API blocks the default Python-urllib signature (error 1010)
 USER_AGENT = "infravelo-radnetz-pipeline/1.0"
 PAGE_SIZE = 500
 MAX_PAGES = 1000  # safety stop against a cursor that never ends
 TIMEOUT_S = 60
-
-
-def read_env(path=ENV_PATH):
-    """The KV settings from .env; stops with a clear message if one is missing."""
-    values = {}
-    if Path(path).exists():
-        for line in Path(path).read_text(encoding="utf-8").splitlines():
-            if "=" in line and not line.lstrip().startswith("#"):
-                key, value = line.split("=", 1)
-                values[key.strip()] = value.strip().strip('"').strip("'")
-    missing = [key for key in ENV_KEYS if not values.get(key)]
-    if missing:
-        raise SystemExit(f"{', '.join(missing)} missing in {path}. Take them from infravelo-apps (kvBaseUrl in "
-                         "shared/config/shared.const.ts, kvProject and kvApiKey in "
-                         "netzanpassungen/src/config/app.const.ts), see .env.example.")
-    return {key: values[key] for key in ENV_KEYS}
 
 
 def http_get_json(url, headers):
@@ -78,19 +65,29 @@ def http_get_json(url, headers):
         raise SystemExit(f"KV database answered {error.code} for {url.split('?')[0]}: {body}") from error
 
 
-def fetch_entries(gebiet, env=None, get_json=http_get_json, page_size=PAGE_SIZE):
-    """All entries tagged with `gebiet`, page by page. Returns {gebiet, exported_at, entries}."""
-    env = env or read_env()
-    base = env["VITE_KV_BASE_URL"].rstrip("/")
-    project = urllib.parse.quote(env["VITE_KV_PROJECT"], safe="")
-    headers = {"X-Api-Key": env["VITE_KV_API_KEY"], "Origin": ORIGIN, "Accept": "application/json",
-               "User-Agent": USER_AGENT}
+def request_headers(api_key=KV_API_KEY):
+    return {"X-Api-Key": api_key, "Origin": ORIGIN, "Accept": "application/json", "User-Agent": USER_AGENT}
+
+
+def imported_input(gebiet, get_json=http_get_json):
+    """`erzeugt_am` of the newest input file somebody imported into the app for the area (the app records it), None
+    when there is no record."""
+    query = urllib.parse.urlencode({"tag": "eingabedatei", "limit": PAGE_SIZE})
+    page = get_json(f"{KV_BASE_URL}/v1/projects/{KV_PROJECT}/entries?{query}", request_headers())
+    found = [item["data"].get("erzeugt_am") for item in page.get("items") or []
+             if (item.get("data") or {}).get("gebiet") == gebiet]
+    return found[0] if found else None
+
+
+def fetch_entries(gebiet, project=KV_PROJECT, api_key=KV_API_KEY, get_json=http_get_json, page_size=PAGE_SIZE):
+    """All entries of a KV project tagged with `gebiet`, page by page. Returns {gebiet, exported_at, entries}."""
+    headers = request_headers(api_key)
     entries, cursor = [], None
     for _ in range(MAX_PAGES):
         query = {"tag": gebiet, "limit": page_size}
         if cursor:
             query["cursor"] = cursor
-        page = get_json(f"{base}/v1/projects/{project}/entries?{urllib.parse.urlencode(query)}", headers)
+        page = get_json(f"{KV_BASE_URL}/v1/projects/{project}/entries?{urllib.parse.urlencode(query)}", headers)
         entries.extend(page.get("items") or [])
         cursor = page.get("next_cursor")
         if not cursor:
@@ -98,7 +95,7 @@ def fetch_entries(gebiet, env=None, get_json=http_get_json, page_size=PAGE_SIZE)
     else:
         raise SystemExit(f"KV database: more than {MAX_PAGES} pages for {gebiet}, stopped")
     exported_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    logging.info(f"KV database {env['VITE_KV_PROJECT']}, area {gebiet}: {len(entries)} entries")
+    logging.info(f"KV database {project}, area {gebiet}: {len(entries)} entries")
     return {"gebiet": gebiet, "exported_at": exported_at, "entries": entries}
 
 
