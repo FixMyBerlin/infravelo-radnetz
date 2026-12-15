@@ -42,12 +42,14 @@ import pandas as pd
 import pyogrio
 import requests
 import shapely
-from download_inputs import MAPILLARY_FILES, mapillary_path, upload
-from mapillary_coverage import SINCE
 from shapely.geometry import shape
 
 BASE_DIR = Path(__file__).resolve().parent
 REPO_DIR = BASE_DIR.parent
+sys.path.append(str(REPO_DIR / 'data'))
+from download_inputs import MAPILLARY_FILES, mapillary_path, upload  # noqa: E402
+from mapillary_coverage import SINCE  # noqa: E402
+
 DATA_DIR = BASE_DIR / 'data'
 TILE_DIR = DATA_DIR / 'tiles'
 EXPORT_DIR = REPO_DIR / 'processing' / 'data-raw-tilda'
