@@ -18,6 +18,10 @@
 #              ohne --radius_m ganz Berlin
 #   karte <schema>
 #              Martin-Ebenen aus dem Lauf -> abgleich_induktion_karte (sql/60; martin/induktion.yaml)
+#   luecken [<schema>] [name=wert ...]
+#              Lückensuche je Abschnitt (Zusammenhang des Leiternetzes im Band, ohne Induktion; sql/70)
+#              -> abgleich_rvn_luecken (Standard); name=wert setzt psql-Variablen, z. B. radius_m=2500 lon=13.3501
+#              lat=52.5145, knoten_m=45, ende_m=25, band_m=60
 #
 # Datenbank: ABGLEICH_PSQL (psql-Aufruf als ein String, z. B. "docker exec -i db psql -U postgres -d postgres") oder
 #   psql "$MATCHING_PG" (libpq-Verbindung, Passwort über PGPASSWORD oder ~/.pgpass). rvn und hmm laden mit ogr2ogr und
@@ -110,8 +114,18 @@ karte)
     echo "== Martin-Ebenen aus $1 -> abgleich_induktion_karte"
     sql "$SQL/60_karte.sql" -v lauf="$1"
     ;;
+luecken)
+    ziel="abgleich_rvn_luecken"
+    case "${1:-}" in abgleich_*) ziel="$1"; shift ;; esac
+    vars=()
+    for a in ${@+"$@"}; do
+        case "$a" in *=*) vars+=(-v "$a") ;; *) echo "luecken [<schema>] [name=wert ...]: $a" >&2; exit 1 ;; esac
+    done
+    echo "== Lückensuche je Abschnitt -> $ziel"
+    sql "$SQL/70_luecken.sql" -v schema="$ziel" ${vars[@]+"${vars[@]}"} | { grep -v '^Time:' || true; }
+    ;;
 *)
-    sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,30p' "$0" | sed 's/^# \{0,1\}//'
     [ -z "$schritt" ] || { echo "Unbekannter Schritt: $schritt" >&2; exit 1; }
     ;;
 esac

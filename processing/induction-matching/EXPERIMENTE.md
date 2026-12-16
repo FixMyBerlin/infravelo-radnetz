@@ -124,3 +124,75 @@ nicht.
 - Lauf mit den Urteilen vom Nachtrag (55560016_55570005.02, 55570007_56570027.01) steht aus.
 - Nächster Schritt Richtung „Attribute nur aus TILDA“: OSM-Tags im Leiternetz durch `routing.access_bicycle` und `road`
   ersetzen; entscheiden, wie die Wege nur aus dem PBF (Gehwege, Zufahrten, Treppen) eingehen.
+
+## Schritt 3: Lückensuche je Abschnitt (Zusammenhang im Band) (2026-12-16)
+
+`sql/70_luecken.sql`, `induktion.sh luecken` → `abgleich_rvn_luecken`. Deterministisch, ohne Induktion: wo verbindet
+das RVN etwas, was das Leiternetz `abgleich_graph_rvn2026.g` im Band um die RVN-Linie nicht verbindet?
+
+Verfahren:
+
+- Abschnitt = Kette von RVN-Kanten (`abgleich_matching_rvn2026_korr`) über Knoten mit genau zwei Linienenden; Ende an
+  Knoten mit Grad ≠ 2. Richtung 0 = entlang der Kette ab ihrem Anfangsknoten, 1 = dagegen. Einbahn-Kanten (R, G) nur in
+  ihrer Richtung; ein Abschnitt hat die Richtungen, die alle seine Kanten erlauben.
+- Leiter: Kanten von `g`, auf das Band (60 m um den Abschnitt) geschnitten (wer das Band verlässt, endet dort; Umwege
+  außerhalb zählen nicht) und an den Rändern der Knotenscheiben geteilt. Saat = Leiterknoten in der Scheibe um den
+  Anfangs- bzw. Endknoten.
+- Scheibe: 25 m, mindestens 10 m über den nächsten offenen Leiter hinaus, höchstens 50 m. Am Großen Stern liegt der
+  RVN-Ring auf der gesperrten Fahrbahn, der Radweg 37–45 m von den RVN-Knoten; eine feste Scheibe von 25 m meldet dort
+  den ganzen Ring. Eine feste Scheibe von 45 m verdeckt kurze Lücken an Abschnittsenden (b72l1: 4198, 8).
+- Stufen (Breitensuche aller Abschnitte zugleich, rekursives SQL): 1 gerichtet nur über offene Richtungen
+  (faktor0/faktor1), 2 offene Kanten auch gegen die Einbahn, 3 auch gesperrte Kanten und Zusatzkanten (Treppen,
+  Erschließung, Baustellen) in beide Richtungen. Befund: verbunden (1), weich_einbahn (2), weich_gesperrt (3), hart.
+- Lage (Stufe 1 bei weich, Stufe 3 bei hart): die von der Anfangsseite erreichbaren Leiterstücke (Richtung 1: die die
+  Anfangsscheibe erreichen) auf die Linie projiziert, ab 0 so weit lückenlos (Sprünge bis 5 m) überdeckt = `von_m`;
+  ebenso von der Endseite = `bis_m`. Reichen beide Seiten aneinander vorbei, ist das Stück die Überlappung
+  (`lage_art` ueberlappung: parallele Leiter ohne Verbindung). Je Richtung ein Stück; mehrere Brüche in einem Abschnitt
+  liegen alle darin.
+
+Scheibenradius, ganz Berlin (Richtungen; b72l1 gefunden = gleiche RVN-Kante, Stück ≤ 30 m entfernt; Großer Stern /
+Ernst-Reuter-Platz = Lückenstücke ≤ 200 m um 13.3501/52.5145 bzw. 13.3220/52.5125):
+
+| Scheibe | hart | weich_einbahn | weich_gesperrt | b72l1 gefunden (von 40) | Großer Stern | Ernst-Reuter-Platz |
+|---|---|---|---|---|---|---|
+| 25 m fest | 64 | 20 | 35 | 37 | 9 | 2 |
+| 45 m fest | 59 | 15 | 25 | 34 | 0 | 0 |
+| 25 m, bis 10 m über den offenen Leiter, ≤ 50 m (gewählt) | 64 | 16 | 26 | 36 | 0 | 0 |
+
+Ergebnis (gewählt; rund 1 min, bei voller Datenbank 3,5 min):
+
+| Abschnitte | Richtungen | verbunden | weich_einbahn | weich_gesperrt | hart | Stücke hart | Stücke weich |
+|---|---|---|---|---|---|---|---|
+| 921 (894 km, 107 mit Einbahn, 2 ohne Richtung) | 1 733 | 1 627 | 16 (16 Abschnitte) | 26 (15) | 64 (33) | 33, 4,87 km | 34, 2,86 km |
+
+Stücke je Abschnitt und Art (die beiden Richtungen einer harten Lücke sind ein Stück); 92 RVN-Kanten berührt.
+
+Vergleich mit `abgleich_rvn_b72l1.rvn_luecken` (40 Lücken, 4 285 m, RVN unkorrigiert): 34 hart gefunden (4 057 m),
+2 weich_gesperrt (140 m: 0010_39580019.01, 39580018_39580019.01, Abschnitt 5), 4 nicht (88 m):
+
+- 0198_0201.01 865–890 m (Ende) und 36480002_0396.01 20–35 m: Abschnitt hart, das Stück liegt aber anderswo im
+  Abschnitt (je Richtung nur ein Stück).
+- 48630078_48630040.01 (32 m) und 48570007_0001.01 (16 m), lage ganz: im Leiternetz verbunden; b72l1 sah dort kein
+  Feld, der Graph hat aber den Weg.
+
+Frühere Fehlalarme: RVN-Kanten 2523, 928, 2077 ohne Lücke; Großer Stern und Ernst-Reuter-Platz ohne Lücke.
+
+Neu gegenüber b72l1: 7 harte Stücke (594 m), 28 weiche (2 185 m). Stichprobe (Leiter in 15 m um das Stück):
+
+| element_nr | Ort | Befund | Stück | Urteil |
+|---|---|---|---|---|
+| 51620002_0221.01 | 13.46722 / 52.58536 | hart, luecke 341 m | nur ein gesperrter Feldweg (track), nächster offener Leiter 18 m | echt: RVN ohne Leiter |
+| 0019_44530064.01 u. a. (Linkstraße / Reichpietschufer) | 13.37379 / 52.50379 | hart, ueberlappung 125 m | Radweg einbahn, gesperrte Fahrbahn | Umweg: mit Band 100 m verbunden |
+| 44540014_44530033.01 | 13.37557 / 52.50986 | hart, ueberlappung 0 m | Gehwege, Treppe | Umweg: mit Band 100 m verbunden |
+| 55570005_55570007.01, 0701_55570008.01 (Landsberger / Märkische Allee) | 13.53911 / 52.53974 | hart, 55 m und 38 m | Baustelle | echt (Baustelle, auch über sie nicht durchgehend) |
+| 55560016_55570016.01 | 13.53720 / 52.53918 | weich_gesperrt, 233 m | Baustelle 359 m | echt (Baustelle) |
+| 44550019_44550017.02 (Friedrich-List-Ufer) | 13.37069 / 52.52539 | weich_gesperrt, 88 m | Baustelle 149 m | echt (Baustelle) |
+| 48570013_48570014.02 (Dunckerbrücke) | 13.42375 / 52.54582 | weich_gesperrt, 38 m | Baustelle 155 m | echt (Baustelle) |
+| 43600018_43600032.02 (Mariabrunner Weg) | 13.35537 / 52.56641 | weich_einbahn ri 0, 245 m | Wohnstraße einbahn 266 m | echt: Einbahn ohne Freigabe |
+| 41570002_41570018.02 (Seestraße) | 13.32838 / 52.53902 | weich_einbahn ri 1, 89 m | Einrichtungsradweg 113 m | echt nach Leiternetz |
+
+Befund: die Suche findet 36 der 40 b72l1-Lücken ohne Induktion und ohne Fehlalarm an den bekannten Stellen. Neue
+weiche Lücken sind meist Baustellen (`highway=construction`) und Einbahnen (Einrichtungsradwege, Einbahnstraßen), also
+Stellen, an denen das Leiternetz in einer Richtung wirklich nicht durchgeht. Harte Überlappungen sind zum Teil Umwege
+knapp außerhalb von 60 m (Potsdamer Platz). Stücke unter 2 m (`lage_art` luecke, z. B. 44520003_0016.01) sind echte
+Trennungen, deren Lage aber nur der Punkt ist, an dem sich die Überdeckungen beider Seiten treffen.

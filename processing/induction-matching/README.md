@@ -45,6 +45,9 @@ export MATCHING_PG="host=… port=… dbname=… user=…" PGPASSWORD=…   # od
 ./processing/induction-matching/induktion.sh lauf abgleich_rvn_<name>
 ./processing/induction-matching/induktion.sh lauf abgleich_rvn_<name>_gs --radius_m 2500 --lon 13.3501 --lat 52.5145
 ./processing/induction-matching/induktion.sh karte abgleich_rvn_<name>
+# Lückensuche je Abschnitt (ohne Induktion, ganz Berlin rund 1–3 min)
+./processing/induction-matching/induktion.sh luecken                  # abgleich_rvn_luecken
+./processing/induction-matching/induktion.sh luecken abgleich_rvn_luecken_gs radius_m=2500 lon=13.3501 lat=52.5145
 ```
 
 Optionen des Programms (`target/release/induction-matching --help`): `--schema`, `--ref_schema` (Standard
@@ -75,6 +78,27 @@ Südostallee 13.48296 / 52.46053.
 | `flaeche`, `ring_knoten`, `ring_abbiegen`, `ring_schritt`, `ring_ecke_ohne_pfad`, `knoten_feld`, `feld_abdeckung` | Diagnose je Fläche und Knoten |
 
 Das Programm meldet am Ende `HMM-VERGLEICH`: gleich wie das HMM von N Richtungen.
+
+## Lückensuche je Abschnitt (`luecken`, `sql/70_luecken.sql`)
+
+Wo verbindet das RVN etwas, was das Leiternetz im Band um die RVN-Linie nicht verbindet? Deterministisch, ohne
+Induktion. Abschnitt = Kette von RVN-Kanten zwischen Knoten mit Grad ≠ 2; je Richtung (0 entlang der Kette, 1 dagegen;
+Einbahn-Kanten nur in ihrer Richtung) ein gerichteter Weg im Leiternetz (Kanten von `g` auf das Band 60 m geschnitten)
+von der Scheibe um den Anfangsknoten zur Scheibe um den Endknoten. Scheibe 25 m, mindestens 10 m über den nächsten
+offenen Leiter hinaus, höchstens 50 m (Großer Stern). Befund je Richtung: `verbunden`; `weich_einbahn` (nur gegen die
+Einbahn); `weich_gesperrt` (nur über gesperrte Kanten oder Zusatzkanten: Treppen, Erschließung, Baustellen); `hart`
+(auch so nicht). Lage: wie weit die von beiden Enden erreichbaren Leiter die Linie überdecken; dazwischen das Stück
+(`lage_art` luecke) oder, wenn beide Seiten aneinander vorbei reichen, das Stück, auf dem sie sich überlappen
+(`ueberlappung`).
+
+| Tabelle (`abgleich_rvn_luecken`) | Inhalt |
+|---|---|
+| `abschnitt` | je Abschnitt: Knoten, `rvn_ids`, `gegen`, `element_nrs`, erlaubte Richtungen `ri0`/`ri1`, Scheibenradien, Geometrie |
+| `abschnitt_kante` | Stationen der RVN-Kanten auf dem Abschnitt |
+| `richtung` | je Abschnitt und Richtung: `stufe` (1–3, NULL), `befund` |
+| `luecke` | je Richtung mit Befund ≠ verbunden: `art` (hart, weich), `von_m`/`bis_m` auf dem Abschnitt, `lage`, Geometrie (mind. 10 m), `punkt_wgs84` |
+| `luecke_rvn` | dieselben Stücke je RVN-Kante (`rvn_id`, `ri_kante`, `von_m`/`bis_m` in Digitalisierungsrichtung der Kante) |
+| `parameter` | Parameter des Laufs |
 
 ## Stand (2026-12-16, ganz Berlin, RVN korrigiert, Leiternetz ohne Faltung)
 
