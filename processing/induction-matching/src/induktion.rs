@@ -1,20 +1,21 @@
-//! Flächen-Induktion (`--induktion`): je Fläche der RVN-Einbettung ein gleichmäßig verteilter Fluss, Strom im Band
+//! Flächen-Induktion mit Stummelauflösung: je Fläche der RVN-Einbettung ein gleichmäßig verteilter Fluss, Strom im Band
 //! um den Flächenrand auf dem Routinggraph, Lesart je RVN-Richtung (Fläche rechts der Richtung).
 //!
-//! - Knoten: Union-Find der Linienenden über die gewählten Verbindungen (`<topo>.lokal_topo` mit feld; Ende von A und
-//!   Anfang von B), zusätzlich Enden <= `schnapp` m (Geometrie).
+//! - Knoten: Union-Find der RVN-Linienenden <= `schnapp` m (Geometrie); Übergänge je gemeinsamem Endpunkt.
 //! - Einbettung: Winkelordnung der ausgehenden Halbkanten je Knoten (Richtung 10 m in die Linie); Fläche rechts einer
 //!   Halbkante: am Kopfknoten die gegen den Uhrzeigersinn nächste Halbkante nach der Gegenkante. Keine Planarität
-//!   nötig: der Umlauf zerlegt alle Halbkanten; Überlappungen über die Windungszahl.
+//!   nötig: der Umlauf zerlegt alle Halbkanten; Überlappungen über die Windungszahl. Umläufe ohne Brücken in Kreise
+//!   zerlegt (Schritt 78, Stummelschiene).
 //! - Antrieb: Flussdichte = Windungszahl w des Umlaufs (im Uhrzeigersinn umlaufene Flächen w = -1). Eichung
 //!   A_x = -S(x, y), A_y = 0 mit S(x, y) = Σ_c s_c·min(y, y_c) über die Schnitte c der Senkrechten bei x mit dem Umlauf
 //!   (s_c = +1 für Randstücke nach -x, -1 nach +x); rot A = w. EMK eines Leiters = ∫ A_x dx (Abtastung).
 //! - Netz: ganze Routingkanten als Leiter; in beide Richtungen befahrbar = ein freier Leiter (Widerstand je
-//!   Stromrichtung), Einbahn = Diode (Gegenrichtung ×diode). Widerstand Länge·sqrt(faktor) (+ Wechselstrafe).
+//!   Stromrichtung), Einbahn = Diode (Gegenrichtung ×diode). Widerstand Länge (Radinfra) bzw. Länge·strasse_fak,
+//!   Leitwert ×(1 + β·Kern) nahe der RVN-Linie.
 //! - Lösung je Fläche auf dem Band (Abstand <= band zum Umlauf), dünne Cholesky (faer), Diodeniteration; parallel.
-//! - Lesart: dominanter Umlauf (Widest Path durch den stärksten Leiter), Zuordnung der Leiter zu den Halbkanten der
-//!   Fläche (je Abtastpunkt nächste Halbkantenlinie mit Station 0..L, quer <= band, längs gerichtet; Mehrheit),
-//!   Eckstücke abgeschnitten; Form je Richtung nach der v7-Bin-Regel (5-m-Bins, Rang, dann Abstand; GESCH vor BUS).
+//! - Lesart: topologischer Schnitt (Kreise mit Umlaufzahl 1, an den Sektorgrenzen geschnitten), Rückfall Zellen-Lesart;
+//!   Stummel und Stücke von Spitze zu Spitze über Fenster mit Sammelschienen; Brücken über virtuelle Schleifen; Form je
+//!   Richtung aus dem Vorwärtsstrom je 5-m-Bin (Rang, dann Strom; GESCH vor BUS).
 
 use crate::db;
 use crate::geo::{hyp, kum, wkt_linie, P2};
@@ -25,167 +26,47 @@ use rayon::prelude::*;
 use std::collections::{BinaryHeap, HashMap, HashSet};
 use std::time::Instant;
 
+/// Verfahrensparameter (fest in main.rs, nur hmm_tab und Gebiet einstellbar)
 pub struct IndPar {
-    pub topo: String,
+    /// Band (m) um Umlauf bzw. Fensterlinie: Leiter im Netz der Lösung
     pub band: f64,
+    /// Widerstandsfaktor der Einbahn-Gegenrichtung (Diode)
     pub diode: f64,
-    pub wechsel_m: f64,
+    /// Fangradius (m) für gemeinsame Linienenden der RVN
     pub schnapp: f64,
+    /// Fläche "schwach", wenn Engpass · Umfang / Fläche darunter liegt
     pub flag_q: f64,
+    /// Abtastschritt (m) der EMK
     pub schritt: f64,
-    pub lesart_gierig: bool,
-    pub lesart_kosten: bool,
-    /// Lesart je Richtung aus dem erhaltenen Flächenstrom (--ind_lesart fluss, Schritt 49)
-    pub lesart_fluss: bool,
-    /// Leitwert aus dem Kern der Flächenschleife statt Beleg (Schritt 50): σ in m (0 = aus), Parabel 1 - d²/(9σ²)
+    /// Leitwert aus dem Kern der Flächenschleife (Schritt 50): σ in m, Parabel 1 - d²/(9σ²)
     pub kern_sigma: f64,
-    /// Kerngewicht nur für Kanten mit routing_id
-    pub kern_nur_rid: bool,
-    /// Flussgebiet der Fläche endet hinter dem Straßenkorridor (äußerste Anlage + 1 m) statt an der RVN-Linie (Schritt 51)
-    pub fluss_innen: bool,
-    /// Schritt 58: Kern im Halbstreifen der Fläche flach (voll), außerhalb ab dem Streifenrand
-    pub kern_streifen: bool,
+    /// Gewinn des Kerns im Leitwert: 1 + beleg_beta · Kern
+    pub beleg_beta: f64,
     /// Vergleichsbasis HMM/Viterbi von main (element_nr, ri, fuehr); leer = kein Vergleich
     pub hmm_tab: String,
-    /// Schritt 61: gemeinsame Wahl der Alternativen je Fläche (Strafe je Übergang ohne gemeinsame Stromschleife, 0 = aus)
-    pub topo_gemeinsam: f64,
-    /// Sackgassen-Halbkanten (Brücken) nicht im Flächenpolygon/Band/Stützleitern (Schritt 52; nur mit eigener Brückenlösung)
-    pub ohne_sackgassen: bool,
-    pub schnitt_m: bool,
-    /// Schritt 57: topologischer Schnitt (Mittelachsen-Sektoren, Kreise mit Umlaufzahl 1, Alternativen)
-    pub schnitt_topo: bool,
+    /// Schritt 57: höchstens topo_n Kreise / Wege je Zerlegung, Ende bei Reststrom < topo_rest
     pub topo_n: usize,
     pub topo_rest: f64,
-    /// Schritt 62: Dreierfenster mit Sammelschienen statt Flächenlesart
-    pub fenster3: bool,
+    /// Schritt 62: Schienenradius (m) der Fenster, Abschnittslänge höchstens fenster_max_m
     pub fenster_bus: f64,
-    /// Schritt 62b: Dreierfenster mit induzierter Spannung längs der Linie, Schienen nur als Rückleiter
-    pub fenster_emk: bool,
-    /// Schritt 62c: Sammelschienen nach Station längs der Fensterlinie statt Radius um den Knotenpunkt
-    pub fenster_station: bool,
-    /// Schritt 62d: Richtung aus ihren zwei Fenstern an der Schnittfläche in der Mitte geklebt
-    pub fenster_kleben: bool,
-    /// Schritt 62e: ohne gemeinsamen Übergangsleiter an einem beliebigen gemeinsamen Knoten kleben
-    pub fenster_treff: bool,
-    /// Schritt 62f: nicht geklebte Richtungen über das vereinigte Fenster (Grenzwert der Schwarz-Iteration)
-    pub fenster_schwarz: bool,
-    /// Schritt 62g: Fensterfelder je Fläche gemischt (Gewicht sin² längs des Fensters), Weg aus dem gemischten Feld
-    pub fenster_blend: bool,
-    pub fenster_k: usize,
-    /// Schritt 62h: gemischtes Feld je Fläche quellenfrei projizieren (Helmholtz-Hodge)
-    pub fenster_proj: bool,
-    /// Schritt 62i: Mischfeld je Fläche mit dem topologischen Schnitt lesen
-    pub fenster_topo: bool,
-    /// Schritt 62j: Fenster über Abschnitte von Knotenpunkt zu Knotenpunkt (Grad != 2)
-    pub fenster_knoten: bool,
     pub fenster_max_m: f64,
-    /// Schritt 62k: Abschnitte, Rückfall auf die Kantenfenster je Richtung
-    pub fenster_rueckfall_kanten: bool,
-    /// Schritt 63: Knotenring auf den gewählten Wegen
-    pub knoten_ring: bool,
+    /// Schritt 63: Schienenlänge (m) der Ringschritte
     pub ring_schiene_m: f64,
-    /// Schritt 64: ein Feld je Fläche aus den Abschnittsfenstern, breiteste Wege
-    pub feld_flaeche: bool,
-    /// Schritt 65: Lückensuche mit dem weichen Feld (Durchgang 1) / Lücken aus Schema herausschneiden (Durchgang 2)
-    pub luecken_finden: bool,
-    pub luecken_aus: String,
-    /// Schritt 64d: globale Lesart je Feld (ein Weg für alle Richtungen, kein Rückfall)
-    pub feld_global: bool,
-    /// Schritt 64e: geschichtete Wegsuche je Feld
-    pub feld_schichten: bool,
-    /// Schritt 64g: Korrektur der Flächenfelder je ganzes Feld mit isoliertem Rand
-    pub feld_proj_ganz: bool,
-    /// Schritt 64h: Flächenfelder aus geklebten Knotenpotentialen statt Strömen
-    pub feld_spannung: bool,
-    /// Schritt 64i: Flächenfelder aus Quartett-Fenstern (je Abschnitt ganz aus seinem Fenster über drei Abschnitte)
-    pub feld_quartett: bool,
-    /// Schritt 66: Netz in Einbahn-Spuren mit eigenen Knoten und Abbiegeverbindungen
-    pub spuren: bool,
-    pub spur_abbiegen: f64,
-    /// Schritt 66b: Stummel (Brücken im Graphensinn) in der Fläche lesen statt getrennt (Linie/Schleife)
-    pub spuren_stummel: bool,
-    /// Schritt 67: Flächen nach Stummelzahl, Stummel und Stücke zwischen Stummelfüßen als Fenster, sonst Induktion
-    pub stummel_teile: bool,
-    /// Schritt 68: Wegwahl in der Zerlegung: 0 günstigster (Länge/Strom), 1 wahrscheinlichster (−ln Anteil), 2 stärkster Strom
-    pub pfad_wahl: u8,
-    /// Schritt 68b: Label-geführter Weg (Alternative passend zur Form aus dem Strom)
-    pub pfad_label: bool,
-    /// Schritt 68c: ohne passende Alternative Weg über die Leiter der Richtung mit Vorrang der Zielform suchen
-    pub pfad_suche: bool,
-    /// Schritt 69: Knotenmodus 0 Ring, 1 Mehrtor (Paarfeld je Abbiegen), 2 Randströme (ein Feld je Knotenpunkt), 3 Mehrtor + Überlagerung
-    pub knoten_modus: u8,
-    /// Schritt 70: Vergleich ohne Elektrik – k kürzeste Wege statt Lösung; Einzelabschnitte als Rahmen; Labels aus Alternativen
-    pub kuerzeste: bool,
-    pub abschnitt_einzeln: bool,
-    pub alt_label: bool,
-    /// Schritt 75: weiches Feld der Lückensuche ohne Kernbonus (nur Grundleitwert je Klasse)
-    pub luecken_ohne_kern: bool,
-    /// Schritt 78: Stummel ohne Fläche lösen; Stücke von Spitze zu Spitze, am Fuß feste Schiene = Flächenweg bis x m
-    pub stummel_schiene: bool,
+    /// Schritt 78: Stummelschiene am Fuß = Flächenweg bis x m
     pub stummel_schiene_m: f64,
-    /// Schritt 76: weiches Feld der Lückensuche je Abschnitt (über Knoten mit zwei Linienenden verkettet) statt je Kante
-    pub luecken_abschnitt: bool,
-    /// Schritt 77: weiches Feld je Paar aufeinanderfolgender Abschnitte (über einen Knotenpunkt), Lücke wenn ein Paar nicht trägt
-    pub luecken_paare: bool,
-    /// Schritt 57: Richtungen ohne Stück aus einem Kreis lesen wie bisher (Zellen)
-    pub topo_rueckfall: bool,
-    pub schnitt_r: f64,
-    pub kopplung_global: bool,
-    pub durchschlag: bool,
-    pub ds_max: f64,
-    pub ds_umweg: f64,
-    pub ds_f0: f64,
-    pub ds_a: f64,
-    pub ds_log: bool,
-    pub ds_d0: f64,
-    pub ds_r: f64,
+    /// Stützleiter längs der RVN-Linie: Widerstand Länge · stuetz
     pub stuetz: f64,
     /// Außenfläche in Stücke von etwa x m Rand teilen (Rahmen um das Netz; 0 = aus)
     pub aussen_m: f64,
     /// Rahmenabstand (m) um die Netz-Hülle
     pub rahmen_m: f64,
-    /// Brücken/Sackgassen (Gegenkante in derselben Fläche) über Linienfluss mit Fahrstreifen lesen
-    pub linie: bool,
-    /// Leitwert-Prior: "keine" (sqrt(faktor)), "typ" (Typfaktor je Form), "beleg" (Emissionsbeleg), "beide"
-    pub prior: String,
-    pub beleg_beta: f64,
-    /// σ des Linienflusses (Brücken)
-    pub linie_sigma: f64,
-    /// Leitwert wie das Abschnittsfeld des Standards: (1 + β·Beleg/m)/m, Zusatzwege service ×1.5, Treppe/Baustelle ×3,
-    /// gesperrt ×30 (statt Länge·sqrt(faktor))
-    pub leitwert_std: bool,
-    /// Lesart wie der Standard: je Halbkante und 5-m-Bin Vorwärtsstrom je Form über alle Leiter, Sieger nach v7-Regel
-    /// unter den Formen mit >= weich_min des Vorwärtsstroms (Rang, dann Strom)
-    pub lesart_strom: bool,
+    /// Lesart: Formen mit >= weich_min des Vorwärtsstroms je Bin (Rang, dann Strom)
     pub weich_min: f64,
-    /// --induktion_feld: nur Vorwärtsstrom in erlaubter Richtung weitergeben (keine Einbahn-Gegenrichtung)
-    pub feld_regelkonform: bool,
-    /// Flussstreifen längs jeder RVN-Linie (Straßenbreite je 5-m-Bin), Dichte λ relativ zur Flächendichte (0 = aus)
-    pub streifen: f64,
-    /// Brücken/Sackgassen wie Flächen: Fluss im Streifen um das Hin-und-zurück (Straßenbreite + 3 m), beide Richtungen
-    /// gemeinsam gelöst, keine Seitenregel, keine Spuraufteilung (statt Linienfluss)
-    pub bruecke_flaeche: bool,
-    /// in Brücken-Teilflächen Zweirichtungskanten als zwei versetzte gerichtete Leiter
-    pub bruecke_spuren: bool,
-    /// Brücken-Teilflächen: feste Streifenbreite (m; 0 = Straßenbreite + 3 m)
-    pub bruecke_breite: f64,
-    /// Widerstandsfaktor für Verbindungs-/Fußwege (Keine, Sonstige Wege) im Standard-Leitwert (1 = aus)
-    pub fuss_fak: f64,
-    /// Widerstandsfaktor Straße (Misch) und übrige Formen (Fußwege, untypisiert) gegen Radinfra 1.0 (1 = aus)
+    /// Widerstandsfaktor Straße (Misch) und übrige Formen (Fußwege, untypisiert) gegen Radinfra 1.0
     pub strasse_fak: f64,
-    /// kurze Verbindungsstücke (< 30 m) zwischen zwei Radinfra-Knoten mit Radinfra-Widerstand
-    pub kreuzung_rad: bool,
-    /// weiches Querprofil im Leitwert: Abklinglänge (m, 0 = aus) und Gewinn
-    pub quer_l: f64,
-    pub quer_beta: f64,
-    /// Sackgassen/Brücken über virtuelle Schleifen statt Linienfluss; Breite des Flussgebiets jenseits des Straßenrands
-    pub schleife: bool,
+    /// Sackgassen/Brücken über virtuelle Schleifen: Breite des Flussgebiets jenseits des Straßenrands
     pub schleife_breite: f64,
-    /// Belegtabelle (kante, vor, rvn_id, ri, bel); leer = abgleich_hbk1.kandidat
-    pub beleg_tabelle: String,
-    /// Stücke ohne routing_id (vom HMM nie beobachtet) bis zu dieser Länge erben Belegdichte (0 = aus)
-    pub beleg_erben_m: f64,
-    /// Abstandsverbindungen über Löcher längs RVN-Linien (nur im Löser, Form #luecke)
+    /// Gebiet: Radius (m) um lon/lat (0 = ganzes RVN)
     pub radius_m: f64,
     pub lon: f64,
     pub lat: f64,
@@ -2596,7 +2477,6 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 // Rückfall je Richtung: Seiten ohne Kreis-Stück liest die Zellen-Lesart unten
                 std::mem::take(&mut e.zu)
             };
-            let ll_von = |di: usize| -> f64 { *dl[di].2.last().unwrap() };
             // Umlauf durch alle Zellen der Fläche in Umlaufreihenfolge (leere Zellen übersprungen): innerhalb
             // einer Zelle deren Leiter, zwischen Zellen nur Übergänge aus der zweiten Hälfte der einen in die
             // erste Hälfte der nächsten; günstigster Weg (Länge·Imax/|I|), dann am Endübergang geschlossen.
@@ -2626,37 +2506,6 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 Some((za, zb))
             };
             let mut umlauf: Option<Vec<usize>> = None;
-            if std::env::var("IND_RING_DBG").is_ok() && nv >= 2 {
-                // Diagnose: Paare ohne Übergang; Übergänge ohne Hälftenregel; Sprünge über eine Zelle
-                let mut paar = vec![0usize; nd];
-                let mut paar_roh = vec![0usize; nd];
-                let mut sprung = 0usize;
-                let mut rueck = 0usize;
-                for j in 0..m {
-                    if let Some((u, v)) = pfeil[j] {
-                        if let (Some(za), Some(zb)) = (zelle_k[u], zelle_k[v]) {
-                            if za == zb {
-                                continue;
-                            }
-                            let (ra, rb) = (rang_z[za], rang_z[zb]);
-                            if (ra + 1) % nv == rb {
-                                paar_roh[za] += 1;
-                                if uebergang(j).is_some() {
-                                    paar[za] += 1;
-                                }
-                            } else if (rb + 1) % nv == ra {
-                                rueck += 1;
-                            } else {
-                                sprung += 1;
-                            }
-                        }
-                    }
-                }
-                let ohne: Vec<usize> = voll.iter().copied().filter(|&k| paar[k] == 0).collect();
-                let ohne_roh = voll.iter().filter(|&&k| paar_roh[k] == 0).count();
-                let kurz = ohne.iter().filter(|&&k| ll_von(k) < 20.0).count();
-                eprintln!("RING_DBG fl {} nd {} nv {} paare_ohne {} (ohne_roh {}, davon kurz<20m {}) rueck {} sprung {}", fi, nd, nv, ohne.len(), ohne_roh, kurz, rueck, sprung);
-            }
             if nv >= 2 {
                 // Schnitt: Zellgrenze mit dem stärksten Übergang; Zelle 0 = Zelle dahinter
                 let mut best_j: Option<usize> = None;
@@ -2836,44 +2685,9 @@ pub fn lauf(schema: &str, p: &IndPar) {
                         suche(None, None)
                     }
                 };
-                if seq.is_none() && std::env::var("IND_FLUSS_DBG").is_ok() {
-                    // Diagnose: warum kein Weg (Knoten in der Zelle, Eintritte/Austritte gesamt und in der richtigen Hälfte)
-                    let nk_z = (0..n).filter(|&i| in_z(i)).count();
-                    let (mut ein, mut ein_ok, mut aus, mut aus_ok, mut innen) = (0, 0, 0, 0, 0);
-                    for j in 0..m {
-                        if let Some((u, v)) = pfeil[j] {
-                            match (in_z(u), in_z(v)) {
-                                (false, true) => {
-                                    ein += 1;
-                                    if st(v) <= 0.5 * ll {
-                                        ein_ok += 1;
-                                    }
-                                }
-                                (true, false) => {
-                                    aus += 1;
-                                    if st(v) >= 0.5 * ll {
-                                        aus_ok += 1;
-                                    }
-                                }
-                                (true, true) => innen += 1,
-                                _ => {}
-                            }
-                        }
-                    }
-                    let (rid, ri) = richtung(*d).unwrap();
-                    eprintln!(
-                        "FLUSS_OHNE {} {} l {:.0} knoten {} innen {} ein {} ein_ok {} aus {} aus_ok {} umlauf {}",
-                        rid, ri, ll, nk_z, innen, ein, ein_ok, aus, aus_ok, umlauf.is_some()
-                    );
-                }
                 if let Some(seq) = seq {
                     eng_min = eng_min.min(seq.iter().map(|&j| strom[j].abs()).fold(f64::INFINITY, f64::min));
                     let liste: Vec<(usize, bool)> = seq.iter().filter_map(|&j| real(j, strom[j])).collect();
-                    if liste.is_empty() && std::env::var("IND_FLUSS_DBG").is_ok() {
-                        let (rid, ri) = richtung(*d).unwrap();
-                        let arten: Vec<String> = seq.iter().map(|&j| format!("{}:{:.0}m", lc(j).f_hin, lc(j).len)).collect();
-                        eprintln!("FLUSS_NUR_VIRTUELL {} {} aus_umlauf {} | {}", rid, ri, abschnitt.contains_key(&di), arten.join(" "));
-                    }
                     if !liste.is_empty() {
                         e.zu.insert(*d, (liste, 1));
                     }
@@ -3111,9 +2925,6 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     continue;
                 }
             };
-            if std::env::var("IND_DEBUG_SCHLEIFE").is_ok() {
-                println!("DEBUG Schleife {}/{}: n {} m {} I_virt {:.4} emk_virt {:.1}", key.0, key.1, n, m0, strom[m0], eps[m0]);
-            }
             // Vorwärtsstrom je Bin und Form längs der Fahrtrichtung, beide Seiten
             let mut je: Vec<HashMap<String, f64>> = vec![HashMap::new(); nb];
             let mut vk: HashMap<usize, (bool, f64)> = HashMap::new();
