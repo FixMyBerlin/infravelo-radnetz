@@ -1,10 +1,9 @@
 //! Induktion + Stummelauflösung: RVN-Richtungen per Flächeninduktion auf den TILDA-Routinggraphen.
-//! Alle Verfahrensparameter sind fest (Stand Schritt 80 von circuit-stummel-schiene, Lauf k_induktion: Stummelschiene, HMM-Lesart aus); einstellbar sind nur
+//! Alle Verfahrensparameter sind fest (Stand Schritt 80 von circuit-stummel-schiene, Lauf k_induktion: Stummelschiene); einstellbar sind nur
 //! Schemas, Vergleichstabelle und Gebiet.
 
 mod db;
 mod geo;
-mod hmm;
 mod induktion;
 
 use clap::Parser;
@@ -35,18 +34,6 @@ struct Args {
 
 fn ind_par(a: &Args) -> induktion::IndPar {
     induktion::IndPar {
-        hmm_par: crate::hmm::HmmPar {
-            schritt: 5.0,
-            radius: 30.0,
-            max_kand: 8,
-            sigma: 10.0,
-            kappa: 3.0,
-            null_log: -4.5,
-            null_wechsel: 2.0,
-            beta: 4.0,
-            sprung_m: 30.0,
-            ohne_richtung: false,
-        },
         topo: "rvn".to_string(),
         band: 60.0,
         diode: 10.0,
@@ -101,8 +88,6 @@ fn ind_par(a: &Args) -> induktion::IndPar {
         luecken_ohne_kern: false,
         stummel_schiene: true,
         stummel_schiene_m: 40.0,
-        hmm_lesart: "".to_string(),
-        hmm_linien: false,
         luecken_abschnitt: false,
         luecken_paare: false,
         topo_rueckfall: true,
