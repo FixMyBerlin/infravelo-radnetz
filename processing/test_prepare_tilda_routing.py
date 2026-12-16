@@ -6,6 +6,7 @@ Self-test für Führung, Breite und Tempo in scripts/prepare_tilda_routing.py (s
     .venv/bin/python processing/test_prepare_tilda_routing.py
 """
 
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -34,6 +35,32 @@ class DetermineBreite(unittest.TestCase):
 
     def test_missing_road_and_width(self):
         self.assertIsNone(ptr.determine_breite({"width": float("nan")}, SONSTIGE))
+
+
+class DetermineOfm(unittest.TestCase):
+    """Stone surfaces, see https://github.com/FixMyBerlin/private-issues/issues/3961"""
+
+    GEPFLASTERT = "Gepflastert (Berliner Platte, Mosaik, Kleinstein...)"
+    GROSSSTEIN = "Kopfsteinpflaster / Großstein"
+
+    def test_small_and_even_stones_are_gepflastert(self):
+        for surface in ("paving_stones", "mosaic_sett", "small_sett", "bricks"):
+            with self.subTest(surface=surface):
+                self.assertEqual(ptr.determine_ofm({"surface": surface}), self.GEPFLASTERT)
+
+    def test_large_sett_and_sett_without_a_size_are_grossstein(self):
+        for surface in ("large_sett", "sett", "cobblestone", "stone"):
+            with self.subTest(surface=surface):
+                self.assertEqual(ptr.determine_ofm({"surface": surface}), self.GROSSSTEIN)
+
+    def test_the_sql_copy_has_the_same_classes(self):
+        sql = (Path(__file__).resolve().parents[1] / "graph-interface/bikegraph/sql/04_input.sql").read_text()
+        for ofm in (self.GEPFLASTERT, self.GROSSSTEIN):
+            with self.subTest(ofm=ofm):
+                values = re.search(r"f\.surf IN \(([^)]*)\)\s+THEN '" + re.escape(ofm) + "'", sql)
+                self.assertIsNotNone(values)
+                self.assertEqual(set(re.findall(r"'([^']+)'", values.group(1))),
+                                 {surface for surface, value in ptr.MAPPING_OFM_SURFACE.items() if value == ofm})
 
 
 class DetermineFuehrung(unittest.TestCase):

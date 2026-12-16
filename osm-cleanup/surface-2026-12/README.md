@@ -44,7 +44,7 @@ Order: first the 11 ways on an edge direction whose `ofm` is missing in Datensat
 
 ## Options and tags
 
-Ten buttons, each writes `surface` (or `cycleway:<side>:surface`): `asphalt`, `concrete`, `concrete:plates`, `paving_stones`, `mosaic_sett`, `small_sett`, `sett`, `cobblestone`, `compacted`, `ground`. Another value goes in by hand in the tag editor, then "Erledigt". When the pavement cannot be seen, the mapper clicks "Ignorieren". At the end the ignored tasks are downloaded from the "⋯" menu of the list and attached to the ticket.
+Ten buttons, each writes `surface` (or `cycleway:<side>:surface`): `asphalt`, `concrete`, `concrete:plates`, `paving_stones`, `sett` in three sizes, `cobblestone`, `compacted`, `ground`. The three sett buttons also write the stone size, `sett:length` (or `cycleway:<side>:sett:length`): 0.05 mosaic, 0.1 small, 0.15 large. TILDA derives the class from it (https://github.com/FixMyBerlin/private-issues/issues/3961). Another value goes in by hand in the tag editor, then "Erledigt". When the pavement cannot be seen, the mapper clicks "Ignorieren". At the end the ignored tasks are downloaded from the "⋯" menu of the list and attached to the ticket.
 
 ## Effort
 

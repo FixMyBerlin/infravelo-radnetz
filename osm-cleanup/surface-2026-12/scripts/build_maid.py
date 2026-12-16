@@ -58,7 +58,10 @@ ROAD_DE = {
     "service_road": "Erschließungsweg (`highway=service`)",
     "residential": "Wohnstraße",
 }
-# (value, label, description); MAID allows at most 10 options
+# Sett sizes: OSM has only `surface=sett`, the size goes into `sett:length` (m). TILDA drops `surface=mosaic_sett` and
+# `surface=small_sett` (https://github.com/FixMyBerlin/private-issues/issues/3961)
+SETT_LENGTH = {"mosaic_sett": "0.05", "small_sett": "0.1", "sett": "0.15"}
+# (option id, label, description); the id is the `surface` value except for SETT_LENGTH. MAID allows at most 10 options
 SURFACES = [
     ("asphalt", "Asphalt", None),
     ("concrete", "Beton", "Gegossener Beton ohne Fugen."),
@@ -97,7 +100,11 @@ def road_de(road, key: str) -> str:
 def options(key: str) -> list[dict]:
     result = []
     for value, label, description in SURFACES:
-        option = {"id": value.replace(":", "-"), "label": f"{label} ({value})", "set": {key: value}}
+        tags = {key: value}
+        if value in SETT_LENGTH:
+            tags = {key: "sett", key.removesuffix("surface") + "sett:length": SETT_LENGTH[value]}
+        text = ", ".join(tags.values())
+        option = {"id": value.replace(":", "-"), "label": f"{label} ({text})", "set": tags}
         if description:
             option["description"] = description
         result.append(option)

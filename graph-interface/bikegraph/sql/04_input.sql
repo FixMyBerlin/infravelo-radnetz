@@ -183,14 +183,15 @@ regeln AS (
            ) AS pflicht,
            -- parse_width(width_effective, sonst width): 0 und Fehlendes ergeben keinen Wert
            CASE WHEN coalesce(f.w, 0) <> 0 THEN bikegraph.tr_runde1(f.w) END AS breite,
-           -- determine_ofm
+           -- determine_ofm, gleich wie MAPPING_OFM_SURFACE in prepare_tilda_routing.py
+           -- (Großstein: https://github.com/FixMyBerlin/private-issues/issues/3961)
            CASE WHEN f.surf IN ('', 'nan') THEN 'NICHT-GEFUNDEN'
                 WHEN f.surf = 'none' THEN '[TODO] Fehlt'
                 WHEN f.surf = 'asphalt' THEN 'Asphalt'
                 WHEN f.surf IN ('concrete', 'concrete:plates', 'concrete:lanes') THEN 'Beton (Platte etc.)'
-                WHEN f.surf IN ('paving_stones', 'mosaic_sett', 'small_sett', 'large_sett')
+                WHEN f.surf IN ('paving_stones', 'mosaic_sett', 'small_sett', 'bricks')
                      THEN 'Gepflastert (Berliner Platte, Mosaik, Kleinstein...)'
-                WHEN f.surf IN ('sett', 'cobblestone', 'bricks', 'stone') THEN 'Kopfsteinpflaster / Großstein'
+                WHEN f.surf IN ('large_sett', 'sett', 'cobblestone', 'stone') THEN 'Kopfsteinpflaster / Großstein'
                 WHEN f.surf IN ('unpaved', 'ground', 'grass', 'sand', 'compacted', 'fine_gravel', 'pebblestone', 'gravel') THEN 'Ungebunden'
                 ELSE 'Sonstige' END AS ofm,
            -- determine_farbe

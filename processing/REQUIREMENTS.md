@@ -117,11 +117,13 @@ Vorgehen im Detail TBD. Wir starten mal mit dieser einfachen Lösung. Es könnte
 - "Beton (Platte etc.)"
   - => `surface='concrete', 'concrete:plates', 'concrete:lanes',`
 - "Gepflastert (Berliner Platte, Mosaik, Kleinstein...)"
-  - => `surface=paving_stones OR mosaic_sett OR small_sett OR large_sett`
+  - => `surface=paving_stones OR mosaic_sett OR small_sett OR bricks`
 - "Kopfsteinpflaster / Großstein"
-  - => `surface=sett OR cobblestone OR bricks OR stone`
+  - => `surface=large_sett OR sett OR cobblestone OR stone`
 - "Ungebunden"
   - => `surface='unpaved', 'ground', 'grass', 'sand', 'compacted', 'fine_gravel', 'gravel',`
+
+**Steingröße:** TILDA teilt `surface=sett` nach `sett:length`: bis 8 cm `mosaic_sett`, bis 13 cm `small_sett`, darüber `large_sett` (auch `cobblestone`, `unhewn_cobblestone`, `cobblestone:flattened`). Ohne lesbare Größe bleibt `sett`; das zählt als Großstein, bis die Größe in OSM erfasst ist. Bis Dezember 2026 stand `large_sett` fälschlich bei „Gepflastert“, auch in der Lieferung 2025 (https://github.com/FixMyBerlin/private-issues/issues/3961). Die Zuordnung steht auch in `graph-interface/bikegraph/sql/04_input.sql`.
 
 **Fehlt (eine Regel für alle, `processing/helpers/ofm.py`):** `ofm` fehlt, wenn es keine der fünf Klassen ist (NULL, „Sonstige“, „NICHT-GEFUNDEN“, „[TODO] Fehlt“). Pflicht ist es für alle Stücke außer Kreuzungswegen und „Keine Radinfrastruktur vorhanden“. In Datensatz B ist eine Lücke erst ab 50 m je Kantenrichtung zu erfassen (Leistungsbeschreibung 4.3.1). Die Validierung (B-OFM, C-OFM) und die MAID-Liste `osm-cleanup/surface-*` nutzen diese Regel; `processing/test_ofm.py` prüft das.
 

@@ -78,7 +78,9 @@ CONFIG_ATTRIBUTES_TODO_CHECK = ["pflicht", "breite", "ofm", "farbe", "protek", "
 CONFIG_ATTRIBUTES_NOT_RENAMING = ["pflicht", "breite", "ofm", "farbe", "protek", "trennstreifen", "nutz_beschr", "fuehr", "verkehrsri", "Länge", "Kommentar"]
 
 
-# Mappings für Oberflächenmaterial (OFM)
+# Mappings für Oberflächenmaterial (OFM), gleich in graph-interface/bikegraph/sql/04_input.sql (determine_ofm).
+# TILDA teilt `surface=sett` nach `sett:length`: bis 8 cm mosaic_sett, bis 13 cm small_sett, darüber large_sett; ohne
+# lesbare Größe bleibt `sett` und zählt als Großstein. Herleitung: https://github.com/FixMyBerlin/private-issues/issues/3961
 MAPPING_OFM_SURFACE = {
     "asphalt": "Asphalt",
     "concrete": "Beton (Platte etc.)",
@@ -86,11 +88,11 @@ MAPPING_OFM_SURFACE = {
     "concrete:lanes": "Beton (Platte etc.)",
     "paving_stones": "Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",
     "mosaic_sett": "Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",
-    "small_sett": "Gepflastert (Berliner Platte, Mosaik, Kleinstein...)", 
-    "large_sett": "Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",
+    "small_sett": "Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",
+    "bricks": "Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",
+    "large_sett": "Kopfsteinpflaster / Großstein",
     "sett": "Kopfsteinpflaster / Großstein",
     "cobblestone": "Kopfsteinpflaster / Großstein",
-    "bricks": "Kopfsteinpflaster / Großstein",
     "stone": "Kopfsteinpflaster / Großstein",
     "unpaved": "Ungebunden",
     "ground": "Ungebunden", 

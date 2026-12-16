@@ -74,25 +74,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "cycleway:right:surface": "mosaic_sett"
+       "cycleway:right:surface": "sett",
+       "cycleway:right:sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "cycleway:right:surface": "small_sett"
+       "cycleway:right:surface": "sett",
+       "cycleway:right:sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "cycleway:right:surface": "sett"
+       "cycleway:right:surface": "sett",
+       "cycleway:right:sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -211,25 +214,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -356,25 +362,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -493,25 +502,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -622,25 +634,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -743,25 +758,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -869,25 +887,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -995,25 +1016,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -1181,25 +1205,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -1306,25 +1333,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -1471,25 +1501,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -1608,25 +1641,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -1781,25 +1817,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -1918,25 +1957,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -2035,25 +2077,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -2152,25 +2197,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -2269,25 +2317,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -2386,25 +2437,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -2503,25 +2557,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -2620,25 +2677,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -2741,25 +2801,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "cycleway:left:surface": "mosaic_sett"
+       "cycleway:left:surface": "sett",
+       "cycleway:left:sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "cycleway:left:surface": "small_sett"
+       "cycleway:left:surface": "sett",
+       "cycleway:left:sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "cycleway:left:surface": "sett"
+       "cycleway:left:surface": "sett",
+       "cycleway:left:sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -2862,25 +2925,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "cycleway:right:surface": "mosaic_sett"
+       "cycleway:right:surface": "sett",
+       "cycleway:right:sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "cycleway:right:surface": "small_sett"
+       "cycleway:right:surface": "sett",
+       "cycleway:right:sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "cycleway:right:surface": "sett"
+       "cycleway:right:surface": "sett",
+       "cycleway:right:sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -2979,25 +3045,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -3096,25 +3165,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -3245,25 +3317,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -3362,25 +3437,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -3483,25 +3561,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -3608,25 +3689,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -3725,25 +3809,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -3866,25 +3953,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -3987,25 +4077,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -4121,25 +4214,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -4238,25 +4334,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -4359,25 +4458,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -4500,25 +4602,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -4621,25 +4726,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -4746,25 +4854,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -4875,25 +4986,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -4992,25 +5106,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -5121,25 +5238,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
@@ -5238,25 +5358,28 @@
      },
      {
       "id": "mosaic_sett",
-      "label": "Mosaikpflaster (mosaic_sett)",
+      "label": "Mosaikpflaster (sett, 0.05)",
       "set": {
-       "surface": "mosaic_sett"
+       "surface": "sett",
+       "sett:length": "0.05"
       },
       "description": "Kleine Natursteine, etwa 5 cm."
      },
      {
       "id": "small_sett",
-      "label": "Kleinsteinpflaster (small_sett)",
+      "label": "Kleinsteinpflaster (sett, 0.1)",
       "set": {
-       "surface": "small_sett"
+       "surface": "sett",
+       "sett:length": "0.1"
       },
       "description": "Behauene Natursteine, etwa 10 cm."
      },
      {
       "id": "sett",
-      "label": "Großsteinpflaster (sett)",
+      "label": "Großsteinpflaster (sett, 0.15)",
       "set": {
-       "surface": "sett"
+       "surface": "sett",
+       "sett:length": "0.15"
       },
       "description": "Behauene Natursteine, etwa 15 cm und größer (oft „Kopfsteinpflaster“ genannt)."
      },
