@@ -70,5 +70,6 @@ Alle fünf folgen in beiden Flächen dem vorherrschenden Umlaufsinn; zwei hätte
 Ganz Berlin: 10 653 Richtungen (−5), gleich HMM 9 906, ohne Weg 31 (neu: 55570008_55570007.01 ri 0, Nachbar von
 55570005_55570007.01, HMM Mischverkehr), getrennt 1 451.
 
-Hinweis: bei gedrehten Kanten (Richtung gegen) zählt `ri` nach der Drehung, das HMM nach der Digitalisierung von main;
-der HMM-Vergleich ist für diese Kanten (8 aus Schritt 79/80, 3 hier) über Kreuz.
+Hinweis: bei gedrehten Kanten (Richtung gegen) zählt `ri` nach der Drehung, das HMM nach der Digitalisierung von main
+(Datensatz C ri 0 läuft dort entgegen der korrigierten Geometrie, geprüft); der HMM-Vergleich ist für diese 8 Kanten
+(5 aus den früheren Urteilen, 3 hier) über Kreuz.
