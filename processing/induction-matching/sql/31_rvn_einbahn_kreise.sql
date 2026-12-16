@@ -3,7 +3,8 @@
 -- Fall: eine Fläche (Platz, Kreisel) soll ganz als Einbahn-Umlauf befahren werden, enthält aber einzelne beidrichtungs
 -- Kanten. Diese werden Einbahn (verkehrsrichtung R) in der Richtung, die den Einbahn-Umlauf schließt.
 --
--- Richtung aus der Kette der Einbahn-Kanten (R oder G, beide: Linienrichtung = Fahrtrichtung):
+-- Richtung ausdrücklich (Spalte richtung: entlang = in Linienrichtung, gegen = umgedreht), sonst aus der Kette der
+-- Einbahn-Kanten (R oder G, beide: Linienrichtung = Fahrtrichtung):
 --   entlang  eine Einbahn-Kante endet am Anfang (source) oder beginnt am Ende (target) -> Geometrie bleibt
 --   gegen    eine Einbahn-Kante endet am Ende (target) oder beginnt am Anfang (source) -> Geometrie gedreht,
 --            source/target und beginnt_bei_vp/endet_bei_vp getauscht
@@ -25,7 +26,8 @@ DROP TABLE IF EXISTS abgleich_matching_rvn2026_korr.korrektur_einbahn;
 CREATE TABLE abgleich_matching_rvn2026_korr.korrektur_einbahn (
   element_nr text PRIMARY KEY,
   datum date NOT NULL,
-  quelle text NOT NULL
+  quelle text NOT NULL,
+  richtung text CHECK (richtung IN ('entlang', 'gegen'))  -- ausdrücklich (Urteil); leer: aus der Einbahn-Kette
 );
 INSERT INTO abgleich_matching_rvn2026_korr.korrektur_einbahn (element_nr, datum, quelle) VALUES
   ('47500025_47500024.02', '2026-12-16', 'rvn_flaechen'),
@@ -38,6 +40,13 @@ INSERT INTO abgleich_matching_rvn2026_korr.korrektur_einbahn (element_nr, datum,
   ('47510005_47510022.01', '2026-12-16', 'rvn_flaechen'),
   ('47510021_47510005.01', '2026-12-16', 'rvn_flaechen'),
   ('54490001_54490014.01', '2026-12-16', 'rvn_flaechen');
+-- Urteile mit ausdrücklicher Richtung (Umlaufsinn der Einbahn-Kanten der angrenzenden Flächen, geprüft 2026-12-17)
+INSERT INTO abgleich_matching_rvn2026_korr.korrektur_einbahn (element_nr, datum, quelle, richtung) VALUES
+  ('40530053_40530037.01', '2026-12-17', 'rvn_flaechen', 'entlang'),
+  ('44520006_44520007.02', '2026-12-17', 'rvn_flaechen', 'entlang'),
+  ('44520006_44530065.02', '2026-12-17', 'rvn_flaechen', 'gegen'),
+  ('44530065_44530061.02', '2026-12-17', 'rvn_flaechen', 'gegen'),
+  ('55570005_55570007.01', '2026-12-17', 'rvn_flaechen', 'gegen');
 
 -- Widerspruch zu 130 (dort beidrichtung, hier Einbahn) bricht ab
 DO $$
@@ -52,21 +61,32 @@ END $$;
 CREATE TABLE abgleich_matching_rvn2026_korr.korrektur_einbahn_protokoll AS
 WITH o AS (SELECT id, source, target FROM abgleich_matching_rvn2026_korr.reference_edges WHERE verkehrsrichtung IN ('R', 'G')),
 k AS (
-  SELECT k.element_nr, e.id AS rvn_id, e.verkehrsrichtung AS vorher,
+  SELECT k.element_nr, k.richtung AS urteil, e.id AS rvn_id, e.verkehrsrichtung AS vorher,
          EXISTS (SELECT 1 FROM o WHERE o.target = e.source AND o.id <> e.id)
            OR EXISTS (SELECT 1 FROM o WHERE o.source = e.target AND o.id <> e.id) AS kette_entlang,
          EXISTS (SELECT 1 FROM o WHERE o.target = e.target AND o.id <> e.id)
            OR EXISTS (SELECT 1 FROM o WHERE o.source = e.source AND o.id <> e.id) AS kette_gegen
   FROM abgleich_matching_rvn2026_korr.korrektur_einbahn k
   LEFT JOIN abgleich_matching_rvn2026_korr.reference_edges e ON e.element_nr = k.element_nr)
-SELECT element_nr, rvn_id, vorher,
+SELECT element_nr, rvn_id, vorher, urteil,
        CASE WHEN kette_entlang AND NOT kette_gegen THEN 'entlang'
-            WHEN kette_gegen AND NOT kette_entlang THEN 'gegen' ELSE 'unklar' END AS richtung,
+            WHEN kette_gegen AND NOT kette_entlang THEN 'gegen' ELSE 'unklar' END AS kette,
+       coalesce(urteil, CASE WHEN kette_entlang AND NOT kette_gegen THEN 'entlang'
+                             WHEN kette_gegen AND NOT kette_entlang THEN 'gegen' ELSE 'unklar' END) AS richtung,
        CASE WHEN rvn_id IS NULL THEN 'fehlt'
             WHEN coalesce(vorher IN ('R', 'G'), false) THEN 'schon_einbahn'
-            WHEN kette_entlang = kette_gegen THEN 'unklar'
+            WHEN urteil IS NULL AND kette_entlang = kette_gegen THEN 'unklar'
             ELSE 'geaendert' END AS ergebnis
 FROM k;
+
+-- Ausdrückliche Richtung gegen eine eindeutige Einbahn-Kette bricht ab
+DO $$
+DECLARE n int;
+BEGIN
+  SELECT count(*) INTO n FROM abgleich_matching_rvn2026_korr.korrektur_einbahn_protokoll
+  WHERE urteil IS NOT NULL AND kette <> 'unklar' AND kette <> urteil;
+  IF n > 0 THEN RAISE EXCEPTION 'RVN-Korrektur (einbahn): % Urteile gegen die Richtung der Einbahn-Kette', n; END IF;
+END $$;
 
 UPDATE abgleich_matching_rvn2026_korr.reference_edges e
 SET verkehrsrichtung = 'R',

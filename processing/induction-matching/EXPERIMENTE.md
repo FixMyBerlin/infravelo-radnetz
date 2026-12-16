@@ -11,6 +11,7 @@ berühren sich nicht, `induction_gaps`).
 |---|---|---|---|---|---|---|---|
 | `abgleich_rvn_k_induktion` (Ausgang: Stummelschiene, Leiternetz mit Faltung) | 9 909 | 30 | 7 472 | 2 646 | 2 248 | 180 | 1 456 |
 | `abgleich_rvn_im_tilda1` (Schritt 1: ohne Faltung) | 9 908 | 30 | 7 462 | 2 644 | 2 258 | 182 | 1 454 |
+| `abgleich_rvn_im_korr2` (Schritt 2: 5 weitere Einbahn-Kanten; 10 653 Richtungen) | 9 906 | 31 | 7 459 | 2 639 | 2 257 | 181 | 1 451 |
 
 ## Schritt 0: Zweig induction-matching (2026-12-16)
 
@@ -48,3 +49,26 @@ tragen statt keiner Form, dazu 3 Kanten mit neuem Radstreifen.
 Befund: die Faltung hat das Leiternetz kaum geprägt; ohne sie ist das Ergebnis im Rauschen gleich (−1 gleich HMM,
 −2 getrennte Übergänge). Aus dem OSM-Auszug kommen noch die Topologie und die Wege, die TILDA nicht führt, mit ihrer
 Klasse aus OSM-Tags (nächster Schritt).
+
+## Schritt 2: fünf weitere Einbahn-Kanten in gemischten Umläufen (2026-12-17)
+
+`sql/31_rvn_einbahn_kreise.sql` mit ausdrücklicher Richtung je Urteil (Spalte `richtung`: entlang | gegen; leer = aus der
+Einbahn-Kette wie bisher; Urteil gegen eine eindeutige Kette bricht ab). Geprüft am Umlaufsinn der Einbahn-Kanten der
+beiden angrenzenden Flächen (rechts innen = im Uhrzeigersinn):
+
+| element_nr | Richtung | Fläche (Einbahn-Kanten) | Fläche (Einbahn-Kanten) | Kette |
+|---|---|---|---|---|
+| 40530053_40530037.01 | entlang | 40 (2 im Uhrzeigersinn, Fläche rechts) | 61 (2 gegen, Fläche links) | entlang |
+| 44520006_44520007.02 | entlang | 156 (3 im, rechts) | 164 (5 gegen, links) | entlang |
+| 44520006_44530065.02 | gegen | 161 (2 im, links) | 164 (5 gegen, rechts) | unklar |
+| 44530065_44530061.02 | gegen | 161 (links) | 164 (rechts) | gegen |
+| 55570005_55570007.01 | gegen | 305 (2 gegen, rechts) | 287 (keine Einbahn) | unklar |
+
+Alle fünf folgen in beiden Flächen dem vorherrschenden Umlaufsinn; zwei hätte die Kette allein nicht entschieden.
+`rvn_fehlende_kanten` 93 → 103 (die fünf Kanten je an zwei beidrichtungs Flächen).
+
+Ganz Berlin: 10 653 Richtungen (−5), gleich HMM 9 906, ohne Weg 31 (neu: 55570008_55570007.01 ri 0, Nachbar von
+55570005_55570007.01, HMM Mischverkehr), getrennt 1 451.
+
+Hinweis: bei gedrehten Kanten (Richtung gegen) zählt `ri` nach der Drehung, das HMM nach der Digitalisierung von main;
+der HMM-Vergleich ist für diese Kanten (8 aus Schritt 79/80, 3 hier) über Kreuz.
