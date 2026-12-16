@@ -6,6 +6,7 @@
 
 # Rust build
 /map-matching/target/
+/induction-matching/target/
 
 # Dated or changing content: logs, comparisons, archives, validation runs
 /output/logs/
