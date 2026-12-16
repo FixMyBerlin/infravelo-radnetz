@@ -74,6 +74,72 @@ pub fn interp(x: f64, xp: &[f64], fp: &[f64]) -> f64 {
     r
 }
 
+/// Teilung einer Linie in n gleich lange Stücke (np.linspace + np.interp), Rückgabe n+1 Punkte
+pub fn teile(c: &[P2], cm: &[f64], n: usize) -> Vec<P2> {
+    let l = *cm.last().unwrap();
+    let step = l / n as f64;
+    let xs: Vec<f64> = c.iter().map(|p| p[0]).collect();
+    let ys: Vec<f64> = c.iter().map(|p| p[1]).collect();
+    (0..=n)
+        .map(|i| {
+            let t = if i == n { l } else { i as f64 * step };
+            [interp(t, cm, &xs), interp(t, cm, &ys)]
+        })
+        .collect()
+}
+
+/// wie `lage` in domaene.py: Station und Querabstand eines Punkts zur Linie
+pub fn lage(p: P2, poly: &[P2], cum: &[f64]) -> (f64, f64) {
+    let (px, py) = (p[0], p[1]);
+    let ns = poly.len() - 1;
+    let (mut bd, mut bk, mut bt, mut btc, mut bl2) = (f64::INFINITY, 0usize, 0.0, 0.0, 0.0);
+    for k in 0..ns {
+        let (ax, ay) = (poly[k][0], poly[k][1]);
+        let (abx, aby) = (poly[k + 1][0] - ax, poly[k + 1][1] - ay);
+        let l2 = (abx * abx + aby * aby).max(1e-12);
+        let t = ((px - ax) * abx + (py - ay) * aby) / l2;
+        let tc = t.max(0.0).min(1.0);
+        let (qx, qy) = (ax + tc * abx, ay + tc * aby);
+        let (dx, dy) = (px - qx, py - qy);
+        let d = (dx * dx + dy * dy).sqrt();
+        if d < bd {
+            bd = d;
+            bk = k;
+            bt = t;
+            btc = tc;
+            bl2 = l2;
+        }
+    }
+    let mut tt = btc;
+    if bk == 0 && bt < 0.0 {
+        tt = bt;
+    }
+    if bk == ns - 1 && bt > 1.0 {
+        tt = bt;
+    }
+    (cum[bk] + tt * bl2.sqrt(), bd)
+}
+
+/// Python/numpy float floor division
+pub fn py_floordiv(a: f64, b: f64) -> f64 {
+    let mut m = a % b;
+    let mut div = (a - m) / b;
+    if m != 0.0 && ((b < 0.0) != (m < 0.0)) {
+        m += b;
+        div -= 1.0;
+    }
+    let _ = m;
+    if div != 0.0 {
+        let mut fd = div.floor();
+        if div - fd > 0.5 {
+            fd += 1.0;
+        }
+        fd
+    } else {
+        0.0
+    }
+}
+
 /// Gitterindex für Kugelabfragen (Ersatz für cKDTree.query_ball_point, Ergebnis aufsteigend sortiert)
 pub struct Gitter {
     zelle: f64,

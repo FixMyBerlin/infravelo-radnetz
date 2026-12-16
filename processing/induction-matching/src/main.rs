@@ -1,9 +1,10 @@
 //! Induktion + Stummelauflösung: RVN-Richtungen per Flächeninduktion auf den TILDA-Routinggraphen.
-//! Alle Verfahrensparameter sind fest (Stand Schritt 79 von circuit-fenster3, Lauf b73te2); einstellbar sind nur
+//! Alle Verfahrensparameter sind fest (Stand Schritt 80 von circuit-stummel-schiene, Lauf k_induktion: Stummelschiene, HMM-Lesart aus); einstellbar sind nur
 //! Schemas, Vergleichstabelle und Gebiet.
 
 mod db;
 mod geo;
+mod hmm;
 mod induktion;
 
 use clap::Parser;
@@ -15,7 +16,7 @@ struct Args {
     #[arg(long)]
     schema: String,
     /// Schema des RVN (reference_edges)
-    #[arg(long, default_value = "abgleich_matching_rvn2026")]
+    #[arg(long, default_value = "abgleich_matching_rvn2026_korr")]
     ref_schema: String,
     /// Schema des Routinggraphen (g, aus sql/graph.sql)
     #[arg(long, default_value = "abgleich_graph_rvn2026")]
@@ -34,6 +35,18 @@ struct Args {
 
 fn ind_par(a: &Args) -> induktion::IndPar {
     induktion::IndPar {
+        hmm_par: crate::hmm::HmmPar {
+            schritt: 5.0,
+            radius: 30.0,
+            max_kand: 8,
+            sigma: 10.0,
+            kappa: 3.0,
+            null_log: -4.5,
+            null_wechsel: 2.0,
+            beta: 4.0,
+            sprung_m: 30.0,
+            ohne_richtung: false,
+        },
         topo: "rvn".to_string(),
         band: 60.0,
         diode: 10.0,
@@ -70,7 +83,7 @@ fn ind_par(a: &Args) -> induktion::IndPar {
         ring_schiene_m: 40.0,
         feld_flaeche: false,
         luecken_finden: false,
-        luecken_aus: String::new(),
+        luecken_aus: "".to_string(),
         feld_global: false,
         feld_schichten: false,
         feld_proj_ganz: false,
@@ -86,11 +99,12 @@ fn ind_par(a: &Args) -> induktion::IndPar {
         abschnitt_einzeln: false,
         alt_label: true,
         luecken_ohne_kern: false,
+        stummel_schiene: true,
+        stummel_schiene_m: 40.0,
+        hmm_lesart: "".to_string(),
+        hmm_linien: false,
         luecken_abschnitt: false,
         luecken_paare: false,
-        luecken_schnitt: false,
-        knoten_modus: 0,
-        pfad_wahl: 0,
         topo_rueckfall: true,
         schnitt_r: 100.0,
         kopplung_global: false,
@@ -127,12 +141,13 @@ fn ind_par(a: &Args) -> induktion::IndPar {
         quer_beta: 10.0,
         schleife: true,
         schleife_breite: 30.0,
-
-        beleg_tabelle: String::new(),
         beleg_erben_m: 0.0,
         radius_m: a.radius_m,
         lon: a.lon,
         lat: a.lat,
+        knoten_modus: 0,
+        pfad_wahl: 0,
+        beleg_tabelle: String::new(),
     }
 }
 
