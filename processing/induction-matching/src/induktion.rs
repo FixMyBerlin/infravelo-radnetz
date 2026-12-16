@@ -227,31 +227,6 @@ struct RLinie {
     c: Vec<P2>,
 }
 
-/// Teilstück einer Linie zwischen den Stationen s0 < s1
-fn teil_linie(c: &[P2], cm: &[f64], s0: f64, s1: f64) -> Vec<P2> {
-    let at = |s: f64| -> P2 {
-        let s = s.clamp(0.0, *cm.last().unwrap());
-        let mut i = 0;
-        while i + 1 < cm.len() && cm[i + 1] < s {
-            i += 1;
-        }
-        if i + 1 >= c.len() {
-            return *c.last().unwrap();
-        }
-        let l = (cm[i + 1] - cm[i]).max(1e-12);
-        let t = ((s - cm[i]) / l).clamp(0.0, 1.0);
-        [c[i][0] + t * (c[i + 1][0] - c[i][0]), c[i][1] + t * (c[i + 1][1] - c[i][1])]
-    };
-    let mut out = vec![at(s0)];
-    for i in 0..c.len() {
-        if cm[i] > s0 && cm[i] < s1 {
-            out.push(c[i]);
-        }
-    }
-    out.push(at(s1));
-    out
-}
-
 struct Uf(Vec<usize>);
 impl Uf {
     fn f(&mut self, mut x: usize) -> usize {
@@ -354,23 +329,6 @@ struct Leiter {
     laengs: bool,
 }
 
-/// Typfaktor je Führungsform (wie --feld_typfaktor): GESCH 1.0, BUS 1.05, Radinfra 1.1, Misch 1.3, sonst 1.6
-fn typfaktor(f: &str) -> f64 {
-    if f == GESCH {
-        1.0
-    } else if f == BUS {
-        1.05
-    } else if RAD.contains(&f) {
-        1.1
-    } else if f == MISCH {
-        1.3
-    } else if f.starts_with('#') {
-        1.0
-    } else {
-        1.6
-    }
-}
-
 /// Projektion mit signiertem Querabstand (links positiv)
 fn proj_s(p: P2, poly: &[P2], cum: &[f64]) -> (f64, f64, P2) {
     let (s, d, t) = proj(p, poly, cum);
@@ -426,80 +384,6 @@ fn s_poly(q: P2, poly: &[P2], bb: &[f64; 4]) -> f64 {
         s += if b[0] < a[0] { 1.0 } else { -1.0 } * q[1].min(yc);
     }
     s
-}
-
-/// Knotenanalyse mit Serien-EMK und Dioden: I_j = g_j (V_a - V_b + eps_j); g je Stromrichtung (g_hin, g_rueck)
-/// Schritt 70: k kürzeste Wege 0 -> 1 (Kosten 1/Leitwert je Richtung, Strafverfahren ×2 je Wiederholung), gewichtet
-/// w ∝ exp(−10·(c/c0 − 1)), als "Fluss" (Summe 1) auf den Zweigen; Zweig m0 = Quelle (1 -> 0) trägt 1.
-fn kuerzeste_fluss(n: usize, ia: &[usize], ib: &[usize], gh: &[f64], gr: &[f64], m0: usize, k: usize) -> Vec<f64> {
-    let mut adj: Vec<Vec<(usize, usize, bool)>> = vec![vec![]; n];
-    for j in 0..m0 {
-        if ia[j] == ib[j] {
-            continue;
-        }
-        adj[ia[j]].push((ib[j], j, true));
-        adj[ib[j]].push((ia[j], j, false));
-    }
-    let kost = |j: usize, hin: bool| if hin { 1.0 / gh[j].max(1e-300) } else { 1.0 / gr[j].max(1e-300) };
-    let mut fak = vec![1.0f64; m0];
-    let mut strom = vec![0.0f64; ia.len()];
-    let mut wege: Vec<(f64, Vec<(usize, bool)>)> = vec![];
-    for _ in 0..k {
-        let mut dist = vec![f64::INFINITY; n];
-        let mut vor = vec![(usize::MAX, usize::MAX, true); n];
-        let mut hp = BinaryHeap::new();
-        dist[0] = 0.0;
-        hp.push(Hk(0.0, 0.0, 0));
-        while let Some(Hk(negd, _, u)) = hp.pop() {
-            let du = -negd;
-            if du > dist[u] {
-                continue;
-            }
-            if u == 1 {
-                break;
-            }
-            for &(v, j, hin) in &adj[u] {
-                let c = du + kost(j, hin) * fak[j];
-                if c < dist[v] {
-                    dist[v] = c;
-                    vor[v] = (u, j, hin);
-                    hp.push(Hk(-c, 0.0, v));
-                }
-            }
-        }
-        if !dist[1].is_finite() {
-            break;
-        }
-        let mut w = vec![];
-        let mut x = 1usize;
-        while x != 0 && w.len() <= n {
-            let (u, j, hin) = vor[x];
-            w.push((j, hin));
-            x = u;
-        }
-        w.reverse();
-        for &(j, _) in &w {
-            fak[j] *= 2.0;
-        }
-        if wege.iter().any(|x| x.1 == w) {
-            continue;
-        }
-        let c: f64 = w.iter().map(|&(j, hin)| kost(j, hin)).sum();
-        wege.push((c, w));
-    }
-    if wege.is_empty() {
-        return strom;
-    }
-    let c0 = wege.iter().map(|x| x.0).fold(f64::INFINITY, f64::min).max(1e-300);
-    let gw: Vec<f64> = wege.iter().map(|x| (-10.0 * (x.0 / c0 - 1.0)).exp()).collect();
-    let sg: f64 = gw.iter().sum();
-    for (i, (_, w)) in wege.iter().enumerate() {
-        for &(j, hin) in w {
-            strom[j] += gw[i] / sg * if hin { 1.0 } else { -1.0 };
-        }
-    }
-    strom[m0] = 1.0;
-    strom
 }
 
 /// Schritt 73: k günstigste Kreise mit Umlaufzahl s_poly um einen Innenpunkt (Kosten 1/Leitwert je Richtung,
@@ -626,6 +510,7 @@ fn virt_text(v: &[(String, f64)]) -> Option<String> {
     }
 }
 
+/// Knotenanalyse mit Serien-EMK und Dioden: I_j = g_j (V_a - V_b + eps_j); g je Stromrichtung (g_hin, g_rueck)
 fn loese_netz(n: usize, ia: &[usize], ib: &[usize], eps: &[f64], g_hin: &[f64], g_rueck: &[f64]) -> Result<(Vec<f64>, usize), String> {
     loese_netz_v(n, ia, ib, eps, g_hin, g_rueck).map(|(s, i, _)| (s, i))
 }
@@ -692,39 +577,6 @@ fn loese_netz_v(n: usize, ia: &[usize], ib: &[usize], eps: &[f64], g_hin: &[f64]
         g = neu;
     }
     Ok((strom, its, pot))
-}
-
-/// Schritt 62h: Helmholtz-Hodge-Projektion. Gegebener Kantenstrom f (Vorzeichen a -> b) mit Quellen/Senken (Divergenz);
-/// Korrekturpotential psi aus L psi = -div f (L = Laplace mit Leitwerten g), Korrektur g (psi_a - psi_b). Ergebnis ist
-/// quellenfrei und unter allen quellenfreien Feldern dem gegebenen am nächsten (gewichtet mit 1/g).
-fn projiziere(n: usize, ia: &[usize], ib: &[usize], g: &[f64], f: &[f64]) -> Result<Vec<f64>, String> {
-    let m = ia.len();
-    let mut div = vec![0.0; n];
-    for j in 0..m {
-        div[ia[j]] += f[j];
-        div[ib[j]] -= f[j];
-    }
-    let g_mittel = g.iter().sum::<f64>() / m.max(1) as f64;
-    let mut diag = vec![1e-9 * g_mittel; n];
-    let mut tr: Vec<Triplet<usize, usize, f64>> = Vec::with_capacity(m + n);
-    for j in 0..m {
-        let (a, b) = (ia[j], ib[j]);
-        if a == b {
-            continue;
-        }
-        diag[a] += g[j];
-        diag[b] += g[j];
-        let (r, c) = if a > b { (a, b) } else { (b, a) };
-        tr.push(Triplet { row: r, col: c, val: -g[j] });
-    }
-    for (i, &dv) in diag.iter().enumerate() {
-        tr.push(Triplet { row: i, col: i, val: dv });
-    }
-    let mat = SparseColMat::<usize, f64>::try_new_from_triplets(n, n, &tr).map_err(|_| "Matrix".to_string())?;
-    let llt = mat.sp_cholesky(Side::Lower).map_err(|_| "Cholesky".to_string())?;
-    let mut x = Mat::<f64>::from_fn(n, 1, |i, _| -div[i]);
-    llt.solve_in_place(x.as_mut());
-    Ok((0..m).map(|j| f[j] + g[j] * (x[(ia[j], 0)] - x[(ib[j], 0)])).collect())
 }
 
 #[derive(PartialEq, PartialOrd)]
@@ -1564,7 +1416,7 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
         }
         let erg_s: Vec<FenErg> = jobs.par_iter().map(|(_, us_)| loese(us_)).collect();
         let mut kand3: HashMap<usize, Vec<(Vec<(usize, bool)>, f64)>> = HashMap::new();
-        let mut n_ok = [[0usize; 2]; 3];
+        let mut n_ok = [[0usize; 2]; 2];
         for ((art, _), e) in jobs.iter().zip(&erg_s) {
             n_ok[*art as usize][if e.0 == 0 && !e.1.is_empty() { 0 } else { 1 }] += 1;
             for (u, liste, w_) in e.1.clone() {
@@ -1606,8 +1458,8 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
             }
         }
         println!(
-            "INDUKTION: Stummelteile: Flächen mit 0 / 1 / >1 Stummeln {} / {} / {}; Stummelfenster {} gelöst, {} ohne Weg; Stücke {} gelöst, {} ohne Weg, {} geschlossen (Induktion); Einzelabschnitte {} gelöst, {} ohne Weg; RVN-Richtungen 0: Induktion {}, 1: Fenster {} Induktion {}, >1: Fenster {} Induktion {} ({:.1} s)",
-            n_fl[0], n_fl[1], n_fl[2], n_ok[0][0], n_ok[0][1], n_ok[1][0], n_ok[1][1], n_geschl, n_ok[2][0], n_ok[2][1],
+            "INDUKTION: Stummelteile: Flächen mit 0 / 1 / >1 Stummeln {} / {} / {}; Stummelfenster {} gelöst, {} ohne Weg; Stücke {} gelöst, {} ohne Weg, {} geschlossen (Induktion); RVN-Richtungen 0: Induktion {}, 1: Fenster {} Induktion {}, >1: Fenster {} Induktion {} ({:.1} s)",
+            n_fl[0], n_fl[1], n_fl[2], n_ok[0][0], n_ok[0][1], n_ok[1][0], n_ok[1][1], n_geschl,
             n_ri[0][0] + n_ri[0][1], n_ri[1][0], n_ri[1][1], n_ri[2][0], n_ri[2][1], tf3.elapsed().as_secs_f64()
         );
         (fz, fz_alt)
@@ -1618,12 +1470,10 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
     //      Rang-1-Wegs von i_x, Schiene Senke = erste schiene_m des Wegs von o_y, ideale Quelle, Dioden, Leitwert wie die
     //      Fenster (Kern zu den beiden RVN-Linien). Verbinder = stärkster Weg Quelle -> Senke, bis 5 Alternativen.
     //      Abbiegen i_a -> o_b: gegen den Uhrzeigersinn über alle Ringschritte, sonst im Uhrzeigersinn, sonst Paar.
-    // Schritt 69: Ring als Funktion der gewählten Wege (rp); mit --ind_stummel_teile nach der Lesart auf den Endwegen.
-    //      Knotenmodus 0 Ring (gegen/im Uhrzeigersinn, Paar), 1 jedes Abbiegen als eigenes Paarfeld (Mehrtor), 2 ein Feld je
-    //      Knotenpunkt mit Stromeinspeisung an allen Toren (Randströme), 3 wie 1 + Überlagerung aller Abbiegefelder.
-    type RingZ = (Vec<Vec<Option<String>>>, Vec<Vec<Option<String>>>, Vec<Vec<Option<String>>>, Vec<Vec<Option<String>>>, Vec<Vec<Option<String>>>);
+    // Schritt 69: Ring als Funktion der gewählten Wege (rp), nach der Lesart auf den Endwegen; offene Ecken als Paarfeld.
+    type RingZ = (Vec<Vec<Option<String>>>, Vec<Vec<Option<String>>>, Vec<Vec<Option<String>>>, Vec<Vec<Option<String>>>);
     let ring_lauf = |rp: &HashMap<usize, (Vec<(usize, bool)>, usize)>| -> RingZ {
-        let mut ring_z: RingZ = (vec![], vec![], vec![], vec![], vec![]);
+        let mut ring_z: RingZ = (vec![], vec![], vec![], vec![]);
         let tr0 = Instant::now();
         let r_kern = 3.0 * p.kern_sigma;
         let dpoly_r = |q: P2, g: &[P2]| -> f64 { g.windows(2).map(|w| dist_seg(q, w[0], w[1])).fold(f64::INFINITY, f64::min) };
@@ -1653,12 +1503,12 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
             }
             out
         };
-        // Ergebnis eines Schritts: (Art, Lücke, Länge, Gesamt-/Netzstrom-Verhältnis, Verbinder-Leiter, Alternativen)
-        type RingErg = (String, f64, f64, Vec<(usize, bool)>, Vec<(Vec<(usize, bool)>, f64)>, f64, Vec<(usize, f64)>);
+        // Ergebnis eines Schritts: (Art, Lücke, Länge, Verbinder-Leiter, Alternativen)
+        type RingErg = (String, f64, f64, Vec<(usize, bool)>, Vec<(Vec<(usize, bool)>, f64)>);
         let schritt = |i: usize, o: usize, pk: P2| -> RingErg {
             let (wi, wo) = match (rp.get(&i), rp.get(&o)) {
                 (Some(a), Some(b)) if !a.0.is_empty() && !b.0.is_empty() => (&a.0, &b.0),
-                _ => return ("ohne_pfad".into(), f64::NAN, 0.0, vec![], vec![], f64::NAN, vec![]),
+                _ => return ("ohne_pfad".into(), f64::NAN, 0.0, vec![], vec![]),
             };
             let (gi, go) = (pfad_geom(wi), pfad_geom(wo));
             let (pe, ps) = (*gi.last().unwrap(), go[0]);
@@ -1666,7 +1516,7 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
             let (sq, ss) = (schiene(wi, true), schiene(wo, false));
             let sq_set: HashSet<usize> = sq.iter().copied().collect();
             if luecke <= 0.5 || ss.iter().any(|k| sq_set.contains(k)) {
-                return ("direkt".into(), luecke, 0.0, vec![], vec![], f64::INFINITY, vec![]);
+                return ("direkt".into(), luecke, 0.0, vec![], vec![]);
             }
             let rr = 50.0f64.max(0.75 * luecke + 40.0);
             // Knoten der Schienen
@@ -1727,7 +1577,7 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
             }
             let m0 = ia.len();
             if m0 == 0 {
-                return ("kein_netz".into(), luecke, 0.0, vec![], vec![], f64::NAN, vec![]);
+                return ("kein_netz".into(), luecke, 0.0, vec![], vec![]);
             }
             let gmax = gh.iter().chain(gr.iter()).fold(0.0f64, |x, &y| x.max(y));
             ia.push(1);
@@ -1735,19 +1585,15 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
             eps.push(1.0);
             gh.push(1e4 * gmax);
             gr.push(1e4 * gmax);
-            let strom = if p.kuerzeste {
-                kuerzeste_fluss(n, &ia, &ib, &gh, &gr, m0, 5)
-            } else {
-                match loese_netz(n, &ia, &ib, &eps, &gh, &gr) {
-                    Ok((x, _)) => x,
-                    Err(_) => return ("fehler".into(), luecke, 0.0, vec![], vec![], f64::NAN, vec![]),
-                }
+            let strom = match loese_netz(n, &ia, &ib, &eps, &gh, &gr) {
+                Ok((x, _)) => x,
+                Err(_) => return ("fehler".into(), luecke, 0.0, vec![], vec![]),
             };
             let i_ges = strom[m0].abs();
             let zufluss: f64 = (0..m0).filter(|&j| ib[j] == 1 && ia[j] != 1).map(|j| strom[j]).sum::<f64>()
                 - (0..m0).filter(|&j| ia[j] == 1 && ib[j] != 1).map(|j| strom[j]).sum::<f64>();
             if !(i_ges > 1e-12) || zufluss < 0.5 * i_ges {
-                return ("kein_strom".into(), luecke, 0.0, vec![], vec![], f64::NAN, vec![]);
+                return ("kein_strom".into(), luecke, 0.0, vec![], vec![]);
             }
             let mut rest: Vec<f64> = (0..m0).map(|j| if ia[j] != ib[j] && strom[j].abs() > 1e-9 * i_ges { strom[j].abs() } else { 0.0 }).collect();
             let mut adj: Vec<Vec<(usize, usize)>> = vec![vec![]; n];
@@ -1802,255 +1648,13 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
                 alts.push((seq.iter().map(|&j| (ls[j], strom[j] > 0.0)).collect(), bott / i_ges));
             }
             if alts.is_empty() {
-                return ("kein_weg".into(), luecke, 0.0, vec![], vec![], f64::NAN, vec![]);
+                return ("kein_weg".into(), luecke, 0.0, vec![], vec![]);
             }
             alts.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap());
             let m: f64 = alts[0].0.iter().map(|&(k, _)| leiter[k].len).sum();
-            let feld: Vec<(usize, f64)> = if p.knoten_modus == 3 { (0..m0).filter(|&j| strom[j].abs() > 1e-3 * i_ges).map(|j| (ls[j], strom[j] / i_ges)).collect() } else { vec![] };
-            ("verbunden".into(), luecke, m, alts[0].0.clone(), alts, i_ges, feld)
+            ("verbunden".into(), luecke, m, alts[0].0.clone(), alts)
         };
         let ok = |a: &str| a == "verbunden" || a == "direkt";
-        // Knotenmodus 2: ein Feld je Knotenpunkt. Tore: Ende der Wege der ankommenden Richtungen (letzte schiene_m) und
-        // Anfang der Wege der abgehenden (erste schiene_m); schwache Quellen aus einem Sternpunkt speisen je Eingangstor
-        // etwa 1 ein und ziehen sie an den Ausgangstoren ab (Strom stellt sich frei ein, KCL im ganzen Feld). Zerlegung je
-        // Eingangstor in Wege zu einem Ausgangstor; Abbiegen verbunden ab 5 % des Eingangsstroms.
-        let rand_feld = |ecken: &Vec<(usize, usize)>, pk: P2| -> Vec<(usize, usize, String, String, Vec<(usize, bool)>)> {
-            let mut out: Vec<(usize, usize, String, String, Vec<(usize, bool)>)> = vec![];
-            let ins: Vec<usize> = ecken.iter().map(|e| e.0).filter(|&d| richtung(d).is_some()).collect();
-            let outs: Vec<usize> = ecken.iter().map(|e| e.1).filter(|&d| richtung(d).is_some()).collect();
-            let weg = |d: usize| rp.get(&d).filter(|x| !x.0.is_empty()).map(|x| x.0.clone());
-            let ein: Vec<(usize, Vec<usize>)> = ins.iter().filter_map(|&d| weg(d).map(|w| (d, schiene(&w, true)))).collect();
-            let ab: Vec<(usize, Vec<usize>)> = outs.iter().filter_map(|&d| weg(d).map(|w| (d, schiene(&w, false)))).collect();
-            let alle_luecke = |grund: &str, out: &mut Vec<(usize, usize, String, String, Vec<(usize, bool)>)>| {
-                for &i in &ins {
-                    for &o in &outs {
-                        if o != (i ^ 1) {
-                            out.push((i, o, "luecke".into(), grund.into(), vec![]));
-                        }
-                    }
-                }
-            };
-            if ein.is_empty() || ab.is_empty() {
-                alle_luecke("ohne_pfad", &mut out);
-                return out;
-            }
-            let (nin, nout) = (ein.len(), ab.len());
-            // direkte Übergänge (gemeinsamer Schienenleiter oder Enden < 0.5 m)
-            let mut direkt: HashSet<(usize, usize)> = HashSet::new();
-            for (i, si) in &ein {
-                let wi = weg(*i).unwrap();
-                let pe = *pfad_geom(&wi).last().unwrap();
-                for (o, so) in &ab {
-                    let wo = weg(*o).unwrap();
-                    if hyp(pe, pfad_geom(&wo)[0]) <= 0.5 || so.iter().any(|k| si.contains(k)) {
-                        direkt.insert((*i, *o));
-                    }
-                }
-            }
-            let mut lk: HashMap<usize, usize> = HashMap::new();
-            let mut tor_k: HashSet<usize> = HashSet::new();
-            for (t, (_, sch)) in ein.iter().enumerate() {
-                for &kk in sch {
-                    tor_k.insert(kk);
-                    lk.entry(leiter[kk].a).or_insert(1 + t);
-                    lk.entry(leiter[kk].b).or_insert(1 + t);
-                }
-            }
-            for (t, (_, sch)) in ab.iter().enumerate() {
-                for &kk in sch {
-                    tor_k.insert(kk);
-                    lk.entry(leiter[kk].a).or_insert(1 + nin + t);
-                    lk.entry(leiter[kk].b).or_insert(1 + nin + t);
-                }
-            }
-            let rr = 60.0f64;
-            let mut kand: HashSet<u32> = HashSet::new();
-            for gx in ((pk[0] - rr) / zelle).floor() as i64..=((pk[0] + rr) / zelle).floor() as i64 {
-                for gy in ((pk[1] - rr) / zelle).floor() as i64..=((pk[1] + rr) / zelle).floor() as i64 {
-                    if let Some(v) = gitter.get(&(gx, gy)) {
-                        kand.extend(v.iter().copied());
-                    }
-                }
-            }
-            let mut ls: Vec<usize> = kand.into_iter().map(|k| k as usize).filter(|&k| leiter[k].c.iter().any(|&q| hyp(q, pk) <= rr) || tor_k.contains(&k)).collect();
-            for &k in &tor_k {
-                if !ls.contains(&k) {
-                    ls.push(k);
-                }
-            }
-            ls.sort_unstable();
-            let arme: Vec<Vec<P2>> = ins.iter().map(|&d| dart_geom(d)).collect();
-            let mut n = 1 + nin + nout;
-            let (mut ia, mut ib, mut eps, mut gh, mut gr) = (vec![], vec![], vec![], vec![], vec![]);
-            for &k in &ls {
-                let l = &leiter[k];
-                let mut kn = |v: usize| -> usize {
-                    *lk.entry(v).or_insert_with(|| {
-                        n += 1;
-                        n - 1
-                    })
-                };
-                let (a, b) = (kn(l.a), kn(l.b));
-                let mut h = 1.0 / l.r_hin;
-                let mut r = match l.r_rueck {
-                    Some(x) => 1.0 / x,
-                    None => 1.0 / (l.r_hin * p.diode),
-                };
-                if mit_rid[k] {
-                    let (mut sw, mut sl) = (0.0, 0.0);
-                    for (q, dv) in abtasten(&l.c, 2.0) {
-                        let lv = dv[0].hypot(dv[1]);
-                        let d_ = arme.iter().map(|g| dpoly_r(q, g)).fold(f64::INFINITY, f64::min);
-                        sl += lv;
-                        sw += lv * if d_ >= r_kern { 0.0 } else { 1.0 - d_ * d_ / (r_kern * r_kern) };
-                    }
-                    let f = 1.0 + p.beleg_beta * sw / sl.max(1e-9);
-                    h *= f;
-                    r *= f;
-                }
-                ia.push(a);
-                ib.push(b);
-                eps.push(0.0);
-                gh.push(h);
-                gr.push(r);
-            }
-            let m0 = ia.len();
-            if m0 == 0 {
-                alle_luecke("kein_netz", &mut out);
-                return out;
-            }
-            let gmin = gh.iter().copied().filter(|x| *x > 0.0).fold(f64::INFINITY, f64::min);
-            let gs = 1e-4 * gmin;
-            let e_q = 1.0 / gs;
-            for t in 0..nin {
-                ia.push(0);
-                ib.push(1 + t);
-                eps.push(e_q);
-                gh.push(gs);
-                gr.push(gs);
-            }
-            for t in 0..nout {
-                ia.push(1 + nin + t);
-                ib.push(0);
-                eps.push(e_q);
-                gh.push(gs);
-                gr.push(gs);
-            }
-            let strom = match loese_netz(n, &ia, &ib, &eps, &gh, &gr) {
-                Ok((x, _)) => x,
-                Err(_) => {
-                    alle_luecke("fehler", &mut out);
-                    return out;
-                }
-            };
-            let mut rest: Vec<f64> = (0..m0).map(|j| if ia[j] != ib[j] { strom[j].abs() } else { 0.0 }).collect();
-            let mut adj: Vec<Vec<(usize, usize)>> = vec![vec![]; n];
-            for j in 0..m0 {
-                if rest[j] > 0.0 {
-                    let (u, v) = if strom[j] > 0.0 { (ia[j], ib[j]) } else { (ib[j], ia[j]) };
-                    adj[u].push((v, j));
-                }
-            }
-            // je Eingangstor: Wege zu Ausgangstoren
-            let mut fluss: HashMap<(usize, usize), (f64, Vec<(usize, bool)>, f64)> = HashMap::new();
-            let mut i_ein: Vec<f64> = vec![0.0; nin];
-            let mut wende = 0.0;
-            for t in 0..nin {
-                let i_t = strom[m0 + t].abs();
-                i_ein[t] = i_t;
-                if i_t <= 0.0 {
-                    continue;
-                }
-                let mut verteilt = 0.0;
-                for _ in 0..12 {
-                    let src = 1 + t;
-                    let mut dist = vec![f64::INFINITY; n];
-                    let mut vor = vec![(usize::MAX, usize::MAX); n];
-                    let mut hp = BinaryHeap::new();
-                    dist[src] = 0.0;
-                    hp.push(Hk(0.0, 0.0, src));
-                    let mut ziel = usize::MAX;
-                    while let Some(Hk(negd, _, u)) = hp.pop() {
-                        let du = -negd;
-                        if du > dist[u] {
-                            continue;
-                        }
-                        if u > nin && u <= nin + nout {
-                            ziel = u;
-                            break;
-                        }
-                        for &(v, j) in &adj[u] {
-                            if rest[j] <= 1e-9 * i_t {
-                                continue;
-                            }
-                            let c = du + leiter[ls[j]].len.max(0.1) * i_t / rest[j];
-                            if c < dist[v] {
-                                dist[v] = c;
-                                vor[v] = (u, j);
-                                hp.push(Hk(-c, 0.0, v));
-                            }
-                        }
-                    }
-                    if ziel == usize::MAX {
-                        break;
-                    }
-                    let mut seq = vec![];
-                    let mut x = ziel;
-                    while x != src && seq.len() <= n {
-                        let (u, j) = vor[x];
-                        seq.push(j);
-                        x = u;
-                    }
-                    seq.reverse();
-                    let bott = seq.iter().map(|&j| rest[j]).fold(f64::INFINITY, f64::min).min(i_t - verteilt);
-                    if !(bott > 0.0) {
-                        break;
-                    }
-                    for &j in &seq {
-                        rest[j] = (rest[j] - bott).max(0.0);
-                    }
-                    verteilt += bott;
-                    let (i, o) = (ein[t].0, ab[ziel - 1 - nin].0);
-                    if o == (i ^ 1) {
-                        wende += bott;
-                    }
-                    let e = fluss.entry((i, o)).or_insert((0.0, vec![], 0.0));
-                    e.0 += bott;
-                    if bott > e.2 {
-                        e.2 = bott;
-                        e.1 = seq.iter().map(|&j| (ls[j], strom[j] > 0.0)).collect();
-                    }
-                    if verteilt >= 0.95 * i_t {
-                        break;
-                    }
-                }
-            }
-            let ges_ein: f64 = i_ein.iter().sum();
-            for &i in &ins {
-                for &o in &outs {
-                    if o == (i ^ 1) {
-                        continue;
-                    }
-                    let ti = ein.iter().position(|x| x.0 == i);
-                    let tio = ab.iter().position(|x| x.0 == o);
-                    if ti.is_none() || tio.is_none() {
-                        out.push((i, o, "luecke".into(), "ohne_pfad".into(), vec![]));
-                        continue;
-                    }
-                    if direkt.contains(&(i, o)) {
-                        out.push((i, o, "ecke_direkt".into(), String::new(), vec![]));
-                        continue;
-                    }
-                    let a_ = fluss.get(&(i, o)).map(|x| x.0).unwrap_or(0.0) / i_ein[ti.unwrap()].max(1e-300);
-                    if a_ >= 0.05 {
-                        out.push((i, o, "feld".into(), format!("{:.0} %; Wenden {:.0} %", 100.0 * a_, 100.0 * wende / ges_ein.max(1e-300)), fluss[&(i, o)].1.clone()));
-                    } else {
-                        out.push((i, o, "luecke".into(), format!("anteil {:.1} %", 100.0 * a_), vec![]));
-                    }
-                }
-            }
-            out
-        };
         let rid_s = |d: usize| -> (Option<String>, Option<String>) {
             match richtung(d) {
                 Some((r, ri)) => (Some(r.to_string()), Some(ri.to_string())),
@@ -2091,29 +1695,7 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
                     a
                 };
                 let mut abbiegen: Vec<(usize, usize, String, String, Vec<(usize, bool)>)> = vec![];
-                let mut leitw: Vec<(usize, usize, f64)> = vec![];
-                let mut kfeld: HashMap<usize, f64> = HashMap::new();
-                if p.knoten_modus == 1 || p.knoten_modus == 3 {
-                    // jedes Abbiegen ein eigenes Paarfeld (Tor = letzte Meter von i, erste Meter von o)
-                    for a in 0..k {
-                        for b in 0..k {
-                            let (i, o) = (ecken[a].0, ecken[b].1);
-                            if o == (i ^ 1) || richtung(i).is_none() || richtung(o).is_none() {
-                                continue;
-                            }
-                            let e = schritt(i, o, pk);
-                            leitw.push((i, o, e.5));
-                            for &(kk, f) in &e.6 {
-                                *kfeld.entry(kk).or_insert(0.0) += f;
-                            }
-                            let st = if e.0 == "direkt" { "ecke_direkt".to_string() } else if ok(&e.0) { "paar".to_string() } else { "luecke".to_string() };
-                            abbiegen.push((i, o, st, if ok(&e.0) { String::new() } else { e.0.clone() }, e.3));
-                        }
-                    }
-                } else if p.knoten_modus == 2 {
-                    abbiegen = rand_feld(&ecken, pk);
-                }
-                for a in 0..if p.knoten_modus == 0 { k } else { 0 } {
+                for a in 0..k {
                     for b in 0..k {
                         let (i, o) = (ecken[a].0, ecken[b].1);
                         if o == (i ^ 1) {
@@ -2129,7 +1711,7 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
                                 _ => f64::NAN,
                             };
                             let st = if d_.is_nan() { "luecke" } else if d_ <= 0.5 { "ecke_direkt" } else { "ecke_luecke" };
-                            if st == "ecke_luecke" && p.stummel_teile {
+                            if st == "ecke_luecke" {
                                 // Schritt 69: offene Ecke (Wege derselben Fläche treffen sich nicht) -> Paarfeld
                                 let e = schritt(i, o, pk);
                                 if ok(&e.0) {
@@ -2201,20 +1783,12 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
                 }
                 let ecken_ohne: Vec<(usize, usize, usize, bool, bool)> =
                     ecken.iter().enumerate().filter(|(_, e)| !pfad_da(e.0) || !pfad_da(e.1)).map(|(j, e)| (j, e.0, e.1, pfad_da(e.0), pfad_da(e.1))).collect();
-                (v, pk, k, ecken, schritte, abbiegen, ecken_ohne, leitw, kfeld)
+                (v, pk, k, ecken, schritte, abbiegen, ecken_ohne)
             })
             .collect();
         let mut n_ab: HashMap<String, usize> = HashMap::new();
         let mut n_ring = (0usize, 0usize);
-        for (v, pk, k, ecken, schritte, abbiegen, ecken_ohne, leitw, kfeld) in &ergebnisse {
-            for (i, o, g_) in leitw {
-                let (ri_, rii) = rid_s(*i);
-                let (ro_, roi) = rid_s(*o);
-                ring_z.4.push(vec![Some(v.to_string()), ri_, rii, ro_, roi, if g_.is_finite() { Some(format!("{:.6}", g_)) } else { None }, None]);
-            }
-            for (kk, f) in kfeld {
-                ring_z.4.push(vec![Some(v.to_string()), None, None, None, None, Some(format!("{:.6}", f)), mls(&[(*kk, *f >= 0.0)])]);
-            }
+        for (v, pk, k, ecken, schritte, abbiegen, ecken_ohne) in &ergebnisse {
             for ((x, y), e) in schritte {
                 let (ri_, rii) = rid_s(ecken[*x].0);
                 let (ro_, roi) = rid_s(ecken[*y].1);
@@ -2257,7 +1831,6 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
         );
         ring_z
     };
-    let mut ring_z: RingZ = if p.knoten_ring && !p.stummel_teile { ring_lauf(&fz) } else { (vec![], vec![], vec![], vec![], vec![]) };
     let mut fz = fz;
     // Flussstreifen je RVN-Linie: Breite je 5-m-Bin = äußerste parallele Anlagen (|cos| >= 0.7, <= 25 m) rechts + links,
     // 6..40 m, mittig auf der Linie; Polygon rechts vorwärts, links zurück (Windungszahl +1: Ri 0 rechts vorwärts,
@@ -6053,9 +5626,7 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
         format!("CREATE TABLE {}.alternative (rvn_id bigint, ri int, rang int, gewicht numeric, anteil numeric, m numeric, hauptform text, geom geometry(MultiLineString, 25833))", sch),
         format!("CREATE TABLE {}.verbindung (rvn_a bigint, ri_a int, rvn_b bigint, ri_b int, art text, luecke_m numeric, gleiche_flaeche boolean, strom_m numeric, geom geometry(LineString, 25833), virt_art text, virt_m numeric)", sch),
     ]);
-    if p.knoten_ring && p.stummel_teile {
-        ring_z = ring_lauf(&endwahl);
-    }
+    let ring_z = ring_lauf(&endwahl);
     if p.pfad_label {
         println!(
             "INDUKTION: Label-geführter Weg: ohne Label/Alternativen {}, Rang 1 passt {}, andere Alternative {}, keine passt {}, gesucht: gefunden {}, ohne Weg {}",
@@ -6074,7 +5645,7 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
         db::ausfuehren(&[format!("CREATE TABLE {}.feld_abdeckung (rvn_id bigint, ri int, bins int, bins_feld int, max_anteil numeric)", sch)]);
         db::schreiben(&format!("{}.feld_abdeckung", sch), &z);
     }
-    if p.knoten_ring {
+    {
         db::ausfuehren(&[
             format!("CREATE TABLE {}.ring_schritt (knoten bigint, von_ecke int, nach_ecke int, richtung text, rvn_i bigint, ri_i int, rvn_o bigint, ri_o int, art text, luecke_m numeric, m numeric, n_alt int, geom geometry(MultiLineString, 25833))", sch),
             format!("CREATE TABLE {}.ring_abbiegen (knoten bigint, rvn_i bigint, ri_i int, rvn_o bigint, ri_o int, loesung text, grund text, geom geometry(MultiLineString, 25833))", sch),
@@ -6086,7 +5657,9 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
         db::schreiben(&format!("{}.ring_knoten", sch), &ring_z.2);
         db::schreiben(&format!("{}.ring_ecke_ohne_pfad", sch), &ring_z.3);
         db::ausfuehren(&[format!("CREATE TABLE {}.knoten_feld (knoten bigint, rvn_i bigint, ri_i int, rvn_o bigint, ri_o int, wert numeric, geom geometry(MultiLineString, 25833))", sch)]);
-        db::schreiben(&format!("{}.knoten_feld", sch), &ring_z.4);
+        // Knotenfeld: Tabelle bleibt leer (nur in den entfernten Knotenmodi Mehrtor/Randströme gefüllt)
+        let z: Vec<Vec<Option<String>>> = vec![];
+        db::schreiben(&format!("{}.knoten_feld", sch), &z);
     }
     let strom_z: Vec<Vec<Option<String>>> = erg.iter().flat_map(|e| e.strom_z.iter().cloned()).collect();
     if !strom_z.is_empty() {
@@ -6136,112 +5709,4 @@ fn hmm_vergleich(sch: &str, hmm_tab: &str) {
             hmm_tab, r[1], r[0], r[3], r[2], r[4]
         );
     }
-}
-
-/// Belegvererbung: das HMM beobachtet nur Wege mit routing_id. Ketten von Stücken ohne routing_id (Verbindungen,
-/// Fahrbahnstücke) zwischen belegten Stücken erben je Durchlaufrichtung und RVN-Richtung die Belegdichte
-/// min(vorwärts, rückwärts): vorwärts = stärkste Dichte, die über ankommende Bögen in die Kette hineinläuft,
-/// rückwärts = stärkste Dichte der abgehenden Bögen am anderen Kettenende. Kette insgesamt höchstens `max_m` lang
-/// (Abstand vorwärts + rückwärts − eigene Länge). Beleg = Dichte · Länge, nur wenn mehr als der eigene.
-fn beleg_erben(beleg: &mut HashMap<(i64, bool), Vec<(i64, i32, f64)>>, max_m: f64) {
-    let t0 = Instant::now();
-    // (id, source, target, len, ohne routing_id)
-    let mut kanten: Vec<(i64, i64, i64, f64, bool)> = vec![];
-    for r in db::lesen(&format!("SELECT id, source, target, len, routing_id IS NULL FROM {} WHERE len > 0", db::graph_tab())) {
-        kanten.push((r[0].parse().unwrap(), r[1].parse().unwrap(), r[2].parse().unwrap(), r[3].parse().unwrap(), r[4] == "t"));
-    }
-    let info: HashMap<i64, (i64, i64, f64, bool)> = kanten.iter().map(|k| (k.0, (k.1, k.2, k.3.max(0.5), k.4))).collect();
-    // Bogen (kante, vor): Eintritts- und Austrittsknoten
-    let ein = |a: (i64, bool)| -> i64 { let k = info[&a.0]; if a.1 { k.0 } else { k.1 } };
-    let aus = |a: (i64, bool)| -> i64 { let k = info[&a.0]; if a.1 { k.1 } else { k.0 } };
-    let mut an: HashMap<i64, Vec<(i64, bool)>> = HashMap::new();
-    let mut ab: HashMap<i64, Vec<(i64, bool)>> = HashMap::new();
-    for k in &kanten {
-        for vor in [true, false] {
-            an.entry(aus((k.0, vor))).or_default().push((k.0, vor));
-            ab.entry(ein((k.0, vor))).or_default().push((k.0, vor));
-        }
-    }
-    let ziele: Vec<(i64, bool)> = kanten.iter().filter(|k| k.4 && k.3 <= max_m).flat_map(|k| [(k.0, true), (k.0, false)]).collect();
-    // Dichte belegter Bögen (mit routing_id)
-    let dichte = |a: (i64, bool)| -> Vec<((i64, i32), f64)> {
-        beleg.get(&a).map(|v| v.iter().map(|x| ((x.0, x.1), x.2 / info[&a.0].2)).collect()).unwrap_or_default()
-    };
-    // fw[a][key] = (Dichte, Abstand vom Kettenanfang bis Ende von a); bw analog vom Kettenende bis Anfang von a
-    type Feld = HashMap<(i64, bool), HashMap<(i64, i32), (f64, f64)>>;
-    let ausbreiten = |vorwaerts: bool| -> Feld {
-        let mut f: Feld = HashMap::new();
-        for _ in 0..20 {
-            let mut geaendert = false;
-            for &a in &ziele {
-                let len = info[&a.0].2;
-                let knoten = if vorwaerts { ein(a) } else { aus(a) };
-                let nb = if vorwaerts { an.get(&knoten) } else { ab.get(&knoten) };
-                let mut neu: HashMap<(i64, i32), (f64, f64)> = HashMap::new();
-                for &b in nb.into_iter().flatten() {
-                    if b.0 == a.0 {
-                        continue;
-                    }
-                    let mut nimm = |key: (i64, i32), d: f64, dist: f64| {
-                        if dist > max_m || d <= 0.0 {
-                            return;
-                        }
-                        let e = neu.entry(key).or_insert((0.0, f64::INFINITY));
-                        if d > e.0 || (d == e.0 && dist < e.1) {
-                            *e = (d, dist);
-                        }
-                    };
-                    if info[&b.0].3 {
-                        // Kettenstück: weiterreichen
-                        if let Some(m) = f.get(&b) {
-                            for (key, &(d, dist)) in m {
-                                nimm(*key, d, dist + len);
-                            }
-                        }
-                    } else {
-                        for (key, d) in dichte(b) {
-                            nimm(key, d, len);
-                        }
-                    }
-                }
-                if !neu.is_empty() && f.get(&a) != Some(&neu) {
-                    f.insert(a, neu);
-                    geaendert = true;
-                }
-            }
-            if !geaendert {
-                break;
-            }
-        }
-        f
-    };
-    let fw = ausbreiten(true);
-    let bw = ausbreiten(false);
-    let mut neu: Vec<((i64, bool), (i64, i32), f64)> = vec![];
-    for (a, mf) in &fw {
-        let Some(mb) = bw.get(a) else { continue };
-        let len = info[&a.0].2;
-        let eigen = beleg.get(a);
-        for (key, &(df, sf)) in mf {
-            if let Some(&(db_, sb)) = mb.get(key) {
-                if sf + sb - len > max_m {
-                    continue;
-                }
-                let b = df.min(db_) * len;
-                let alt = eigen.and_then(|v| v.iter().find(|x| (x.0, x.1) == *key)).map(|x| x.2).unwrap_or(0.0);
-                if b > alt * 1.0001 + 1e-9 {
-                    neu.push((*a, *key, b));
-                }
-            }
-        }
-    }
-    let n_neu = neu.len();
-    for (a, key, b) in neu {
-        let v = beleg.entry(a).or_default();
-        match v.iter_mut().find(|x| (x.0, x.1) == key) {
-            Some(x) => x.2 = b,
-            None => v.push((key.0, key.1, b)),
-        }
-    }
-    println!("BELEG_ERBEN: Ketten ohne routing_id bis {} m, {} Belegeinträge gesetzt ({:.1} s)", max_m, n_neu, t0.elapsed().as_secs_f64());
 }
