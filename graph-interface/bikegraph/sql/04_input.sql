@@ -156,7 +156,7 @@ regeln AS (
                 WHEN f.cat = 'cyclewayOnHighway_advisory' THEN 'Schutzstreifen'
                 WHEN f.cat IN ('bicycleRoad', 'bicycleRoad_vehicleDestination') THEN 'Fahrradstraße /-zone (Z 244)'
                 WHEN starts_with(f.cat, 'footAndCyclewayShared') OR starts_with(f.cat, 'footAndCyclewaySegregated')
-                  OR starts_with(f.cat, 'cyclewaySeparated') OR starts_with(f.cat, 'cycleway_adjoining') THEN
+                  OR starts_with(f.cat, 'cycleway_adjoining') THEN
                     CASE WHEN starts_with(f.cat, 'footAndCyclewayShared') AND bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts), '240')
                          THEN 'Gemeinsamer Geh- und Radweg mit Z240' ELSE 'Radweg' END
                 WHEN f.cat = 'cycleway_isolated' THEN 'Radweg'
@@ -191,7 +191,7 @@ regeln AS (
                 WHEN f.surf IN ('concrete', 'concrete:plates', 'concrete:lanes') THEN 'Beton (Platte etc.)'
                 WHEN f.surf IN ('paving_stones', 'mosaic_sett', 'small_sett', 'bricks')
                      THEN 'Gepflastert (Berliner Platte, Mosaik, Kleinstein...)'
-                WHEN f.surf IN ('large_sett', 'sett', 'cobblestone', 'stone') THEN 'Kopfsteinpflaster / Großstein'
+                WHEN f.surf IN ('large_sett', 'sett', 'stone') THEN 'Kopfsteinpflaster / Großstein'
                 WHEN f.surf IN ('unpaved', 'ground', 'grass', 'sand', 'compacted', 'fine_gravel', 'pebblestone', 'gravel') THEN 'Ungebunden'
                 ELSE 'Sonstige' END AS ofm,
            -- determine_farbe

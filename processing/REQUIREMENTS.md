@@ -58,7 +58,7 @@ Siehe https://docs.google.com/spreadsheets/d/1GjvJZkBGIGyeYdw9z1yKYb7YLZZsugQgkQ
 - `Fahrradstraße /-zone (Z 244)`
   - => bikelanes: `category=bicycleRoad,  bicycleRoad_vehicleDestination"` (OR)
 - `Radweg`
-  - => bikelanes: `category=footAndCyclewayShared_*,  footAndCyclewaySegregated_*,  cycleway_adjoining, cyclewaySeparated_*` (OR LIKE)
+  - => bikelanes: `category=footAndCyclewayShared_*,  footAndCyclewaySegregated_*,  cycleway_adjoining*` (OR LIKE)
 - `Gemeinsamer Geh- und Radweg mit Z240`
   - => bikelanes: `category="footAndCyclewayShared_* + traffic_sign INCLUDES 240` (AND)
   - **Schild fehlt (eine Regel für alle, `processing/helpers/verkehrszeichen.py`):** An gemeinsamen und getrennten Geh- und Radwegen (`footAndCyclewayShared_*`, `footAndCyclewaySegregated_*`, ohne Kreuzungswege) entscheidet das Schild über `fuehr` und `pflicht`. Es fehlt, wenn der OSM-Weg weder `traffic_sign` noch `traffic_sign:forward` oder `:backward` hat; `traffic_sign=none` ist ein Wert. Wege im Bau zählen nicht. Die Validierung (B-VERKEHRSZEICHEN) und die Liste `osm-cleanup/traffic-sign-*` nutzen diese Regel; `processing/test_verkehrszeichen.py` prüft das.
@@ -119,11 +119,13 @@ Vorgehen im Detail TBD. Wir starten mal mit dieser einfachen Lösung. Es könnte
 - "Gepflastert (Berliner Platte, Mosaik, Kleinstein...)"
   - => `surface=paving_stones OR mosaic_sett OR small_sett OR bricks`
 - "Kopfsteinpflaster / Großstein"
-  - => `surface=large_sett OR sett OR cobblestone OR stone`
+  - => `surface=large_sett OR sett OR stone`
 - "Ungebunden"
   - => `surface='unpaved', 'ground', 'grass', 'sand', 'compacted', 'fine_gravel', 'gravel',`
 
-**Steingröße:** TILDA teilt `surface=sett` nach `sett:length`: bis 8 cm `mosaic_sett`, bis 13 cm `small_sett`, darüber `large_sett` (auch `cobblestone`, `unhewn_cobblestone`, `cobblestone:flattened`). Ohne lesbare Größe bleibt `sett`; das zählt als Großstein, bis die Größe in OSM erfasst ist. Bis Dezember 2026 stand `large_sett` fälschlich bei „Gepflastert“, auch in der Lieferung 2025 (https://github.com/FixMyBerlin/private-issues/issues/3961). Die Zuordnung steht auch in `graph-interface/bikegraph/sql/04_input.sql`.
+**Werte:** Die Zuordnung kennt nur Werte aus den Topic-Docs von TILDA (`surface` in [`roads.yaml`](https://github.com/FixMyBerlin/tilda-geo/blob/develop/topic-docs/roads_bikelanes/roads.yaml)). Andere OSM-Werte vereinheitlicht TILDA vorher, z. B. `cobblestone` zu `large_sett`.
+
+**Steingröße:** TILDA teilt `surface=sett` nach `sett:length`: bis 8 cm `mosaic_sett`, bis 13 cm `small_sett`, darüber `large_sett`. Ohne lesbare Größe bleibt `sett`; das zählt als Großstein, bis die Größe in OSM erfasst ist. Bis Dezember 2026 stand `large_sett` fälschlich bei „Gepflastert“, auch in der Lieferung 2025 (https://github.com/FixMyBerlin/private-issues/issues/3961). Die Zuordnung steht auch in `graph-interface/bikegraph/sql/04_input.sql`.
 
 **Fehlt (eine Regel für alle, `processing/helpers/ofm.py`):** `ofm` fehlt, wenn es keine der fünf Klassen ist (NULL, „Sonstige“, „NICHT-GEFUNDEN“, „[TODO] Fehlt“). Pflicht ist es für alle Stücke außer Kreuzungswegen und „Keine Radinfrastruktur vorhanden“. In Datensatz B ist eine Lücke erst ab 50 m je Kantenrichtung zu erfassen (Leistungsbeschreibung 4.3.1). Die Validierung (B-OFM, C-OFM) und die MAID-Liste `osm-cleanup/surface-*` nutzen diese Regel; `processing/test_ofm.py` prüft das.
 
@@ -151,7 +153,7 @@ Wir müssen das entweder nochmal abgleichen, oder loggen wenn neue Begriffe vork
 
 ### `protek` (Art der physischen Protektion)
 
-Ist nur bei `Geschützter Radfahrstreifen` (`category=protectedCyclewayOnHighway`) relevant.
+Ist nur bei `Geschützter Radfahrstreifen` (`category=cyclewayOnHighwayProtected`) relevant.
 
 - "Poller (auf Sperrfläche)"
   => `separation:left=bollard + buffer:left=1 (inkl. Linien) + marking:left=barred_area`

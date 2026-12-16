@@ -21,6 +21,9 @@ import prepare_tilda_routing as ptr  # noqa: E402
 SONSTIGE = "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)"
 
 
+TOPIC_DOCS = Path(__file__).resolve().parents[2] / "tilda-geo/topic-docs/roads_bikelanes/roads.yaml"
+
+
 class DetermineBreite(unittest.TestCase):
     def test_width_of_a_path(self):
         self.assertEqual(ptr.determine_breite({"road": "footway", "width": "2.5"}, SONSTIGE), 2.5)
@@ -49,9 +52,15 @@ class DetermineOfm(unittest.TestCase):
                 self.assertEqual(ptr.determine_ofm({"surface": surface}), self.GEPFLASTERT)
 
     def test_large_sett_and_sett_without_a_size_are_grossstein(self):
-        for surface in ("large_sett", "sett", "cobblestone", "stone"):
+        for surface in ("large_sett", "sett", "stone"):
             with self.subTest(surface=surface):
                 self.assertEqual(ptr.determine_ofm({"surface": surface}), self.GROSSSTEIN)
+
+    @unittest.skipUnless(TOPIC_DOCS.exists(), "tilda-geo is not next to this repository")
+    def test_only_values_of_the_tilda_topic_docs(self):
+        block = re.search(r"- key: surface\n(.*?)\n  - key:", TOPIC_DOCS.read_text(), re.S).group(1)
+        values = {value.strip("'\"") for value in re.findall(r"- value: (\S+)", block)}
+        self.assertEqual(set(ptr.MAPPING_OFM_SURFACE) - values, set())
 
     def test_the_sql_copy_has_the_same_classes(self):
         sql = (Path(__file__).resolve().parents[1] / "graph-interface/bikegraph/sql/04_input.sql").read_text()

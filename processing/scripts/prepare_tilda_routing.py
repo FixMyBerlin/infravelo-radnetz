@@ -78,7 +78,9 @@ CONFIG_ATTRIBUTES_TODO_CHECK = ["pflicht", "breite", "ofm", "farbe", "protek", "
 CONFIG_ATTRIBUTES_NOT_RENAMING = ["pflicht", "breite", "ofm", "farbe", "protek", "trennstreifen", "nutz_beschr", "fuehr", "verkehrsri", "Länge", "Kommentar"]
 
 
-# Mappings für Oberflächenmaterial (OFM), gleich in graph-interface/bikegraph/sql/04_input.sql (determine_ofm).
+# Mappings für Oberflächenmaterial (OFM). Nur Werte aus den Topic-Docs von TILDA (tilda-geo,
+# topic-docs/roads_bikelanes/roads.yaml, `surface`); andere OSM-Werte vereinheitlicht TILDA vorher.
+# Dieselbe Zuordnung steht in graph-interface/bikegraph/sql/04_input.sql (determine_ofm).
 # TILDA teilt `surface=sett` nach `sett:length`: bis 8 cm mosaic_sett, bis 13 cm small_sett, darüber large_sett; ohne
 # lesbare Größe bleibt `sett` und zählt als Großstein. Herleitung: https://github.com/FixMyBerlin/private-issues/issues/3961
 MAPPING_OFM_SURFACE = {
@@ -92,7 +94,6 @@ MAPPING_OFM_SURFACE = {
     "bricks": "Gepflastert (Berliner Platte, Mosaik, Kleinstein...)",
     "large_sett": "Kopfsteinpflaster / Großstein",
     "sett": "Kopfsteinpflaster / Großstein",
-    "cobblestone": "Kopfsteinpflaster / Großstein",
     "stone": "Kopfsteinpflaster / Großstein",
     "unpaved": "Ungebunden",
     "ground": "Ungebunden", 
@@ -230,7 +231,7 @@ def determine_fuehrung(row) -> str:
         return "Schutzstreifen"
     elif category in ["bicycleRoad", "bicycleRoad_vehicleDestination"]:
         return "Fahrradstraße /-zone (Z 244)"
-    elif any(category.startswith(cat) for cat in ["footAndCyclewayShared", "footAndCyclewaySegregated", "cyclewaySeparated", "cycleway_adjoining"]):
+    elif any(category.startswith(cat) for cat in ["footAndCyclewayShared", "footAndCyclewaySegregated", "cycleway_adjoining"]):
         # Prüfe auf gemeinsamen Geh- und Radweg mit Z240
         if category.startswith("footAndCyclewayShared") and has_traffic_sign(traffic_sign, "240"):
             return "Gemeinsamer Geh- und Radweg mit Z240"
