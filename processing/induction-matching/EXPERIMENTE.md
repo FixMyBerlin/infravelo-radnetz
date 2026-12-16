@@ -73,3 +73,48 @@ Ganz Berlin: 10 653 Richtungen (−5), gleich HMM 9 906, ohne Weg 31 (neu: 55570
 Hinweis: bei gedrehten Kanten (Richtung gegen) zählt `ri` nach der Drehung, das HMM nach der Digitalisierung von main
 (Datensatz C ri 0 läuft dort entgegen der korrigierten Geometrie, geprüft); der HMM-Vergleich ist für diese 8 Kanten
 (5 aus den früheren Urteilen, 3 hier) über Kreuz.
+
+## Auswertung: Herkunft der Leiter gegen Nutzung (2026-12-17)
+
+Lauf `abgleich_rvn_feld1` (Stand Schritt 1, Leiternetz ohne Faltung, gleiche Labels wie `abgleich_rvn_im_tilda1`) mit
+Strom je Leiter (`strom`, nur Flächeninduktionen, 321 Flächen; Fensterlösungen der Stummelauflösung fehlen, das Feld
+ist eine Untergrenze). Herkunft je Kante von `abgleich_graph_rvn2026.g`: routing (routing_id gesetzt), nur Tabellen
+(OSM-Weg in roadsPathClasses, roads oder bikelanes, aber nicht im Routing; „full join“), nur PBF (sonst).
+Alternativen = Rang ≥ 2 (Rang 1 ist der gewählte Weg), Kanten über die auf 1 cm gerundete Geometrie zugeordnet (alle
+200 172 Teile gefunden). Feld = Kanten mit |Strom| ≥ 5 % bzw. 1 % des Höchststroms ihrer Fläche.
+
+km (Kanten):
+
+| Herkunft | Netz | Weg | Alternativen | Feld ≥ 5 % | Feld ≥ 1 % | Flächennetze |
+|---|---|---|---|---|---|---|
+| routing | 7 075 (276 079) | 1 203 | 1 220 | 1 591 | 1 939 | 3 172 |
+| nur Tabellen | 173 (17 417) | 0,3 | 3,4 | 5,6 | 19,8 | 74 |
+| nur PBF | 5 181 (187 279) | 10,3 | 243 | 609 | 1 249 | 2 436 |
+| gesamt | 12 428 (480 775) | 1 214 | 1 466 | 2 206 | 3 207 | 5 683 |
+
+Anteil je Nutzung (%):
+
+| Herkunft | Netz | Weg | Alternativen | Alternativen ohne Weg | Feld ≥ 5 % | Feld ≥ 1 % | Flächennetze |
+|---|---|---|---|---|---|---|---|
+| routing | 56,9 | 99,1 | 83,2 | 66,9 | 72,1 | 60,5 | 55,8 |
+| nur Tabellen | 1,4 | 0,0 | 0,2 | 0,4 | 0,3 | 0,6 | 1,3 |
+| nur PBF | 41,7 | 0,8 | 16,6 | 32,7 | 27,6 | 38,9 | 42,9 |
+
+Genutzter Anteil je Herkunft (% der Netz-km): routing Weg 17,0, Feld 5 % 22,5; nur Tabellen 0,2 / 3,3; nur PBF 0,2 / 11,8.
+
+Befund: die gewählten Wege sind fast nur Routing; Wege nur aus dem PBF (Gehwege, Zufahrten, Treppen …) tragen aber ein
+Viertel bis gut ein Drittel des Feldes und ein Drittel der Alternativen neben dem Weg. Der full join der TILDA-Tabellen
+bringt kaum etwas.
+
+Daten dazu: von 5 353 km ohne Routing-Zeile im Leiternetz stehen nur 172 km in einer TILDA-Tabelle (Gehwege 135,
+Treppen 11, Zufahrten 11); es fehlen ohne PBF 5 181 km (Gehwege 3 687, Zufahrten 1 317, path 117). Sperrungen von
+Routing-Kanten aus PBF-Tags (`bicycle=use_sidepath` 68 km, `bicycle=no` 9 km) stehen 1:1 auch in TILDA
+`routing.access_bicycle`; Treppen in `road = footway_steps`; nur Baustellen (`highway=construction`, 12 km) kennt TILDA
+nicht.
+
+## Offen (Stand 2026-12-17)
+
+- HMM-Vergleich bei den 8 gedrehten Kanten über Kreuz: `ri` für Kanten mit Richtung gegen tauschen.
+- 55570008_55570007.01 ri 0 seit Schritt 2 ohne Weg (Karte prüfen).
+- Nächster Schritt Richtung „Attribute nur aus TILDA“: OSM-Tags im Leiternetz durch `routing.access_bicycle` und `road`
+  ersetzen; entscheiden, wie die Wege nur aus dem PBF (Gehwege, Zufahrten, Treppen) eingehen.
