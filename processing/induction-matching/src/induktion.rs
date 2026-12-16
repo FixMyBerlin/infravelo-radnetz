@@ -335,7 +335,7 @@ struct FlErg {
     ecken_m: f64,
     fehler: Option<String>,
     aussen: bool,
-    /// Richtungen mit Abschnitt aus dem Flächenumlauf (--ind_lesart fluss) / mit eigener Suche
+    /// Richtungen mit Abschnitt aus dem Flächenumlauf / mit eigener Suche
     umlauf_n: (usize, usize),
     /// Flächenstrom je realem Leiter (global, vorzeichenbehaftet a -> b) und virtuelle Leiter (a, b, Strom a -> b, Länge)
     fluss: Vec<(usize, f64)>,
@@ -553,7 +553,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
     }
     let mut teile: Vec<Teil> = vec![];
     let mut n_aussen = 0;
-    // Schritt 78 (--ind_stummel_schiene): Umlauf ohne Brücken in Kreise zerlegen (Außenkreis, Inselringe); je Kreis eine
+    // Schritt 78 (Stummelschiene): Umlauf ohne Brücken in Kreise zerlegen (Außenkreis, Inselringe); je Kreis eine
     // eigene Induktion. Nachfolger einer Halbkante = nächste verbleibende Halbkante im Umlauf, die an ihrem Kopf beginnt.
     let mut kreise: Vec<(usize, Vec<usize>)> = vec![];
     let mut n_inselringe = 0usize;
@@ -652,7 +652,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
     let t0 = Instant::now();
     let mut kn_id: HashMap<i64, usize> = HashMap::new();
     let mut leiter: Vec<Leiter> = vec![];
-    // je Leiter: Kante mit routing_id (für --ind_kern_nur_rid)
+    // je Leiter: Kante mit routing_id (nur diese erhalten den Kern im Leitwert)
     let mut mit_rid: Vec<bool> = vec![];
     for r in db::lesen(&format!(
         "SELECT g.id, g.source, g.target, coalesce(g.faktor0::text, ''), coalesce(g.faktor1::text, ''), coalesce(g.fuehr0, ''),
@@ -752,7 +752,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
     //      Reststrom, Gewicht = Engpass / Gesamtstrom), jeder Weg auf die Abschnitte verteilt. Je Halbkante gleiche Stücke
     //      zusammengefasst, Rang 1 = schwerstes. Ergebnis: Weg je Halbkante (Leiter, Zahl der Alternativen), Alternativen.
     type FzErg = (HashMap<usize, (Vec<(usize, bool)>, usize)>, Vec<(usize, usize, f64, f64, Vec<(usize, bool)>)>);
-    // Schritt 78 (--ind_stummel_schiene): Stummelstücke mit Ende an einem Stummelfuß / Inselanschluss warten auf die
+    // Schritt 78 (Stummelschiene): Stummelstücke mit Ende an einem Stummelfuß / Inselanschluss warten auf die
     //      Flächenwege (Einheiten, Fuß am Anfang, Fuß am Ende, Umlauf); zweiter Lauf mit festen Schienen
     type Aufschub = (Vec<usize>, Option<usize>, Option<usize>, usize);
     type Zweit = (Vec<usize>, Option<HashSet<usize>>, Option<HashSet<usize>>);
@@ -1122,14 +1122,12 @@ pub fn lauf(schema: &str, p: &IndPar) {
             }
             ds.iter().copied().zip(je).filter(|x| !x.1.is_empty()).collect()
         };
-        // ---- Schritt 67: Flächen nach Stummelzahl (--ind_stummel_teile). Stummel = Lauf von Brücken-Abschnitten im Umlauf.
-        //      0 -> Induktion; 1 -> Induktion ohne Stummel, Stummel je Richtung eigenes Fenster (an den Spitzen geteilt);
-        //      > 1 -> zusätzlich je Stück zwischen zwei Stummelfüßen ein Fenster (Schienen an den Füßen). Geschlossene
-        //      Stücke (Anfang = Ende) und gescheiterte Fenster -> Induktion.
+        // ---- Schritt 67 / 78: Stummel = Lauf von Brücken-Abschnitten im Umlauf; Fenster je Stummelstück bzw. Stück von
+        //      Spitze zu Spitze (siehe unten), sonst Induktion. Zweiter Lauf (zweit): wartende Stücke mit festen Schienen.
         let ist_br = |u: usize| bruecke[einh[u][0]];
         let anf = |u: usize| tail(einh[u][0]);
         let end = |u: usize| head(*einh[u].last().unwrap());
-        let mut jobs: Vec<(u8, Vec<usize>)> = vec![]; // (0 Stummel, 1 Stück), Abschnitte
+        let mut jobs: Vec<(u8, Vec<usize>)> = vec![]; // (0 Stummel, 1 Stück Spitze-Spitze, 3 zweiter Lauf), Abschnitte
         let mut n_fl = [0usize; 3];
         let mut fl_klasse: HashMap<usize, u8> = HashMap::new();
         let mut busse: Vec<(Option<HashSet<usize>>, Option<HashSet<usize>>)> = vec![];
@@ -1279,7 +1277,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
         (fz, fz_alt)
     };
     let (fz, fz_alt) = fenster_lauf(None);
-    // ---- Schritt 63: Knotenring auf den gewählten Wegen (--ind_knoten_ring). Je Knotenpunkt (Grad > 2) die Ecken der
+    // ---- Schritt 63: Knotenring auf den gewählten Wegen. Je Knotenpunkt (Grad > 2) die Ecken der
     //      Flächen gegen den Uhrzeigersinn: Ecke j = (i_j -> o_j) mit i_j = e_j umgekehrt, o_j = e_{j+1}. Ringschritt
     //      c_x -> c_y: Fenster um den Knotenpunkt (Radius max(50, 0.75·Lücke + 40)), Schiene Quelle = letzte schiene_m des
     //      Rang-1-Wegs von i_x, Schiene Senke = erste schiene_m des Wegs von o_y, ideale Quelle, Dioden, Leitwert wie die
@@ -1733,7 +1731,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
             [mach(c, &dr), mach(&rev, &wl)]
         })
         .collect();
-    // Brücken (Sackgassen) werden über den Linienfluss gelesen
+    // Brücken (Sackgassen) werden über virtuelle Schleifen gelesen
     let lin_br: Vec<bool> = bruecke.clone();
 
     // ---- je Fläche
