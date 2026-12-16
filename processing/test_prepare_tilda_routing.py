@@ -138,5 +138,52 @@ class AddMaxspeedAttributes(unittest.TestCase):
         self.assertIsNone(ptr.same_direction(LineString([(50, 3), (50, 20)]), parent))
 
 
+class InheritLinkAttributes(unittest.TestCase):
+    """Verbindungsstücke (`cycleway=link`) übernehmen die Werte des Wegs, von dem sie kommen."""
+
+    @staticmethod
+    def part(*rows):
+        columns = ["tilda_id", "from_node", "to_node", "tilda_category", "fuehr", "breite", "Länge"]
+        frame = gpd.GeoDataFrame([dict(zip(columns, row)) for row in rows], columns=columns,
+                                 geometry=[LineString([(0, 0), (1, 0)])] * len(rows), crs=CRS)
+        frame["verkehrsri"] = "Einrichtungsverkehr"
+        return frame
+
+    def link(self, *others, streets=(), paths=(), links=(("way/1", 1, 2),)):
+        rows = [(i, a, b, "cyclewayLink", "[TODO] Führung fehlt", None, 5.0) for i, a, b in links]
+        bikelanes = self.part(*rows, *others)
+        out = ptr.inherit_link_attributes({"bikelanes": bikelanes, "streets": self.part(*streets),
+                                           "paths": self.part(*paths)})["bikelanes"]
+        return out[out["tilda_category"] == "cyclewayLink"].set_index("tilda_id")
+
+    ROAD = ("way/9", 2, 3, None, "Mischverkehr mit motorisiertem Verkehr", 6.0, 500.0)
+    LANE = ("way/9/cycleway/right", 2, 3, "cyclewayOnHighway_advisory", "Schutzstreifen", 1.5, 500.0)
+    TRACK = ("way/5", 0, 1, "cycleway_adjoining", "Radweg", 2.0, 40.0)
+
+    def test_takes_the_cycleway_not_the_longer_road(self):
+        out = self.link(self.TRACK, self.LANE, streets=[self.ROAD]).loc["way/1"]
+        self.assertEqual((out["fuehr"], out["breite"]), ("Radweg", 2.0))
+        # ID, Kategorie und Fahrtrichtung bleiben die des Verbindungsstücks
+        self.assertEqual((out["tilda_category"], out["verkehrsri"]), ("cyclewayLink", "Einrichtungsverkehr"))
+
+    def test_chained_links_count_as_one(self):
+        out = self.link(self.TRACK, links=(("way/1", 1, 6), ("way/2", 6, 2)), streets=[self.ROAD])
+        self.assertEqual(out["fuehr"].tolist(), ["Radweg", "Radweg"])
+
+    def test_the_longer_cycleway_wins(self):
+        signed = ("way/6", 1, 7, "footAndCyclewayShared_isolated", "Gemeinsamer Geh- und Radweg mit Z240", 3.0, 90.0)
+        self.assertEqual(self.link(self.TRACK, signed).loc["way/1", "fuehr"], "Gemeinsamer Geh- und Radweg mit Z240")
+
+    def test_path_before_crossing_before_road(self):
+        path = ("way/7", 0, 1, None, SONSTIGE, 2.0, 10.0)
+        crossing = ("way/8", 1, 4, "crossing", "Kreuzungsweg", 3.0, 10.0)
+        self.assertEqual(self.link(crossing, paths=[path], streets=[self.ROAD]).loc["way/1", "fuehr"], SONSTIGE)
+        self.assertEqual(self.link(crossing, streets=[self.ROAD]).loc["way/1", "fuehr"], "Kreuzungsweg")
+        self.assertEqual(self.link(streets=[self.ROAD]).loc["way/1", "fuehr"], "Mischverkehr mit motorisiertem Verkehr")
+
+    def test_without_a_neighbour_the_todo_stays(self):
+        self.assertEqual(self.link().loc["way/1", "fuehr"], "[TODO] Führung fehlt")
+
+
 if __name__ == "__main__":
     unittest.main()

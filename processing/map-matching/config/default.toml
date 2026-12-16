@@ -202,6 +202,28 @@ name = "Geschützter Radfahrstreifen vor Bussonderfahrstreifen"
 winner = { fuehr = ["Geschützter Radfahrstreifen"] }
 loser = { fuehr = ["Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022‐10)"] }
 
+# Verbindungsstücke (`cycleway=link`) tragen die Führung des Wegs, von dem sie kommen, z. B. „Radweg“
+# (scripts/prepare_tilda_routing.py, inherit_link_attributes), sind aber keine eigene Radinfrastruktur:
+# Liegt die Fahrbahn, eine Gehwegquerung oder echte Radinfrastruktur auf demselben Kantenstück, gilt diese.
+# Ohne diese Regeln hätten sie den Rang der RVA und verdrängten auf vielen Kanten die Fahrbahn.
+[[rules.prefer]]
+name = "Fahrbahn vor Verbindungsstück"
+winner = { data_source = ["streets"] }
+loser = { category_prefix = ["cyclewayLink"] }
+
+[[rules.prefer]]
+name = "Gehwegquerung vor Verbindungsstück"
+winner = { fuehr = ["Kreuzungsweg"], data_source = ["paths"] }
+loser = { category_prefix = ["cyclewayLink"] }
+
+[[rules.prefer]]
+name = "Radinfrastruktur vor Verbindungsstück"
+winner = { category_prefix = [
+  "cyclewayOnHighway", "cycleway_", "footAndCycleway", "sharedBusLane", "sharedMotorVehicleLane",
+  "bicycleRoad", "footwayBicycleYes", "pedestrianAreaBicycleYes", "crossing", "needsClarification",
+] }
+loser = { category_prefix = ["cyclewayLink"] }
+
 [[rules.tiers]]
 name = "RVA"
 rank = 1

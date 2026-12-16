@@ -144,7 +144,7 @@ Das Skript bricht ab, wenn `output/snapping_converted_bikelanes_ren.fgb` oder `o
 
 `../data/download_tilda.sh processing` lädt die Exporte `bikelanes`, `roads`, `roadsPathClasses` (Region `infravelo`) nach `data-raw-tilda/` und `routing` nach `data/TILDA Routing Berlin.gpkg`. Die Datenstände stehen danach in `data-raw-tilda/tilda_export.json` (siehe [data-raw-tilda/README.md](./data-raw-tilda/README.md)).
 
-`scripts/prepare_tilda_routing.py` verbindet jede Routing-Kante mit den Attributen ihres Quellobjekts, teilt die Wege an gemeinsamen Stützpunkten, behält das zusammenhängende Hauptnetz und übersetzt in RVN-Attribute (Details: [Workdoc](./map-matching/docs/tilda-routing.md)).
+`scripts/prepare_tilda_routing.py` verbindet jede Routing-Kante mit den Attributen ihres Quellobjekts, teilt die Wege an gemeinsamen Stützpunkten, behält das zusammenhängende Hauptnetz und übersetzt in RVN-Attribute; Verbindungsstücke (`cycleway=link`) übernehmen die Werte des Wegs, von dem sie kommen ([REQUIREMENTS.md](./REQUIREMENTS.md), `fuehr`) (Details: [Workdoc](./map-matching/docs/tilda-routing.md)).
 
 **Ausgabe**: `output/TILDA-routing-ren/TILDA Routing {Bikelanes,Streets,Paths} Translated.fgb`, `ausserhalb_hauptnetz.fgb`, `report.json`
 

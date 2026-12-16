@@ -15,6 +15,8 @@ Schritte:
    sie zu wenig Radinfrastruktur enthält. Ausgeschlossene Kanten landen im Report.
 4. Übersetzung der TILDA-Attribute in RVN-Attribute (`translate_tilda_attributes`,
    Mapping-Regeln im Abschnitt „Übersetzung TILDA -> RVN“ unten). Es bleibt ganz Berlin.
+5. Verbindungsstücke (`cycleway=link`) übernehmen Führung, Breite, Oberfläche und Schild des Wegs, von dem sie
+   kommen (`inherit_link_attributes`).
 
 INPUT:
 - data/TILDA Routing Berlin.gpkg           (Export `routing`)
@@ -119,6 +121,9 @@ MAPPING_PROTEK_SEPARATION = {
     
     "no": "Ohne"
 }
+
+# TILDA-Kategorie der Verbindungsstücke (`cycleway=link`)
+LINK_CATEGORY = "cyclewayLink"
 
 # Traffic Signs für Benutzungspflicht (Z241 als 241-30 und 241-31, `241` allein gilt als 241-30)
 TRAFFIC_SIGNS_PFLICHT = ["237", "240", "241-30", "241-31"]
@@ -258,7 +263,9 @@ def determine_fuehrung(row) -> str:
         return "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)"
     elif category == "needsClarification":
         return "[TODO] Klärung notwendig"
-    
+    elif category == LINK_CATEGORY:
+        return "[TODO] Führung fehlt"  # inherit_link_attributes setzt danach die Führung der Quelle
+
     logging.warning(f"Keine Führung gefunden für category={category}, traffic_sign={traffic_sign}, osm_id={row.get('osm_id', 'unbekannt')}")
     return "[TODO] Führung fehlt"
 
@@ -891,6 +898,92 @@ def split_at_shared_vertices(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     return gpd.GeoDataFrame(out, geometry=geoms, crs=gdf.crs)
 
 
+# Was ein Verbindungsstück von seiner Quelle übernimmt. Eigen bleiben ID, Fahrtrichtung (`verkehrsri`, das Matching
+# nutzt sie), Nutzungsbeschränkung (gilt je Weg), Tempo, Kommentar und `tilda_category` (zeigt, dass es ein Link ist).
+LINK_INHERITED_ATTRIBUTES = [
+    "fuehr", "pflicht", "breite", "ofm", "farbe", "protek", "trennstreifen",
+    "tilda_traffic_sign", "tilda_width_source", "tilda_surface", "tilda_smoothness", "tilda_smoothness_source",
+]
+# Führungen abseits der Fahrbahn: die Quelle eines Verbindungsstücks
+LINK_SOURCE_FUEHR = {
+    "Radweg",
+    "Gemeinsamer Geh- und Radweg mit Z240",
+    "Gehweg mit Zusatzzeichen \"Radverkehr frei\" (Z239 mit Z1022-10)",
+    "Fußgängerzone \"Radverkehr frei\" (Z242 mit Z1022-10)",
+}
+
+
+def link_source_rank(fuehr: str, data_source: str, tilda_id: str) -> int:
+    """Rang eines anschließenden Wegs als Quelle eines Verbindungsstücks, kleiner ist besser: Radweg, Geh- und Radweg
+    oder freigegebener Gehweg; Weg mit unklarer Führung; Sonstiger Weg; Kreuzungsweg; Radinfrastruktur auf der
+    Fahrbahn (TILDA-ID `…/cycleway/…`, Fahrradstraße, Streifen); Fahrbahn."""
+    if data_source == "streets":
+        return 5
+    if "/cycleway/" in tilda_id:
+        return 4
+    if fuehr in LINK_SOURCE_FUEHR:
+        return 0
+    if fuehr.startswith("[TODO]"):
+        return 1
+    if fuehr.startswith("Sonstige Wege"):
+        return 2
+    if fuehr == "Kreuzungsweg":
+        return 3
+    return 4
+
+
+def inherit_link_attributes(parts: dict[str, gpd.GeoDataFrame]) -> dict[str, gpd.GeoDataFrame]:
+    """Verbindungsstücke (`cyclewayLink`) übernehmen LINK_INHERITED_ATTRIBUTES von dem Weg, von dem sie kommen.
+
+    Ein Verbindungsstück ist keine eigene Radinfrastruktur. Es endet meist auf der Fahrbahn, deshalb zählt das andere
+    Ende: unter den Wegen, die an einem Knoten anschließen, gewinnt der beste nach link_source_rank, bei gleichem Rang
+    der längste. Aneinanderhängende Verbindungsstücke zählen als eines. Ohne Anschluss bleibt „[TODO] Führung fehlt“.
+
+    Args:
+        parts: übersetzte Kanten je data_source ("bikelanes", "streets", "paths") mit from_node und to_node
+    """
+    bikelanes = parts["bikelanes"]
+    is_link = (bikelanes["tilda_category"] == LINK_CATEGORY).to_numpy()
+    if not is_link.any():
+        return parts
+
+    links = nx.Graph()
+    links.add_edges_from(bikelanes.loc[is_link, ["from_node", "to_node"]].itertuples(index=False))
+    group_of = {node: group for group, nodes in enumerate(nx.connected_components(links)) for node in nodes}
+
+    # Beste Quelle je Gruppe: (Rang, -Länge, TILDA-ID) und wo sie steht
+    best: dict[int, tuple] = {}
+    for data_source, part in parts.items():
+        touches = part["from_node"].isin(group_of) | part["to_node"].isin(group_of)
+        if data_source == "bikelanes":
+            touches &= ~is_link
+        for position in np.flatnonzero(touches.to_numpy()):
+            row = part.iloc[position]
+            key = (link_source_rank(str(row["fuehr"]), data_source, str(row["tilda_id"])), -row["Länge"], str(row["tilda_id"]))
+            for node in (row["from_node"], row["to_node"]):
+                group = group_of.get(node)
+                if group is not None and (group not in best or key < best[group][0]):
+                    best[group] = (key, data_source, position)
+
+    bikelanes = bikelanes.copy()
+    columns = [c for c in LINK_INHERITED_ATTRIBUTES if c in bikelanes.columns]
+    values = {c: bikelanes[c].tolist() for c in columns}
+    inherited = 0
+    for position in np.flatnonzero(is_link):
+        source = best.get(group_of[bikelanes["from_node"].iat[position]])
+        if source is None:
+            continue
+        inherited += 1
+        row = parts[source[1]].iloc[source[2]]
+        for c in columns:
+            values[c][position] = row.get(c)
+    for c in columns:
+        dtype = bikelanes[c].dtype if c == "breite" else object
+        bikelanes[c] = pd.Series(values[c], index=bikelanes.index, dtype=dtype)
+    logging.info(f"Verbindungsstücke: {inherited} von {int(is_link.sum())} Kanten übernehmen die Werte ihrer Quelle")
+    return {**parts, "bikelanes": bikelanes}
+
+
 def main_component(segments: gpd.GeoDataFrame) -> np.ndarray:
     """Maske der Kanten in der größten zusammenhängenden Komponente (nach Länge)."""
     graph = nx.Graph()
@@ -942,12 +1035,16 @@ def main():
     segments = segments[in_main].to_crs(DEFAULT_CRS)
     segments = segments.drop(columns="_len_m")
     parent_roads = read_parent_conditionals(Path(args.raw_dir), segments.crs)
+    parts = {}
     for source_table, (_, data_source) in SOURCES.items():
         part = segments[segments["routing_source_table"] == source_table].reset_index(drop=True)
         translated = translate_tilda_attributes(part, data_source, parent_roads)
         # Präfix-Doppelung aus der Übersetzung rückgängig machen (routing_* -> tilda_routing_*)
         translated = translated.rename(columns=lambda c: c.removeprefix("tilda_") if c.startswith("tilda_routing_") else c)
         translated = translated.rename(columns={"tilda_seg_idx": "seg_idx", "tilda_from_node": "from_node", "tilda_to_node": "to_node"})
+        parts[data_source] = translated
+
+    for data_source, translated in inherit_link_attributes(parts).items():
         path = out_dir / f"TILDA Routing {data_source.title()} Translated.fgb"
         path.unlink(missing_ok=True)
         translated.to_file(path, driver="FlatGeobuf")

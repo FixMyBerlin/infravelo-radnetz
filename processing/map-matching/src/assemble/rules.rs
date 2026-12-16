@@ -180,6 +180,25 @@ mod tests {
     }
 
     #[test]
+    fn link_loses_to_carriageway_crossing_and_cycleway() {
+        let e = engine();
+        let mut ways = vec![
+            way(0, "bikelanes", "Radweg", ""), // Verbindungsstück mit der Führung seiner Quelle
+            way(1, "streets", "Mischverkehr mit motorisiertem Verkehr", ""),
+            way(2, "paths", "Kreuzungsweg", ""),
+            way(3, "bikelanes", "Radweg", ""),
+            way(4, "paths", "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)", ""),
+        ];
+        ways[0].category = "cyclewayLink".into();
+        ways[3].category = "cycleway_adjoining".into();
+        for other in 1..=3 {
+            assert_eq!(e.choose(&[(0, 0.0), (other, -5.0)], &ways).unwrap().way, other);
+        }
+        assert_eq!(e.choose(&[(0, -5.0), (4, 0.0)], &ways).unwrap().way, 0);
+        assert_eq!(e.choose(&[(0, 0.0)], &ways).unwrap().way, 0);
+    }
+
+    #[test]
     fn traffic_sign_parsing() {
         assert!(has_traffic_sign("DE:237", "237"));
         assert!(has_traffic_sign("DE:239,1022-10", "1022-10"));

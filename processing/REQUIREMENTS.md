@@ -77,6 +77,11 @@ Siehe https://docs.google.com/spreadsheets/d/1GjvJZkBGIGyeYdw9z1yKYb7YLZZsugQgkQ
 - `[TODO]Klärung notwendig`
   - => bikelanes: `category=needsClarification`
 
+- **Verbindungsstücke (`cycleway=link`, bikelanes: `category=cyclewayLink`)** sind keine eigene Radinfrastruktur. Sie verbinden meist einen Radweg mit der Fahrbahn und übernehmen `fuehr`, `pflicht`, `breite`, `ofm`, `farbe`, `protek`, `trennstreifen`, Schild, Oberfläche und Zustand des Wegs, von dem sie kommen (`inherit_link_attributes` in `processing/scripts/prepare_tilda_routing.py`).
+  - Quelle ist der Weg, der in OSM an einem Ende anschließt: zuerst Radweg, Geh- und Radweg oder Gehweg/Fußgängerzone „Radverkehr frei“, dann ein Weg mit `[TODO]`, Sonstige Wege, Kreuzungsweg, Radinfrastruktur auf der Fahrbahn, zuletzt die Fahrbahn. Bei gleichem Rang der längere. Aneinanderhängende Verbindungsstücke zählen als eines.
+  - Eigen bleiben ID, `verkehrsri`, `nutz_beschr` und Tempo. `tilda_category` bleibt `cyclewayLink`.
+  - Im Matching gilt ein Verbindungsstück nur, wo weder Fahrbahn, Gehwegquerung noch echte Radinfrastruktur liegt (`map-matching/config/default.toml`, `[[rules.prefer]]`).
+
 **Datenstandardnr. (`fuehr_nr`, Attribut 13 der Leistungsbeschreibung, Text)**, abgeleitet aus dem finalen `fuehr` (bei Radweg aus `verkehrsri`) in `helpers/datenstandard.py`:
 
 | `fuehr` | `fuehr_nr` |
