@@ -7,9 +7,8 @@
 #   rvn        RVN aus dem vorbereiteten REN+ (RVN_FGB, Standard processing/output/ren/ren_netz_details_combined.fgb,
 #              processing/process_radnetz.sh bzw. scripts/prepare_ren_netz.py von main), nur radverkehrsnetz =
 #              Radvorrangnetz -> abgleich_matching_rvn2026 (sql/10_rvn.sql; Knoten 0,01 m)
-#   eingang    bikegraph.dc_input (graph-interface/bikegraph/sql/104_datensatz_c_eingang.sql, REST_MIN_M Standard 10);
-#              vorher graph-interface/bikegraph/graph.sh und radweg_faltung.sh
-#   graph      Leiternetz abgleich_graph_rvn2026 (sql/20_graph.sql) aus bikegraph.* und dem RVN (Umkreis)
+#   graph      Leiternetz abgleich_graph_rvn2026 (sql/20_graph.sql) aus bikegraph.* (graph-interface/bikegraph/graph.sh)
+#              und dem RVN (Umkreis)
 #   korrektur  korrigiertes RVN abgleich_matching_rvn2026_korr (sql/30 Einbahn -> beidrichtungs, sql/31 Einbahn-Kreise)
 #   flaechen   Flächen des korrigierten RVN, fehlende Kanten -> abgleich_rvn_flaechen (sql/40)
 #   hmm        HMM/Viterbi von main zum Vergleich: Datensätze B und C (tilda-static-data STAND) -> abgleich_hmm
@@ -23,7 +22,7 @@
 # Datenbank: ABGLEICH_PSQL (psql-Aufruf als ein String, z. B. "docker exec -i db psql -U postgres -d postgres") oder
 #   psql "$MATCHING_PG" (libpq-Verbindung, Passwort über PGPASSWORD oder ~/.pgpass). rvn und hmm laden mit ogr2ogr und
 #   brauchen MATCHING_PG.
-# Umgebung: RVN_FGB; REST_MIN_M; STATIC (tilda-static-data, Standard ~/Documents/tilda-static-data), STAND (Standard
+# Umgebung: RVN_FGB; STATIC (tilda-static-data, Standard ~/Documents/tilda-static-data), STAND (Standard
 #   7cc4a4e, Lauf vom 2026-12-14).
 set -euo pipefail
 
@@ -64,10 +63,6 @@ rvn)
     "${PSQL[@]}" -At -c "SELECT 'Kanten ' || count(*) || ', Einbahn ' || count(*) FILTER (WHERE verkehrsrichtung IN ('R', 'G'))
                          FROM abgleich_matching_rvn2026.reference_edges"
     echo "Danach: graph (Umkreis um das RVN), korrektur, flaechen"
-    ;;
-eingang)
-    echo "== bikegraph.dc_input (sql/104)"
-    sql "$REPO/graph-interface/bikegraph/sql/104_datensatz_c_eingang.sql" -v rest_min_m="${REST_MIN_M:-10}"
     ;;
 graph)
     echo "== Leiternetz abgleich_graph_rvn2026"

@@ -34,9 +34,7 @@ Hier ist nur das gewählte Verfahren, alle Parameter fest (`src/main.rs`).
 ```sh
 export MATCHING_PG="host=… port=… dbname=… user=…" PGPASSWORD=…   # oder ABGLEICH_PSQL="docker exec -i db psql -U postgres -d postgres"
 # TILDA-Graph (einmal je TILDA-Stand; tilda-geo public.routing, roads, bikelanes in derselben Datenbank)
-./graph-interface/bikegraph/graph.sh
-./graph-interface/bikegraph/radweg_faltung.sh
-./processing/induction-matching/induktion.sh eingang     # bikegraph.dc_input
+./graph-interface/bikegraph/graph.sh                     # bikegraph.edges, side_objects, input_edges
 # RVN (einmal je RVN-Stand; vorher processing/process_radnetz.sh von main)
 ./processing/induction-matching/induktion.sh rvn         # abgleich_matching_rvn2026
 ./processing/induction-matching/induktion.sh graph       # abgleich_graph_rvn2026 (Leiternetz, rund 2 min)
@@ -62,7 +60,7 @@ Südostallee 13.48296 / 52.46053.
 |---|---|---|
 | `abgleich_matching_rvn2026.reference_edges` | `rvn`, `sql/10_rvn.sql` | RVN 2026 aus dem vorbereiteten REN+ (G-Kanten gedreht, ausgeschlossene Kanten entfallen) |
 | `abgleich_matching_rvn2026_korr.reference_edges` | `korrektur`, `sql/30`, `sql/31` | RVN mit Korrekturen: Einbahn-Kanten am Rand beidrichtungs Flächen → beidrichtungs (`korrektur`), Einbahn-Kreise geschlossen (`korrektur_einbahn`); Protokolle `korrektur_protokoll`, `korrektur_einbahn_protokoll` |
-| `abgleich_graph_rvn2026.g` | `graph`, `sql/20_graph.sql` | Leiternetz: Kanten des Radnetz-Graphen (`bikegraph.*`) bis 200 m um das RVN, Faktor und Führungsform je Richtung, Zusatzkanten (Treppen, Erschließung, Baustellen) |
+| `abgleich_graph_rvn2026.g` | `graph`, `sql/20_graph.sql` | Leiternetz: Kanten des Radnetz-Graphen (`bikegraph.*`) bis 200 m um das RVN, Faktor und Führungsform je Richtung aus den TILDA-Tabellen (Seitenobjekte aus `routing.side`, nichts gefaltet), Zusatzkanten (Treppen, Erschließung, Baustellen) |
 | `abgleich_hmm.richtung` | `hmm`, `sql/50_hmm.sql` | HMM/Viterbi von main je `element_nr` und `ri` (Datensatz B, tilda-static-data `7cc4a4e`): Form mit den meisten Metern, Kreuzungswege nur ohne andere Form |
 
 ## Ausgang (Schema des Laufs)
@@ -78,11 +76,13 @@ Südostallee 13.48296 / 52.46053.
 
 Das Programm meldet am Ende `HMM-VERGLEICH`: gleich wie das HMM von N Richtungen.
 
-## Stand (2026-12-16, ganz Berlin, RVN korrigiert)
+## Stand (2026-12-16, ganz Berlin, RVN korrigiert, Leiternetz ohne Faltung)
+
+Verlauf und Vergleich der Schritte: `EXPERIMENTE.md`.
 
 | Richtungen | gleich HMM | ohne Weg | Übergänge getrennt |
 |---|---|---|---|
-| 10 658 | 9 909 | 30 | 1 456 |
+| 10 658 | 9 908 | 30 | 1 454 |
 
 Läufe unterscheiden sich in wenigen Zeilen von `pfad`, `richtung` und `alternative` (Reihenfolge von Hash-Tabellen bei
 Gleichstand); rund ±10 Labels über Berlin sind Rauschen.

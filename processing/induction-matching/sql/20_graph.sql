@@ -16,8 +16,9 @@
 --   geschuetzt_faktor      Geschützter Radfahrstreifen (v7: vor Busspur)
 --   radweg_zeichen_faktor  Radweg mit Zeichen 237, 240 oder 241 (v7: verliert nicht gegen die Busspur)
 -- (Standard 0.45, 0.4, 0.4; leer: keine Änderung).
--- Nichts ist gefaltet: Radstreifen zählen auf ihrer Straße (bl_faltung, durchgang definiert), separate Radwege auf ihrer
--- eigenen Kante.
+-- Alles aus den TILDA-Tabellen, nichts gefaltet: Seitenobjekte (Radstreifen, Schutzstreifen, Busspuren) zählen auf der
+-- Fahrbahn ihres Elternwegs in der Richtung, die TILDA angibt (bikegraph.side_objects aus routing side/oneway, fwd -> ri 0,
+-- bwd -> ri 1); separate Radwege und Wege tragen ihr eigenes TILDA-Objekt (edges.routing_id).
 -- Inseln entfernt: es bleibt die größte Zusammenhangskomponente der offenen Kanten (ungerichtet). Sonst beginnt und endet
 -- eine Route über die virtuellen Kanten auf einer Insel, z. B. den Gehwegen in der Mitte des Großen Sterns, die nur über
 -- Treppen in Tunneln erreichbar sind. Die Komponenten werden auf dem ganzen Netz bestimmt, erst danach wird auf den
@@ -28,7 +29,7 @@
 -- außer Autobahn- und Kraftfahrstraßenbaustellen). Im normalen Lauf gesperrt (Faktor
 -- NULL), im zweiten Lauf mit faktor_plus (treppe_faktor, service_faktor bzw. baustelle_faktor), gekennzeichnet in zusatz. Die Inselprüfung
 -- entfernt sie nicht (sie sind gesperrt und gehören zu keiner Komponente offener Kanten).
--- Eingang: bikegraph.edges, bl_input, bl_faltung, dc_input, input_edges; abgleich_matching_rvn2026.reference_edges (RVN)
+-- Eingang: bikegraph.edges, side_objects, input_edges, osm_ways (graph.sh); abgleich_matching_rvn2026.reference_edges (RVN)
 -- Ausgang (Schema abgleich_graph_rvn2026): g (Graph; mit versatz0/versatz1 der Seitenobjekte aus TILDA, siehe unten), knoten
 -- (Knoten mit Lage)
 -- psql-Variablen: puffer_m (Standard 200), rad_faktor (Standard 0.5), radweg_faktor, streifen_faktor (Standard 0.65),
@@ -57,10 +58,12 @@ CREATE SCHEMA abgleich_graph_rvn2026;
 CREATE TEMP TABLE fuehr_je_objekt AS
 SELECT DISTINCT ON (input_ref) input_ref, attrs->>'fuehr' AS fuehr FROM bikegraph.input_edges ORDER BY input_ref, id;
 CREATE INDEX ON fuehr_je_objekt (input_ref);
--- Seitenobjekte je Straßenkante und Richtung
+-- Seitenobjekte je Fahrbahnkante und Richtung (TILDA: Elternweg und Seite)
 CREATE TEMP TABLE seite AS
-SELECT f.strassen_kante AS kante, f.ri, min(i.input_ref) AS input_ref
-FROM bikegraph.bl_faltung f JOIN bikegraph.bl_input i ON i.id = f.input_id WHERE f.durchgang = 'definiert' GROUP BY 1, 2;
+SELECT e.id AS kante, d.ri, min(s.routing_id) AS input_ref
+FROM bikegraph.side_objects s JOIN bikegraph.edges e ON e.way_id = s.way_id AND e.herkunft = 'fahrbahn',
+     (VALUES (0), (1)) d(ri)
+WHERE (d.ri = 0 AND s.fwd) OR (d.ri = 1 AND s.bwd) GROUP BY 1, 2;
 CREATE INDEX ON seite (kante, ri);
 -- Kanten des ganzen Netzes ohne Treppen u. ä. (für die Inseln), davon die im Umkreis um das RVN
 CREATE TEMP TABLE alle AS
@@ -80,8 +83,9 @@ WITH art AS (
            s0.input_ref AS seite0, s1.input_ref AS seite1,
            (e.herkunft = 'fahrbahn' AND w.input_ref IS NULL) AS strasse
     FROM alle JOIN bikegraph.edges e ON e.id = alle.id
-    LEFT JOIN bikegraph.bl_input l ON l.id = e.id AND l.art = 'separat'
-    LEFT JOIN bikegraph.dc_input w ON w.kante = e.id AND w.art = 'weg'
+    -- separater Radweg bzw. Weg mit eigenem TILDA-Objekt
+    LEFT JOIN (SELECT id, routing_id AS input_ref FROM bikegraph.edges WHERE herkunft = 'separat' AND routing_id IS NOT NULL) l ON l.id = e.id
+    LEFT JOIN (SELECT id, routing_id AS input_ref FROM bikegraph.edges WHERE herkunft <> 'fahrbahn' AND routing_id IS NOT NULL) w ON w.id = e.id
     LEFT JOIN fuehr_je_objekt fw ON fw.input_ref = w.input_ref
     LEFT JOIN fuehr_je_objekt fs ON fs.input_ref = e.routing_id
     LEFT JOIN fuehr_je_objekt fl ON fl.input_ref = l.input_ref

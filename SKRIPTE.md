@@ -145,7 +145,6 @@ flowchart TD
 - `graph-interface/load.sh`
 - `graph-interface/bikegraph/graph.sh`
   - `graph-interface/bikegraph/osm_nodes.py`
-- `graph-interface/bikegraph/radweg_faltung.sh`
 - `graph-interface/bikegraph/diff_geo.sh`
 - `processing/induction-matching/induktion.sh` (Induktion + Stummelauflösung; Rust-Programm `processing/induction-matching`)
 - `ren-network/audit_double_edges.py`

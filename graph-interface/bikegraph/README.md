@@ -1,10 +1,10 @@
 # Radnetz-Graph (Eingang der Induktion)
 
-Baut aus dem TILDA-Routing-Export den Radnetz-Graphen mit Radwegen und Radstreifen je Straßenkante. Er ist der Eingang
-des Leiternetzes der Induktion (`processing/induction-matching`, Schritt `graph`). Radwege werden dafür auf die Straßen
-gefaltet, nur um zu wissen, welcher Radweg zu welcher Straße gehört; ein eigenes Matching auf das RVN gibt es hier nicht
-mehr (Datensatz B und C kommen vom HMM/Viterbi in `processing/`). Alle Schritte laufen in derselben PostGIS-Datenbank wie
-tilda-geo; die Tabellen liegen in den Schemas `bikegraph` und `radweg_faltung`.
+Baut aus den TILDA-Tabellen den Radnetz-Graphen mit Radstreifen je Straßenkante und Seite. Er ist der Eingang des
+Leiternetzes der Induktion (`processing/induction-matching`, Schritt `graph`). Attribute kommen aus den TILDA-Tabellen,
+aus dem OSM-Auszug nur die Topologie und die Wege, die TILDA nicht führt. Ein eigenes Matching auf das RVN gibt es hier
+nicht (Datensatz B und C kommen vom HMM/Viterbi in `processing/`). Alle Schritte laufen in derselben PostGIS-Datenbank
+wie tilda-geo; die Tabellen liegen im Schema `bikegraph`.
 
 ## Eingänge
 
@@ -12,20 +12,16 @@ tilda-geo; die Tabellen liegen in den Schemas `bikegraph` und `radweg_faltung`.
 |---|---|---|
 | `public.routing` | tilda-geo (`routing_infra`), mit `tunnel`, `dual_carriageway`, `roundabout`, `_oneway_flip` | welche Stücke Straßen, Wege, Radwege sind; Richtungen; Straßennetz |
 | `public.bikelanes`, `public.roads`, `public."roadsPathClasses"` | tilda-geo | Attribute je Kandidat (übersetzt wie `translate_tilda_attributes` in `processing/scripts/prepare_tilda_routing.py`) |
-| OSM-Auszug (`PBF`) | Geofabrik, Datenstand wie tilda-geo | nur die Knotenlisten: welche Wege sich berühren |
-| `matching.reference_edges` | `../load.sh` (REN+ aus `processing/`; bis 2026-12 das Radvorrangnetz 2025) | Referenznetz |
+| OSM-Auszug (`PBF`) | derselbe Auszug wie in tilda-geo | Knotenlisten (welche Wege sich berühren) und die Wege, die TILDA nicht führt (Gehwege, Zufahrten, Treppen …); deren Klasse noch aus OSM-Tags (`highway`, `access`, `bicycle` …) |
 
-Straßen kommen nur aus `public.routing`; die OSM-Topologie verbindet nur die Stücke.
+Straßen kommen nur aus `public.routing`; die OSM-Topologie verbindet die Stücke.
 
 ## Ablauf
 
 ```sh
 export MATCHING_PG="host=… port=… dbname=… user=…" PGPASSWORD=…
-(cd processing/map-matching && cargo build --release)
-./graph-interface/load.sh                               # matching.reference_edges (einmal je REN+-Stand)
 ./graph-interface/bikegraph/graph.sh                    # Eingang und Topologie
-./graph-interface/bikegraph/radweg_faltung.sh           # Radwege auf Straßen falten
-./processing/induction-matching/induktion.sh eingang    # bikegraph.dc_input (sql/104)
+./processing/induction-matching/induktion.sh graph      # Leiternetz der Induktion
 ```
 
 1. **`graph.sh`** (rund 1,5 min)
@@ -35,19 +31,6 @@ export MATCHING_PG="host=… port=… dbname=… user=…" PGPASSWORD=…
    - `osm_nodes.py`, `sql/20_topology.sql`: jeder OSM-Weg an gemeinsamen Knoten in Kanten geteilt (`bikegraph.edges`),
      Netz je Kante (R/D Fahrbahn, S Radweg und Weg, C Verbindung), Richtungen aus `public.routing`, Radstreifen je
      Elternweg und Seite (`bikegraph.side_objects`).
-2. **`radweg_faltung.sh`** (rund 40 s)
-   - `sql/100_radweg_eingang.sql`: Straßennetz `bl_strassen1` = alle Fahrbahnkanten mit routing-Zeile, ohne Tunnel;
-     Radwege `bl_input` (separate Radwege und Radstreifen).
-   - Separate Radwege mit TILDA-Kategorie `*_isolated` (TILDA: nicht neben einer Straße) werden nicht gefaltet: sie
-     fehlen im Eingang der Durchgänge (`bl_input1`) und gehen ungefaltet in den RVN-Schritt (`ISOLIERT_FALTEN=true`
-     faltet sie wie früher mit).
-   - Matcher Durchgang 1 (Richtung beachtet), Durchgang 2b (Zweirichtungs-Radwege auf Straßen in beiden Richtungen) und
-     2e (Einrichtungs-Radwege auf Straßen mit umgedrehten Einbahnen) für Radwege unter 50 % gefaltet.
-   - `sql/101_radweg_ergebnis.sql`: `bikegraph.bl_faltung` (welcher Radweg auf welchem Stück welcher Straßenkante) und
-     die Martin-Tabellen im Schema `radweg_faltung`.
-3. **`sql/104_datensatz_c_eingang.sql`** (`induktion.sh eingang`): `bikegraph.dc_input` mit zwei trace_groups:
-   `strassen` (Kanten von `bl_strassen1`) und `wege` (routing-Wege, ungefaltete Radwege, ungefaltete Reste ab
-   `REST_MIN_M`). Das Leiternetz der Induktion liest daraus die Form der Wege.
 
 ## Geometrischer Vergleich (`diff_geo.sh`)
 
@@ -78,5 +61,4 @@ LABEL_A=lieferung2025 LABEL_B=neu ./graph-interface/bikegraph/diff_geo.sh \
 
 ## Martin
 
-Die Faltung schreibt Martin-Tabellen ins Schema `radweg_faltung` (`sql/101`). Die Karte des Matchings liegt in
-`processing/induction-matching/martin/`.
+Die Karte des Matchings liegt in `processing/induction-matching/martin/`.
