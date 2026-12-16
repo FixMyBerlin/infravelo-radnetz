@@ -137,9 +137,22 @@ nicht.
   - Martin-Ebene für `abgleich_rvn_luecken.luecke` / `luecke_rvn` fehlt.
   - 4 b72l1-Lücken nicht gefunden (0198_0201.01, 36480002_0396.01: Abschnitt hart, Stück woanders;
     48630078_48630040.01, 48570007_0001.01: im Leiternetz verbunden).
-- Umlauftest (`umlauf_blockiert`, Martin `loop_blocked`): Filter für Sehnen (Richtung entfernen, wenn die Gegenrichtung
-  in einem nicht blockierten Umlauf liegt; 203 → 61) noch nicht eingebaut; große Teile 67 / 18 (Müggelheim) gegenseitig
-  blockiert.
+- Blockierte Richtungen (Umlauftest `umlauf_blockiert`, Martin `loop_blocked`, Lauf `abgleich_rvn_im_umlauf`):
+  - Stand der Definition: Richtung gedeckt, wenn die Fläche rechts im Uhrzeigersinn ganz befahrbar ist (eigener Umlauf)
+    oder die Fläche links gegen den Uhrzeigersinn ganz befahrbar ist. Ganz Berlin: 211 ohne eigenen Umlauf, davon 84
+    links gedeckt (fast alle Sehnen der Fahrbahnpaare: Südstern, Am Juliusturm, 40520002/40520016, 54530028 …),
+    127 offen (6 auf Brücken).
+  - Die 127 offenen liegen fast nur an großen Teilen (67, 68, 273, Außenstück 18), deren Nachbarn (20, 73, 69, 305, 274,
+    282, 255, 67/18 gegenseitig) durch irgendeine Einbahn-Kante auch gegen den Uhrzeigersinn nicht ganz befahrbar sind.
+    „Ganz befahrbar“ ist für große Teile zu streng: Regel für große Teile festlegen (z. B. Umlauf an den sperrenden
+    Halbkanten schneiden, Rest als lange Stücke mit Schienen an den Enden).
+  - Kleine offene Fälle: 45520012_45520032.01 (Teile 219 / 218), 46630029_46630030.01 (Kastanienallee, 245 / 138),
+    Müggelberge Teil 321 (59430029/30/34/35).
+  - Danach Punkt 2: Sehnen als Fenster mit den angrenzenden Flächenwegen als Stromschiene (keine eigene Schiene).
+  - Inselring Tegel (39580018/22/23, Teil 50): als Außenfläche gelöst, alle 3 Richtungen ohne Weg; Ursache in der
+    Lösung als Außenring suchen.
+  - Neuer Lauf mit allen Korrekturen von heute (17 Einbahn-Urteile, 83 beidrichtungs) und `loop_blocked` neu füllen;
+    `loop_blocked` und `rvn_oneways` auch in die Martin-Konfiguration des Zweigs (`martin/`, `sql/60_karte.sql`).
 
 ## Schritt 3: Lückensuche je Abschnitt (Zusammenhang im Band) (2026-12-16)
 
