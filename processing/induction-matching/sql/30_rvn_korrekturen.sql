@@ -113,7 +113,9 @@ INSERT INTO abgleich_matching_rvn2026_korr.korrektur (element_nr, art, datum, qu
   ('54480056_54480010.01', 'beidrichtung', '2026-12-16', 'rvn_fehlende_kanten'),
   ('54500003_55500035.03', 'beidrichtung', '2026-12-16', 'rvn_fehlende_kanten'),
   ('58460024_58460022.02', 'beidrichtung', '2026-12-16', 'rvn_fehlende_kanten'),
-  ('56540055_57540055.01', 'beidrichtung', '2026-12-16', 'rvn_fehlende_kanten');
+  ('56540055_57540055.01', 'beidrichtung', '2026-12-16', 'rvn_fehlende_kanten'),
+  ('49520011_49520012.04', 'beidrichtung', '2026-12-17', 'rvn_oneways'),
+  ('32540042_32540003.01', 'beidrichtung', '2026-12-17', 'rvn_oneways');
 
 -- Protokoll je Urteil: geaendert | schon_beidrichtung | fehlt
 CREATE TABLE abgleich_matching_rvn2026_korr.korrektur_protokoll AS

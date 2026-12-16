@@ -71,6 +71,10 @@ Nachtrag (gleicher Tag): 55560016_55570005.02 (gegen; Fläche 305 gegen den Uhrz
 55570005_55570007.01 der Zug 56570027 → 55570007 → 55570005 → 55560016. 17 Urteile, alle angewandt (7 entlang,
 10 gegen); `rvn_fehlende_kanten` 107. `rvn_flaechen` (Martin rvn, rvn_missing) mit 40_rvn_flaechen.sql neu gebaut, gleich
 `abgleich_rvn_flaechen`. Noch kein neuer Lauf.
+
+Nachtrag 2: 49520011_49520012.04 (Oberbaumstraße, 35 m) und 32540042_32540003.01 (Alt-Pichelsdorf,
+90 m) sind keine Einbahn-Kanten: in `30_rvn_korrekturen.sql` beidrichtungs (83 Kanten). Einbahn-Kanten 183,
+`rvn_fehlende_kanten` 105; `rvn_flaechen` neu gebaut.
 `rvn_fehlende_kanten` 93 → 103 (die fünf Kanten je an zwei beidrichtungs Flächen).
 
 Ganz Berlin: 10 653 Richtungen (−5), gleich HMM 9 906, ohne Weg 31 (neu: 55570008_55570007.01 ri 0, Nachbar von
