@@ -46,7 +46,9 @@ INSERT INTO abgleich_matching_rvn2026_korr.korrektur_einbahn (element_nr, datum,
   ('44520006_44520007.02', '2026-12-17', 'rvn_flaechen', 'entlang'),
   ('44520006_44530065.02', '2026-12-17', 'rvn_flaechen', 'gegen'),
   ('44530065_44530061.02', '2026-12-17', 'rvn_flaechen', 'gegen'),
-  ('55570005_55570007.01', '2026-12-17', 'rvn_flaechen', 'gegen');
+  ('55570005_55570007.01', '2026-12-17', 'rvn_flaechen', 'gegen'),
+  ('55560016_55570005.02', '2026-12-17', 'rvn_flaechen', 'gegen'),
+  ('55570007_56570027.01', '2026-12-17', 'rvn_flaechen', 'gegen');
 
 -- Widerspruch zu 130 (dort beidrichtung, hier Einbahn) bricht ab
 DO $$

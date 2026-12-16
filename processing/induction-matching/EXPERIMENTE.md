@@ -65,14 +65,19 @@ beiden angrenzenden Flächen (rechts innen = im Uhrzeigersinn):
 | 55570005_55570007.01 | gegen | 305 (2 gegen, rechts) | 287 (keine Einbahn) | unklar |
 
 Alle fünf folgen in beiden Flächen dem vorherrschenden Umlaufsinn; zwei hätte die Kette allein nicht entschieden.
+
+Nachtrag (gleicher Tag): 55560016_55570005.02 (gegen; Fläche 305 gegen den Uhrzeigersinn, 287 im) und
+55570007_56570027.01 (gegen; Fläche 310 gegen den Uhrzeigersinn, 311 ohne Einbahn), Kette jeweils gegen; zusammen mit
+55570005_55570007.01 der Zug 56570027 → 55570007 → 55570005 → 55560016. 17 Urteile, alle angewandt (7 entlang,
+10 gegen); `rvn_fehlende_kanten` 107. `rvn_flaechen` (Martin rvn, rvn_missing) mit 40_rvn_flaechen.sql neu gebaut, gleich
+`abgleich_rvn_flaechen`. Noch kein neuer Lauf.
 `rvn_fehlende_kanten` 93 → 103 (die fünf Kanten je an zwei beidrichtungs Flächen).
 
 Ganz Berlin: 10 653 Richtungen (−5), gleich HMM 9 906, ohne Weg 31 (neu: 55570008_55570007.01 ri 0, Nachbar von
 55570005_55570007.01, HMM Mischverkehr), getrennt 1 451.
 
 Hinweis: bei gedrehten Kanten (Richtung gegen) zählt `ri` nach der Drehung, das HMM nach der Digitalisierung von main
-(Datensatz C ri 0 läuft dort entgegen der korrigierten Geometrie, geprüft); der HMM-Vergleich ist für diese 8 Kanten
-(5 aus den früheren Urteilen, 3 hier) über Kreuz.
+(Datensatz C ri 0 läuft dort entgegen der korrigierten Geometrie, geprüft); der HMM-Vergleich ist für diese Kanten (5 aus den früheren Urteilen, 3 + 2 hier) über Kreuz.
 
 ## Auswertung: Herkunft der Leiter gegen Nutzung (2026-12-17)
 
@@ -114,7 +119,8 @@ nicht.
 
 ## Offen (Stand 2026-12-17)
 
-- HMM-Vergleich bei den 8 gedrehten Kanten über Kreuz: `ri` für Kanten mit Richtung gegen tauschen.
+- HMM-Vergleich bei den 10 gedrehten Kanten über Kreuz: `ri` für Kanten mit Richtung gegen tauschen.
 - 55570008_55570007.01 ri 0 seit Schritt 2 ohne Weg (Karte prüfen).
+- Lauf mit den Urteilen vom Nachtrag (55560016_55570005.02, 55570007_56570027.01) steht aus.
 - Nächster Schritt Richtung „Attribute nur aus TILDA“: OSM-Tags im Leiternetz durch `routing.access_bicycle` und `road`
   ersetzen; entscheiden, wie die Wege nur aus dem PBF (Gehwege, Zufahrten, Treppen) eingehen.
