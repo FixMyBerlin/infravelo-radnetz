@@ -625,6 +625,40 @@ pub fn lauf(schema: &str, p: &IndPar) {
             teile.push(Teil { darts: zyk.clone(), schluss: None, aussen: fl > 0.0, orig: fi });
         }
     }
+    // ---- Umlauftest: Ein Teil (Kreis ohne Brücken bzw. Stück der Außenfläche) ist blockiert, wenn er eine Halbkante gegen
+    //      eine Einbahn-Linie enthält (keine RVN-Richtung). Seine erlaubten Halbkanten (RVN-Richtungen) bekommen aus dem
+    //      eigenen Umlauf keinen Weg -> <schema>.umlauf_blockiert: art frei (Richtung ohne eigenen Umlauf) bzw. gesperrt
+    //      (sperrende Halbkante), Geometrie in Umlaufrichtung. Nur Ausgabe, ändert nichts an der Lösung.
+    let umlauf_z: Vec<Vec<Option<String>>> = {
+        let mut z = vec![];
+        for (ti, t) in teile.iter().enumerate() {
+            let n_gesperrt = t.darts.iter().filter(|&&d| richtung(d).is_none()).count();
+            if n_gesperrt == 0 {
+                continue;
+            }
+            let n_frei = t.darts.len() - n_gesperrt;
+            for &d in &t.darts {
+                let l = &lin[d / 2];
+                let (art, ri) = match richtung(d) {
+                    Some((_, ri)) => ("frei", ri),
+                    None => ("gesperrt", (d % 2) as i32),
+                };
+                z.push(vec![
+                    Some(ti.to_string()),
+                    Some(t.orig.to_string()),
+                    Some(t.aussen.to_string()),
+                    Some(t.darts.len().to_string()),
+                    Some(n_frei.to_string()),
+                    Some(n_gesperrt.to_string()),
+                    Some(l.rid.to_string()),
+                    Some(ri.to_string()),
+                    Some(art.to_string()),
+                    Some(wkt(&dart_geom(d))),
+                ]);
+            }
+        }
+        z
+    };
     let mut teil_of = vec![usize::MAX; 2 * nl];
     for (ti, t) in teile.iter().enumerate() {
         for &d in &t.darts {
@@ -3508,6 +3542,17 @@ pub fn lauf(schema: &str, p: &IndPar) {
         let z: Vec<Vec<Option<String>>> = vec![];
         db::schreiben(&format!("{}.knoten_feld", sch), &z);
     }
+    db::ausfuehren(&[format!(
+        "CREATE TABLE {}.umlauf_blockiert (flaeche int, orig int, aussen boolean, n_halbkanten int, n_frei int, n_gesperrt int,
+         rvn_id bigint, ri int, art text, geom geometry(LineString, 25833))",
+        sch
+    )]);
+    db::schreiben(&format!("{}.umlauf_blockiert", sch), &umlauf_z);
+    println!(
+        "INDUKTION: Umlauftest: {} blockierte Teile, {} Richtungen ohne eigenen Umlauf",
+        umlauf_z.iter().filter_map(|z| z[0].clone()).collect::<HashSet<_>>().len(),
+        umlauf_z.iter().filter(|z| z[8].as_deref() == Some("frei")).count()
+    );
     let n_rueck = ergebnis_z.iter().filter(|z| z[4].as_deref() == Some("true")).count();
     let zeiten: Vec<f64> = erg.iter().map(|e| e.zeit).collect();
     let tmax = zeiten.iter().cloned().fold(0.0, f64::max);
