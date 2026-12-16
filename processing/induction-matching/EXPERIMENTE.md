@@ -12,6 +12,8 @@ berühren sich nicht, `induction_gaps`).
 | `abgleich_rvn_k_induktion` (Ausgang: Stummelschiene, Leiternetz mit Faltung) | 9 909 | 30 | 7 472 | 2 646 | 2 248 | 180 | 1 456 |
 | `abgleich_rvn_im_tilda1` (Schritt 1: ohne Faltung) | 9 908 | 30 | 7 462 | 2 644 | 2 258 | 182 | 1 454 |
 | `abgleich_rvn_im_korr2` (Schritt 2: 5 weitere Einbahn-Kanten; 10 653 Richtungen) | 9 906 | 31 | 7 459 | 2 639 | 2 257 | 181 | 1 451 |
+| `abgleich_rvn_uf_b_false` (alle Korrekturen vom 2026-12-17, Schalter aus; 10 653 Richtungen) | 9 906 | 31 | 7 461 | 2 640 | 2 255 | 180 | 1 449 |
+| `abgleich_rvn_uf_b_true` (Schritt 4: `--ind_umlauf_fenster true`) | 9 909 | 28 | 7 391 | 2 607 | 2 240 | 298 | 1 443 |
 
 ## Schritt 0: Zweig induction-matching (2026-12-16)
 
@@ -148,7 +150,7 @@ nicht.
     Halbkanten schneiden, Rest als lange Stücke mit Schienen an den Enden).
   - Kleine offene Fälle: 45520012_45520032.01 (Teile 219 / 218), 46630029_46630030.01 (Kastanienallee, 245 / 138),
     Müggelberge Teil 321 (59430029/30/34/35).
-  - Danach Punkt 2: Sehnen als Fenster mit den angrenzenden Flächenwegen als Stromschiene (keine eigene Schiene).
+  - Punkt 2 gebaut (Schritt 4, `--ind_umlauf_fenster`): Ketten blockierter Richtungen als Fenster; offen dort.
   - Inselring Tegel (39580018/22/23, Teil 50): als Außenfläche gelöst, alle 3 Richtungen ohne Weg; Ursache in der
     Lösung als Außenring suchen.
   - Neuer Lauf mit allen Korrekturen von heute (17 Einbahn-Urteile, 83 beidrichtungs) und `loop_blocked` neu füllen;
@@ -225,3 +227,27 @@ weiche Lücken sind meist Baustellen (`highway=construction`) und Einbahnen (Ein
 Stellen, an denen das Leiternetz in einer Richtung wirklich nicht durchgeht. Harte Überlappungen sind zum Teil Umwege
 knapp außerhalb von 60 m (Potsdamer Platz). Stücke unter 2 m (`lage_art` luecke, z. B. 44520003_0016.01) sind echte
 Trennungen, deren Lage aber nur der Punkt ist, an dem sich die Überdeckungen beider Seiten treffen.
+
+## Schritt 4: Ketten blockierter Richtungen als Fenster (`--ind_umlauf_fenster`, 2026-12-17)
+
+Test je Richtung: die Fläche rechts (ihr Umlauf, Teil ohne Brücken) ist im Uhrzeigersinn ganz befahrbar; sonst bekommt die
+Richtung aus dem eigenen Umlauf keinen Weg (`umlauf_blockiert`). Neu mit Schalter (Standard aus): in jedem blockierten
+Teil bilden aufeinanderfolgende erlaubte Halbkanten zwischen zwei sperrenden Halbkanten eine Kette (Sehnen und
+Schlussstraßen der Fahrbahnpaare kurz, große einmal blockierte Teile lang). Je Kette Fenster (bis `fenster_max_m`) im
+zweiten Fensterlauf nach den Flächenlösungen; Schienen nur an den Kettenenden = Netzknoten der Wege aller Richtungen an
+diesem Knoten, die nicht in einer Kette liegen und nicht aus einem blockierten Umlauf stammen, bis 40 m; innen Schiene
+nach Station. Der Weg aus dem eigenen (blockierten) Umlauf entfällt; ohne Schiene an einem Ende kein Fensterweg (Wege aus
+dem ersten Fensterlauf bleiben).
+
+Test lokal (2 500 m): Großer Stern und Südostallee ohne Ketten, gleich; Breitscheidplatz 4 Ketten: gleich HMM 635 → 639,
+ohne Weg 3 → 0 (Sehnen 40520002_40520068.01 und 40520016_40520069.01 je beide Richtungen: Mischverkehr wie HMM);
+Grünau 2 Ketten ohne Schiene (Müggelberge 59430029/30/34/35), Wege aus dem ersten Fensterlauf, gleich.
+
+Ganz Berlin: 45 blockierte Teile, 175 Richtungen in 21 Ketten → 39 Fenster, 7 Ketten ohne Weg in 40 m an einem Ende.
+11 Labels anders: 6 zum HMM (Breitscheidplatz 4, 55570018_55570007.01 ri 1, 40460013_40460014.01 ri 1,
+54560004_55560016.01 ri 0), 3 weg (Südstern 46510033_46510032.01 beide Richtungen Kreuzungsweg → Mischverkehr bzw.
+Sonstige Wege, 54560007_54560008.01 ri 0 Radweg → Mischverkehr), 1 neu ohne Weg (55570018_0700.01 ri 0, Kette ohne
+Schiene). Getrennte Übergänge 1 449 → 1 443.
+
+Offen: Übergänge `ohne` 180 → 298 (direkt −70): der Verbinder zwischen aufeinanderfolgenden Richtungen findet bei
+Fensterwegen der Ketten offenbar keinen Strom; prüfen. Südstern-Sehne prüfen (HMM Kreuzungsweg).

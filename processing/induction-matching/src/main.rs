@@ -30,6 +30,9 @@ struct Args {
     lon: f64,
     #[arg(long, default_value_t = 52.493659)]
     lat: f64,
+    /// Ketten blockierter Richtungen (Umlauftest) als Fenster mit den Wegen der angrenzenden Lösungen als Schienen
+    #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]
+    ind_umlauf_fenster: bool,
 }
 
 fn ind_par(a: &Args) -> induktion::IndPar {
@@ -46,6 +49,7 @@ fn ind_par(a: &Args) -> induktion::IndPar {
         fenster_max_m: 150.0,
         ring_schiene_m: 40.0,
         stummel_schiene_m: 40.0,
+        umlauf_fenster: a.ind_umlauf_fenster,
         hmm_tab: a.hmm_tab.clone(),
         stuetz: 10.0,
         aussen_m: 3000.0,

@@ -54,6 +54,8 @@ pub struct IndPar {
     pub ring_schiene_m: f64,
     /// Schritt 78: Stummelschiene am Fuß = Flächenweg bis x m
     pub stummel_schiene_m: f64,
+    /// Ketten blockierter Richtungen (Umlauftest) als Fenster mit den Wegen der angrenzenden Lösungen als Schienen
+    pub umlauf_fenster: bool,
     /// Stützleiter längs der RVN-Linie: Widerstand Länge · stuetz
     pub stuetz: f64,
     /// Außenfläche in Stücke von etwa x m Rand teilen (Rahmen um das Netz; 0 = aus)
@@ -659,6 +661,41 @@ pub fn lauf(schema: &str, p: &IndPar) {
         }
         z
     };
+    // Ketten blockierter Richtungen (--ind_umlauf_fenster): in jedem blockierten Teil die aufeinanderfolgenden erlaubten
+    // Halbkanten zwischen zwei sperrenden Halbkanten (Umlaufreihenfolge). Je Kette ein Fenster nach den Flächenlösungen,
+    // Schienen an Anfangs- und Endknoten aus den Wegen der angrenzenden Lösungen; der Weg aus dem eigenen Umlauf entfällt.
+    let blockiert_teil: HashSet<usize> =
+        teile.iter().enumerate().filter(|(_, t)| t.darts.iter().any(|&d| richtung(d).is_none())).map(|(ti, _)| ti).collect();
+    let ketten: Vec<Vec<usize>> = if p.umlauf_fenster {
+        let mut ks = vec![];
+        for &ti in &blockiert_teil {
+            let t = &teile[ti];
+            let k = t.darts.len();
+            let st = match (0..k).find(|&i| richtung(t.darts[i]).is_none()) {
+                Some(i) => (i + 1) % k,
+                None => continue,
+            };
+            let mut cur: Vec<usize> = vec![];
+            for j in 0..k {
+                let d = t.darts[(st + j) % k];
+                if richtung(d).is_none() {
+                    if !cur.is_empty() {
+                        ks.push(std::mem::take(&mut cur));
+                    }
+                } else {
+                    cur.push(d);
+                }
+            }
+            if !cur.is_empty() {
+                ks.push(cur);
+            }
+        }
+        ks.sort();
+        ks
+    } else {
+        vec![]
+    };
+    let in_kette: HashSet<usize> = ketten.iter().flatten().copied().collect();
     let mut teil_of = vec![usize::MAX; 2 * nl];
     for (ti, t) in teile.iter().enumerate() {
         for &d in &t.darts {
@@ -2781,6 +2818,73 @@ pub fn lauf(schema: &str, p: &IndPar) {
             z.push((us_.clone(), sa, sc));
         }
         println!("INDUKTION: Stummelschiene: {} wartende Stücke, {} ohne Flächenweg in {} m (ohne Weg)", auf.len(), n_ohne_schiene, p.stummel_schiene_m);
+        if !ketten.is_empty() {
+            // Schiene an Knoten v: Netzknoten der Wege aller Richtungen mit Kopf oder Schwanz v, die nicht in einer Kette
+            // liegen und nicht aus einem blockierten Umlauf stammen, höchstens stummel_schiene_m von v
+            let schiene_nb = |v: usize| -> Option<HashSet<usize>> {
+                let mut s_: HashSet<usize> = HashSet::new();
+                for d in 0..2 * nl {
+                    if (head(d) != v && tail(d) != v) || richtung(d).is_none() || in_kette.contains(&d) {
+                        continue;
+                    }
+                    let weg = fz.get(&d).or_else(|| {
+                        if bruecke[d] || blockiert_teil.contains(&teil_of[d]) { None } else { erg.get(teil_of[d]).and_then(|e| e.zu.get(&d)) }
+                    });
+                    let g = dart_geom(d);
+                    let pv = if head(d) == v { *g.last().unwrap() } else { g[0] };
+                    if let Some((liste, _)) = weg {
+                        for &(k, _) in liste {
+                            for w in [leiter[k].a, leiter[k].b] {
+                                if hyp(kn_xy[w], pv) <= p.stummel_schiene_m {
+                                    s_.insert(w);
+                                }
+                            }
+                        }
+                    }
+                }
+                if s_.is_empty() { None } else { Some(s_) }
+            };
+            let (mut n_k, mut n_f, mut n_ohne) = (0usize, 0usize, 0usize);
+            for kette in &ketten {
+                let sa = schiene_nb(tail(kette[0]));
+                let sc = schiene_nb(head(*kette.last().unwrap()));
+                n_k += 1;
+                if sa.is_none() || sc.is_none() {
+                    n_ohne += 1;
+                    continue;
+                }
+                // lange Ketten in Fenster bis fenster_max_m; Schienen nur an den Kettenenden, innen Schiene nach Station
+                let mut stuecke: Vec<Vec<usize>> = vec![];
+                let mut cur: Vec<usize> = vec![];
+                let mut m = 0.0;
+                for &d in kette {
+                    cur.push(d);
+                    m += laenge_d(d);
+                    if m >= p.fenster_max_m {
+                        stuecke.push(std::mem::take(&mut cur));
+                        m = 0.0;
+                    }
+                }
+                if !cur.is_empty() {
+                    stuecke.push(cur);
+                }
+                let ns_ = stuecke.len();
+                for (i, st) in stuecke.into_iter().enumerate() {
+                    let a_ = if i == 0 { sa.clone() } else { None };
+                    let c_ = if i + 1 == ns_ { sc.clone() } else { None };
+                    z.push((st, a_, c_));
+                    n_f += 1;
+                }
+            }
+            println!(
+                "INDUKTION: Umlauffenster: {} Ketten ({} Richtungen) -> {} Fenster, {} Ketten ohne Weg in {} m an einem Ende",
+                n_k,
+                in_kette.len(),
+                n_f,
+                n_ohne,
+                p.stummel_schiene_m
+            );
+        }
         let (fz2, fz_alt2) = fenster_lauf(Some(&z));
         let neu: HashSet<usize> = fz2.keys().copied().collect();
         fz_alt.retain(|x| !neu.contains(&x.0));
@@ -3108,7 +3212,13 @@ pub fn lauf(schema: &str, p: &IndPar) {
         let cm = kum(&geom);
         let ll = *cm.last().unwrap();
         let nb = ((ll / 5.0).ceil() as usize).max(1);
-        let quelle = fz.get(&d).or(if lin_br[d] { lin_zu.get(&(rid, ri)) } else { fe.zu.get(&d) });
+        let quelle = fz.get(&d).or(if in_kette.contains(&d) {
+            None
+        } else if lin_br[d] {
+            lin_zu.get(&(rid, ri))
+        } else {
+            fe.zu.get(&d)
+        });
         if let Some(q) = quelle {
             endwahl.insert(d, q.clone());
         }
