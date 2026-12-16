@@ -124,6 +124,18 @@ nicht.
 - Lauf mit den Urteilen vom Nachtrag (55560016_55570005.02, 55570007_56570027.01) steht aus.
 - Nächster Schritt Richtung „Attribute nur aus TILDA“: OSM-Tags im Leiternetz durch `routing.access_bicycle` und `road`
   ersetzen; entscheiden, wie die Wege nur aus dem PBF (Gehwege, Zufahrten, Treppen) eingehen.
+- Lückensuche (Schritt 3):
+  - Harte Lücke, die mit 100 m Band verbunden ist (Potsdamer Platz): als Lücke zählen oder eigene Klasse „Umweg“?
+  - Ein Stück je Richtung: Abschnitte mit mehreren Brüchen in mehrere Stücke teilen?
+  - Baustellen in `weich_gesperrt` lassen? Sie machen die meisten neuen weichen Lücken aus.
+  - 2 Abschnitte mit gegenläufigen Einbahn-Kanten ohne erlaubte Richtung (59430030…/59430035…, Müggelberge) prüfen;
+    gleiche Gegend wie die blockierten großen Teile 67 und 18 im Umlauftest.
+  - Martin-Ebene für `abgleich_rvn_luecken.luecke` / `luecke_rvn` fehlt.
+  - 4 b72l1-Lücken nicht gefunden (0198_0201.01, 36480002_0396.01: Abschnitt hart, Stück woanders;
+    48630078_48630040.01, 48570007_0001.01: im Leiternetz verbunden).
+- Umlauftest (`umlauf_blockiert`, Martin `loop_blocked`): Filter für Sehnen (Richtung entfernen, wenn die Gegenrichtung
+  in einem nicht blockierten Umlauf liegt; 203 → 61) noch nicht eingebaut; große Teile 67 / 18 (Müggelheim) gegenseitig
+  blockiert.
 
 ## Schritt 3: Lückensuche je Abschnitt (Zusammenhang im Band) (2026-12-16)
 
