@@ -314,8 +314,6 @@ struct Leiter {
     r_rueck: Option<f64>,
     f_hin: String,
     f_rueck: String,
-    /// a -> b entspricht der Geometrierichtung der Routingkante
-    laengs: bool,
 }
 
 /// Projektion mit signiertem Querabstand (links positiv)
@@ -333,23 +331,6 @@ fn proj_s(p: P2, poly: &[P2], cum: &[f64]) -> (f64, f64, P2) {
     }
     let cr = t[0] * (p[1] - poly[bk][1]) - t[1] * (p[0] - poly[bk][0]);
     (s, if cr >= 0.0 { d } else { -d }, t)
-}
-
-fn versatz_rechts(c: &[P2], off: f64) -> Vec<P2> {
-    let mut out = vec![];
-    for w in c.windows(2) {
-        let l = hyp(w[0], w[1]);
-        if l < 1e-9 {
-            continue;
-        }
-        let r = [(w[1][1] - w[0][1]) / l, -(w[1][0] - w[0][0]) / l];
-        out.push([w[0][0] + off * r[0], w[0][1] + off * r[1]]);
-        out.push([w[1][0] + off * r[0], w[1][1] + off * r[1]]);
-    }
-    if out.is_empty() {
-        out = c.to_vec();
-    }
-    out
 }
 
 /// S(x, y) = Σ_c s_c·min(y, y_c) über die Schnitte der Senkrechten bei x mit dem geschlossenen Polygon (Eichung
@@ -468,14 +449,6 @@ struct FlErg {
     zu: HashMap<usize, (Vec<(usize, bool)>, usize)>,
     /// je Halbkante und Bin: Vorwärtsstrom je Form (Lesart wie der Standard)
     je: HashMap<usize, Vec<HashMap<String, f64>>>,
-    /// wie je, aber auf alle RVN-Richtungen nach Gegeninduktivität (Schritt 54), Halbkante beliebiger Fläche
-    je_glob: HashMap<usize, Vec<HashMap<String, f64>>>,
-    /// Durchschlag: Kandidaten, gezündete Lücken (Abstand, Geometrie), Runden, nicht konvergiert
-    ds_kand: usize,
-    ds_an: Vec<(f64, Vec<P2>)>,
-    ds_offen: bool,
-    /// wie je, Summe Strom·Querabstand (Diagnose IND_DUMP)
-    jd: HashMap<usize, Vec<HashMap<String, f64>>>,
     /// je Halbkante: Vorwärtsstrom je Leiter (max über die Abtastpunkte) und Stromrichtung (hin = a -> b)
     vk: HashMap<usize, HashMap<usize, (bool, f64)>>,
     ecken_m: f64,
@@ -490,11 +463,7 @@ struct FlErg {
     alt: Vec<(usize, usize, f64, f64, Vec<(usize, bool)>)>,
 }
 
-/// Vorwärtsstrom-Kanten je RVN-Richtung: (Routingkante, Strom längs der Kantengeometrie, Anteil am Maximum)
-pub type Stroeme = HashMap<(i64, i32), Vec<(i64, bool, f64)>>;
-
-/// schreiben = false: nur rechnen und die Vorwärtsstrom-Kanten je Richtung zurückgeben (für --induktion_feld)
-pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
+pub fn lauf(schema: &str, p: &IndPar) {
     let t_ges = Instant::now();
     let sch = format!("\"{}\"", schema);
     // ---- RVN-Linien
@@ -840,7 +809,6 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
                 r_rueck: Some(len * fx),
                 f_hin: kl.into(),
                 f_rueck: kl.into(),
-                laengs: true,
             });
             continue;
         }
@@ -864,7 +832,6 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
                 r_rueck: if f1.is_empty() { None } else { Some(rr(&fr)) },
                 f_hin: fh,
                 f_rueck: fr,
-                laengs: true,
             });
         } else {
             mit_rid.push(r[11] == "true");
@@ -878,7 +845,6 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
                 r_rueck: None,
                 f_hin: fr,
                 f_rueck: fh,
-                laengs: false,
             });
         }
     }
@@ -1933,12 +1899,7 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
                 zeit: 0.0,
                 zu: HashMap::new(),
                 je: HashMap::new(),
-                jd: HashMap::new(),
                 vk: HashMap::new(),
-                je_glob: HashMap::new(),
-                ds_kand: 0,
-                ds_an: vec![],
-                ds_offen: false,
                 ecken_m: 0.0,
                 fehler: None,
                 aussen: teil.aussen,
@@ -2053,7 +2014,6 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
                             r_rueck: Some(len * p.stuetz),
                             f_hin: "#stuetz".into(),
                             f_rueck: "#stuetz".into(),
-                            laengs: true,
                         });
                     }
                 }
@@ -2087,7 +2047,6 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
                             r_rueck: Some(len * 0.1),
                             f_hin: "#rahmen".into(),
                             f_rueck: "#rahmen".into(),
-                            laengs: true,
                         });
                     }
                 }
@@ -2279,7 +2238,7 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
                                 best = Some((dd, di, s_, (v[0] * t[0] + v[1] * t[1]) / lv.max(1e-9)));
                             }
                         }
-                        if let Some((dd0, di, s_, fwd)) = best {
+                        if let Some((_, di, s_, fwd)) = best {
                             if fwd <= 0.0 {
                                 continue;
                             }
@@ -2294,8 +2253,6 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
                             let b = ((s_ / 5.0).floor() as usize).min(nb - 1);
                             let w_ = strom[j].abs() * fwd * lv / 5.0;
                             *v_[b].entry(f.clone()).or_insert(0.0) += w_;
-                            let vd = e.jd.entry(d).or_insert_with(|| vec![HashMap::new(); nb]);
-                            *vd[b].entry(f.clone()).or_insert(0.0) += w_ * dd0;
                         }
                     }
                 }
@@ -2985,240 +2942,13 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
         fz.extend(fz2);
         (fz, fz_alt)
     };
-    if p.lesart_fluss {
-        let (a_, b_) = erg.iter().fold((0, 0), |s_, e| (s_.0 + e.umlauf_n.0, s_.1 + e.umlauf_n.1));
-        println!("INDUKTION: Lesart fluss: {} Richtungen aus dem Flächenumlauf, {} mit eigener Suche", a_, b_);
-    }
+    let (a_, b_) = erg.iter().fold((0, 0), |s_, e| (s_.0 + e.umlauf_n.0, s_.1 + e.umlauf_n.1));
+    println!("INDUKTION: Lesart fluss: {} Richtungen aus dem Flächenumlauf, {} mit eigener Suche", a_, b_);
 
-    // ---- Linienfluss für Brücken-Kanten: Vektorpotential längs der Linie (vorwärts rechts, zurück links,
-    //      Gauß σ 15 m, Station 0..L), Fahrstreifen-Aufteilung (1.5 m rechts der Fahrtrichtung), Dioden
+    // ---- Brücken-Kanten (Sackgassen) über virtuelle Schleifen
     let t0 = Instant::now();
     type LJe = Vec<((i64, i32), Vec<HashMap<String, f64>>, HashMap<usize, (bool, f64)>)>;
-    let linie_feld = |i: usize| -> (Vec<((i64, i32), Vec<(usize, bool)>, usize)>, Option<String>, LJe) {
-        let l = &lin[i];
-        let c = &l.c;
-        let cm = kum(c);
-        let ll = *cm.last().unwrap();
-        let (wq, wl, sigma) = (60.0, 40.0, p.linie_sigma);
-        let mut kand: HashSet<u32> = HashSet::new();
-        for w in c.windows(2) {
-            let r = wq + wl;
-            let (x0, x1) = (w[0][0].min(w[1][0]) - r, w[0][0].max(w[1][0]) + r);
-            let (y0, y1) = (w[0][1].min(w[1][1]) - r, w[0][1].max(w[1][1]) + r);
-            for gx in (x0 / zelle).floor() as i64..=(x1 / zelle).floor() as i64 {
-                for gy in (y0 / zelle).floor() as i64..=(y1 / zelle).floor() as i64 {
-                    if let Some(v) = gitter.get(&(gx, gy)) {
-                        kand.extend(v.iter().copied());
-                    }
-                }
-            }
-        }
-        let ok_pt = |q: P2| {
-            let (s_, d, _) = proj(q, c, &cm);
-            d <= wq && s_ >= -wl && s_ <= ll + wl
-        };
-        let mut ls: Vec<usize> = kand
-            .into_iter()
-            .map(|k| k as usize)
-            .filter(|&k| leiter[k].c.iter().any(|&q| ok_pt(q)) || abtasten(&leiter[k].c, 5.0).iter().any(|x| ok_pt(x.0)))
-            .collect();
-        ls.sort_unstable();
-        if ls.is_empty() {
-            return (vec![], Some("Linie: kein Netz".into()), vec![]);
-        }
-        // Teilleiter: (Kante global, hin = a->b, Geometrie, a, b, r)
-        let mut subs: Vec<(usize, bool, Vec<P2>, usize, usize, f64)> = vec![];
-        for &k in &ls {
-            let lt = &leiter[k];
-            match lt.r_rueck {
-                Some(rr) => {
-                    let rev: Vec<P2> = lt.c.iter().rev().copied().collect();
-                    subs.push((k, true, versatz_rechts(&lt.c, 1.5), lt.a, lt.b, lt.r_hin));
-                    subs.push((k, false, versatz_rechts(&rev, 1.5), lt.b, lt.a, rr));
-                }
-                None => subs.push((k, true, lt.c.clone(), lt.a, lt.b, lt.r_hin)),
-            }
-        }
-        let mut lk: HashMap<usize, usize> = HashMap::new();
-        for sb in &subs {
-            for v in [sb.3, sb.4] {
-                let n = lk.len();
-                lk.entry(v).or_insert(n);
-            }
-        }
-        let n = lk.len();
-        let m = subs.len();
-        let mut eps = vec![0.0; m];
-        let mut seite = vec![0.0; m];
-        let mut prog = vec![0.0; m];
-        let mut s_mid = vec![0.0; m];
-        for (j, sb) in subs.iter().enumerate() {
-            let (mut e_, mut sw, mut sd, mut pr, mut ss) = (0.0f64, 0.0f64, 0.0f64, 0.0f64, 0.0f64);
-            for (q, dv) in abtasten(&sb.2, 2.0) {
-                let (s_, d, t) = proj_s(q, c, &cm);
-                let lv = dv[0].hypot(dv[1]);
-                let tl = t[0] * dv[0] + t[1] * dv[1];
-                if (0.0..=ll).contains(&s_) {
-                    let w = (-d * d / (2.0 * sigma * sigma)).exp();
-                    e_ += if d < 0.0 { w } else { -w } * tl;
-                }
-                sw += lv;
-                sd += d * lv;
-                pr += tl;
-                ss += s_ * lv;
-            }
-            eps[j] = e_;
-            seite[j] = sd / sw.max(1e-9);
-            prog[j] = pr / sw.max(1e-9);
-            s_mid[j] = ss / sw.max(1e-9);
-        }
-        let ia: Vec<usize> = subs.iter().map(|sb| lk[&sb.3]).collect();
-        let ib: Vec<usize> = subs.iter().map(|sb| lk[&sb.4]).collect();
-        let g_hin: Vec<f64> = subs.iter().map(|sb| 1.0 / sb.5).collect();
-        let g_rueck: Vec<f64> = subs.iter().map(|sb| 1.0 / (sb.5 * p.diode)).collect();
-        let strom = match loese_netz(n, &ia, &ib, &eps, &g_hin, &g_rueck) {
-            Ok((x, _)) => x,
-            Err(e) => return (vec![], Some(format!("Linie: {}", e)), vec![]),
-        };
-        let fprog = |j: usize| prog[j] * strom[j].signum();
-        let rechts = |j: usize| seite[j] < 0.0;
-        // Vorwärtsstrom je Bin und Form (Lesart wie der Standard): Ri 0 rechts vorwärts, Ri 1 links rückwärts
-        let nb = ((ll / 5.0).ceil() as usize).max(1);
-        let mut je0: Vec<HashMap<String, f64>> = vec![HashMap::new(); nb];
-        let mut je1: Vec<HashMap<String, f64>> = vec![HashMap::new(); nb];
-        let mut vk0: HashMap<usize, (bool, f64)> = HashMap::new();
-        let mut vk1: HashMap<usize, (bool, f64)> = HashMap::new();
-        {
-            for (j, sb) in subs.iter().enumerate() {
-                if strom[j].abs() < 1e-12 {
-                    continue;
-                }
-                let lt = &leiter[sb.0];
-                let hin = if strom[j] >= 0.0 { sb.1 } else { !sb.1 };
-                let f = if hin { &lt.f_hin } else { &lt.f_rueck };
-                let sonder = f.starts_with('#');
-                let sg = strom[j].signum();
-                for (q, dv) in abtasten(&sb.2, 5.0) {
-                    let (s_, d, t) = proj_s(q, c, &cm);
-                    if s_ < 0.0 || s_ >= ll {
-                        continue;
-                    }
-                    let lv = dv[0].hypot(dv[1]).max(1e-9);
-                    let fl = sg * (t[0] * dv[0] + t[1] * dv[1]) / lv;
-                    let w = strom[j].abs() * fl.abs() * lv / 5.0;
-                    if d < 0.0 && fl > 0.0 {
-                        let e = vk0.entry(sb.0).or_insert((hin, 0.0));
-                        e.1 = e.1.max(strom[j].abs() * fl.abs());
-                        if !sonder {
-                            let b = ((s_ / 5.0).floor() as usize).min(nb - 1);
-                            *je0[b].entry(f.clone()).or_insert(0.0) += w;
-                        }
-                    } else if d > 0.0 && fl < 0.0 {
-                        let e = vk1.entry(sb.0).or_insert((hin, 0.0));
-                        e.1 = e.1.max(strom[j].abs() * fl.abs());
-                        if !sonder {
-                            let b = (((ll - s_) / 5.0).floor() as usize).min(nb - 1);
-                            *je1[b].entry(f.clone()).or_insert(0.0) += w;
-                        }
-                    }
-                }
-            }
-        }
-        let mut je_out: LJe = vec![((l.rid, 0), je0, vk0)];
-        if !l.einbahn {
-            je_out.push(((l.rid, 1), je1, vk1));
-        }
-        let mut kand_s: Vec<usize> =
-            (0..m).filter(|&j| rechts(j) && fprog(j) > 0.5 && s_mid[j] >= 0.25 * ll && s_mid[j] <= 0.75 * ll).collect();
-        if kand_s.is_empty() {
-            kand_s = (0..m).filter(|&j| rechts(j) && fprog(j) > 0.3 && s_mid[j] >= 0.0 && s_mid[j] <= ll).collect();
-        }
-        let seed = match kand_s.into_iter().max_by(|&x, &y| strom[x].abs().partial_cmp(&strom[y].abs()).unwrap()) {
-            Some(x) => x,
-            None => return (vec![], Some("Linie: kein Startleiter".into()), je_out),
-        };
-        let mut adj: Vec<Vec<(usize, usize)>> = vec![vec![]; n];
-        for j in 0..m {
-            if strom[j].abs() < 1e-12 || ia[j] == ib[j] {
-                continue;
-            }
-            let (u, v) = if strom[j] > 0.0 { (ia[j], ib[j]) } else { (ib[j], ia[j]) };
-            adj[u].push((v, j));
-        }
-        let (kopf, schw) = if strom[seed] > 0.0 { (ib[seed], ia[seed]) } else { (ia[seed], ib[seed]) };
-        let mut dist = vec![f64::INFINITY; n];
-        let mut vor = vec![(usize::MAX, usize::MAX); n];
-        dist[kopf] = 0.0;
-        let mut h = BinaryHeap::new();
-        h.push(Hk(0.0, 0.0, kopf));
-        while let Some(Hk(negd, _, u)) = h.pop() {
-            let du = -negd;
-            if du > dist[u] {
-                continue;
-            }
-            if u == schw {
-                break;
-            }
-            for &(v, j) in &adj[u] {
-                if j == seed {
-                    continue;
-                }
-                let cst = du + leiter[subs[j].0].len / strom[j].abs().max(1e-12);
-                if cst < dist[v] {
-                    dist[v] = cst;
-                    vor[v] = (u, j);
-                    h.push(Hk(-cst, 0.0, v));
-                }
-            }
-        }
-        if !dist[schw].is_finite() {
-            return (vec![], Some("Linie: kein Umlauf".into()), je_out);
-        }
-        let mut seq = vec![];
-        let mut v = schw;
-        let mut guard = 0;
-        while v != kopf && guard < m + 2 {
-            let (u, j) = vor[v];
-            seq.push(j);
-            v = u;
-            guard += 1;
-        }
-        seq.push(seed);
-        seq.reverse();
-        let mut out = vec![];
-        for (ri, soll) in [(0i32, 'F'), (1i32, 'B')] {
-            if ri == 1 && l.einbahn {
-                continue;
-            }
-            let mut liste: Vec<(usize, bool)> = vec![];
-            let mut laeufe = 0;
-            let mut vorher = false;
-            for &j in &seq {
-                let lab = if rechts(j) && fprog(j) > 0.3 {
-                    'F'
-                } else if !rechts(j) && fprog(j) < -0.3 {
-                    'B'
-                } else {
-                    'T'
-                };
-                if lab == soll {
-                    if !vorher {
-                        laeufe += 1;
-                    }
-                    let hin = if strom[j] >= 0.0 { subs[j].1 } else { !subs[j].1 };
-                    liste.push((subs[j].0, hin));
-                    vorher = true;
-                } else if leiter[subs[j].0].len >= 10.0 {
-                    vorher = false;
-                }
-            }
-            if !liste.is_empty() {
-                out.push(((l.rid, ri), liste, laeufe));
-            }
-        }
-        (out, None, je_out)
-    };
-    // ---- Virtuelle Schleifen an Sackgassen/Brücken (--ind_schleife, statt Linienfluss): je Richtung eigene Lösung.
+    // ---- Virtuelle Schleifen an Sackgassen/Brücken: je Richtung eigene Lösung.
     //      Flussgebiet rechts der Fahrtrichtung zwischen Straßenrand (Seitenbreite + 1 m) und Rand + Breite; virtueller
     //      Rückleiter vom Endknoten über den äußeren Rand zum Startknoten (nur im Löser, nie in Ausgaben). Im Korridor
     //      kein Fluss: alle Anlagen der Straße (beide Seiten) gleich angetrieben, Leitwert entscheidet, keine Seitenregel.
@@ -3465,7 +3195,7 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
     };
     let br_lin: Vec<usize> = (0..nl).filter(|&i| lin_br[2 * i]).collect();
     let lin_erg: Vec<(Vec<((i64, i32), Vec<(usize, bool)>, usize)>, Option<String>, LJe)> =
-        br_lin.par_iter().map(|&i| if p.schleife { schleife_feld(i) } else { linie_feld(i) }).collect();
+        br_lin.par_iter().map(|&i| schleife_feld(i)).collect();
     let mut lin_je: HashMap<(i64, i32), Vec<HashMap<String, f64>>> = HashMap::new();
     let mut lin_vk: HashMap<(i64, i32), HashMap<usize, (bool, f64)>> = HashMap::new();
     let mut lin_zu: HashMap<(i64, i32), (Vec<(usize, bool)>, usize)> = HashMap::new();
@@ -3482,184 +3212,14 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
             lin_fehler.insert(lin[i].rid, f);
         }
     }
-    println!("INDUKTION: {} Brücken-Linien über Linienfluss ({:.1} s)", br_lin.len(), t0.elapsed().as_secs_f64());
-    if p.durchschlag {
-        let kand: usize = erg.iter().map(|e| e.ds_kand).sum();
-        let an: Vec<&(f64, Vec<P2>)> = erg.iter().flat_map(|e| e.ds_an.iter()).collect();
-        let offen = erg.iter().filter(|e| e.ds_offen).count();
-        let fl_an = erg.iter().filter(|e| !e.ds_an.is_empty()).count();
-        let mut ls_: Vec<f64> = an.iter().map(|x| x.0).collect();
-        ls_.sort_by(|a, b| a.partial_cmp(b).unwrap());
-        let q = |f: f64| if ls_.is_empty() { 0.0 } else { ls_[((ls_.len() - 1) as f64 * f) as usize] };
-        println!(
-            "INDUKTION: Durchschlag: {} Kandidaten, {} gezündet in {} Flächen (Länge Median {:.1} m, 90 % {:.1} m, max {:.1} m), nicht konvergiert {} Flächen, Runden max {}",
-            kand, an.len(), fl_an, q(0.5), q(0.9), q(1.0), offen, erg.iter().map(|e| e.its).max().unwrap_or(0)
-        );
-        if std::env::var("IND_DS_DBG").is_ok() {
-            for e in &erg {
-                for (d, c) in &e.ds_an {
-                    eprintln!("DURCHSCHLAG\t{}\t{:.1}\t{}", e.fi, d, wkt(c));
-                }
-            }
-        }
-    }
-    // Schritt 54: Bins aller Flächen je RVN-Richtung summieren
-    let mut g_je: HashMap<usize, Vec<HashMap<String, f64>>> = HashMap::new();
-    if p.kopplung_global {
-        let (mut eigen, mut fremd) = (0.0f64, 0.0f64);
-        for fe in &erg {
-            for (&d, bins) in &fe.je_glob {
-                let tot: f64 = bins.iter().map(|b| b.values().sum::<f64>()).sum();
-                if teil_of[d] == fe.fi {
-                    eigen += tot;
-                } else {
-                    fremd += tot;
-                }
-                let z = g_je.entry(d).or_insert_with(|| vec![HashMap::new(); bins.len()]);
-                for (b, m_) in bins.iter().enumerate() {
-                    for (f, &w) in m_ {
-                        *z[b].entry(f.clone()).or_insert(0.0) += w;
-                    }
-                }
-            }
-        }
-        println!(
-            "INDUKTION: Kopplung global: {} Richtungen mit Bins, Anteil aus der eigenen Fläche {:.1} %, aus anderen Flächen {:.1} %",
-            g_je.len(), 100.0 * eigen / (eigen + fremd).max(1e-12), 100.0 * fremd / (eigen + fremd).max(1e-12)
-        );
-    }
+    println!("INDUKTION: {} Brücken-Linien über virtuelle Schleifen ({:.1} s)", br_lin.len(), t0.elapsed().as_secs_f64());
 
-    // ---- Vorwärtsstrom-Kanten je RVN-Richtung (für die Pipeline: --induktion_feld)
-    let mut stroeme: Stroeme = HashMap::new();
-    for d in 0..2 * nl {
-        let key = match richtung(d) {
-            Some(x) => x,
-            None => continue,
-        };
-        let vk = if lin_br[d] { lin_vk.get(&key) } else { erg[teil_of[d]].vk.get(&d) };
-        if let Some(vk) = vk {
-            let mx = vk.values().map(|x| x.1).fold(0.0f64, f64::max);
-            if mx > 0.0 {
-                stroeme.insert(
-                    key,
-                    vk.iter()
-                        .filter(|(&k, &(hin, _))| !p.feld_regelkonform || hin || leiter[k].r_rueck.is_some())
-                        .map(|(&k, &(hin, w))| (leiter[k].kante, hin == leiter[k].laengs, w / mx))
-                        .filter(|x| x.2 >= 1e-3)
-                        .collect(),
-                );
-            }
-        }
-    }
-    let mut dump_z: Option<Vec<Vec<Option<String>>>> = None;
-    if let Ok(dump) = std::env::var("IND_DUMP") {
-        // Diagnose: Vorwärtsstrom je Bin und Form (mit mittlerem Querabstand) je Richtung -> <schema>.bins
-        let wahl: Option<HashSet<(i64, i32)>> = if dump == "alle" {
-            None
-        } else {
-            Some(
-                dump.split(',')
-                    .filter_map(|x| {
-                        let mut it = x.split('/');
-                        Some((it.next()?.parse().ok()?, it.next()?.parse().ok()?))
-                    })
-                    .collect(),
-            )
-        };
-        let mut z: Vec<Vec<Option<String>>> = vec![];
-        for d in 0..2 * nl {
-            let key = match richtung(d) {
-                Some(x) => x,
-                None => continue,
-            };
-            if wahl.as_ref().map(|w| !w.contains(&key)).unwrap_or(false) {
-                continue;
-            }
-            let (je, jd) = if lin_br[d] {
-                (lin_je.get(&key), None)
-            } else {
-                (erg[teil_of[d]].je.get(&d), erg[teil_of[d]].jd.get(&d))
-            };
-            if let Some(je) = je {
-                for (b, m) in je.iter().enumerate() {
-                    for (f, &w) in m {
-                        let dm = jd.and_then(|x| x[b].get(f)).map(|x| x / w.max(1e-12));
-                        z.push(vec![
-                            Some(key.0.to_string()),
-                            Some(key.1.to_string()),
-                            Some(b.to_string()),
-                            Some(f.clone()),
-                            Some(format!("{:.6}", w)),
-                            dm.map(|x| format!("{:.2}", x)),
-                            Some(bruecke[d].to_string()),
-                        ]);
-                    }
-                }
-            }
-        }
-        dump_z = Some(z);
-    }
-    let dump_schreiben = |z: &Option<Vec<Vec<Option<String>>>>| {
-        if let Some(z) = z {
-            let sch_d = format!("\"{}\"", schema);
-            db::ausfuehren(&[
-                format!("CREATE SCHEMA IF NOT EXISTS {}", sch_d),
-                format!("DROP TABLE IF EXISTS {}.bins", sch_d),
-                format!("CREATE TABLE {}.bins (rvn_id bigint, ri int, bin int, fuehr text, w numeric, d_mittel numeric, bruecke boolean)", sch_d),
-            ]);
-            db::schreiben(&format!("{}.bins", sch_d), z);
-            println!("INDUKTION: Bin-Diagnose {} Zeilen", z.len());
-        }
-    };
-    if !schreiben {
-        dump_schreiben(&dump_z);
-        println!("INDUKTION: Vorwärtsstrom für {} Richtungen ({:.1} s)", stroeme.len(), t_ges.elapsed().as_secs_f64());
-        return stroeme;
-    }
     // ---- Lesart je RVN-Richtung
-    // ---- Schritt 68b: Label-geführter Weg (--ind_pfad_label). Form aus dem Vorwärtsstrom je Bin wie die Strom-Labels;
-    //      dann unter den Alternativen der Richtung (Rangfolge) die erste, deren Länge zu >= 50 % auf Leitern dieser Form
-    //      liegt; sonst Rang 1. Das Label kommt danach wie immer aus dem gewählten Weg.
-    let strom_label = |bins: &Vec<HashMap<String, f64>>| -> Option<String> {
-        let mut fo: Vec<(String, f64)> = vec![];
-        for je in bins {
-            let ges: f64 = je.values().sum();
-            if ges <= 0.0 {
-                continue;
-            }
-            let mut kand: Vec<(&String, f64)> = je.iter().map(|(f, &w)| (f, w)).filter(|x| x.1 >= p.weich_min * ges).collect();
-            if kand.iter().any(|x| x.0 == GESCH) {
-                kand.retain(|x| x.0 != BUS);
-            }
-            if let Some(w) = kand.iter().min_by(|x, y| rang(x.0).cmp(&rang(y.0)).then(y.1.partial_cmp(&x.1).unwrap())) {
-                if let Some(x) = fo.iter_mut().find(|x| &x.0 == w.0) {
-                    x.1 += 1.0;
-                } else {
-                    fo.push((w.0.clone(), 1.0));
-                }
-            }
-        }
-        fo.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap());
-        fo.iter().find(|x| x.0 != KREUZ).or(fo.first()).map(|x| x.0.clone())
-    };
-    let mut alt_je: HashMap<usize, Vec<(usize, Vec<(usize, bool)>)>> = HashMap::new();
-    if p.pfad_label {
-        for e in &erg {
-            for a in &e.alt {
-                alt_je.entry(a.0).or_default().push((a.1, a.4.clone()));
-            }
-        }
-        for v in alt_je.values_mut() {
-            v.sort_by_key(|x| x.0);
-        }
-    }
     let mut endwahl: HashMap<usize, (Vec<(usize, bool)>, usize)> = HashMap::new();
     // Schritt 70: Labels aus allen Alternativen (Fensterrichtungen), gewichtet mit ihrem Anteil, Lesregel wie Strom-Labels
     let mut alt_fz: HashMap<usize, Vec<(f64, &Vec<(usize, bool)>)>> = HashMap::new();
-    if p.alt_label {
-        for a in &fz_alt {
-            alt_fz.entry(a.0).or_default().push((a.3, &a.4));
-        }
+    for a in &fz_alt {
+        alt_fz.entry(a.0).or_default().push((a.3, &a.4));
     }
     let alt_bins = |d: usize| -> Option<Vec<HashMap<String, f64>>> {
         let alts = alt_fz.get(&d)?;
@@ -3689,69 +3249,6 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
         }
         Some(bins)
     };
-    let mut n_pl = [0usize; 6]; // ohne Label/Alternativen, Rang 1 passt, andere Alternative, keine passt, gesucht gefunden, gesucht ohne Weg
-    // Schritt 68c: Suche über die Leiter der Richtung (Vorwärtsstrom, fe.vk) längs des Stroms, Kosten Länge · Imax / I,
-    // ×4 außerhalb der Zielform; Start/Ende = Leiterknoten nächst Anfang/Ende des Rang-1-Wegs (sonst der Richtung)
-    let suche_form = |vk: &HashMap<usize, (bool, f64)>, z: &str, pa: P2, pe: P2| -> Option<Vec<(usize, bool)>> {
-        let imx = vk.values().map(|x| x.1).fold(0.0f64, f64::max);
-        if imx <= 0.0 {
-            return None;
-        }
-        let mut adj: HashMap<usize, Vec<(usize, usize, bool, f64)>> = HashMap::new();
-        let mut kn: HashSet<usize> = HashSet::new();
-        for (&k, &(hin, i)) in vk {
-            if i <= 1e-6 * imx {
-                continue;
-            }
-            let l = &leiter[k];
-            let (u, v) = if hin { (l.a, l.b) } else { (l.b, l.a) };
-            let f = if hin { &l.f_hin } else { &l.f_rueck };
-            let c = l.len.max(0.1) * (imx / i).min(100.0) * if f == z { 1.0 } else { 4.0 };
-            adj.entry(u).or_default().push((v, k, hin, c));
-            kn.insert(u);
-            kn.insert(v);
-        }
-        let naechst = |q: P2| kn.iter().copied().min_by(|a, b| hyp(kn_xy[*a], q).partial_cmp(&hyp(kn_xy[*b], q)).unwrap());
-        let (s0, z0) = (naechst(pa)?, naechst(pe)?);
-        if s0 == z0 {
-            return None;
-        }
-        let mut dist: HashMap<usize, f64> = HashMap::new();
-        let mut vor: HashMap<usize, (usize, usize, bool)> = HashMap::new();
-        let mut hp = BinaryHeap::new();
-        dist.insert(s0, 0.0);
-        hp.push(Hk(0.0, 0.0, s0));
-        while let Some(Hk(negd, _, u)) = hp.pop() {
-            let du = -negd;
-            if du > dist.get(&u).copied().unwrap_or(f64::INFINITY) {
-                continue;
-            }
-            if u == z0 {
-                break;
-            }
-            for &(v, k, hin, c) in adj.get(&u).map(|x| x.as_slice()).unwrap_or(&[]) {
-                if du + c < dist.get(&v).copied().unwrap_or(f64::INFINITY) {
-                    dist.insert(v, du + c);
-                    vor.insert(v, (u, k, hin));
-                    hp.push(Hk(-(du + c), 0.0, v));
-                }
-            }
-        }
-        if !dist.contains_key(&z0) {
-            return None;
-        }
-        let mut seq = vec![];
-        let mut x = z0;
-        while let Some(&(u, k, hin)) = vor.get(&x) {
-            seq.push((k, hin));
-            x = u;
-            if seq.len() > vk.len() + 1 {
-                return None;
-            }
-        }
-        seq.reverse();
-        Some(seq)
-    };
     let mut ergebnis_z: Vec<Vec<Option<String>>> = vec![];
     let mut pfad_z: Vec<Vec<Option<String>>> = vec![];
     let mut diag_z: Vec<Vec<Option<String>>> = vec![];
@@ -3768,93 +3265,7 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
         let cm = kum(&geom);
         let ll = *cm.last().unwrap();
         let nb = ((ll / 5.0).ceil() as usize).max(1);
-        let mut gefuehrt: Option<(Vec<(usize, bool)>, usize)> = None;
-        if p.pfad_label && !lin_br[d] && !(p.stummel_teile && fz.contains_key(&d)) && !(p.fenster3 && !p.stummel_teile) {
-            let ziel = fe.je.get(&d).filter(|b| b.iter().any(|x| !x.is_empty())).and_then(|b| strom_label(b));
-            let suchen = |z: &str| -> Option<Vec<(usize, bool)>> {
-                let vk = fe.vk.get(&d)?;
-                let g = dart_geom(d);
-                let (mut pa, mut pe) = (g[0], *g.last().unwrap());
-                if let Some((v, _)) = fe.zu.get(&d) {
-                    if let (Some(f0), Some(f1)) = (v.first(), v.last()) {
-                        let l0 = &leiter[f0.0];
-                        let l1 = &leiter[f1.0];
-                        pa = if f0.1 { kn_xy[l0.a] } else { kn_xy[l0.b] };
-                        pe = if f1.1 { kn_xy[l1.b] } else { kn_xy[l1.a] };
-                    }
-                }
-                suche_form(vk, z, pa, pe)
-            };
-            let n_alt = fe.zu.get(&d).map(|x| x.1).unwrap_or(1);
-            match (ziel, alt_je.get(&d)) {
-                (Some(z), alts) if p.pfad_suche && alts.map(|a| a.iter().all(|x| {
-                    let (mut a_, mut g_) = (0.0, 0.0);
-                    for &(k, hin) in &x.1 {
-                        let lt = &leiter[k];
-                        g_ += lt.len;
-                        if (if hin { &lt.f_hin } else { &lt.f_rueck }) == &z {
-                            a_ += lt.len;
-                        }
-                    }
-                    g_ <= 0.0 || a_ / g_ < 0.5
-                })).unwrap_or(true) => match suchen(&z) {
-                    Some(w) => {
-                        if std::env::var("IND_SUCHE_DBG").is_ok() {
-                            let (mut a_, mut g_) = (0.0, 0.0);
-                            let mut fs: HashMap<String, f64> = HashMap::new();
-                            for &(k, hin) in &w {
-                                let lt = &leiter[k];
-                                g_ += lt.len;
-                                let f = if hin { &lt.f_hin } else { &lt.f_rueck };
-                                *fs.entry(f.chars().take(14).collect()).or_insert(0.0) += lt.len;
-                                if f == &z {
-                                    a_ += lt.len;
-                                }
-                            }
-                            let vk = fe.vk.get(&d).unwrap();
-                            let zl: f64 = vk.iter().filter(|(k, (hin, _))| (if *hin { &leiter[**k].f_hin } else { &leiter[**k].f_rueck }) == &z).map(|(k, _)| leiter[*k].len).sum();
-                            eprintln!("SUCHE\t{}\t{}\t{}\tweg {:.0} m, Ziel {:.0} %\tZiel-Leiter in vk {:.0} m\t{:?}", rid, ri, z, g_, 100.0 * a_ / g_.max(1e-9), zl, fs.iter().map(|(f, m)| format!("{} {:.0}", f, m)).collect::<Vec<_>>());
-                        }
-                        n_pl[4] += 1;
-                        gefuehrt = Some((w, n_alt));
-                    }
-                    None => n_pl[5] += 1,
-                },
-                (Some(z), Some(alts)) if !alts.is_empty() => {
-                    let anteil = |v: &Vec<(usize, bool)>| -> f64 {
-                        let (mut a, mut g) = (0.0, 0.0);
-                        for &(k, hin) in v {
-                            let lt = &leiter[k];
-                            g += lt.len;
-                            if (if hin { &lt.f_hin } else { &lt.f_rueck }) == &z {
-                                a += lt.len;
-                            }
-                        }
-                        if g > 0.0 { a / g } else { 0.0 }
-                    };
-                    match alts.iter().position(|x| anteil(&x.1) >= 0.5) {
-                        Some(0) => n_pl[1] += 1,
-                        Some(i) => {
-                            n_pl[2] += 1;
-                            gefuehrt = Some((alts[i].1.clone(), fe.zu.get(&d).map(|x| x.1).unwrap_or(1)));
-                        }
-                        None => n_pl[3] += 1,
-                    }
-                }
-                _ => n_pl[0] += 1,
-            }
-        }
-        let quelle = if gefuehrt.is_some() {
-            gefuehrt.as_ref()
-        } else if p.stummel_teile {
-            fz.get(&d).or(if lin_br[d] { lin_zu.get(&(rid, ri)) } else { fe.zu.get(&d) })
-        } else if p.fenster3 {
-            fz.get(&d)
-        } else if lin_br[d] {
-            lin_zu.get(&(rid, ri))
-        } else {
-            fe.zu.get(&d)
-        };
+        let quelle = fz.get(&d).or(if lin_br[d] { lin_zu.get(&(rid, ri)) } else { fe.zu.get(&d) });
         if let Some(q) = quelle {
             endwahl.insert(d, q.clone());
         }
@@ -3939,22 +3350,20 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
             }
         };
         // Lesart wie der Standard: Form aus dem Vorwärtsstrom je Bin (Sieger: >= weich_min, GESCH vor BUS, Rang, Strom)
-        let je_q = if p.kopplung_global && !(lin_br[d] && std::env::var("IND_KOPPLUNG_SG_SCHLEIFE").is_ok()) {
-            g_je.get(&d).filter(|b| b.iter().any(|x| !x.is_empty())).or(if lin_br[d] { lin_je.get(&(rid, ri)) } else { None })
-        } else if lin_br[d] {
+        let je_q = if lin_br[d] {
             lin_je.get(&(rid, ri))
         } else {
             fe.je.get(&d)
         };
-        let ab_owned: Option<Vec<HashMap<String, f64>>> = if p.alt_label && fz.contains_key(&d) { alt_bins(d) } else { None };
+        let ab_owned: Option<Vec<HashMap<String, f64>>> = if fz.contains_key(&d) { alt_bins(d) } else { None };
         let je_q = if ab_owned.is_some() {
             ab_owned.as_ref()
         } else {
-            je_q.filter(|b| b.iter().any(|x| !x.is_empty())).filter(|_| !(p.stummel_teile && fz.contains_key(&d)))
+            je_q.filter(|b| b.iter().any(|x| !x.is_empty())).filter(|_| !fz.contains_key(&d))
         };
-        // Schritt 80: HMM-Lesart -> Form aus dem Weg (v7-Bins), nicht aus dem Strom
-        let (fuehr, rueck) = match (p.lesart_strom, je_q) {
-            (true, Some(bins)) => {
+        // Form aus dem Vorwärtsstrom je Bin (Sieger: >= weich_min, GESCH vor BUS, Rang, Strom)
+        let (fuehr, rueck) = match je_q {
+            Some(bins) => {
                 let mut fo: Vec<(String, f64)> = vec![];
                 for je in bins {
                     let ges: f64 = je.values().sum();
@@ -3979,7 +3388,7 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
                     None => (fuehr, rueck),
                 }
             }
-            (true, None) if !(p.stummel_teile && fz.contains_key(&d)) => (None, true),
+            None if !fz.contains_key(&d) => (None, true),
             _ => (fuehr, rueck),
         };
         let flag = if lin_br[d] {
@@ -4144,7 +3553,7 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
             (Some(a), Some(b)) => {
                 let l = hyp(a.1, b.0);
                 let mut art = if l <= 0.5 { "direkt" } else { "luecke" };
-                if l > 0.5 && p.lesart_fluss {
+                if l > 0.5 {
                     n_verb.0 += 1;
                     if let (Some(s0), Some(t0)) = (knoten_bei(a.1), knoten_bei(b.0)) {
                         let mitte = [(a.1[0] + b.0[0]) / 2.0, (a.1[1] + b.0[1]) / 2.0];
@@ -4195,25 +3604,17 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
             verb_geom,
         ]);
     }
-    if p.lesart_fluss {
-        println!(
-            "INDUKTION: Übergänge mit Lücke {}: über den Gesamtstrom verbunden {} (davon mit virtuellem Leiter {}), ohne Verbinder {}",
-            n_verb.0,
-            n_verb.1 + n_verb.2,
-            n_verb.2,
-            n_verb.0 - n_verb.1 - n_verb.2
-        );
-    }
+    println!(
+        "INDUKTION: Übergänge mit Lücke {}: über den Gesamtstrom verbunden {} (davon mit virtuellem Leiter {}), ohne Verbinder {}",
+        n_verb.0,
+        n_verb.1 + n_verb.2,
+        n_verb.2,
+        n_verb.0 - n_verb.1 - n_verb.2
+    );
     // Schritt 57: Alternativen je Richtung (Rang 1 = gewählter Weg)
     let mut alt_z: Vec<Vec<Option<String>>> = vec![];
     let alt_quelle: Vec<&(usize, usize, f64, f64, Vec<(usize, bool)>)> =
-        if p.stummel_teile {
-            fz_alt.iter().chain(erg.iter().flat_map(|e| e.alt.iter()).filter(|x| !fz.contains_key(&x.0))).collect()
-        } else if p.fenster3 {
-            fz_alt.iter().collect()
-        } else {
-            erg.iter().flat_map(|e| e.alt.iter()).collect()
-        };
+        fz_alt.iter().chain(erg.iter().flat_map(|e| e.alt.iter()).filter(|x| !fz.contains_key(&x.0))).collect();
     {
         for (d, rang, w_, anteil, liste) in alt_quelle {
             let (rid, ri) = match richtung(*d) {
@@ -4270,12 +3671,6 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
         format!("CREATE TABLE {}.verbindung (rvn_a bigint, ri_a int, rvn_b bigint, ri_b int, art text, luecke_m numeric, gleiche_flaeche boolean, strom_m numeric, geom geometry(LineString, 25833))", sch),
     ]);
     let ring_z = ring_lauf(&endwahl);
-    if p.pfad_label {
-        println!(
-            "INDUKTION: Label-geführter Weg: ohne Label/Alternativen {}, Rang 1 passt {}, andere Alternative {}, keine passt {}, gesucht: gefunden {}, ohne Weg {}",
-            n_pl[0], n_pl[1], n_pl[2], n_pl[3], n_pl[4], n_pl[5]
-        );
-    }
     db::schreiben(&format!("{}.ergebnis", sr), &ergebnis_z);
     db::schreiben(&format!("{}.pfad", sch), &pfad_z);
     db::schreiben(&format!("{}.flaeche", sch), &fl_z);
@@ -4320,8 +3715,6 @@ pub fn lauf(schema: &str, p: &IndPar, schreiben: bool) -> Stroeme {
     if !p.hmm_tab.is_empty() {
         hmm_vergleich(&sch, &p.hmm_tab);
     }
-    dump_schreiben(&dump_z);
-    stroeme
 }
 
 /// Vergleich je Richtung mit dem HMM/Viterbi von main: gleich gesamt und ohne die HMM-Richtungen

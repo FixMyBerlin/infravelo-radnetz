@@ -139,5 +139,5 @@ fn ind_par(a: &Args) -> induktion::IndPar {
 fn main() {
     let a = Args::parse();
     db::schemas_setzen(&a.ref_schema, &a.graph_schema);
-    induktion::lauf(&a.schema, &ind_par(&a), true);
+    induktion::lauf(&a.schema, &ind_par(&a));
 }
