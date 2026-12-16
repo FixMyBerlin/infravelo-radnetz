@@ -9,7 +9,7 @@ mod induktion;
 use clap::Parser;
 
 #[derive(Parser, Debug)]
-#[command(about = "Induktion + Stummelauflösung: RVN auf den TILDA-Routinggraphen")]
+#[command(about = "Induktion + Stummelauflösung: RVN auf den TILDA-Routinggraphen", rename_all = "snake_case")]
 struct Args {
     /// Ausgabeschema (wird neu angelegt)
     #[arg(long)]
@@ -17,7 +17,7 @@ struct Args {
     /// Schema des RVN (reference_edges)
     #[arg(long, default_value = "abgleich_matching_rvn2026_korr")]
     ref_schema: String,
-    /// Schema des Routinggraphen (g, aus sql/graph.sql)
+    /// Schema des Routinggraphen (g, aus sql/20_graph.sql)
     #[arg(long, default_value = "abgleich_graph_rvn2026")]
     graph_schema: String,
     /// Vergleichstabelle HMM/Viterbi (element_nr, ri, fuehr); leer = kein Vergleich
