@@ -24,6 +24,7 @@ pip install -r requirements.txt
 - `data-raw-tilda/` – Rohdaten aus den TILDA-Exporten (bikelanes, roads, roadsPathClasses), geladen mit `../data/download_tilda.sh processing`
 - `scripts/` – Aufbereitung von TILDA und RVN, Exporte (siehe [scripts/README.md](./scripts/README.md))
 - `map-matching/` – HMM-/Viterbi-Map-Matching in Rust (siehe [map-matching/README.md](./map-matching/README.md))
+- `induction-matching/` – zweites Matching des RVN auf den TILDA-Graphen: Induktion + Stummelauflösung, mit Alternativen und Brüchen, verglichen mit dem HMM (siehe [induction-matching/README.md](./induction-matching/README.md))
 - `helpers/` – gemeinsame Python-Module der Verarbeitungsschritte
 - `validation/` – Validierung der Ergebnisse
 - `analysis/` – Auswertungen der Ergebnisse, keine Prüfungen (siehe [analysis/README.md](./analysis/README.md))

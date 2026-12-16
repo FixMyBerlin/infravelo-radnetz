@@ -1,10 +1,11 @@
--- Datensatz C aus Straßen (mit gefalteten Radwegen) und Wegen: Eingang für das Matching auf das RVN (datensatz_c.sh).
+-- Straßen (mit gefalteten Radwegen) und Wege als Eingang des Leiternetzes der Induktion
+-- (processing/induction-matching/induktion.sh eingang; früher Eingang des Matchings für Datensatz C).
 -- Voraussetzung: radweg_faltung.sh (bikegraph.bl_input, bl_faltung, bl_strassen1, radweg_faltung.radwege_abgelehnt).
 -- Alle Straßen und Wege kommen aus dem TILDA-Routing-Export (public.routing); die OSM-Topologie liefert nur die
 -- Knoten-IDs zum Verketten.
 -- Ausgang bikegraph.dc_input (Format postgres.input_edges), zwei trace_groups:
 --   strassen  je Kante des Faltungsnetzes (bl_strassen1) eine Zeile, in beide Richtungen befahrbar: welche Richtung
---             welche Kandidaten trägt, entscheidet sql/105 (Straße selbst nur mit Radfreigabe, Seitenobjekte und
+--             welche Kandidaten trägt, entschied im früheren Matching sql/105 (Straße selbst nur mit Radfreigabe, Seitenobjekte und
 --             gefaltete Radwege je Richtung). id = 100000000 + Kanten-ID. Ohne Kanten, die nichts tragen: weder
 --             Radzugang (edges.fwd/bwd) noch eine Zeile in bl_faltung (Seitenobjekt oder gefalteter Radweg); sie bilden
 --             keine Traces, damit keine Straße ohne Radverkehr die Verkettung bestimmt

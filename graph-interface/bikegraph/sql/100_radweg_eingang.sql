@@ -13,7 +13,7 @@
 --        (public.routing über routing_id = source_id), ohne Tunnel (tunnel = yes dort); Richtungen way_fwd/way_bwd.
 --        Kein weiterer Filter (highway, service): welche Straßen dazugehören, entscheidet routing (auch service-Straßen,
 --        die TILDA behält). Die OSM-Topologie verbindet nur die Stücke und liefert keine eigenen Straßen. Dasselbe Netz
---        wird für Datensatz C auf das RVN gematcht (sql/104);
+--        geht in den Eingang des Leiternetzes (sql/104);
 --        Durchgang 2e (Einrichtungs-Radwege) = bikegraph.bl_strassen2 (Einbahnen umgedreht, außer dual_carriageway
 --        und Kreisverkehren, beides aus public.routing); Durchgang 2b (Zweirichtungs-Radwege) = bikegraph.bl_strassen_beide (alle Straßen in beide
 --        Richtungen befahrbar: für einen Zweirichtungs-Radweg ist die Richtung der Straße egal, die gespiegelte Kopie

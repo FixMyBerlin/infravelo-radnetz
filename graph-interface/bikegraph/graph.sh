@@ -4,7 +4,7 @@
 #   MATCHING_PG="host=… port=… dbname=… user=…" PGPASSWORD=… ./graph-interface/bikegraph/graph.sh
 #
 # Voraussetzung in derselben Datenbank: tilda-geo public.routing, public.roads, public.bikelanes, public."roadsPathClasses".
-# Danach: radweg_faltung.sh, datensatz_c.sh.
+# Danach: radweg_faltung.sh, processing/induction-matching/induktion.sh eingang.
 #
 # Umgebungsvariablen (optional):
 #   PBF         OSM-Auszug für die Knotenlisten (Standard ~/Documents/osm-data/berlin-latest.osm.pbf); muss zum
