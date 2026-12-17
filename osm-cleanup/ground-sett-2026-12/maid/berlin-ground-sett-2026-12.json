@@ -1,0 +1,3452 @@
+{
+  "type": "FeatureCollection",
+  "maid_tasks": {
+    "version": 1,
+    "list_id": "berlin-ground-sett-2026-12",
+    "title": "Berlin: geschliffenes Kopfsteinpflaster",
+    "description": "An sechs Orten in Berlin wurde Kopfsteinpflaster geschliffen. Je Aufgabe ein OSM-Weg: Prüfe auf den Mapillary-Fotos, ob er wirklich geschliffen ist. Wenn ja, schreibt die Antwort `description=Kopfsteinpflaster geschliffen (<Jahr>)`. Der Wortlaut muss genau so bleiben.\n\nNur Fotos von nach den Arbeiten zählen als Beleg. Die Projektseiten der infraVelo sind nur zum Nachprüfen da. Als Quelle des Changesets bitte nur `mapillary` angeben.\n\nMapillary-Bilder: CC BY-SA 4.0, © Mapillary. OSM-Daten: ODbL."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.355566,
+            52.4594776
+          ],
+          [
+            13.3555648,
+            52.4594129
+          ],
+          [
+            13.3555518,
+            52.4593543
+          ],
+          [
+            13.3555325,
+            52.4593094
+          ],
+          [
+            13.3555119,
+            52.4592762
+          ],
+          [
+            13.3554553,
+            52.459209
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-102486250",
+        "title": "Priesterweg: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Priesterweg am Hans-Baluschek-Park, rund 250 m (261 m laut Steckbrief) in Richtung Prellerweg. Dieser Weg ist 31 m lang.\n**Jahr:** 2025. Die Arbeiten waren im März 2025.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 01.04.2025), nur diese zeigen das Ergebnis:\n\n- [06.09.2026](https://www.mapillary.com/app/?pKey=1462772692539540&focus=photo): 15 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\nDas vorhandene `note` bleibt, wie es ist.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/): beschreibt den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 4659483](https://www.openstreetmap.org/note/4659483): bestätigt das Schleifen vor Ort und begründet `smoothness=intermediate`. An einigen Stellen hat das Schleifen laut Hinweis nicht gut funktioniert.\n- Zu genau diesem Weg: Der Weg verweist in seinem `note` auf den OSM-Hinweis 4659483. Der Hinweis selbst beschreibt nur den Abschnitt.",
+        "osm": [
+          "way/102486250"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/",
+          "https://www.openstreetmap.org/note/4659483"
+        ],
+        "mapillary": [
+          "1462772692539540",
+          "2265355580906184",
+          "2908724546157546",
+          "2467537353756301",
+          "1394170609527209",
+          "1074333864960478",
+          "1323715486340060",
+          "1216397937362790",
+          "2908763666150230",
+          "1051836344352082",
+          "1434987578503011",
+          "1419638416745389",
+          "1077886988317817",
+          "1104626381995055",
+          "1093942446915067"
+        ],
+        "options": [
+          {
+            "id": "ground-2025",
+            "label": "Geschliffen (2025)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Priesterweg",
+        "bezirk": "Tempelhof-Schöneberg",
+        "laenge_m": 31,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-09-06",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3555772,
+            52.4599255
+          ],
+          [
+            13.3555709,
+            52.4597346
+          ],
+          [
+            13.355566,
+            52.4594776
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1485295572",
+        "title": "Priesterweg: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Priesterweg am Hans-Baluschek-Park, rund 250 m (261 m laut Steckbrief) in Richtung Prellerweg. Dieser Weg ist 50 m lang.\n**Jahr:** 2025. Die Arbeiten waren im März 2025.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 01.04.2025), nur diese zeigen das Ergebnis:\n\n- [06.09.2026](https://www.mapillary.com/app/?pKey=1104626381995055&focus=photo): 15 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\nDas vorhandene `note` bleibt, wie es ist.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/): beschreibt den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 4659483](https://www.openstreetmap.org/note/4659483): bestätigt das Schleifen vor Ort und begründet `smoothness=intermediate`. An einigen Stellen hat das Schleifen laut Hinweis nicht gut funktioniert.\n- Zu genau diesem Weg: Der Weg verweist in seinem `note` auf den OSM-Hinweis 4659483. Der Hinweis selbst beschreibt nur den Abschnitt.",
+        "osm": [
+          "way/1485295572"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/",
+          "https://www.openstreetmap.org/note/4659483"
+        ],
+        "mapillary": [
+          "1104626381995055",
+          "913618725155085",
+          "1418516317038931",
+          "1375541934755629",
+          "1851987385969805",
+          "2104093777160890",
+          "1429006082455994",
+          "1061542339616655",
+          "1444095500898442",
+          "2485383541941036",
+          "1576598657252008",
+          "4315949928698453",
+          "2182700602595892",
+          "1369468458636280",
+          "1793818975368276"
+        ],
+        "options": [
+          {
+            "id": "ground-2025",
+            "label": "Geschliffen (2025)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Priesterweg",
+        "bezirk": "Tempelhof-Schöneberg",
+        "laenge_m": 50,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-09-06",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3556063,
+            52.460826
+          ],
+          [
+            13.3556034,
+            52.460743
+          ],
+          [
+            13.3555921,
+            52.4603799
+          ],
+          [
+            13.3555892,
+            52.4602852
+          ],
+          [
+            13.3555772,
+            52.4599255
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1100615949",
+        "title": "Priesterweg: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Priesterweg am Hans-Baluschek-Park, rund 250 m (261 m laut Steckbrief) in Richtung Prellerweg. Dieser Weg ist 100 m lang.\n**Jahr:** 2025. Die Arbeiten waren im März 2025.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 01.04.2025), nur diese zeigen das Ergebnis:\n\n- [06.09.2026](https://www.mapillary.com/app/?pKey=2827868664279115&focus=photo): 13 Fotos\n- [29.07.2026](https://www.mapillary.com/app/?pKey=2892473304442381&focus=photo): 2 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\nDas vorhandene `note` bleibt, wie es ist.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/): beschreibt den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 4659483](https://www.openstreetmap.org/note/4659483): bestätigt das Schleifen vor Ort und begründet `smoothness=intermediate`. An einigen Stellen hat das Schleifen laut Hinweis nicht gut funktioniert.\n- Zu genau diesem Weg: Der Weg verweist in seinem `note` auf den OSM-Hinweis 4659483. Der Hinweis selbst beschreibt nur den Abschnitt.",
+        "osm": [
+          "way/1100615949"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/",
+          "https://www.openstreetmap.org/note/4659483"
+        ],
+        "mapillary": [
+          "2827868664279115",
+          "1628344925654301",
+          "1641808757373201",
+          "1602885234781367",
+          "1637562894709096",
+          "1677133236722414",
+          "1387817349543819",
+          "837870022680021",
+          "2457417145067719",
+          "4529741734021842",
+          "1772583330722763",
+          "915164387908840",
+          "2006567463392047",
+          "2892473304442381",
+          "1753213715857810"
+        ],
+        "options": [
+          {
+            "id": "ground-2025",
+            "label": "Geschliffen (2025)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Priesterweg",
+        "bezirk": "Tempelhof-Schöneberg",
+        "laenge_m": 100,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-09-06",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.355609,
+            52.4609674
+          ],
+          [
+            13.3556063,
+            52.460826
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-820372767",
+        "title": "Priesterweg: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Priesterweg am Hans-Baluschek-Park, rund 250 m (261 m laut Steckbrief) in Richtung Prellerweg. Dieser Weg ist 16 m lang.\n**Jahr:** 2025. Die Arbeiten waren im März 2025.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 01.04.2025), nur diese zeigen das Ergebnis:\n\n- [06.09.2026](https://www.mapillary.com/app/?pKey=1616052393350065&focus=photo): 13 Fotos\n- [29.07.2026](https://www.mapillary.com/app/?pKey=2892473304442381&focus=photo): 2 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\nDas vorhandene `note` bleibt, wie es ist.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/): beschreibt den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 4659483](https://www.openstreetmap.org/note/4659483): bestätigt das Schleifen vor Ort und begründet `smoothness=intermediate`. An einigen Stellen hat das Schleifen laut Hinweis nicht gut funktioniert.\n- Zu genau diesem Weg: Der Weg verweist in seinem `note` auf den OSM-Hinweis 4659483. Der Hinweis selbst beschreibt nur den Abschnitt.",
+        "osm": [
+          "way/820372767"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/",
+          "https://www.openstreetmap.org/note/4659483"
+        ],
+        "mapillary": [
+          "1616052393350065",
+          "1081015501011905",
+          "1805244230481481",
+          "3783391821817045",
+          "1094334350057547",
+          "4480545615501604",
+          "4108178712647573",
+          "1633944931479567",
+          "1705238023890416",
+          "2503893660119046",
+          "2202451850323920",
+          "1732656101188285",
+          "1799938854348722",
+          "2892473304442381",
+          "1753213715857810"
+        ],
+        "options": [
+          {
+            "id": "ground-2025",
+            "label": "Geschliffen (2025)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Priesterweg",
+        "bezirk": "Tempelhof-Schöneberg",
+        "laenge_m": 16,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-09-06",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3556179,
+            52.4611672
+          ],
+          [
+            13.3556106,
+            52.4610024
+          ],
+          [
+            13.355609,
+            52.4609674
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1100616322",
+        "title": "Priesterweg: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Priesterweg am Hans-Baluschek-Park, rund 250 m (261 m laut Steckbrief) in Richtung Prellerweg. Dieser Weg ist 22 m lang.\n**Jahr:** 2025. Die Arbeiten waren im März 2025.\n**Genau hinsehen:** Der OSM-Hinweis setzt den Anfang ungefähr an das südliche Ende dieses Wegs. Prüfe, ob auch dieses Stück geschliffen ist.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 01.04.2025), nur diese zeigen das Ergebnis:\n\n- [06.09.2026](https://www.mapillary.com/app/?pKey=1705238023890416&focus=photo): 14 Fotos\n- [29.07.2026](https://www.mapillary.com/app/?pKey=2000008264052580&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n4. Die Steingröße (`sett:length`) fehlt. Wähle die Antwort mit der passenden Größe.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\nDas vorhandene `note` bleibt, wie es ist.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/): beschreibt den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 4659483](https://www.openstreetmap.org/note/4659483): bestätigt das Schleifen vor Ort und begründet `smoothness=intermediate`. An einigen Stellen hat das Schleifen laut Hinweis nicht gut funktioniert.\n- Zu genau diesem Weg: Der Weg verweist in seinem `note` auf den OSM-Hinweis 4659483. Der Hinweis selbst beschreibt nur den Abschnitt.",
+        "osm": [
+          "way/1100616322"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/",
+          "https://www.openstreetmap.org/note/4659483"
+        ],
+        "mapillary": [
+          "1705238023890416",
+          "2503893660119046",
+          "2202451850323920",
+          "1732656101188285",
+          "1619021916544452",
+          "1215733787419446",
+          "1720621112537595",
+          "1417365840458543",
+          "1505612554938526",
+          "4648408962148215",
+          "1065105539703981",
+          "1009897695429029",
+          "1102007755563872",
+          "1075191421564186",
+          "2000008264052580"
+        ],
+        "options": [
+          {
+            "id": "ground-2025-large",
+            "label": "Geschliffen (2025), Großstein",
+            "description": "Steine etwa 15 cm und größer. Schreibt auch `sett:length=0.15`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.15"
+            }
+          },
+          {
+            "id": "ground-2025-small",
+            "label": "Geschliffen (2025), Kleinstein",
+            "description": "Steine etwa 10 cm. Schreibt auch `sett:length=0.1`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.1"
+            }
+          },
+          {
+            "id": "ground-2025-no-size",
+            "label": "Geschliffen (2025), Steingröße unklar",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Priesterweg",
+        "bezirk": "Tempelhof-Schöneberg",
+        "laenge_m": 22,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-09-06",
+        "unsicher": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.35562,
+            52.4612479
+          ],
+          [
+            13.3556179,
+            52.4611672
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1485295573",
+        "title": "Priesterweg: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Priesterweg am Hans-Baluschek-Park, rund 250 m (261 m laut Steckbrief) in Richtung Prellerweg. Dieser Weg ist 9 m lang.\n**Jahr:** 2025. Die Arbeiten waren im März 2025.\n**Genau hinsehen:** Das ist das nördliche Ende. Der OSM-Hinweis setzt den Anfang etwas weiter südlich, gleich danach kommt raues Pflaster.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 01.04.2025), nur diese zeigen das Ergebnis:\n\n- [18.04.2025](https://www.mapillary.com/app/?pKey=4008162562783370&focus=photo): 6 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n4. Die Steingröße (`sett:length`) fehlt. Wähle die Antwort mit der passenden Größe.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\nDas vorhandene `note` bleibt, wie es ist.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/): beschreibt den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 4659483](https://www.openstreetmap.org/note/4659483): bestätigt das Schleifen vor Ort und begründet `smoothness=intermediate`. An einigen Stellen hat das Schleifen laut Hinweis nicht gut funktioniert.\n- Zu genau diesem Weg: Der Weg verweist in seinem `note` auf den OSM-Hinweis 4659483. Der Hinweis selbst beschreibt nur den Abschnitt.",
+        "osm": [
+          "way/1485295573"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/",
+          "https://www.openstreetmap.org/note/4659483"
+        ],
+        "mapillary": [
+          "4008162562783370",
+          "1226872959070560",
+          "1410788913269257",
+          "2074765716335214",
+          "1363953671420111",
+          "480392018491009"
+        ],
+        "options": [
+          {
+            "id": "ground-2025-large",
+            "label": "Geschliffen (2025), Großstein",
+            "description": "Steine etwa 15 cm und größer. Schreibt auch `sett:length=0.15`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.15"
+            }
+          },
+          {
+            "id": "ground-2025-small",
+            "label": "Geschliffen (2025), Kleinstein",
+            "description": "Steine etwa 10 cm. Schreibt auch `sett:length=0.1`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.1"
+            }
+          },
+          {
+            "id": "ground-2025-no-size",
+            "label": "Geschliffen (2025), Steingröße unklar",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Priesterweg",
+        "bezirk": "Tempelhof-Schöneberg",
+        "laenge_m": 9,
+        "fotos_nach_arbeiten": 6,
+        "neuestes_foto": "2025-04-18",
+        "unsicher": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3556063,
+            52.460826
+          ],
+          [
+            13.3556896,
+            52.4608223
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-102486201",
+        "title": "Priesterweg: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Priesterweg am Hans-Baluschek-Park, rund 250 m (261 m laut Steckbrief) in Richtung Prellerweg. Dieser Weg ist 6 m lang.\n**Jahr:** 2025. Die Arbeiten waren im März 2025.\n**Genau hinsehen:** Der Weg gehört zur Schleife am Bahnhof, nicht zur durchgehenden Fahrbahn. Ob die Schleife mit geschliffen wurde, sagt keine Quelle.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 01.04.2025), nur diese zeigen das Ergebnis:\n\n- [29.07.2026](https://www.mapillary.com/app/?pKey=1459929099515761&focus=photo): 12 Fotos\n- [24.06.2025](https://www.mapillary.com/app/?pKey=1474170356963312&focus=photo): 2 Fotos\n- [18.04.2025](https://www.mapillary.com/app/?pKey=669455872396559&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n4. Die Steingröße (`sett:length`) fehlt. Wähle die Antwort mit der passenden Größe.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\nDas vorhandene `note` bleibt, wie es ist.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/): beschreibt den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 4659483](https://www.openstreetmap.org/note/4659483): bestätigt das Schleifen vor Ort und begründet `smoothness=intermediate`. An einigen Stellen hat das Schleifen laut Hinweis nicht gut funktioniert.\n- Zu genau diesem Weg: Der Weg verweist in seinem `note` auf den OSM-Hinweis 4659483. Der Hinweis selbst beschreibt nur den Abschnitt.",
+        "osm": [
+          "way/102486201"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/",
+          "https://www.openstreetmap.org/note/4659483"
+        ],
+        "mapillary": [
+          "1459929099515761",
+          "3383621951817293",
+          "1031193225938360",
+          "1750906616105161",
+          "981888051530663",
+          "1084936910771790",
+          "1042875598322399",
+          "1053821837113085",
+          "1761139365324532",
+          "1305758558050653",
+          "880772598441133",
+          "858399857353242",
+          "1474170356963312",
+          "740865868477113",
+          "669455872396559"
+        ],
+        "options": [
+          {
+            "id": "ground-2025-large",
+            "label": "Geschliffen (2025), Großstein",
+            "description": "Steine etwa 15 cm und größer. Schreibt auch `sett:length=0.15`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.15"
+            }
+          },
+          {
+            "id": "ground-2025-small",
+            "label": "Geschliffen (2025), Kleinstein",
+            "description": "Steine etwa 10 cm. Schreibt auch `sett:length=0.1`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.1"
+            }
+          },
+          {
+            "id": "ground-2025-no-size",
+            "label": "Geschliffen (2025), Steingröße unklar",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Priesterweg",
+        "bezirk": "Tempelhof-Schöneberg",
+        "laenge_m": 6,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-07-29",
+        "unsicher": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3556896,
+            52.4608223
+          ],
+          [
+            13.3559184,
+            52.4608123
+          ],
+          [
+            13.3559619,
+            52.4608249
+          ],
+          [
+            13.355988,
+            52.4608503
+          ],
+          [
+            13.3560021,
+            52.460879
+          ],
+          [
+            13.3560034,
+            52.4609108
+          ],
+          [
+            13.3559923,
+            52.4609276
+          ],
+          [
+            13.3559738,
+            52.4609409
+          ],
+          [
+            13.3559407,
+            52.4609489
+          ],
+          [
+            13.3559077,
+            52.4609546
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1155245760",
+        "title": "Priesterweg: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Priesterweg am Hans-Baluschek-Park, rund 250 m (261 m laut Steckbrief) in Richtung Prellerweg. Dieser Weg ist 38 m lang.\n**Jahr:** 2025. Die Arbeiten waren im März 2025.\n**Genau hinsehen:** Der Weg gehört zur Schleife am Bahnhof, nicht zur durchgehenden Fahrbahn. Ob die Schleife mit geschliffen wurde, sagt keine Quelle.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 01.04.2025), nur diese zeigen das Ergebnis:\n\n- [06.09.2026](https://www.mapillary.com/app/?pKey=1554211256505221&focus=photo): 5 Fotos\n- [29.07.2026](https://www.mapillary.com/app/?pKey=1017245334548366&focus=photo): 10 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n4. Die Steingröße (`sett:length`) fehlt. Wähle die Antwort mit der passenden Größe.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\nDas vorhandene `note` bleibt, wie es ist.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/): beschreibt den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 4659483](https://www.openstreetmap.org/note/4659483): bestätigt das Schleifen vor Ort und begründet `smoothness=intermediate`. An einigen Stellen hat das Schleifen laut Hinweis nicht gut funktioniert.\n- Zu genau diesem Weg: Der Weg verweist in seinem `note` auf den OSM-Hinweis 4659483. Der Hinweis selbst beschreibt nur den Abschnitt.",
+        "osm": [
+          "way/1155245760"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/",
+          "https://www.openstreetmap.org/note/4659483"
+        ],
+        "mapillary": [
+          "1554211256505221",
+          "1752295359151012",
+          "4347938118850401",
+          "1810475723536166",
+          "1303715605043071",
+          "1017245334548366",
+          "3626737074146237",
+          "4526989920902296",
+          "1408865791087207",
+          "2033300210887920",
+          "1056923710353829",
+          "3991476204480209",
+          "2014696292745565",
+          "867760826160675",
+          "2558838234546333"
+        ],
+        "options": [
+          {
+            "id": "ground-2025-large",
+            "label": "Geschliffen (2025), Großstein",
+            "description": "Steine etwa 15 cm und größer. Schreibt auch `sett:length=0.15`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.15"
+            }
+          },
+          {
+            "id": "ground-2025-small",
+            "label": "Geschliffen (2025), Kleinstein",
+            "description": "Steine etwa 10 cm. Schreibt auch `sett:length=0.1`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.1"
+            }
+          },
+          {
+            "id": "ground-2025-no-size",
+            "label": "Geschliffen (2025), Steingröße unklar",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Priesterweg",
+        "bezirk": "Tempelhof-Schöneberg",
+        "laenge_m": 38,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-09-06",
+        "unsicher": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3559077,
+            52.4609546
+          ],
+          [
+            13.3556924,
+            52.4609633
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-22114610",
+        "title": "Priesterweg: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Priesterweg am Hans-Baluschek-Park, rund 250 m (261 m laut Steckbrief) in Richtung Prellerweg. Dieser Weg ist 15 m lang.\n**Jahr:** 2025. Die Arbeiten waren im März 2025.\n**Genau hinsehen:** Der Weg gehört zur Schleife am Bahnhof, nicht zur durchgehenden Fahrbahn. Ob die Schleife mit geschliffen wurde, sagt keine Quelle.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 01.04.2025), nur diese zeigen das Ergebnis:\n\n- [06.09.2026](https://www.mapillary.com/app/?pKey=1616586003428949&focus=photo): 6 Fotos\n- [29.07.2026](https://www.mapillary.com/app/?pKey=1053821837113085&focus=photo): 5 Fotos\n- [24.06.2025](https://www.mapillary.com/app/?pKey=587190937415694&focus=photo): 3 Fotos\n- [18.04.2025](https://www.mapillary.com/app/?pKey=1693900602010740&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n4. Die Steingröße (`sett:length`) fehlt. Wähle die Antwort mit der passenden Größe.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\nDas vorhandene `note` bleibt, wie es ist.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/): beschreibt den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 4659483](https://www.openstreetmap.org/note/4659483): bestätigt das Schleifen vor Ort und begründet `smoothness=intermediate`. An einigen Stellen hat das Schleifen laut Hinweis nicht gut funktioniert.\n- Zu genau diesem Weg: Der Weg verweist in seinem `note` auf den OSM-Hinweis 4659483. Der Hinweis selbst beschreibt nur den Abschnitt.",
+        "osm": [
+          "way/22114610"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/",
+          "https://www.openstreetmap.org/note/4659483"
+        ],
+        "mapillary": [
+          "1616586003428949",
+          "1554211256505221",
+          "1752295359151012",
+          "4347938118850401",
+          "1810475723536166",
+          "1303715605043071",
+          "1053821837113085",
+          "1761139365324532",
+          "1357412613242822",
+          "1749407589578784",
+          "1581260273573825",
+          "587190937415694",
+          "1302396008178846",
+          "2276851792709634",
+          "1693900602010740"
+        ],
+        "options": [
+          {
+            "id": "ground-2025-large",
+            "label": "Geschliffen (2025), Großstein",
+            "description": "Steine etwa 15 cm und größer. Schreibt auch `sett:length=0.15`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.15"
+            }
+          },
+          {
+            "id": "ground-2025-small",
+            "label": "Geschliffen (2025), Kleinstein",
+            "description": "Steine etwa 10 cm. Schreibt auch `sett:length=0.1`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.1"
+            }
+          },
+          {
+            "id": "ground-2025-no-size",
+            "label": "Geschliffen (2025), Steingröße unklar",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Priesterweg",
+        "bezirk": "Tempelhof-Schöneberg",
+        "laenge_m": 15,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-09-06",
+        "unsicher": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3556924,
+            52.4609633
+          ],
+          [
+            13.355609,
+            52.4609674
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1155392799",
+        "title": "Priesterweg: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Priesterweg am Hans-Baluschek-Park, rund 250 m (261 m laut Steckbrief) in Richtung Prellerweg. Dieser Weg ist 6 m lang.\n**Jahr:** 2025. Die Arbeiten waren im März 2025.\n**Genau hinsehen:** Der Weg gehört zur Schleife am Bahnhof, nicht zur durchgehenden Fahrbahn. Ob die Schleife mit geschliffen wurde, sagt keine Quelle.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 01.04.2025), nur diese zeigen das Ergebnis:\n\n- [06.09.2026](https://www.mapillary.com/app/?pKey=1616586003428949&focus=photo): 3 Fotos\n- [24.06.2025](https://www.mapillary.com/app/?pKey=2276851792709634&focus=photo): 5 Fotos\n- [18.04.2025](https://www.mapillary.com/app/?pKey=1693900602010740&focus=photo): 7 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n4. Die Steingröße (`sett:length`) fehlt. Wähle die Antwort mit der passenden Größe.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\nDas vorhandene `note` bleibt, wie es ist.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/): beschreibt den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 4659483](https://www.openstreetmap.org/note/4659483): bestätigt das Schleifen vor Ort und begründet `smoothness=intermediate`. An einigen Stellen hat das Schleifen laut Hinweis nicht gut funktioniert.\n- Zu genau diesem Weg: Der Weg verweist in seinem `note` auf den OSM-Hinweis 4659483. Der Hinweis selbst beschreibt nur den Abschnitt.",
+        "osm": [
+          "way/1155392799"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/pilotprojekt-priesterweg-hans-baluschek-park/",
+          "https://www.openstreetmap.org/note/4659483"
+        ],
+        "mapillary": [
+          "1616586003428949",
+          "1554211256505221",
+          "1752295359151012",
+          "2276851792709634",
+          "712408494822893",
+          "3722327131401449",
+          "567881676205764",
+          "1474170356963312",
+          "1693900602010740",
+          "1131008838781994",
+          "695017109641381",
+          "1366468991147178",
+          "1617090922336106",
+          "1761659228042270",
+          "674694788301651"
+        ],
+        "options": [
+          {
+            "id": "ground-2025-large",
+            "label": "Geschliffen (2025), Großstein",
+            "description": "Steine etwa 15 cm und größer. Schreibt auch `sett:length=0.15`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.15"
+            }
+          },
+          {
+            "id": "ground-2025-small",
+            "label": "Geschliffen (2025), Kleinstein",
+            "description": "Steine etwa 10 cm. Schreibt auch `sett:length=0.1`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.1"
+            }
+          },
+          {
+            "id": "ground-2025-no-size",
+            "label": "Geschliffen (2025), Steingröße unklar",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Priesterweg",
+        "bezirk": "Tempelhof-Schöneberg",
+        "laenge_m": 6,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-09-06",
+        "unsicher": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4631367,
+            52.4994665
+          ],
+          [
+            13.4632224,
+            52.4994387
+          ],
+          [
+            13.4632668,
+            52.4994248
+          ],
+          [
+            13.46413,
+            52.4991536
+          ],
+          [
+            13.4645063,
+            52.4990354
+          ],
+          [
+            13.465073,
+            52.4988593
+          ],
+          [
+            13.4652127,
+            52.4988165
+          ],
+          [
+            13.465349,
+            52.4987747
+          ],
+          [
+            13.4653695,
+            52.4987684
+          ],
+          [
+            13.4655248,
+            52.4987208
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-24021390",
+        "title": "Corinthstraße: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Corinthstraße zwischen Markgrafendamm und Bödikerstraße, 144 m. Geschliffen wurde nur die Fahrbahn, nicht die Flächen, auf denen Autos parken. Dieser Weg ist 182 m lang.\n**Jahr:** 2025. Die Arbeiten waren im November 2025.\n**Genau hinsehen:** Der Weg ist länger als die 144 m der Projektseite. Wahrscheinlich sind die Enden an den Kreuzungen nicht geschliffen.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 16.11.2025), nur diese zeigen das Ergebnis:\n\n- [04.12.2026](https://www.mapillary.com/app/?pKey=4173835392910121&focus=photo): 2 Fotos\n- [03.11.2026](https://www.mapillary.com/app/?pKey=1073436035731172&focus=photo): 2 Fotos\n- [16.06.2026](https://www.mapillary.com/app/?pKey=883606874101699&focus=photo): 3 Fotos\n- [16.11.2025](https://www.mapillary.com/app/?pKey=789800570686092&focus=photo): 4 Fotos\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [28.07.2025](https://www.mapillary.com/app/?pKey=2186557138440359&focus=photo): 1 Foto\n- [25.03.2025](https://www.mapillary.com/app/?pKey=1323935595560467&focus=photo): 1 Foto\n- [11.02.2025](https://www.mapillary.com/app/?pKey=958687613040322&focus=photo): 1 Foto\n- [04.11.2024](https://www.mapillary.com/app/?pKey=436953242461812&focus=photo): 1 Foto\n- [11.09.2024](https://www.mapillary.com/app/?pKey=2816777795152700&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n4. Die Steingröße (`sett:length`) fehlt. Wähle die Antwort mit der passenden Größe.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/corinthstrasse/): nennt den Abschnitt zwischen den beiden Querstraßen.\n- Zu genau diesem Weg: Die Projektseite nennt genau die Strecke dieses Wegs, von Querstraße zu Querstraße.",
+        "osm": [
+          "way/24021390"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/corinthstrasse/"
+        ],
+        "mapillary": [
+          "4173835392910121",
+          "1092742347152235",
+          "883606874101699",
+          "3181060908769788",
+          "1579545560268539",
+          "789800570686092",
+          "1879215546003540",
+          "24578151845196662",
+          "1497278998170908",
+          "1073436035731172",
+          "1658567799392038",
+          "2186557138440359",
+          "1323935595560467",
+          "958687613040322",
+          "436953242461812",
+          "2816777795152700"
+        ],
+        "options": [
+          {
+            "id": "ground-2025-large",
+            "label": "Geschliffen (2025), Großstein",
+            "description": "Steine etwa 15 cm und größer. Schreibt auch `sett:length=0.15`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.15"
+            }
+          },
+          {
+            "id": "ground-2025-small",
+            "label": "Geschliffen (2025), Kleinstein",
+            "description": "Steine etwa 10 cm. Schreibt auch `sett:length=0.1`.",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)",
+              "sett:length": "0.1"
+            }
+          },
+          {
+            "id": "ground-2025-no-size",
+            "label": "Geschliffen (2025), Steingröße unklar",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Corinthstraße",
+        "bezirk": "Friedrichshain-Kreuzberg",
+        "laenge_m": 182,
+        "fotos_nach_arbeiten": 11,
+        "neuestes_foto": "2026-12-04",
+        "unsicher": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4297131,
+            52.5329138
+          ],
+          [
+            13.4300558,
+            52.53276
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1411626292",
+        "title": "Hufelandstraße: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Hufelandstraße zwischen Greifswalder Straße und Am Friedrichshain, 622 m. Geschliffen wurden die Fahrgasse und die Querungen, nicht die Parkflächen. Dieser Weg ist 29 m lang.\n**Jahr:** 2025. Der größte Teil der Straße wurde im Oktober und November 2025 geschliffen. Die Markierungen kamen erst 2026.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 02.11.2025), nur diese zeigen das Ergebnis:\n\n- [05.12.2026](https://www.mapillary.com/app/?pKey=1479629914145453&focus=photo): 6 Fotos\n- [19.10.2026](https://www.mapillary.com/app/?pKey=1410359227975173&focus=photo): 1 Foto\n- [10.11.2025](https://www.mapillary.com/app/?pKey=1154309323506761&focus=photo): 3 Fotos\n- [02.11.2025](https://www.mapillary.com/app/?pKey=1960802528195285&focus=photo): 5 Fotos\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [11.10.2024](https://www.mapillary.com/app/?pKey=552501360795229&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/hufelandstrasse/): gilt für die ganze Straße. Als Bauzeit steht dort Ende 2025 bis Ende 2026, mit Markierung und Schildern.\n- [OSM-Hinweis 5010352](https://www.openstreetmap.org/note/5010352): beschreibt, wann welches Stück geschliffen war.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/1411626292"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/hufelandstrasse/",
+          "https://www.openstreetmap.org/note/5010352"
+        ],
+        "mapillary": [
+          "1410359227975173",
+          "1960802528195285",
+          "1460702148372763",
+          "676042038911348",
+          "1489666375623920",
+          "1633740831367838",
+          "1479629914145453",
+          "1704732461179223",
+          "2159743478081966",
+          "1513090340808528",
+          "1149702414090287",
+          "4466621103648836",
+          "1154309323506761",
+          "1160661675644897",
+          "5160801984143989",
+          "552501360795229",
+          "1057796582455194",
+          "8859694610736781",
+          "1058920535403383",
+          "360954933673381"
+        ],
+        "options": [
+          {
+            "id": "ground-2025",
+            "label": "Geschliffen (2025)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Hufelandstraße",
+        "bezirk": "Pankow",
+        "laenge_m": 29,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-12-05",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4300558,
+            52.53276
+          ],
+          [
+            13.4303425,
+            52.5326312
+          ],
+          [
+            13.4303877,
+            52.5326109
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1133993574",
+        "title": "Hufelandstraße: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Hufelandstraße zwischen Greifswalder Straße und Am Friedrichshain, 622 m. Geschliffen wurden die Fahrgasse und die Querungen, nicht die Parkflächen. Dieser Weg ist 28 m lang.\n**Jahr:** Offen, vorgeschlagen ist 2026. Der größte Teil der Straße wurde im Oktober und November 2025 geschliffen, die fehlenden Stücke bis August 2026. In OSM galt dieser Weg bis August 2026 als rau. Zeigen die Fotos vom November 2025 schon den ganzen Weg geschliffen, wähle 2025.\n**Genau hinsehen:** Das Jahr ist offen.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 15.08.2026), nur diese zeigen das Ergebnis:\n\n- [05.12.2026](https://www.mapillary.com/app/?pKey=1149702414090287&focus=photo): 4 Fotos\n\nZwischen den beiden Bauphasen (ab 02.11.2025), zeigen das richtige Jahr:\n\n- [02.11.2025](https://www.mapillary.com/app/?pKey=1460702148372763&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/hufelandstrasse/): gilt für die ganze Straße. Als Bauzeit steht dort Ende 2025 bis Ende 2026, mit Markierung und Schildern.\n- [OSM-Hinweis 5010352](https://www.openstreetmap.org/note/5010352): beschreibt, wann welches Stück geschliffen war.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/1133993574"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/hufelandstrasse/",
+          "https://www.openstreetmap.org/note/5010352"
+        ],
+        "mapillary": [
+          "1149702414090287",
+          "4466621103648836",
+          "988314934017193",
+          "2095988724425907",
+          "1460702148372763",
+          "676042038911348",
+          "1489666375623920",
+          "1633740831367838",
+          "1531666824824154"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "ground-2025",
+            "label": "Geschliffen (2025)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Hufelandstraße",
+        "bezirk": "Pankow",
+        "laenge_m": 28,
+        "fotos_nach_arbeiten": 4,
+        "neuestes_foto": "2026-12-05",
+        "unsicher": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4303877,
+            52.5326109
+          ],
+          [
+            13.4308931,
+            52.532384
+          ],
+          [
+            13.431151,
+            52.5322682
+          ],
+          [
+            13.431455,
+            52.5321317
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1411626291",
+        "title": "Hufelandstraße: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Hufelandstraße zwischen Greifswalder Straße und Am Friedrichshain, 622 m. Geschliffen wurden die Fahrgasse und die Querungen, nicht die Parkflächen. Dieser Weg ist 90 m lang.\n**Jahr:** 2025. Der größte Teil der Straße wurde im Oktober und November 2025 geschliffen. Die Markierungen kamen erst 2026.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 02.11.2025), nur diese zeigen das Ergebnis:\n\n- [02.11.2025](https://www.mapillary.com/app/?pKey=1924652075130778&focus=photo): 15 Fotos\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [11.10.2024](https://www.mapillary.com/app/?pKey=1049096773666600&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/hufelandstrasse/): gilt für die ganze Straße. Als Bauzeit steht dort Ende 2025 bis Ende 2026, mit Markierung und Schildern.\n- [OSM-Hinweis 5010352](https://www.openstreetmap.org/note/5010352): beschreibt, wann welches Stück geschliffen war.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/1411626291"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/hufelandstrasse/",
+          "https://www.openstreetmap.org/note/5010352"
+        ],
+        "mapillary": [
+          "1924652075130778",
+          "1541008707035170",
+          "1148125990723130",
+          "2272473549846124",
+          "1155085342823583",
+          "1485664146060273",
+          "821240060726807",
+          "1490209212186416",
+          "1410075424018677",
+          "1294487979361026",
+          "1133679318925606",
+          "3677873345840863",
+          "868463929078901",
+          "859189939781399",
+          "1341499064109254",
+          "1049096773666600",
+          "551660897331801",
+          "1076857800648680",
+          "871703684675853",
+          "915823143742791"
+        ],
+        "options": [
+          {
+            "id": "ground-2025",
+            "label": "Geschliffen (2025)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Hufelandstraße",
+        "bezirk": "Pankow",
+        "laenge_m": 90,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2025-11-02",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.431455,
+            52.5321317
+          ],
+          [
+            13.4314733,
+            52.5321235
+          ],
+          [
+            13.4315487,
+            52.5320896
+          ],
+          [
+            13.4316542,
+            52.5320437
+          ],
+          [
+            13.4316985,
+            52.5320244
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1133993575",
+        "title": "Hufelandstraße: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Hufelandstraße zwischen Greifswalder Straße und Am Friedrichshain, 622 m. Geschliffen wurden die Fahrgasse und die Querungen, nicht die Parkflächen. Dieser Weg ist 20 m lang.\n**Jahr:** Offen, vorgeschlagen ist 2026. Der größte Teil der Straße wurde im Oktober und November 2025 geschliffen, die fehlenden Stücke bis August 2026. In OSM galt dieser Weg bis August 2026 als rau. Zeigen die Fotos vom November 2025 schon den ganzen Weg geschliffen, wähle 2025.\n**Genau hinsehen:** Das Jahr ist offen.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 15.08.2026), nur diese zeigen das Ergebnis:\n\n- [05.12.2026](https://www.mapillary.com/app/?pKey=1462374866053743&focus=photo): 3 Fotos\n\nZwischen den beiden Bauphasen (ab 02.11.2025), zeigen das richtige Jahr:\n\n- [02.11.2025](https://www.mapillary.com/app/?pKey=1515926586262807&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/hufelandstrasse/): gilt für die ganze Straße. Als Bauzeit steht dort Ende 2025 bis Ende 2026, mit Markierung und Schildern.\n- [OSM-Hinweis 5010352](https://www.openstreetmap.org/note/5010352): beschreibt, wann welches Stück geschliffen war.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/1133993575"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/hufelandstrasse/",
+          "https://www.openstreetmap.org/note/5010352"
+        ],
+        "mapillary": [
+          "1462374866053743",
+          "2655114335000689",
+          "29449705141349829",
+          "1515926586262807",
+          "25203871385968646",
+          "829010756168736",
+          "1893667741570711",
+          "1934333444157818"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "ground-2025",
+            "label": "Geschliffen (2025)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Hufelandstraße",
+        "bezirk": "Pankow",
+        "laenge_m": 20,
+        "fotos_nach_arbeiten": 3,
+        "neuestes_foto": "2026-12-05",
+        "unsicher": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4316985,
+            52.5320244
+          ],
+          [
+            13.4324972,
+            52.531677
+          ],
+          [
+            13.4325974,
+            52.5316334
+          ],
+          [
+            13.4327632,
+            52.5315613
+          ],
+          [
+            13.4328927,
+            52.531505
+          ],
+          [
+            13.4334634,
+            52.5312567
+          ],
+          [
+            13.4335672,
+            52.5312116
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1411626283",
+        "title": "Hufelandstraße: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Hufelandstraße zwischen Greifswalder Straße und Am Friedrichshain, 622 m. Geschliffen wurden die Fahrgasse und die Querungen, nicht die Parkflächen. Dieser Weg ist 155 m lang.\n**Jahr:** 2026 für den Weg als Ganzes: Das Stück an den Hausnummern 20 bis 24 blieb wegen einer Baustelle bis zum Sommer 2026 rau, der Rest war schon im November 2025 geschliffen. Willst du es genau eintragen, teile den Weg und gib den früher geschliffenen Teilen 2025.\n**Genau hinsehen:** Der Weg wurde in zwei Jahren geschliffen.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 15.08.2026), nur diese zeigen das Ergebnis:\n\n- [05.12.2026](https://www.mapillary.com/app/?pKey=2655114335000689&focus=photo): 12 Fotos\n- [22.10.2026](https://www.mapillary.com/app/?pKey=1638406187791006&focus=photo): 3 Fotos\n\nZwischen den beiden Bauphasen (ab 02.11.2025), zeigen das richtige Jahr:\n\n- [07.02.2026](https://www.mapillary.com/app/?pKey=1228230375429824&focus=photo): 1 Foto\n- [02.11.2025](https://www.mapillary.com/app/?pKey=1893667741570711&focus=photo): 4 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/hufelandstrasse/): gilt für die ganze Straße. Als Bauzeit steht dort Ende 2025 bis Ende 2026, mit Markierung und Schildern.\n- [OSM-Hinweis 5010352](https://www.openstreetmap.org/note/5010352): beschreibt, wann welches Stück geschliffen war.\n- Zu genau diesem Weg: Der OSM-Hinweis 5010352 nennt das Stück an den Hausnummern 20 bis 24, das auf diesem Weg liegt.",
+        "osm": [
+          "way/1411626283"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/hufelandstrasse/",
+          "https://www.openstreetmap.org/note/5010352"
+        ],
+        "mapillary": [
+          "1638406187791006",
+          "1116279727992594",
+          "1127370023109911",
+          "2655114335000689",
+          "29449705141349829",
+          "1797153878243181",
+          "1152160594087291",
+          "1708036460840042",
+          "1055643640583565",
+          "1728399898898949",
+          "1024149806827663",
+          "2619789531840061",
+          "2258996338049585",
+          "1528774316981322",
+          "4689376151296755",
+          "1228230375429824",
+          "1893667741570711",
+          "1252738529952763",
+          "778640005135148",
+          "1247701610727910"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "ground-2025",
+            "label": "Geschliffen (2025)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Hufelandstraße",
+        "bezirk": "Pankow",
+        "laenge_m": 155,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-12-05",
+        "unsicher": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4335672,
+            52.5312116
+          ],
+          [
+            13.4336703,
+            52.5311668
+          ],
+          [
+            13.4336978,
+            52.5311547
+          ],
+          [
+            13.4343724,
+            52.5308581
+          ],
+          [
+            13.4344547,
+            52.5308219
+          ],
+          [
+            13.4350752,
+            52.530549
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-4615063",
+        "title": "Hufelandstraße: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Hufelandstraße zwischen Greifswalder Straße und Am Friedrichshain, 622 m. Geschliffen wurden die Fahrgasse und die Querungen, nicht die Parkflächen. Dieser Weg ist 126 m lang.\n**Jahr:** 2025. Der größte Teil der Straße wurde im Oktober und November 2025 geschliffen. Die Markierungen kamen erst 2026.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 02.11.2025), nur diese zeigen das Ergebnis:\n\n- [22.10.2026](https://www.mapillary.com/app/?pKey=1638406187791006&focus=photo): 3 Fotos\n- [02.11.2025](https://www.mapillary.com/app/?pKey=25133465936265904&focus=photo): 12 Fotos\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [11.10.2024](https://www.mapillary.com/app/?pKey=8744839618916943&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/hufelandstrasse/): gilt für die ganze Straße. Als Bauzeit steht dort Ende 2025 bis Ende 2026, mit Markierung und Schildern.\n- [OSM-Hinweis 5010352](https://www.openstreetmap.org/note/5010352): beschreibt, wann welches Stück geschliffen war.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/4615063"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/hufelandstrasse/",
+          "https://www.openstreetmap.org/note/5010352"
+        ],
+        "mapillary": [
+          "1638406187791006",
+          "1116279727992594",
+          "1127370023109911",
+          "25133465936265904",
+          "1331583171803175",
+          "1723630784988325",
+          "1134744782206676",
+          "1241071148047945",
+          "808943165387638",
+          "1738829706812933",
+          "1373159304191710",
+          "1145317194244837",
+          "1349449800255019",
+          "806030542422074",
+          "760416430389051",
+          "8744839618916943",
+          "1021787383080992",
+          "1083626200055988",
+          "1076964894056406",
+          "463310526726072"
+        ],
+        "options": [
+          {
+            "id": "ground-2025",
+            "label": "Geschliffen (2025)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Hufelandstraße",
+        "bezirk": "Pankow",
+        "laenge_m": 126,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-10-22",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4350752,
+            52.530549
+          ],
+          [
+            13.4351288,
+            52.5305254
+          ],
+          [
+            13.4352274,
+            52.5304827
+          ],
+          [
+            13.4353351,
+            52.5304379
+          ],
+          [
+            13.4354414,
+            52.5303937
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1411626281",
+        "title": "Hufelandstraße: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Hufelandstraße zwischen Greifswalder Straße und Am Friedrichshain, 622 m. Geschliffen wurden die Fahrgasse und die Querungen, nicht die Parkflächen. Dieser Weg ist 30 m lang.\n**Jahr:** Offen, vorgeschlagen ist 2026. Der größte Teil der Straße wurde im Oktober und November 2025 geschliffen, die fehlenden Stücke bis August 2026. In OSM galt dieser Weg bis August 2026 als rau. Zeigen die Fotos vom November 2025 schon den ganzen Weg geschliffen, wähle 2025.\n**Genau hinsehen:** Das Jahr ist offen.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 15.08.2026), nur diese zeigen das Ergebnis:\n\n- [05.12.2026](https://www.mapillary.com/app/?pKey=2374039126771875&focus=photo): 4 Fotos\n\nZwischen den beiden Bauphasen (ab 02.11.2025), zeigen das richtige Jahr:\n\n- [02.11.2025](https://www.mapillary.com/app/?pKey=1889465975334362&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/hufelandstrasse/): gilt für die ganze Straße. Als Bauzeit steht dort Ende 2025 bis Ende 2026, mit Markierung und Schildern.\n- [OSM-Hinweis 5010352](https://www.openstreetmap.org/note/5010352): beschreibt, wann welches Stück geschliffen war.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/1411626281"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/hufelandstrasse/",
+          "https://www.openstreetmap.org/note/5010352"
+        ],
+        "mapillary": [
+          "2374039126771875",
+          "2163365447905083",
+          "1660076248923875",
+          "1033813215698141",
+          "1889465975334362",
+          "1257263972788029",
+          "850193920697999",
+          "1358594139266441",
+          "775055062156596"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "ground-2025",
+            "label": "Geschliffen (2025)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Hufelandstraße",
+        "bezirk": "Pankow",
+        "laenge_m": 30,
+        "fotos_nach_arbeiten": 4,
+        "neuestes_foto": "2026-12-05",
+        "unsicher": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4354414,
+            52.5303937
+          ],
+          [
+            13.4356505,
+            52.5303068
+          ],
+          [
+            13.4363913,
+            52.529987
+          ],
+          [
+            13.4365726,
+            52.5299088
+          ],
+          [
+            13.4367493,
+            52.5298297
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1411626282",
+        "title": "Hufelandstraße: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Hufelandstraße zwischen Greifswalder Straße und Am Friedrichshain, 622 m. Geschliffen wurden die Fahrgasse und die Querungen, nicht die Parkflächen. Dieser Weg ist 108 m lang.\n**Jahr:** 2025. Der größte Teil der Straße wurde im Oktober und November 2025 geschliffen. Die Markierungen kamen erst 2026.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 02.11.2025), nur diese zeigen das Ergebnis:\n\n- [02.11.2025](https://www.mapillary.com/app/?pKey=1492208181862726&focus=photo): 15 Fotos\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [11.10.2024](https://www.mapillary.com/app/?pKey=911115710935155&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/hufelandstrasse/): gilt für die ganze Straße. Als Bauzeit steht dort Ende 2025 bis Ende 2026, mit Markierung und Schildern.\n- [OSM-Hinweis 5010352](https://www.openstreetmap.org/note/5010352): beschreibt, wann welches Stück geschliffen war.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/1411626282"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/hufelandstrasse/",
+          "https://www.openstreetmap.org/note/5010352"
+        ],
+        "mapillary": [
+          "1492208181862726",
+          "1341153100832918",
+          "1175980454492010",
+          "1538930250635117",
+          "1144312861180741",
+          "2800755243453522",
+          "25050383991294748",
+          "2414623125607071",
+          "2048850392319962",
+          "721657693605185",
+          "1355449705934863",
+          "835450818873521",
+          "1487467675854885",
+          "805033032504511",
+          "1209749657632500",
+          "911115710935155",
+          "8387133458034351",
+          "1535796263696549",
+          "345712191902803",
+          "853908370277900"
+        ],
+        "options": [
+          {
+            "id": "ground-2025",
+            "label": "Geschliffen (2025)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Hufelandstraße",
+        "bezirk": "Pankow",
+        "laenge_m": 108,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2025-11-02",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4367493,
+            52.5298297
+          ],
+          [
+            13.4367001,
+            52.5296568
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-69755075",
+        "title": "Hufelandstraße: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2025)`.\n\n**Abschnitt:** Hufelandstraße zwischen Greifswalder Straße und Am Friedrichshain, 622 m. Geschliffen wurden die Fahrgasse und die Querungen, nicht die Parkflächen. Dieser Weg ist 20 m lang.\n**Jahr:** 2025. Der größte Teil der Straße wurde im Oktober und November 2025 geschliffen. Die Markierungen kamen erst 2026.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 02.11.2025), nur diese zeigen das Ergebnis:\n\n- [05.12.2026](https://www.mapillary.com/app/?pKey=1472083061001976&focus=photo): 4 Fotos\n- [10.11.2025](https://www.mapillary.com/app/?pKey=1127258636159846&focus=photo): 1 Foto\n- [02.11.2025](https://www.mapillary.com/app/?pKey=25199313856329703&focus=photo): 10 Fotos\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [11.10.2024](https://www.mapillary.com/app/?pKey=1257049298942758&focus=photo): 4 Fotos\n- [06.06.2024](https://www.mapillary.com/app/?pKey=985649562752008&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/hufelandstrasse/): gilt für die ganze Straße. Als Bauzeit steht dort Ende 2025 bis Ende 2026, mit Markierung und Schildern.\n- [OSM-Hinweis 5010352](https://www.openstreetmap.org/note/5010352): beschreibt, wann welches Stück geschliffen war.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/69755075"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/hufelandstrasse/",
+          "https://www.openstreetmap.org/note/5010352"
+        ],
+        "mapillary": [
+          "25199313856329703",
+          "683982848100709",
+          "1545523123141888",
+          "670046735929377",
+          "2247615265713363",
+          "25300582499635131",
+          "1361540805595759",
+          "1542668233820815",
+          "1998171737394946",
+          "806268572149687",
+          "1472083061001976",
+          "1849794412977433",
+          "1465503955155634",
+          "3003416510039768",
+          "1127258636159846",
+          "1257049298942758",
+          "927790376071359",
+          "533235876073195",
+          "1081476653628311",
+          "985649562752008"
+        ],
+        "options": [
+          {
+            "id": "ground-2025",
+            "label": "Geschliffen (2025)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2025)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Hufelandstraße",
+        "bezirk": "Pankow",
+        "laenge_m": 20,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-12-05",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4213661,
+            52.4771174
+          ],
+          [
+            13.4213634,
+            52.4770945
+          ],
+          [
+            13.4213626,
+            52.4770895
+          ],
+          [
+            13.4213638,
+            52.4770569
+          ],
+          [
+            13.4213718,
+            52.4770186
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-901251938",
+        "title": "Herrfurthplatz Nord: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Nordseite des Herrfurthplatzes, 152 m. Die Südseite wurde nicht geschliffen. Dieser Weg ist 11 m lang.\n**Jahr:** 2026. Die Arbeiten waren im ersten Halbjahr 2026.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 09.06.2026), nur diese zeigen das Ergebnis:\n\n- [27.11.2026](https://www.mapillary.com/app/?pKey=30006059509000812&focus=photo): 4 Fotos\n- [24.07.2026](https://www.mapillary.com/app/?pKey=1319061980212705&focus=photo): 4 Fotos\n- [13.07.2026](https://www.mapillary.com/app/?pKey=1041538745085876&focus=photo): 3 Fotos\n- [20.06.2026](https://www.mapillary.com/app/?pKey=2088667115390530&focus=photo): 3 Fotos\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [31.05.2025](https://www.mapillary.com/app/?pKey=732576389347133&focus=photo): 4 Fotos\n- [19.03.2024](https://www.mapillary.com/app/?pKey=771619914907168&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/herrfurthplatz/): gilt für den Platz als Ganzes und nennt die Nordseite nicht ausdrücklich.\n- [OSM-Hinweis 5467477](https://www.openstreetmap.org/note/5467477): bestätigt vor Ort, dass die Nordseite geschliffen ist.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/901251938"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/herrfurthplatz/",
+          "https://www.openstreetmap.org/note/5467477"
+        ],
+        "mapillary": [
+          "30006059509000812",
+          "1178862087910690",
+          "1604221305080296",
+          "1886005895911140",
+          "1319061980212705",
+          "1302924288328704",
+          "1581393300156206",
+          "1598518931943037",
+          "1041538745085876",
+          "1811966836882785",
+          "996629056701348",
+          "2088667115390530",
+          "1326788392875583",
+          "2487143508377281",
+          "732576389347133",
+          "1703708863603586",
+          "1070033678338247",
+          "1417458372776814",
+          "771619914907168"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Herrfurthplatz Nord",
+        "bezirk": "Neukölln",
+        "laenge_m": 11,
+        "fotos_nach_arbeiten": 14,
+        "neuestes_foto": "2026-11-27",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4216763,
+            52.4774448
+          ],
+          [
+            13.4216274,
+            52.477424
+          ],
+          [
+            13.4215721,
+            52.4773938
+          ],
+          [
+            13.4215153,
+            52.4773537
+          ],
+          [
+            13.4214949,
+            52.4773341
+          ],
+          [
+            13.42147,
+            52.4773101
+          ],
+          [
+            13.4214292,
+            52.4772603
+          ],
+          [
+            13.4213994,
+            52.4772134
+          ],
+          [
+            13.4213777,
+            52.4771661
+          ],
+          [
+            13.4213661,
+            52.4771174
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-901251940",
+        "title": "Herrfurthplatz Nord: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Nordseite des Herrfurthplatzes, 152 m. Die Südseite wurde nicht geschliffen. Dieser Weg ist 43 m lang.\n**Jahr:** 2026. Die Arbeiten waren im ersten Halbjahr 2026.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 09.06.2026), nur diese zeigen das Ergebnis:\n\n- [27.11.2026](https://www.mapillary.com/app/?pKey=2513625435829304&focus=photo): 9 Fotos\n- [24.07.2026](https://www.mapillary.com/app/?pKey=1302924288328704&focus=photo): 4 Fotos\n- [13.07.2026](https://www.mapillary.com/app/?pKey=1965469593946246&focus=photo): 1 Foto\n- [20.06.2026](https://www.mapillary.com/app/?pKey=1326788392875583&focus=photo): 1 Foto\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [31.05.2025](https://www.mapillary.com/app/?pKey=1703708863603586&focus=photo): 4 Fotos\n- [19.03.2024](https://www.mapillary.com/app/?pKey=399247126253023&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/herrfurthplatz/): gilt für den Platz als Ganzes und nennt die Nordseite nicht ausdrücklich.\n- [OSM-Hinweis 5467477](https://www.openstreetmap.org/note/5467477): bestätigt vor Ort, dass die Nordseite geschliffen ist.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/901251940"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/herrfurthplatz/",
+          "https://www.openstreetmap.org/note/5467477"
+        ],
+        "mapillary": [
+          "2513625435829304",
+          "2304464723825842",
+          "1914908559671297",
+          "1200507986012450",
+          "4583810488557735",
+          "2023895915248827",
+          "30006059509000812",
+          "1178862087910690",
+          "1604221305080296",
+          "1302924288328704",
+          "1581393300156206",
+          "1598518931943037",
+          "889081500920949",
+          "1965469593946246",
+          "1326788392875583",
+          "1703708863603586",
+          "1070033678338247",
+          "1417458372776814",
+          "1221213269737256",
+          "399247126253023"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Herrfurthplatz Nord",
+        "bezirk": "Neukölln",
+        "laenge_m": 43,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-11-27",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4217889,
+            52.4774853
+          ],
+          [
+            13.4217072,
+            52.4774577
+          ],
+          [
+            13.4216763,
+            52.4774448
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-901251941",
+        "title": "Herrfurthplatz Nord: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Nordseite des Herrfurthplatzes, 152 m. Die Südseite wurde nicht geschliffen. Dieser Weg ist 9 m lang.\n**Jahr:** 2026. Die Arbeiten waren im ersten Halbjahr 2026.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 09.06.2026), nur diese zeigen das Ergebnis:\n\n- [27.11.2026](https://www.mapillary.com/app/?pKey=2513625435829304&focus=photo): 3 Fotos\n- [24.07.2026](https://www.mapillary.com/app/?pKey=1385730823511346&focus=photo): 3 Fotos\n- [13.07.2026](https://www.mapillary.com/app/?pKey=27358465277137225&focus=photo): 3 Fotos\n- [20.06.2026](https://www.mapillary.com/app/?pKey=1432094045609779&focus=photo): 3 Fotos\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [19.03.2024](https://www.mapillary.com/app/?pKey=899301261937169&focus=photo): 3 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/herrfurthplatz/): gilt für den Platz als Ganzes und nennt die Nordseite nicht ausdrücklich.\n- [OSM-Hinweis 5467477](https://www.openstreetmap.org/note/5467477): bestätigt vor Ort, dass die Nordseite geschliffen ist.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/901251941"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/herrfurthplatz/",
+          "https://www.openstreetmap.org/note/5467477"
+        ],
+        "mapillary": [
+          "2513625435829304",
+          "2304464723825842",
+          "1914908559671297",
+          "1385730823511346",
+          "815236058249340",
+          "905742611962635",
+          "27358465277137225",
+          "1965469593946246",
+          "1052533060529557",
+          "1432094045609779",
+          "4362090650671892",
+          "1679921076592784",
+          "899301261937169",
+          "1101624111105022",
+          "748455360374580"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Herrfurthplatz Nord",
+        "bezirk": "Neukölln",
+        "laenge_m": 9,
+        "fotos_nach_arbeiten": 12,
+        "neuestes_foto": "2026-11-27",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4221341,
+            52.4775246
+          ],
+          [
+            13.4220806,
+            52.4775249
+          ],
+          [
+            13.42202,
+            52.4775227
+          ],
+          [
+            13.4219611,
+            52.4775175
+          ],
+          [
+            13.4219055,
+            52.4775096
+          ],
+          [
+            13.4218448,
+            52.4774984
+          ],
+          [
+            13.4217889,
+            52.4774853
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-889203671",
+        "title": "Herrfurthplatz Nord: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Nordseite des Herrfurthplatzes, 152 m. Die Südseite wurde nicht geschliffen. Dieser Weg ist 24 m lang.\n**Jahr:** 2026. Die Arbeiten waren im ersten Halbjahr 2026.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 09.06.2026), nur diese zeigen das Ergebnis:\n\n- [27.11.2026](https://www.mapillary.com/app/?pKey=1853460712357473&focus=photo): 5 Fotos\n- [24.07.2026](https://www.mapillary.com/app/?pKey=815236058249340&focus=photo): 5 Fotos\n- [13.07.2026](https://www.mapillary.com/app/?pKey=27433261076332049&focus=photo): 4 Fotos\n- [20.06.2026](https://www.mapillary.com/app/?pKey=4362090650671892&focus=photo): 1 Foto\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [15.09.2024](https://www.mapillary.com/app/?pKey=524499336838648&focus=photo): 4 Fotos\n- [19.03.2024](https://www.mapillary.com/app/?pKey=1101624111105022&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/herrfurthplatz/): gilt für den Platz als Ganzes und nennt die Nordseite nicht ausdrücklich.\n- [OSM-Hinweis 5467477](https://www.openstreetmap.org/note/5467477): bestätigt vor Ort, dass die Nordseite geschliffen ist.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/889203671"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/herrfurthplatz/",
+          "https://www.openstreetmap.org/note/5467477"
+        ],
+        "mapillary": [
+          "1853460712357473",
+          "3409394672782106",
+          "2666535820442967",
+          "2513625435829304",
+          "2304464723825842",
+          "815236058249340",
+          "905742611962635",
+          "1064939856397664",
+          "1038880768541443",
+          "1058313946757544",
+          "27433261076332049",
+          "2584150182002576",
+          "27358465277137225",
+          "1965469593946246",
+          "4362090650671892",
+          "524499336838648",
+          "1602915167236612",
+          "861790045908991",
+          "8143271445772113",
+          "1101624111105022"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Herrfurthplatz Nord",
+        "bezirk": "Neukölln",
+        "laenge_m": 24,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-11-27",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4223036,
+            52.4775043
+          ],
+          [
+            13.4222533,
+            52.4775131
+          ],
+          [
+            13.4222173,
+            52.4775179
+          ],
+          [
+            13.4221774,
+            52.4775216
+          ],
+          [
+            13.4221341,
+            52.4775246
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-901251943",
+        "title": "Herrfurthplatz Nord: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Nordseite des Herrfurthplatzes, 152 m. Die Südseite wurde nicht geschliffen. Dieser Weg ist 12 m lang.\n**Jahr:** 2026. Die Arbeiten waren im ersten Halbjahr 2026.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 09.06.2026), nur diese zeigen das Ergebnis:\n\n- [27.11.2026](https://www.mapillary.com/app/?pKey=1656355095961019&focus=photo): 3 Fotos\n- [24.07.2026](https://www.mapillary.com/app/?pKey=1064939856397664&focus=photo): 5 Fotos\n- [13.07.2026](https://www.mapillary.com/app/?pKey=2584150182002576&focus=photo): 1 Foto\n- [20.06.2026](https://www.mapillary.com/app/?pKey=1672671710607809&focus=photo): 4 Fotos\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [15.09.2024](https://www.mapillary.com/app/?pKey=1602915167236612&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/herrfurthplatz/): gilt für den Platz als Ganzes und nennt die Nordseite nicht ausdrücklich.\n- [OSM-Hinweis 5467477](https://www.openstreetmap.org/note/5467477): bestätigt vor Ort, dass die Nordseite geschliffen ist.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/901251943"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/herrfurthplatz/",
+          "https://www.openstreetmap.org/note/5467477"
+        ],
+        "mapillary": [
+          "1656355095961019",
+          "1853460712357473",
+          "3409394672782106",
+          "1064939856397664",
+          "1038880768541443",
+          "1058313946757544",
+          "1055616663516894",
+          "1016205044620514",
+          "2584150182002576",
+          "1672671710607809",
+          "1001125876029888",
+          "2134665813783273",
+          "2232890364180122",
+          "1602915167236612",
+          "861790045908991",
+          "8143271445772113",
+          "520256277258847",
+          "1219811555915303"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Herrfurthplatz Nord",
+        "bezirk": "Neukölln",
+        "laenge_m": 12,
+        "fotos_nach_arbeiten": 13,
+        "neuestes_foto": "2026-11-27",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4227538,
+            52.4772493
+          ],
+          [
+            13.4227428,
+            52.4772661
+          ],
+          [
+            13.422718,
+            52.4772962
+          ],
+          [
+            13.4226843,
+            52.47733
+          ],
+          [
+            13.4226613,
+            52.4773503
+          ],
+          [
+            13.4226322,
+            52.4773724
+          ],
+          [
+            13.4225994,
+            52.4773938
+          ],
+          [
+            13.4225584,
+            52.4774173
+          ],
+          [
+            13.4225018,
+            52.477445
+          ],
+          [
+            13.4224491,
+            52.4774664
+          ],
+          [
+            13.4223889,
+            52.4774853
+          ],
+          [
+            13.4223537,
+            52.4774937
+          ],
+          [
+            13.4223036,
+            52.4775043
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-901251946",
+        "title": "Herrfurthplatz Nord: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Nordseite des Herrfurthplatzes, 152 m. Die Südseite wurde nicht geschliffen. Dieser Weg ist 43 m lang.\n**Jahr:** 2026. Die Arbeiten waren im ersten Halbjahr 2026.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 09.06.2026), nur diese zeigen das Ergebnis:\n\n- [27.11.2026](https://www.mapillary.com/app/?pKey=4726797204271481&focus=photo): 8 Fotos\n- [24.07.2026](https://www.mapillary.com/app/?pKey=1058313946757544&focus=photo): 6 Fotos\n- [20.06.2026](https://www.mapillary.com/app/?pKey=1001125876029888&focus=photo): 1 Foto\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [01.04.2026](https://www.mapillary.com/app/?pKey=2728126460876567&focus=photo): 2 Fotos\n- [31.05.2025](https://www.mapillary.com/app/?pKey=1742683459791577&focus=photo): 2 Fotos\n- [15.09.2024](https://www.mapillary.com/app/?pKey=8143271445772113&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/herrfurthplatz/): gilt für den Platz als Ganzes und nennt die Nordseite nicht ausdrücklich.\n- [OSM-Hinweis 5467477](https://www.openstreetmap.org/note/5467477): bestätigt vor Ort, dass die Nordseite geschliffen ist.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/901251946"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/herrfurthplatz/",
+          "https://www.openstreetmap.org/note/5467477"
+        ],
+        "mapillary": [
+          "4726797204271481",
+          "1884136952767384",
+          "1607909511381302",
+          "28634973722847364",
+          "1158092713303499",
+          "2719606675147398",
+          "1656355095961019",
+          "1853460712357473",
+          "1058313946757544",
+          "1055616663516894",
+          "1016205044620514",
+          "1457984842805152",
+          "1029764563092666",
+          "2008922719764290",
+          "1001125876029888",
+          "2728126460876567",
+          "1277377764342443",
+          "1742683459791577",
+          "667973119444715",
+          "8143271445772113"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Herrfurthplatz Nord",
+        "bezirk": "Neukölln",
+        "laenge_m": 43,
+        "fotos_nach_arbeiten": 15,
+        "neuestes_foto": "2026-11-27",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4227925,
+            52.4771667
+          ],
+          [
+            13.422779,
+            52.4772032
+          ],
+          [
+            13.4227677,
+            52.4772261
+          ],
+          [
+            13.4227565,
+            52.4772452
+          ],
+          [
+            13.4227538,
+            52.4772493
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-155605301",
+        "title": "Herrfurthplatz Nord: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Nordseite des Herrfurthplatzes, 152 m. Die Südseite wurde nicht geschliffen. Dieser Weg ist 10 m lang.\n**Jahr:** 2026. Die Arbeiten waren im ersten Halbjahr 2026.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 09.06.2026), nur diese zeigen das Ergebnis:\n\n- [27.11.2026](https://www.mapillary.com/app/?pKey=4726797204271481&focus=photo): 3 Fotos\n- [24.07.2026](https://www.mapillary.com/app/?pKey=2008922719764290&focus=photo): 3 Fotos\n- [20.06.2026](https://www.mapillary.com/app/?pKey=28117982404469619&focus=photo): 3 Fotos\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [01.04.2026](https://www.mapillary.com/app/?pKey=2728126460876567&focus=photo): 2 Fotos\n- [31.05.2025](https://www.mapillary.com/app/?pKey=1266487941852485&focus=photo): 2 Fotos\n- [15.09.2024](https://www.mapillary.com/app/?pKey=540799875140676&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/herrfurthplatz/): gilt für den Platz als Ganzes und nennt die Nordseite nicht ausdrücklich.\n- [OSM-Hinweis 5467477](https://www.openstreetmap.org/note/5467477): bestätigt vor Ort, dass die Nordseite geschliffen ist.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/155605301"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/herrfurthplatz/",
+          "https://www.openstreetmap.org/note/5467477"
+        ],
+        "mapillary": [
+          "4726797204271481",
+          "1884136952767384",
+          "1607909511381302",
+          "2008922719764290",
+          "3190433154499834",
+          "1721336469077498",
+          "28117982404469619",
+          "769219882920059",
+          "982960994595886",
+          "2728126460876567",
+          "1277377764342443",
+          "1266487941852485",
+          "1019409953677435",
+          "540799875140676"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Herrfurthplatz Nord",
+        "bezirk": "Neukölln",
+        "laenge_m": 10,
+        "fotos_nach_arbeiten": 9,
+        "neuestes_foto": "2026-11-27",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4229204,
+            52.4771815
+          ],
+          [
+            13.4229009,
+            52.4771792
+          ],
+          [
+            13.4227925,
+            52.4771667
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-400740373",
+        "title": "Herrfurthplatz Nord: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Nordseite des Herrfurthplatzes, 152 m. Die Südseite wurde nicht geschliffen. Dieser Weg ist 9 m lang.\n**Jahr:** 2026. Die Arbeiten waren im ersten Halbjahr 2026.\n**Genau hinsehen:** Das kurze Stück heißt Herrfurthstraße und liegt östlich vom Platz. Die anderen sieben Wege ergeben allein schon die 152 m der Projektseite. Wahrscheinlich gehört es nicht dazu.\n\n**Fotos (Mapillary)**\n\nNach den Arbeiten (ab 09.06.2026), nur diese zeigen das Ergebnis:\n\n- [27.11.2026](https://www.mapillary.com/app/?pKey=2545724935917318&focus=photo): 3 Fotos\n- [24.07.2026](https://www.mapillary.com/app/?pKey=3190433154499834&focus=photo): 3 Fotos\n- [20.06.2026](https://www.mapillary.com/app/?pKey=769219882920059&focus=photo): 2 Fotos\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [01.04.2026](https://www.mapillary.com/app/?pKey=927403346669748&focus=photo): 1 Foto\n- [31.05.2025](https://www.mapillary.com/app/?pKey=1019409953677435&focus=photo): 3 Fotos\n- [15.09.2024](https://www.mapillary.com/app/?pKey=1065305118558425&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/herrfurthplatz/): gilt für den Platz als Ganzes und nennt die Nordseite nicht ausdrücklich.\n- [OSM-Hinweis 5467477](https://www.openstreetmap.org/note/5467477): bestätigt vor Ort, dass die Nordseite geschliffen ist.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/400740373"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/herrfurthplatz/",
+          "https://www.openstreetmap.org/note/5467477"
+        ],
+        "mapillary": [
+          "2545724935917318",
+          "4726797204271481",
+          "1884136952767384",
+          "3190433154499834",
+          "1721336469077498",
+          "925942297184229",
+          "769219882920059",
+          "982960994595886",
+          "927403346669748",
+          "1019409953677435",
+          "1732094117386572",
+          "1233103201673292",
+          "1065305118558425"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Herrfurthplatz Nord",
+        "bezirk": "Neukölln",
+        "laenge_m": 9,
+        "fotos_nach_arbeiten": 8,
+        "neuestes_foto": "2026-11-27",
+        "unsicher": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.6144686,
+            52.3799706
+          ],
+          [
+            13.6144963,
+            52.3799432
+          ],
+          [
+            13.6145278,
+            52.3799081
+          ],
+          [
+            13.6145699,
+            52.3798612
+          ],
+          [
+            13.6146763,
+            52.3797427
+          ],
+          [
+            13.6147242,
+            52.3796893
+          ],
+          [
+            13.6147333,
+            52.3796791
+          ],
+          [
+            13.6147648,
+            52.3796441
+          ],
+          [
+            13.614834,
+            52.3795669
+          ],
+          [
+            13.6148569,
+            52.3795415
+          ],
+          [
+            13.6149197,
+            52.3794715
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1005005487",
+        "title": "Grünauer Weg: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Grünauer Weg in Schmöckwitz bis zur Landesgrenze, rund 350 m lang und 3 m breit. Nur die gepflasterte Hälfte der Fahrbahn wurde geschliffen, die andere Hälfte ist unbefestigt. Deshalb musst du den Weg nicht teilen. Dieser Weg ist 63 m lang.\n**Jahr:** 2026. Geplant waren die Arbeiten für September 2026, Ende Oktober war das Pflaster geschliffen.\n\n**Fotos (Mapillary)**\n\nFür diesen Weg gibt es in der Liste **keine Fotos von nach den Arbeiten** (ab 01.10.2026). Schau in der Fotoebene der Karte nach, ob es inzwischen neue gibt. Wenn nicht, wähle „Nicht zu erkennen“.\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [13.04.2025](https://www.mapillary.com/app/?pKey=1541125324681819&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/gruenauer-weg/): beschreibt den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 5475630](https://www.openstreetmap.org/note/5475630): bestätigt vor Ort, dass das Pflaster geschliffen ist, und schlägt `smoothness=good` vor. In OSM steht ein anderer oder kein Wert.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/1005005487"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/gruenauer-weg/",
+          "https://www.openstreetmap.org/note/5475630"
+        ],
+        "mapillary": [
+          "1541125324681819",
+          "945584551271245",
+          "1235416098789732",
+          "1129290675965085",
+          "1997485740877310"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Grünauer Weg",
+        "bezirk": "Treptow-Köpenick",
+        "laenge_m": 63,
+        "fotos_nach_arbeiten": 0,
+        "neuestes_foto": "",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.6149197,
+            52.3794715
+          ],
+          [
+            13.6149446,
+            52.3794441
+          ],
+          [
+            13.6149884,
+            52.3793959
+          ],
+          [
+            13.6150207,
+            52.3793604
+          ],
+          [
+            13.6150457,
+            52.379333
+          ],
+          [
+            13.6151225,
+            52.3792486
+          ],
+          [
+            13.6151349,
+            52.3792349
+          ],
+          [
+            13.615168,
+            52.3791986
+          ],
+          [
+            13.6151905,
+            52.3791738
+          ],
+          [
+            13.6152091,
+            52.3791533
+          ],
+          [
+            13.6152501,
+            52.3791083
+          ],
+          [
+            13.6153246,
+            52.3790263
+          ],
+          [
+            13.6153498,
+            52.3789987
+          ],
+          [
+            13.615453,
+            52.3788853
+          ],
+          [
+            13.615568,
+            52.3787589
+          ],
+          [
+            13.615578,
+            52.3787478
+          ],
+          [
+            13.6156025,
+            52.3787209
+          ],
+          [
+            13.6156479,
+            52.3786717
+          ],
+          [
+            13.6158086,
+            52.3784978
+          ],
+          [
+            13.6158379,
+            52.3784661
+          ],
+          [
+            13.615915,
+            52.3783827
+          ],
+          [
+            13.6159196,
+            52.3783777
+          ],
+          [
+            13.6159882,
+            52.3783035
+          ],
+          [
+            13.6160225,
+            52.3782661
+          ],
+          [
+            13.6161628,
+            52.3781134
+          ],
+          [
+            13.6161694,
+            52.3781062
+          ],
+          [
+            13.6162614,
+            52.3780061
+          ],
+          [
+            13.6163784,
+            52.3778788
+          ],
+          [
+            13.6163883,
+            52.3778679
+          ],
+          [
+            13.6164635,
+            52.3777861
+          ],
+          [
+            13.6166187,
+            52.3776172
+          ],
+          [
+            13.6166726,
+            52.3775584
+          ],
+          [
+            13.6166822,
+            52.3775481
+          ],
+          [
+            13.6168687,
+            52.377345
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-260757211",
+        "title": "Grünauer Weg: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Grünauer Weg in Schmöckwitz bis zur Landesgrenze, rund 350 m lang und 3 m breit. Nur die gepflasterte Hälfte der Fahrbahn wurde geschliffen, die andere Hälfte ist unbefestigt. Deshalb musst du den Weg nicht teilen. Dieser Weg ist 271 m lang.\n**Jahr:** 2026. Geplant waren die Arbeiten für September 2026, Ende Oktober war das Pflaster geschliffen.\n\n**Fotos (Mapillary)**\n\nFür diesen Weg gibt es in der Liste **keine Fotos von nach den Arbeiten** (ab 01.10.2026). Schau in der Fotoebene der Karte nach, ob es inzwischen neue gibt. Wenn nicht, wähle „Nicht zu erkennen“.\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [13.04.2025](https://www.mapillary.com/app/?pKey=942042998466794&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/gruenauer-weg/): beschreibt den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 5475630](https://www.openstreetmap.org/note/5475630): bestätigt vor Ort, dass das Pflaster geschliffen ist, und schlägt `smoothness=good` vor. In OSM steht ein anderer oder kein Wert.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/260757211"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/gruenauer-weg/",
+          "https://www.openstreetmap.org/note/5475630"
+        ],
+        "mapillary": [
+          "942042998466794",
+          "2032429387697281",
+          "1827233464635530",
+          "1261308285355885",
+          "26405325019061052"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Grünauer Weg",
+        "bezirk": "Treptow-Köpenick",
+        "laenge_m": 271,
+        "fotos_nach_arbeiten": 0,
+        "neuestes_foto": "",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.6168687,
+            52.377345
+          ],
+          [
+            13.6168756,
+            52.377338
+          ],
+          [
+            13.6169344,
+            52.3772883
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-910870232",
+        "title": "Grünauer Weg: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Grünauer Weg in Schmöckwitz bis zur Landesgrenze, rund 350 m lang und 3 m breit. Nur die gepflasterte Hälfte der Fahrbahn wurde geschliffen, die andere Hälfte ist unbefestigt. Deshalb musst du den Weg nicht teilen. Dieser Weg ist 8 m lang.\n**Jahr:** 2026. Geplant waren die Arbeiten für September 2026, Ende Oktober war das Pflaster geschliffen.\n**Genau hinsehen:** Das sind die letzten Meter an der Kreuzung. Es ist offen, ob bis hierher geschliffen wurde.\n\n**Fotos (Mapillary)**\n\nFür diesen Weg gibt es in der Liste **keine Fotos von nach den Arbeiten** (ab 01.10.2026). Schau in der Fotoebene der Karte nach, ob es inzwischen neue gibt. Wenn nicht, wähle „Nicht zu erkennen“.\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [13.04.2025](https://www.mapillary.com/app/?pKey=1387477109731711&focus=photo): 4 Fotos\n- [11.07.2024](https://www.mapillary.com/app/?pKey=1036664574496045&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. `smoothness` fehlt. Trage den Wert von Hand ein, wenn du ihn erkennst.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/gruenauer-weg/): beschreibt den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 5475630](https://www.openstreetmap.org/note/5475630): bestätigt vor Ort, dass das Pflaster geschliffen ist, und schlägt `smoothness=good` vor. In OSM steht ein anderer oder kein Wert.\n- Zu genau diesem Weg: Keine Quelle nennt ihn einzeln. Die Quellen gelten für den Abschnitt als Ganzes, die Zuordnung ist nach der Lage geschätzt.",
+        "osm": [
+          "way/910870232"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/gruenauer-weg/",
+          "https://www.openstreetmap.org/note/5475630"
+        ],
+        "mapillary": [
+          "1387477109731711",
+          "1629138221571525",
+          "938658385602148",
+          "976918045012114",
+          "1036664574496045"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Grünauer Weg",
+        "bezirk": "Treptow-Köpenick",
+        "laenge_m": 8,
+        "fotos_nach_arbeiten": 0,
+        "neuestes_foto": "",
+        "unsicher": true
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4112394,
+            52.4946709
+          ],
+          [
+            13.411121,
+            52.4946536
+          ],
+          [
+            13.4110628,
+            52.494642
+          ],
+          [
+            13.4110098,
+            52.4946281
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-840875318",
+        "title": "Planufer: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Planufer von der Dieffenbachstraße bis kurz hinter die Admiralbrücke, 295 m. Die Brücke selbst wurde nicht geschliffen. Dieser Weg ist 16 m lang.\n**Jahr:** 2026. Die Arbeiten begannen Mitte November 2026, am 11. Dezember 2026 war das Pflaster geschliffen.\n\n**Fotos (Mapillary)**\n\nFür diesen Weg gibt es in der Liste **keine Fotos von nach den Arbeiten** (ab 11.12.2026). Schau in der Fotoebene der Karte nach, ob es inzwischen neue gibt. Wenn nicht, wähle „Nicht zu erkennen“.\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [16.09.2024](https://www.mapillary.com/app/?pKey=1490788588246988&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/projekt-planufer/): gilt für den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 5562180](https://www.openstreetmap.org/note/5562180): bestätigt das Schleifen vor Ort und beschreibt das östliche Ende.\n- Zu genau diesem Weg: Der OSM-Hinweis 5562180 nennt die beiden letzten Wege im Osten einzeln. Dieser Weg liegt im beschriebenen Abschnitt, wird aber nicht einzeln genannt.",
+        "osm": [
+          "way/840875318"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/projekt-planufer/",
+          "https://www.openstreetmap.org/note/5562180"
+        ],
+        "mapillary": [
+          "1490788588246988",
+          "1034547404878425",
+          "500904016124644",
+          "1623267104898664",
+          "874415268119689"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Planufer",
+        "bezirk": "Friedrichshain-Kreuzberg",
+        "laenge_m": 16,
+        "fotos_nach_arbeiten": 0,
+        "neuestes_foto": "",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.412499,
+            52.4948372
+          ],
+          [
+            13.4118835,
+            52.4947552
+          ],
+          [
+            13.4112394,
+            52.4946709
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1323817860",
+        "title": "Planufer: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Planufer von der Dieffenbachstraße bis kurz hinter die Admiralbrücke, 295 m. Die Brücke selbst wurde nicht geschliffen. Dieser Weg ist 87 m lang.\n**Jahr:** 2026. Die Arbeiten begannen Mitte November 2026, am 11. Dezember 2026 war das Pflaster geschliffen.\n\n**Fotos (Mapillary)**\n\nFür diesen Weg gibt es in der Liste **keine Fotos von nach den Arbeiten** (ab 11.12.2026). Schau in der Fotoebene der Karte nach, ob es inzwischen neue gibt. Wenn nicht, wähle „Nicht zu erkennen“.\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [16.09.2024](https://www.mapillary.com/app/?pKey=399157886545870&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/projekt-planufer/): gilt für den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 5562180](https://www.openstreetmap.org/note/5562180): bestätigt das Schleifen vor Ort und beschreibt das östliche Ende.\n- Zu genau diesem Weg: Der OSM-Hinweis 5562180 nennt die beiden letzten Wege im Osten einzeln. Dieser Weg liegt im beschriebenen Abschnitt, wird aber nicht einzeln genannt.",
+        "osm": [
+          "way/1323817860"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/projekt-planufer/",
+          "https://www.openstreetmap.org/note/5562180"
+        ],
+        "mapillary": [
+          "399157886545870",
+          "1239783537210998",
+          "832097572337400",
+          "1601861810674534",
+          "1232086834610996"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Planufer",
+        "bezirk": "Friedrichshain-Kreuzberg",
+        "laenge_m": 87,
+        "fotos_nach_arbeiten": 0,
+        "neuestes_foto": "",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4128277,
+            52.4948808
+          ],
+          [
+            13.4127577,
+            52.4948716
+          ],
+          [
+            13.412499,
+            52.4948372
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1323817861",
+        "title": "Planufer: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Planufer von der Dieffenbachstraße bis kurz hinter die Admiralbrücke, 295 m. Die Brücke selbst wurde nicht geschliffen. Dieser Weg ist 23 m lang.\n**Jahr:** 2026. Die Arbeiten begannen Mitte November 2026, am 11. Dezember 2026 war das Pflaster geschliffen.\n\n**Fotos (Mapillary)**\n\nFür diesen Weg gibt es in der Liste **keine Fotos von nach den Arbeiten** (ab 11.12.2026). Schau in der Fotoebene der Karte nach, ob es inzwischen neue gibt. Wenn nicht, wähle „Nicht zu erkennen“.\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [16.09.2024](https://www.mapillary.com/app/?pKey=1691041881730583&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/projekt-planufer/): gilt für den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 5562180](https://www.openstreetmap.org/note/5562180): bestätigt das Schleifen vor Ort und beschreibt das östliche Ende.\n- Zu genau diesem Weg: Der OSM-Hinweis 5562180 nennt die beiden letzten Wege im Osten einzeln. Dieser Weg liegt im beschriebenen Abschnitt, wird aber nicht einzeln genannt.",
+        "osm": [
+          "way/1323817861"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/projekt-planufer/",
+          "https://www.openstreetmap.org/note/5562180"
+        ],
+        "mapillary": [
+          "1691041881730583",
+          "1023529982793685",
+          "399157886545870",
+          "1239783537210998",
+          "832097572337400"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Planufer",
+        "bezirk": "Friedrichshain-Kreuzberg",
+        "laenge_m": 23,
+        "fotos_nach_arbeiten": 0,
+        "neuestes_foto": "",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4141428,
+            52.494948
+          ],
+          [
+            13.4139283,
+            52.4949551
+          ],
+          [
+            13.4137986,
+            52.4949602
+          ],
+          [
+            13.4136569,
+            52.4949659
+          ],
+          [
+            13.4135369,
+            52.4949654
+          ],
+          [
+            13.4134647,
+            52.4949627
+          ],
+          [
+            13.4133855,
+            52.4949551
+          ],
+          [
+            13.4128512,
+            52.4948839
+          ],
+          [
+            13.4128277,
+            52.4948808
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1323873706",
+        "title": "Planufer: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Planufer von der Dieffenbachstraße bis kurz hinter die Admiralbrücke, 295 m. Die Brücke selbst wurde nicht geschliffen. Dieser Weg ist 90 m lang.\n**Jahr:** 2026. Die Arbeiten begannen Mitte November 2026, am 11. Dezember 2026 war das Pflaster geschliffen.\n\n**Fotos (Mapillary)**\n\nFür diesen Weg gibt es in der Liste **keine Fotos von nach den Arbeiten** (ab 11.12.2026). Schau in der Fotoebene der Karte nach, ob es inzwischen neue gibt. Wenn nicht, wähle „Nicht zu erkennen“.\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [29.08.2026](https://www.mapillary.com/app/?pKey=1054795280669417&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/projekt-planufer/): gilt für den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 5562180](https://www.openstreetmap.org/note/5562180): bestätigt das Schleifen vor Ort und beschreibt das östliche Ende.\n- Zu genau diesem Weg: Der OSM-Hinweis 5562180 nennt die beiden letzten Wege im Osten einzeln. Dieser Weg liegt im beschriebenen Abschnitt, wird aber nicht einzeln genannt.",
+        "osm": [
+          "way/1323873706"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/projekt-planufer/",
+          "https://www.openstreetmap.org/note/5562180"
+        ],
+        "mapillary": [
+          "1054795280669417",
+          "1420799333295517",
+          "1698227974591964",
+          "1377652760566611",
+          "1427828532815775"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Planufer",
+        "bezirk": "Friedrichshain-Kreuzberg",
+        "laenge_m": 90,
+        "fotos_nach_arbeiten": 0,
+        "neuestes_foto": "",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.414546,
+            52.494945
+          ],
+          [
+            13.4144719,
+            52.494941
+          ],
+          [
+            13.414386,
+            52.4949398
+          ],
+          [
+            13.4141428,
+            52.494948
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1316162415",
+        "title": "Planufer: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Planufer von der Dieffenbachstraße bis kurz hinter die Admiralbrücke, 295 m. Die Brücke selbst wurde nicht geschliffen. Dieser Weg ist 27 m lang.\n**Jahr:** 2026. Die Arbeiten begannen Mitte November 2026, am 11. Dezember 2026 war das Pflaster geschliffen.\n\n**Fotos (Mapillary)**\n\nFür diesen Weg gibt es in der Liste **keine Fotos von nach den Arbeiten** (ab 11.12.2026). Schau in der Fotoebene der Karte nach, ob es inzwischen neue gibt. Wenn nicht, wähle „Nicht zu erkennen“.\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [29.08.2026](https://www.mapillary.com/app/?pKey=1431241812206898&focus=photo): 5 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/projekt-planufer/): gilt für den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 5562180](https://www.openstreetmap.org/note/5562180): bestätigt das Schleifen vor Ort und beschreibt das östliche Ende.\n- Zu genau diesem Weg: Der OSM-Hinweis 5562180 nennt die beiden letzten Wege im Osten einzeln. Dieser Weg liegt im beschriebenen Abschnitt, wird aber nicht einzeln genannt.",
+        "osm": [
+          "way/1316162415"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/projekt-planufer/",
+          "https://www.openstreetmap.org/note/5562180"
+        ],
+        "mapillary": [
+          "1431241812206898",
+          "1072603989075354",
+          "1347282727394096",
+          "1380341067025786",
+          "1604007554840560"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Planufer",
+        "bezirk": "Friedrichshain-Kreuzberg",
+        "laenge_m": 27,
+        "fotos_nach_arbeiten": 0,
+        "neuestes_foto": "",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.414772,
+            52.4949724
+          ],
+          [
+            13.414606,
+            52.4949496
+          ],
+          [
+            13.414546,
+            52.494945
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-840875319",
+        "title": "Planufer: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Planufer von der Dieffenbachstraße bis kurz hinter die Admiralbrücke, 295 m. Die Brücke selbst wurde nicht geschliffen. Dieser Weg ist 16 m lang.\n**Jahr:** 2026. Die Arbeiten begannen Mitte November 2026, am 11. Dezember 2026 war das Pflaster geschliffen.\n\n**Fotos (Mapillary)**\n\nFür diesen Weg gibt es in der Liste **keine Fotos von nach den Arbeiten** (ab 11.12.2026). Schau in der Fotoebene der Karte nach, ob es inzwischen neue gibt. Wenn nicht, wähle „Nicht zu erkennen“.\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [29.08.2026](https://www.mapillary.com/app/?pKey=1052193804243044&focus=photo): 4 Fotos\n- [28.08.2024](https://www.mapillary.com/app/?pKey=816889043955394&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/projekt-planufer/): gilt für den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 5562180](https://www.openstreetmap.org/note/5562180): bestätigt das Schleifen vor Ort und beschreibt das östliche Ende.\n- Zu genau diesem Weg: Der OSM-Hinweis 5562180 nennt die beiden letzten Wege im Osten einzeln. Dieser Weg liegt im beschriebenen Abschnitt, wird aber nicht einzeln genannt.",
+        "osm": [
+          "way/840875319"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/projekt-planufer/",
+          "https://www.openstreetmap.org/note/5562180"
+        ],
+        "mapillary": [
+          "1052193804243044",
+          "1588828942825916",
+          "1787405752684137",
+          "3398189093701957",
+          "816889043955394"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Planufer",
+        "bezirk": "Friedrichshain-Kreuzberg",
+        "laenge_m": 16,
+        "fotos_nach_arbeiten": 0,
+        "neuestes_foto": "",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.4153572,
+            52.4950528
+          ],
+          [
+            13.4151928,
+            52.4950297
+          ],
+          [
+            13.415048,
+            52.4950094
+          ],
+          [
+            13.4149287,
+            52.4949927
+          ],
+          [
+            13.4148864,
+            52.4949872
+          ],
+          [
+            13.414772,
+            52.4949724
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-683513744",
+        "title": "Planufer: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Planufer von der Dieffenbachstraße bis kurz hinter die Admiralbrücke, 295 m. Die Brücke selbst wurde nicht geschliffen. Dieser Weg ist 41 m lang.\n**Jahr:** 2026. Die Arbeiten begannen Mitte November 2026, am 11. Dezember 2026 war das Pflaster geschliffen.\n\n**Fotos (Mapillary)**\n\nFür diesen Weg gibt es in der Liste **keine Fotos von nach den Arbeiten** (ab 11.12.2026). Schau in der Fotoebene der Karte nach, ob es inzwischen neue gibt. Wenn nicht, wähle „Nicht zu erkennen“.\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [17.11.2026](https://www.mapillary.com/app/?pKey=1550514433490901&focus=photo): 1 Foto\n- [29.08.2026](https://www.mapillary.com/app/?pKey=1492200016046588&focus=photo): 1 Foto\n- [07.01.2026](https://www.mapillary.com/app/?pKey=1954628388429161&focus=photo): 1 Foto\n- [12.10.2024](https://www.mapillary.com/app/?pKey=1178262656599116&focus=photo): 2 Fotos\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/projekt-planufer/): gilt für den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 5562180](https://www.openstreetmap.org/note/5562180): bestätigt das Schleifen vor Ort und beschreibt das östliche Ende.\n- Zu genau diesem Weg: Der OSM-Hinweis 5562180 nennt genau diesen Weg.",
+        "osm": [
+          "way/683513744"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/projekt-planufer/",
+          "https://www.openstreetmap.org/note/5562180"
+        ],
+        "mapillary": [
+          "1550514433490901",
+          "1492200016046588",
+          "1954628388429161",
+          "1178262656599116",
+          "2530353463832659"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Planufer",
+        "bezirk": "Friedrichshain-Kreuzberg",
+        "laenge_m": 41,
+        "fotos_nach_arbeiten": 0,
+        "neuestes_foto": "",
+        "unsicher": false
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.415506,
+            52.4950703
+          ],
+          [
+            13.4153909,
+            52.4950567
+          ],
+          [
+            13.4153572,
+            52.4950528
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1323817859",
+        "title": "Planufer: Pflaster geschliffen?",
+        "description": "Hier wurde laut Quellen das Kopfsteinpflaster geschliffen. Prüfe auf den Fotos, ob das für diesen Weg stimmt. Wenn ja, bekommt er `description=Kopfsteinpflaster geschliffen (2026)`.\n\n**Abschnitt:** Planufer von der Dieffenbachstraße bis kurz hinter die Admiralbrücke, 295 m. Die Brücke selbst wurde nicht geschliffen. Dieser Weg ist 10 m lang.\n**Jahr:** 2026. Die Arbeiten begannen Mitte November 2026, am 11. Dezember 2026 war das Pflaster geschliffen.\n\n**Fotos (Mapillary)**\n\nFür diesen Weg gibt es in der Liste **keine Fotos von nach den Arbeiten** (ab 11.12.2026). Schau in der Fotoebene der Karte nach, ob es inzwischen neue gibt. Wenn nicht, wähle „Nicht zu erkennen“.\n\nFotos von vor dem Abschluss der Arbeiten, nur zum Vergleich:\n\n- [17.11.2026](https://www.mapillary.com/app/?pKey=1550514433490901&focus=photo): 2 Fotos\n- [29.08.2026](https://www.mapillary.com/app/?pKey=2841751179523149&focus=photo): 2 Fotos\n- [07.01.2026](https://www.mapillary.com/app/?pKey=2158240998323462&focus=photo): 1 Foto\n\n**Was zu tun ist**\n\n1. Ist das Pflaster wirklich geschliffen? Geschliffene Steine sind oben flach und oft fein gerillt, ungeschliffene sind oben gewölbt.\n2. Gilt das für den ganzen Weg? Wenn nicht, teile den Weg und wähle die Antwort nur für den geschliffenen Teil.\n3. Passt `smoothness=intermediate` noch? Wenn nicht, ändere den Wert von Hand.\n\nHat der Weg inzwischen eine `description`, behalte sie und hänge den Satz mit `; ` an.\n\n**Quellen zum Nachprüfen** (nicht als `source` in OSM eintragen)\n\n- [Projektseite der infraVelo](https://www.infravelo.de/projekt/projekt-planufer/): gilt für den Abschnitt als Ganzes, ohne genaue Enden.\n- [OSM-Hinweis 5562180](https://www.openstreetmap.org/note/5562180): bestätigt das Schleifen vor Ort und beschreibt das östliche Ende.\n- Zu genau diesem Weg: Der OSM-Hinweis 5562180 nennt genau diesen Weg als letztes geschliffenes Stück.",
+        "osm": [
+          "way/1323817859"
+        ],
+        "links": [
+          "https://www.infravelo.de/projekt/projekt-planufer/",
+          "https://www.openstreetmap.org/note/5562180"
+        ],
+        "mapillary": [
+          "1550514433490901",
+          "1667039328453415",
+          "2841751179523149",
+          "2059972528225436",
+          "2158240998323462"
+        ],
+        "options": [
+          {
+            "id": "ground-2026",
+            "label": "Geschliffen (2026)",
+            "set": {
+              "description": "Kopfsteinpflaster geschliffen (2026)"
+            }
+          },
+          {
+            "id": "not-ground",
+            "label": "Nicht geschliffen",
+            "description": "Die Fotos von nach den Arbeiten zeigen raues Pflaster. Schreibt nichts.",
+            "action": "none"
+          },
+          {
+            "id": "not-visible",
+            "label": "Nicht zu erkennen",
+            "description": "Keine passenden Fotos oder nicht eindeutig. Schreibt nichts.",
+            "action": "none"
+          }
+        ],
+        "ort": "Planufer",
+        "bezirk": "Friedrichshain-Kreuzberg",
+        "laenge_m": 10,
+        "fotos_nach_arbeiten": 0,
+        "neuestes_foto": "",
+        "unsicher": false
+      }
+    }
+  ]
+}

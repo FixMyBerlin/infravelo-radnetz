@@ -4,12 +4,13 @@ import { flagValue, log, today } from './lib/cli.ts'
 import { exists } from './lib/inputs.ts'
 import { localMaidUrl, maidLink, monthsBefore, type MaidView } from './lib/maid-link.ts'
 
-// Serves the two task lists on this computer and prints Maid links that open them with the view of
+// Serves the task lists on this computer and prints Maid links that open them with the view of
 // each list. Maid fetches `tasks=<address>` itself; `http:` is allowed for localhost only, and the
 // answer needs a CORS header, which this server sends.
 
 const maxspeedDir = join(import.meta.dir, '..', 'maxspeed-2026-12', 'maid')
 const smoothnessDir = join(import.meta.dir, '..', 'smoothness-2026-12', 'maid')
+const groundSettDir = join(import.meta.dir, '..', 'ground-sett-2026-12', 'maid')
 
 /** Months of photos shown on the map: the same window as the image choice of the lists. */
 const photoMonths = 24
@@ -77,6 +78,18 @@ export const lists: { name: string; file: string; view: (asOf: string) => MaidVi
         source: 'mapillary',
       }),
     })),
+  {
+    name: 'ground-sett',
+    file: join(groundSettDir, 'berlin-ground-sett-2026-12.json'),
+    view: (): MaidView => ({
+      photoOverlay: ['mapillary'],
+      photoType: 'flat,panoramic',
+      // The first place was ground in March 2025
+      photosFrom: '2025-04-01',
+      comment: 'Geschliffenes Kopfsteinpflaster mit Mapillary-Bildern geprüft',
+      source: 'mapillary',
+    }),
+  },
 ]
 
 async function main() {
