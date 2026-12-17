@@ -8,6 +8,7 @@ mod geo;
 mod induktion;
 mod lesart;
 mod netz;
+mod topo;
 mod zweipol;
 
 use clap::Parser;
