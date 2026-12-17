@@ -99,13 +99,13 @@ pub(crate) const RAD: [&str; 12] = [
     "Kreuzungsweg",
     "[TODO] Klärung notwendig",
 ];
-const GESCH: &str = "Geschützter Radfahrstreifen";
-const BUS: &str = "Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022\u{2010}10)";
+pub(crate) const GESCH: &str = "Geschützter Radfahrstreifen";
+pub(crate) const BUS: &str = "Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022\u{2010}10)";
 const MISCH: &str = "Mischverkehr mit motorisiertem Verkehr";
-const KREUZ: &str = "Kreuzungsweg";
+pub(crate) const KREUZ: &str = "Kreuzungsweg";
 pub(crate) const KEINE: &str = "Keine Radinfrastruktur vorhanden";
 
-fn rang(f: &str) -> i32 {
+pub(crate) fn rang(f: &str) -> i32 {
     if RAD.contains(&f) {
         1
     } else if f == MISCH {
@@ -1062,24 +1062,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                             }
                         }
                     }
-                    let sieger: Vec<Option<String>> = bins
-                        .iter()
-                        .map(|je| {
-                            let ges: f64 = je.values().sum();
-                            if ges <= 0.0 {
-                                return None;
-                            }
-                            let mut kand_: Vec<(&String, f64)> =
-                                je.iter().map(|(f, &w)| (f, w)).filter(|x| x.1 >= p.weich_min * ges).collect();
-                            if kand_.iter().any(|x| x.0 == GESCH) {
-                                kand_.retain(|x| x.0 != BUS);
-                            }
-                            kand_
-                                .iter()
-                                .min_by(|x, y| rang(x.0).cmp(&rang(y.0)).then(y.1.partial_cmp(&x.1).unwrap()))
-                                .map(|x| x.0.clone())
-                        })
-                        .collect();
+                    let sieger: Vec<Option<String>> = bins.iter().map(|je| crate::lesart::sieger(je, p.weich_min)).collect();
                     let straf: Vec<f64> = (0..m0)
                         .map(|j| {
                             if j >= m_real {
@@ -2193,23 +2176,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     .je
                     .iter()
                     .map(|(&d, bins)| {
-                        let w: Vec<Option<String>> = bins
-                            .iter()
-                            .map(|je| {
-                                let ges: f64 = je.values().sum();
-                                if ges <= 0.0 {
-                                    return None;
-                                }
-                                let mut kand: Vec<(&String, f64)> =
-                                    je.iter().map(|(f, &w)| (f, w)).filter(|x| x.1 >= p.weich_min * ges).collect();
-                                if kand.iter().any(|x| x.0 == GESCH) {
-                                    kand.retain(|x| x.0 != BUS);
-                                }
-                                kand.iter()
-                                    .min_by(|x, y| rang(x.0).cmp(&rang(y.0)).then(y.1.partial_cmp(&x.1).unwrap()))
-                                    .map(|x| x.0.clone())
-                            })
-                            .collect();
+                        let w: Vec<Option<String>> = bins.iter().map(|je| crate::lesart::sieger(je, p.weich_min)).collect();
                         (d, w)
                     })
                     .collect();
@@ -3419,31 +3386,10 @@ pub fn lauf(schema: &str, p: &IndPar) {
         };
         // Form aus dem Vorwärtsstrom je Bin (Sieger: >= weich_min, GESCH vor BUS, Rang, Strom)
         let (fuehr, rueck) = match je_q {
-            Some(bins) => {
-                let mut fo: Vec<(String, f64)> = vec![];
-                for je in bins {
-                    let ges: f64 = je.values().sum();
-                    if ges <= 0.0 {
-                        continue;
-                    }
-                    let mut kand: Vec<(&String, f64)> = je.iter().map(|(f, &w)| (f, w)).filter(|x| x.1 >= p.weich_min * ges).collect();
-                    if kand.iter().any(|x| x.0 == GESCH) {
-                        kand.retain(|x| x.0 != BUS);
-                    }
-                    if let Some(w) = kand.iter().min_by(|x, y| rang(x.0).cmp(&rang(y.0)).then(y.1.partial_cmp(&x.1).unwrap())) {
-                        if let Some(x) = fo.iter_mut().find(|x| &x.0 == w.0) {
-                            x.1 += 1.0;
-                        } else {
-                            fo.push((w.0.clone(), 1.0));
-                        }
-                    }
-                }
-                fo.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap());
-                match fo.iter().find(|x| x.0 != KREUZ).or(fo.first()) {
-                    Some(x) => (Some(x.0.clone()), false),
-                    None => (fuehr, rueck),
-                }
-            }
+            Some(bins) => match crate::lesart::label(bins, p.weich_min) {
+                Some(x) => (Some(x), false),
+                None => (fuehr, rueck),
+            },
             None if !fz.contains_key(&d) => (None, true),
             _ => (fuehr, rueck),
         };
