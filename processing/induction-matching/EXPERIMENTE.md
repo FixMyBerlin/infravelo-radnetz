@@ -273,7 +273,12 @@ Kreuzungswege außer es gibt nur diese):
 | 10 | 9 906 | 10 186 | 9 684 | 117 | 1 328 | 1 881 |
 | 30 (Standard des Schalters) | 9 906 | 10 207 | 9 692 | 112 | 1 315 | 1 882 |
 | 100 | 9 906 | 10 211 | 9 695 | 110 | 1 323 | 1 882 |
+| 30, auch Fenster (`abgleich_rvn_prof_f30`) | 9 906 | 10 228 | 9 714 | 112 | 1 296 | 1 883 |
 
 Befund: der Weg folgt dem Label deutlich öfter (+115 Richtungen), und die Wege aufeinanderfolgender Richtungen treffen
-sich öfter (−134 getrennte Übergänge), ohne Umwege (Weg-km gleich). Offen: Profilweg auch für Fenster (Weg von Schiene
-zu Schiene mit derselben Strafe); Rest-Abstand Weg ↔ Label (Lesregel Meter auf dem Weg gegen Siegerform je Bin).
+sich öfter (−134 getrennte Übergänge), ohne Umwege (Weg-km gleich). Profilweg auch für die Fenster (Stummel, Spitze–Spitze, Ketten): je Fenster die Siegerform je 5-m-Bin längs der
+Fensterlinie aus dem Fensterstrom, günstigster Weg von Schiene zu Schiene mit derselben Strafe; bei Halbkanten in
+mehreren Fenstern der häufigste Profilweg. Die Verteilung eines Wegs auf die Abschnitte ist dafür eine eigene Funktion
+(`verteile`); ohne Schalter bleibt der Lauf in allen Tabellen gleich (geprüft). Mit Fenstern: Weg = Label +21,
+getrennt −19. Offen: Rest-Abstand Weg ↔ Label (425 Richtungen, davon 112 ohne Wegzeilen; Lesregel Meter auf dem Weg
+gegen Siegerform je Bin).
