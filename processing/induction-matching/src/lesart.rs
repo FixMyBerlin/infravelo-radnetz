@@ -1,9 +1,11 @@
 //! Komponente lesart: aus einem gelösten Strom Wege, Alternativen und Labels je RVN-Richtung lesen.
 //! Hier zunächst die Lesregel der Führungsform (Siegerform je 5-m-Bin, Label einer Richtung).
 
+use crate::geo::kum;
 use crate::geo::P2;
-use crate::induktion::{abtasten, dist_seg, rang, BUS, GESCH, KREUZ};
+use crate::induktion::{abtasten, dist_seg, proj, rang, Hk, BUS, GESCH, KREUZ};
 use crate::netz::Leiter;
+use std::collections::BinaryHeap;
 use std::collections::HashMap;
 
 /// Vorwärtsstrom je Form in einem 5-m-Bin
@@ -170,5 +172,124 @@ impl<'a> FensterLesung<'a> {
             out.push((d2, l2, w));
         }
         out
+    }
+
+    /// Profilweg 0 -> 1: je 5-m-Bin längs der Fensterlinie g12 die Siegerform des Vorwärtsstroms (Lesregel wie das
+    /// Label), dann günstigster Weg auf dem vollen Strom mit Kosten Länge · i_ges / Strom + strafe · Meter, auf denen die
+    /// Form des Leiters nicht der Siegerform seines Bins entspricht (Sonderleiter `#…` und virtuelle Leiter ganz).
+    /// `rest`/`adj` wie aus Zweipol::rest_und_wege (alle Leiter, reale und virtuelle), v_len Länge der virtuellen Leiter.
+    #[allow(clippy::too_many_arguments)]
+    pub fn profilweg(
+        &self,
+        rest: &[f64],
+        adj: &[Vec<(usize, usize)>],
+        i_ges: f64,
+        n: usize,
+        g12: &[P2],
+        band: f64,
+        v_len: &[f64],
+        weich_min: f64,
+        strafe: f64,
+    ) -> Option<Vec<usize>> {
+        let m_real = self.m_real;
+        let m0 = m_real + v_len.len();
+        let len_j = |j: usize| -> f64 {
+            if j < m_real {
+                self.leiter[self.ls[j]].len
+            } else {
+                v_len[j - m_real]
+            }
+        };
+        let cm12 = kum(g12);
+        let ll12 = *cm12.last().unwrap();
+        let nb = ((ll12 / 5.0).ceil() as usize).max(1);
+        let mut bins: Vec<HashMap<String, f64>> = vec![HashMap::new(); nb];
+        let mut zuord: Vec<Vec<(usize, bool, f64)>> = vec![vec![]; m0];
+        for j in 0..m_real {
+            if rest[j] <= 0.0 {
+                continue;
+            }
+            let k = self.ls[j];
+            let hin = self.strom[j] > 0.0;
+            let f = if hin { &self.leiter[k].f_hin } else { &self.leiter[k].f_rueck };
+            let sonder = f.starts_with('#');
+            let c: Vec<P2> = if hin {
+                self.leiter[k].c.clone()
+            } else {
+                self.leiter[k].c.iter().rev().copied().collect()
+            };
+            for (q, v) in abtasten(&c, 5.0) {
+                let lv = v[0].hypot(v[1]);
+                let (s_, dd, t) = proj(q, g12, &cm12);
+                let fwd = (v[0] * t[0] + v[1] * t[1]) / lv.max(1e-9);
+                if dd > band || s_ < 0.0 || s_ >= ll12 || fwd <= 0.0 {
+                    continue;
+                }
+                let b = ((s_ / 5.0).floor() as usize).min(nb - 1);
+                zuord[j].push((b, sonder, lv));
+                if !sonder {
+                    *bins[b].entry(f.clone()).or_insert(0.0) += self.strom[j].abs() * fwd * lv / 5.0;
+                }
+            }
+        }
+        let sieger_b: Vec<Option<String>> = bins.iter().map(|je| sieger(je, weich_min)).collect();
+        let straf: Vec<f64> = (0..m0)
+            .map(|j| {
+                if j >= m_real {
+                    return v_len[j - m_real];
+                }
+                let k = self.ls[j];
+                let f = if self.strom[j] > 0.0 {
+                    &self.leiter[k].f_hin
+                } else {
+                    &self.leiter[k].f_rueck
+                };
+                zuord[j]
+                    .iter()
+                    .filter(|(b, sonder, _)| match &sieger_b[*b] {
+                        Some(sf) => *sonder || sf != f,
+                        None => false,
+                    })
+                    .map(|x| x.2)
+                    .sum()
+            })
+            .collect();
+        let mut dist = vec![f64::INFINITY; n];
+        let mut vor = vec![(usize::MAX, usize::MAX); n];
+        let mut hp = BinaryHeap::new();
+        dist[0] = 0.0;
+        hp.push(Hk(0.0, 0.0, 0));
+        while let Some(Hk(negd, _, u)) = hp.pop() {
+            let du = -negd;
+            if du > dist[u] {
+                continue;
+            }
+            if u == 1 {
+                break;
+            }
+            for &(v, j) in &adj[u] {
+                if rest[j] <= 1e-9 * i_ges {
+                    continue;
+                }
+                let c = du + len_j(j).max(0.1) * i_ges / rest[j] + strafe * straf[j];
+                if c < dist[v] {
+                    dist[v] = c;
+                    vor[v] = (u, j);
+                    hp.push(Hk(-c, 0.0, v));
+                }
+            }
+        }
+        if !dist[1].is_finite() {
+            return None;
+        }
+        let mut seq = vec![];
+        let mut x = 1;
+        while x != 0 && seq.len() <= n {
+            let (u, j) = vor[x];
+            seq.push(j);
+            x = u;
+        }
+        seq.reverse();
+        Some(seq)
     }
 }
