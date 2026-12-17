@@ -3088,6 +3088,8 @@ pub fn lauf(schema: &str, p: &IndPar) {
     // ---- Schritt 78: wartende Stummelstücke mit festen Schienen. Schiene an einem Fuß / Inselanschluss v = Netzknoten der
     //      Wege der Nicht-Brücken-Halbkanten des Umlaufs mit Kopf oder Schwanz v, höchstens stummel_schiene_m von v. Ohne Weg in
     //      Reichweite keine Schiene (Stück bleibt ohne Weg; kein Rückfall auf eine Schiene am Knoten).
+    // Ketten ohne Schiene an einem Ende: kein Fenster, ihre Richtungen behalten den Weg aus dem eigenen Umlauf
+    let mut kette_ohne_schiene: HashSet<usize> = HashSet::new();
     let (fz, fz_alt) = {
         let mut fz = fz;
         let mut fz_alt = fz_alt;
@@ -3158,6 +3160,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 n_k += 1;
                 if sa.is_none() || sc.is_none() {
                     n_ohne += 1;
+                    kette_ohne_schiene.extend(kette.iter().copied());
                     continue;
                 }
                 // lange Ketten in Fenster bis fenster_max_m; Schienen nur an den Kettenenden, innen Schiene nach Station
@@ -3519,7 +3522,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
         let cm = kum(&geom);
         let ll = *cm.last().unwrap();
         let nb = ((ll / 5.0).ceil() as usize).max(1);
-        let quelle = fz.get(&d).or(if in_kette.contains(&d) {
+        let quelle = fz.get(&d).or(if in_kette.contains(&d) && !kette_ohne_schiene.contains(&d) {
             None
         } else if lin_br[d] {
             lin_zu.get(&(rid, ri))
@@ -3689,7 +3692,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
             Some(
                 if fz.contains_key(&d) {
                     if in_kette.contains(&d) { "kette" } else { "fenster" }
-                } else if in_kette.contains(&d) {
+                } else if in_kette.contains(&d) && !kette_ohne_schiene.contains(&d) {
                     "ohne"
                 } else if lin_br[d] {
                     if lin_zu.contains_key(&(rid, ri)) { "linie" } else { "ohne" }

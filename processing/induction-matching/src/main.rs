@@ -31,7 +31,7 @@ struct Args {
     #[arg(long, default_value_t = 52.493659)]
     lat: f64,
     /// Ketten blockierter Richtungen (Umlauftest) als Fenster mit den Wegen der angrenzenden Lösungen als Schienen
-    #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]
+    #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
     ind_umlauf_fenster: bool,
     /// Flächen mit mehreren Stummeln wie Flächen mit einem lösen (außer Außenfläche)
     #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]

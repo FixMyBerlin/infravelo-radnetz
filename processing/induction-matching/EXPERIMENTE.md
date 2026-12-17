@@ -252,6 +252,11 @@ Schiene). Getrennte Übergänge 1 449 → 1 443.
 Offen: Übergänge `ohne` 180 → 298 (direkt −70): der Verbinder zwischen aufeinanderfolgenden Richtungen findet bei
 Fensterwegen der Ketten offenbar keinen Strom; prüfen. Südstern-Sehne prüfen (HMM Kreuzungsweg).
 
+Nachtrag (2026-12-17): `--ind_umlauf_fenster` ist jetzt Standard. Eine Kette ohne Schiene an einem Ende behält den Weg
+aus dem eigenen (blockierten) Umlauf; vorher blieb sie ohne Weg, und die große Fläche 67 (Müggelheim, 96 Richtungen in
+einer Kette) verlor alle Wege. Ganz Berlin (`abgleich_rvn_np2`): gleich HMM 9 909, ohne Label 28, Richtungen ohne Weg
+81 (vorher 85). Martin `induction_no_path` (Flächen, Fenster, Brücken mit Richtungen ohne Weg) aus diesem Lauf.
+
 ## Schritt 5: Profilweg je Fläche (`--ind_pfad_profil`, `--ind_profil_strafe`, 2026-12-17)
 
 Das Label kommt aus dem Strom (je 5-m-Bin die Siegerform, Summe aller parallelen Leiter), der Weg bisher aus dem
