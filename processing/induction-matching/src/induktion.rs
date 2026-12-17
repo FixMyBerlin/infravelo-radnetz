@@ -836,6 +836,8 @@ pub fn lauf(schema: &str, p: &IndPar) {
     type Aufschub = (Vec<usize>, Option<usize>, Option<usize>, usize);
     type Zweit = (Vec<usize>, Option<HashSet<usize>>, Option<HashSet<usize>>);
     let aufschub: std::sync::Mutex<Vec<Aufschub>> = std::sync::Mutex::new(vec![]);
+    // Fenster ohne Weg (Diagnose -> <schema>.fenster_ohne_weg): Art, Status, Abschnitte, Länge, RVN-Linien, Geometrie
+    let fenster_fehl: std::sync::Mutex<Vec<Vec<Option<String>>>> = std::sync::Mutex::new(vec![]);
     let fenster_lauf = |zweit: Option<&Vec<Zweit>>| -> FzErg {
         let mut fz: HashMap<usize, (Vec<(usize, bool)>, usize)> = HashMap::new();
         let mut fz_alt: Vec<(usize, usize, f64, f64, Vec<(usize, bool)>)> = vec![];
@@ -1402,6 +1404,51 @@ pub fn lauf(schema: &str, p: &IndPar) {
             }
         }
         let erg_s: Vec<FenErg> = (0..jobs.len()).into_par_iter().map(|i| loese(&jobs[i].1, busse[i].0.as_ref(), busse[i].1.as_ref())).collect();
+        {
+            let mut ff = fenster_fehl.lock().unwrap();
+            for ((art, us_), e) in jobs.iter().zip(&erg_s) {
+                if e.0 == 0 && e.1.iter().any(|x| x.2 >= 0.0) {
+                    continue;
+                }
+                let mut g: Vec<P2> = vec![];
+                let mut rids: Vec<String> = vec![];
+                for &u in us_ {
+                    let gu = ug(u);
+                    if g.is_empty() {
+                        g = gu;
+                    } else {
+                        g.extend_from_slice(&gu[1..]);
+                    }
+                    for &d in &einh[u] {
+                        let rs = lin[d / 2].rid.to_string();
+                        if rids.last() != Some(&rs) {
+                            rids.push(rs);
+                        }
+                    }
+                }
+                let art_t = match art {
+                    0 => "stummel",
+                    1 => "spitze_spitze",
+                    _ => "zweiter_lauf",
+                };
+                let grund = match e.0 {
+                    0 => "kein_weg_stueck",
+                    1 => "enden_naeher_als_schiene",
+                    2 => "schienen_nicht_verbunden",
+                    3 => "loeser_fehler",
+                    _ => "zufluss_gering",
+                };
+                ff.push(vec![
+                    Some(art_t.to_string()),
+                    Some(e.0.to_string()),
+                    Some(grund.to_string()),
+                    Some(us_.len().to_string()),
+                    Some(format!("{:.1}", kum(&g).last().copied().unwrap_or(0.0))),
+                    Some(rids.join(",")),
+                    if g.len() >= 2 { Some(wkt(&g)) } else { None },
+                ]);
+            }
+        }
         let mut kand3: HashMap<usize, Vec<(Vec<(usize, bool)>, f64)>> = HashMap::new();
         let mut profil_u: Vec<(usize, Vec<(usize, bool)>)> = vec![];
         let mut n_ok = [[0usize; 2]; 4];
@@ -3926,6 +3973,15 @@ pub fn lauf(schema: &str, p: &IndPar) {
         // Knotenfeld: Tabelle bleibt leer (nur in den entfernten Knotenmodi Mehrtor/Randströme gefüllt)
         let z: Vec<Vec<Option<String>>> = vec![];
         db::schreiben(&format!("{}.knoten_feld", sch), &z);
+    }
+    {
+        let z = std::mem::take(&mut *fenster_fehl.lock().unwrap());
+        db::ausfuehren(&[format!(
+            "CREATE TABLE {}.fenster_ohne_weg (art text, status int, grund text, n_abschnitte int, m numeric, rvn_ids text,
+             geom geometry(LineString, 25833))",
+            sch
+        )]);
+        db::schreiben(&format!("{}.fenster_ohne_weg", sch), &z);
     }
     db::ausfuehren(&[format!(
         "CREATE TABLE {}.umlauf_blockiert (flaeche int, orig int, aussen boolean, n_halbkanten int, n_frei int, n_gesperrt int,
