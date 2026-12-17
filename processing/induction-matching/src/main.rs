@@ -4,10 +4,13 @@
 
 mod ausgabe;
 mod db;
+mod fenster;
 mod geo;
 mod induktion;
+mod kontext;
 mod lesart;
 mod netz;
+mod ring;
 mod topo;
 mod zweipol;
 
