@@ -363,3 +363,15 @@ Norwegerstraße in Fläche 17, Kynaststraße, Märkische Allee), 16 Stummel inne
 (Advokatensteig, Alt-Pichelsdorf, Bucher Chaussee, Wassersportallee …). Innen fehlt meist die Schiene: die Fläche ist schwach
 und hat am Fuß keinen Flächenweg in 40 m. Standard unverändert (bis auf die Zwillingsleiter rvn 3405–3410).
 Offen: Fuß ohne Schiene (Sammelschiene am Fuß als Rückfall?), Stummel der Außenfläche ohne Fenster-Weg.
+
+### Schritt 7b: Schiene am Fuß aus allen Richtungen, Sammelschiene als Rückfall (unter `--ind_bruecke_zweipol`, 2026-12-17)
+
+Bisher kam die Schiene eines wartenden Stummel-/Sehnen-Stücks nur aus den Wegen der eigenen Fläche; ohne Flächenweg in 40 m
+fiel das Stück weg (6 Stücke, 37 Richtungen). Beispiel Spindlersfelder Straße 57470008_57470005.01: am Fuß treffen die große
+Fläche 264 (ohne Weg am Fuß) und eine kleine Fläche 275 (Weg 15 m vom Fuß); die Face-Suche legt den Stummel in 264.
+Neue Reihenfolge je Fuß: 1. Wege der eigenen Fläche, 2. Wege aller Richtungen am Fußknoten (wie `schiene_nb` der Sehnen-
+Ketten), 3. Sammelschiene nach Station (Netzknoten bis `fenster_bus` um das Ende). Ganz Berlin (`abgleich_rvn_fs_zpas`, mit
+`--ind_aussen_sehnen`): Füße 116 / 2 / 4; ohne Pfad 83 -> 50, gleich HMM 9 881 -> 9 908 (Standard 9 916 / 28). Von den 37
+Richtungen haben 33 jetzt einen Weg (27 gleich HMM, Standard 28); Spindlersfelder Straße beide Richtungen Radweg wie HMM.
+Ohne Weg bleiben 0050_0021.01 und 47590033_0050.01 (Pankow, Fläche 18, beide Richtungen): Stück gelöst, Weg trifft sie nicht.
+Standard unverändert (bis auf die Gleichstand-Zeilen rvn 2656/2643).

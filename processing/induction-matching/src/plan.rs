@@ -158,9 +158,55 @@ pub fn lauf(schema: &str, p: &IndPar) {
             }
             if s_.is_empty() { None } else { Some(s_) }
         };
+        // Schiene an Knoten v: Netzknoten der Wege aller Richtungen mit Kopf oder Schwanz v, die nicht in einer Kette
+        // liegen und nicht aus einem blockierten Umlauf stammen, höchstens stummel_schiene_m von v
+        let schiene_nb = |v: usize| -> Option<HashSet<usize>> {
+            let mut s_: HashSet<usize> = HashSet::new();
+            for d in 0..2 * nl {
+                if (head(d) != v && tail(d) != v) || richtung(d).is_none() || in_kette.contains(&d) {
+                    continue;
+                }
+                let weg = fz.get(&d).or_else(|| {
+                    if bruecke[d] || blockiert_teil.contains(&teil_of[d]) { None } else { erg.get(teil_of[d]).and_then(|e| e.zu.get(&d)) }
+                });
+                let g = dart_geom(d);
+                let pv = if head(d) == v { *g.last().unwrap() } else { g[0] };
+                if let Some((liste, _)) = weg {
+                    for &(k, _) in liste {
+                        for w in [leiter[k].a, leiter[k].b] {
+                            if hyp(kn_xy[w], pv) <= p.stummel_schiene_m {
+                                s_.insert(w);
+                            }
+                        }
+                    }
+                }
+            }
+            if s_.is_empty() { None } else { Some(s_) }
+        };
         let mut z: Vec<Zweit> = vec![];
         let mut n_ohne_schiene = 0usize;
+        // --ind_bruecke_zweipol: Schiene am Fuß 1. aus der eigenen Fläche, 2. aus den Wegen aller Richtungen am Fuß (jede Fläche),
+        // 3. Sammelschiene am Fuß (keine feste Schiene -> Fenster nimmt die Netzknoten bis fenster_bus um das Ende)
+        let mut n_fuss = [0usize; 3];
         for (us_, a_, c_, fi_) in &auf {
+            if p.bruecke_zweipol {
+                let mut fuss = |v: Option<usize>| -> Option<HashSet<usize>> {
+                    let v = v?;
+                    if let Some(s_) = schiene_bei(*fi_, v) {
+                        n_fuss[0] += 1;
+                        return Some(s_);
+                    }
+                    if let Some(s_) = schiene_nb(v) {
+                        n_fuss[1] += 1;
+                        return Some(s_);
+                    }
+                    n_fuss[2] += 1;
+                    None
+                };
+                let (sa, sc) = (fuss(*a_), fuss(*c_));
+                z.push((us_.clone(), sa, sc));
+                continue;
+            }
             let sa = a_.and_then(|v| schiene_bei(*fi_, v));
             let sc = c_.and_then(|v| schiene_bei(*fi_, v));
             if (a_.is_some() && sa.is_none()) || (c_.is_some() && sc.is_none()) {
@@ -169,33 +215,18 @@ pub fn lauf(schema: &str, p: &IndPar) {
             }
             z.push((us_.clone(), sa, sc));
         }
-        println!("INDUKTION: Stummelschiene: {} wartende Stücke, {} ohne Flächenweg in {} m (ohne Weg)", auf.len(), n_ohne_schiene, p.stummel_schiene_m);
+        if p.bruecke_zweipol {
+            println!(
+                "INDUKTION: Stummelschiene: {} wartende Stücke; Füße mit Schiene aus der eigenen Fläche {}, aus Nachbarwegen {}, Sammelschiene {}",
+                auf.len(),
+                n_fuss[0],
+                n_fuss[1],
+                n_fuss[2]
+            );
+        } else {
+            println!("INDUKTION: Stummelschiene: {} wartende Stücke, {} ohne Flächenweg in {} m (ohne Weg)", auf.len(), n_ohne_schiene, p.stummel_schiene_m);
+        }
         if !ketten.is_empty() {
-            // Schiene an Knoten v: Netzknoten der Wege aller Richtungen mit Kopf oder Schwanz v, die nicht in einer Kette
-            // liegen und nicht aus einem blockierten Umlauf stammen, höchstens stummel_schiene_m von v
-            let schiene_nb = |v: usize| -> Option<HashSet<usize>> {
-                let mut s_: HashSet<usize> = HashSet::new();
-                for d in 0..2 * nl {
-                    if (head(d) != v && tail(d) != v) || richtung(d).is_none() || in_kette.contains(&d) {
-                        continue;
-                    }
-                    let weg = fz.get(&d).or_else(|| {
-                        if bruecke[d] || blockiert_teil.contains(&teil_of[d]) { None } else { erg.get(teil_of[d]).and_then(|e| e.zu.get(&d)) }
-                    });
-                    let g = dart_geom(d);
-                    let pv = if head(d) == v { *g.last().unwrap() } else { g[0] };
-                    if let Some((liste, _)) = weg {
-                        for &(k, _) in liste {
-                            for w in [leiter[k].a, leiter[k].b] {
-                                if hyp(kn_xy[w], pv) <= p.stummel_schiene_m {
-                                    s_.insert(w);
-                                }
-                            }
-                        }
-                    }
-                }
-                if s_.is_empty() { None } else { Some(s_) }
-            };
             let (mut n_k, mut n_f, mut n_ohne) = (0usize, 0usize, 0usize);
             for kette in ketten {
                 let sa = schiene_nb(tail(kette[0]));
