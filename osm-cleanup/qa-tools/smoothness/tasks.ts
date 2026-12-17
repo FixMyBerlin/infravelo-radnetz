@@ -15,6 +15,7 @@ import {
   type MaidTask,
 } from '../lib/maid.ts'
 import { imageDates } from '../lib/mapillary-images.ts'
+import { osmWayTags, type OsmTags } from '../lib/osm-tags.ts'
 import { cutRing, districtRing, packageCount, packageName } from '../lib/packages.ts'
 import { toolsRoot } from '../lib/paths.ts'
 import { writeJson } from '../lib/sql.ts'
@@ -110,15 +111,21 @@ export function parseTildaId(id: string): TildaWayId | null {
 }
 
 /**
- * Keys of the answer. TILDA reads `cycleway:<side>:smoothness` (and `:both:`, and without side) for the
- * cycleway beside a road, `sidewalk:<side>:...` for a sidewalk; a way of its own just `smoothness`.
+ * A way of its own that holds a cycleway and a footway side by side. `smoothness` would be the value of
+ * both, so the cycleway part has its own keys, as `cycleway:surface` and `cycleway:width` do.
  */
-export function smoothnessKeys(id: TildaWayId) {
-  const smoothness = id.prefix ? `${id.prefix}:${id.side}:smoothness` : 'smoothness'
-  return {
-    smoothness,
-    mapillary: `${smoothness}:mapillary`,
-  }
+export function isDivided(tags: OsmTags | undefined) {
+  return tags?.segregated === 'yes' || tags?.['cycleway:surface'] !== undefined
+}
+
+/**
+ * Key of the answer. TILDA reads `cycleway:<side>:smoothness` (and `:both:`, and without side) for the
+ * cycleway beside a road, `sidewalk:<side>:...` for a sidewalk; on a way of its own `cycleway:smoothness`
+ * goes before `smoothness`.
+ */
+export function smoothnessKey(id: TildaWayId, divided: boolean) {
+  if (id.prefix) return `${id.prefix}:${id.side}:smoothness`
+  return divided ? 'cycleway:smoothness' : 'smoothness'
 }
 
 export function taskIdOf(id: TildaWayId) {
@@ -149,20 +156,17 @@ export const smoothnessValues = [
 ] as const
 
 /**
- * One option per smoothness value. `imageId` is written as `<key>:mapillary`; pass an image that shows the
- * side of the task, or none. There is no `check_date`: Maid has no placeholder for the day the mapper answers,
- * and the day the list was made would be wrong.
+ * One option per smoothness value. No `:mapillary` tag: the mapper adds the image that shows the surface.
+ * There is no `check_date`: Maid has no placeholder for the day the mapper answers, and the day the list
+ * was made would be wrong.
  */
-export function buildOptions(id: TildaWayId, imageId: string | undefined) {
-  const keys = smoothnessKeys(id)
+export function buildOptions(id: TildaWayId, divided: boolean) {
+  const key = smoothnessKey(id, divided)
   return smoothnessValues.map<MaidOption>((entry) => ({
     id: entry.value,
     label: entry.label,
     description: entry.text,
-    set: {
-      [keys.smoothness]: entry.value,
-      ...(imageId ? { [keys.mapillary]: imageId } : {}),
-    },
+    set: { [key]: entry.value },
   }))
 }
 
@@ -234,6 +238,10 @@ const sideText = { left: 'linken', right: 'rechten' } as const
 
 export type WayFacts = {
   id: TildaWayId
+  /** Cycleway and footway on one way, see `isDivided` */
+  divided: boolean
+  /** Key the surface comes from, `cycleway:surface` or `surface` */
+  surfaceKey: string
   type: string
   surface: string | null
   smoothness: string | null
@@ -252,7 +260,7 @@ export function describeTask(facts: WayFacts) {
   )
   lines.push(
     facts.surface
-      ? `**Oberfläche:** \`surface=${facts.surface}\` (${info.label}).`
+      ? `**Oberfläche:** \`${facts.surfaceKey}=${facts.surface}\` (${info.label}).`
       : '**Oberfläche:** In OSM ist keine `surface` eingetragen.',
   )
   if (facts.smoothness) {
@@ -270,18 +278,22 @@ export function describeTask(facts: WayFacts) {
     )
   }
   if (facts.id.prefix) {
-    const keys = smoothnessKeys(facts.id)
     const compass = facts.compass
       ? `, also auf der **${facts.compass}** der Straße (in Richtung des OSM-Wegs gesehen ${facts.id.side === 'left' ? 'links' : 'rechts'})`
       : ''
     lines.push(
-      `Der Radweg ist an der Straße way/${facts.id.osmId} als ${facts.id.prefix === 'cycleway' ? 'Radweg' : 'Gehweg'} auf der ${sideText[facts.id.side!]} Seite eingetragen${compass}. Die Antwort schreibt deshalb \`${keys.smoothness}\` an diese Straße.`,
+      `Der Radweg ist an der Straße way/${facts.id.osmId} als ${facts.id.prefix === 'cycleway' ? 'Radweg' : 'Gehweg'} auf der ${sideText[facts.id.side!]} Seite eingetragen${compass}. Die Antwort schreibt deshalb \`${smoothnessKey(facts.id, facts.divided)}\` an diese Straße.`,
     )
     if (facts.imageCount > 0) {
       lines.push(
         `Die Bilder sind auf dieser Seite der Straße aufgenommen${facts.compass ? ` (${facts.compass})` : ''}. Der andere Radweg der Straße hat eine eigene Aufgabe.`,
       )
     }
+  }
+  if (!facts.id.prefix && facts.divided) {
+    lines.push(
+      `Rad- und Gehweg liegen hier getrennt nebeneinander auf einem OSM-Weg. **Bewerte nur den Radweg.** Die Antwort schreibt deshalb \`${smoothnessKey(facts.id, facts.divided)}\`.`,
+    )
   }
   lines.push('')
   lines.push(
@@ -399,8 +411,6 @@ async function main() {
     district: string
     lengthM: number
     imageIds: string[]
-    /** Image of the task's side for the `:mapillary` tag; for a task without a side the first image */
-    tagImage?: string
     /** Compass word of the road side of a cycleway beside a road */
     compass: string | null
     ranked: Ranked
@@ -495,7 +505,6 @@ async function main() {
     const side = sideOfWay.get(candidate.tildaId)
     // The images of the TILDA columns have no position, so the side of a cycleway beside a road is not known
     candidate.imageIds = mergeIds([found.ids, side ? [] : fromTilda], maxImages)
-    candidate.tagImage = side ? found.sideIds[0] : candidate.imageIds[0]
     if (side) {
       candidate.compass = sideCompass(
         sideRoadLines.get(`way/${candidate.id.osmId}`) ?? [],
@@ -515,12 +524,20 @@ async function main() {
     `images per task: ${JSON.stringify(imageBands(selected.map((candidate) => candidate.imageIds.length)))}; on a road side ${sideTasks} tasks (only images of that side), ${sideOnSide} of ${sideImages} chosen images have a known side`,
   )
 
+  const osmTags = await osmWayTags(
+    selected.filter((candidate) => !candidate.id.prefix).map((candidate) => candidate.id.osmId),
+    join(dataDir, 'osm-tags.json'),
+  )
   const taskOf = new Map<Candidate, MaidTask>()
   for (const candidate of selected) {
     const { id, row, ranked, imageIds: images } = candidate
     const geometry = JSON.parse(row.geometry) as { type: string; coordinates: unknown }
+    const tags = id.prefix ? undefined : osmTags.get(id.osmId)
+    const divided = isDivided(tags)
     const facts: WayFacts = {
       id,
+      divided,
+      surfaceKey: tags?.['cycleway:surface'] ? 'cycleway:surface' : 'surface',
       type: candidate.type,
       surface: row.surface,
       smoothness: row.smoothness,
@@ -538,7 +555,7 @@ async function main() {
         osm: [`way/${id.osmId}`],
         links: [overviewUrl],
         ...(images.length > 0 ? { mapillary: images } : {}),
-        options: buildOptions(id, candidate.tagImage),
+        options: buildOptions(id, divided),
         gruppe: ranked.group,
         bezirk: candidate.district,
         description: describeTask(facts),
@@ -609,6 +626,9 @@ async function main() {
       nach_gruppe: counts.byGroup,
       nach_belag: counts.bySurface,
       mit_bildern: items.filter((candidate) => candidate.imageIds.length > 0).length,
+      getrennter_weg: items.filter(
+        (candidate) => !candidate.id.prefix && isDivided(osmTags.get(candidate.id.osmId)),
+      ).length,
       radweg_an_strasse: items.filter((candidate) => candidate.id.prefix).length,
       zeit: time,
     })

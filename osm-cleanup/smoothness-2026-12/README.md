@@ -42,8 +42,9 @@ Four buttons, each with a short German text:
 | Schlecht | `smoothness=bad` |
 | Sehr schlecht | `smoothness=very_bad` |
 
-- Each option also writes `smoothness:mapillary=<image id>`, the newest image of the task.
-- For a cycleway mapped on the road line both keys carry the side: `cycleway:left:smoothness`, `cycleway:left:smoothness:mapillary` (the same for `sidewalk:`). The image is then one taken on that side of the road; when none is known, the `:mapillary` tag is left out. The description names the side also by compass ("Südseite").
+- A way that holds a cycleway and a footway side by side (`segregated=yes` or a `cycleway:surface` tag in OSM; 278 tasks) gets `cycleway:smoothness` instead; only the cycleway is rated. TILDA reads it before `smoothness`.
+- For a cycleway mapped on the road line the key carries the side: `cycleway:left:smoothness` (the same for `sidewalk:`). The description names the side also by compass ("Südseite").
+- No `:mapillary` tag: the mapper adds the image that shows the surface by hand.
 - No `check_date`: MAID has no placeholder for the day of the answer.
 - Wrong `surface`: fix it by hand before the rating. Not to be seen: skip the task.
 
@@ -57,6 +58,10 @@ Generated on 2026-12-13 with [`qa-tools/smoothness/tasks.ts`](../qa-tools/smooth
 cd osm-cleanup/qa-tools
 bun run smoothness-tasks --refresh --as-of=2026-12-13
 ```
+
+On 2026-12-17 the tags and descriptions of the same tasks were rewritten (`cycleway:smoothness` on divided ways, no `:mapillary` tags); ways, images and order did not change.
+
+24 divided ways were answered before that with `smoothness`. Their tasks are replaced by `way-<id>-umtragen` with one button that moves the value (and `smoothness:mapillary`, where set) to `cycleway:smoothness`. All other `task_id`s are the same, so MAID keeps their status.
 
 Check each list with `bun run tasks-check <file>` in the [Maid](https://github.com/osm-editor-kit/maid) repository (format: `packages/tasks/FORMAT.md`). `list_id` and `task_id` stay the same across runs, so Maid keeps the progress when a regenerated list is loaded, as long as the cut of the packages stays the same. The MAID texts are German on purpose: they are read by mappers in Berlin.
 

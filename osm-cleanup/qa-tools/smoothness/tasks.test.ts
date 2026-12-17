@@ -3,11 +3,12 @@ import {
   buildOptions,
   compareRanked,
   describeTask,
+  isDivided,
   listHeader,
   parseSuggestions,
   parseTildaId,
   pickTildaRow,
-  smoothnessKeys,
+  smoothnessKey,
   surfaceInfo,
   taskIdOf,
   titleOf,
@@ -35,22 +36,29 @@ test('task id: one per way and side', () => {
   expect(taskIdOf(parseTildaId('way/123/cycleway/left')!)).toBe('way-123-cycleway-left')
 })
 
-test('options: tags of a way of its own', () => {
-  const options = buildOptions(parseTildaId('way/1')!, '555')
+test('options: a way of its own gets `smoothness`, without a :mapillary tag', () => {
+  const options = buildOptions(parseTildaId('way/1')!, false)
   expect(options.map((option) => option.id)).toEqual(['good', 'intermediate', 'bad', 'very_bad'])
   // No check_date: Maid has no placeholder for the day of the answer
-  expect(options[2]!.set).toEqual({
-    smoothness: 'bad',
-    'smoothness:mapillary': '555',
-  })
+  expect(options[2]!.set).toEqual({ smoothness: 'bad' })
 })
 
-test('options: a cycleway beside the road writes the side keys on the road', () => {
-  expect(smoothnessKeys(parseTildaId('way/1/cycleway/right')!)).toEqual({
-    smoothness: 'cycleway:right:smoothness',
-    mapillary: 'cycleway:right:smoothness:mapillary',
-  })
-  const options = buildOptions(parseTildaId('way/1/cycleway/left')!, undefined)
+test('options: a way with cycleway and footway side by side gets `cycleway:smoothness`', () => {
+  // way/1014084321, Kynaststraße
+  expect(isDivided({ segregated: 'yes', 'cycleway:surface': 'asphalt' })).toBe(true)
+  expect(isDivided({ segregated: 'yes', surface: 'paving_stones' })).toBe(true)
+  expect(isDivided({ segregated: 'no', 'cycleway:surface': 'asphalt' })).toBe(true)
+  expect(isDivided({ segregated: 'no', surface: 'asphalt' })).toBe(false)
+  expect(isDivided(undefined)).toBe(false)
+  const options = buildOptions(parseTildaId('way/1')!, true)
+  expect(options[0]!.set).toEqual({ 'cycleway:smoothness': 'good' })
+})
+
+test('options: a cycleway beside the road writes the side key on the road', () => {
+  expect(smoothnessKey(parseTildaId('way/1/cycleway/right')!, false)).toBe(
+    'cycleway:right:smoothness',
+  )
+  const options = buildOptions(parseTildaId('way/1/cycleway/left')!, false)
   expect(options[0]!.set).toEqual({ 'cycleway:left:smoothness': 'good' })
 })
 
@@ -117,6 +125,8 @@ test('title and description', () => {
   )
   const text = describeTask({
     id: parseTildaId('way/7/cycleway/left')!,
+    divided: false,
+    surfaceKey: 'surface',
     type: 'Hochbordradweg',
     surface: 'paving_stones',
     smoothness: 'intermediate',
@@ -139,6 +149,8 @@ test('title and description', () => {
 test('description: a cycleway beside a road names the side also by compass', () => {
   const text = describeTask({
     id: parseTildaId('way/7/cycleway/left')!,
+    divided: false,
+    surfaceKey: 'surface',
     type: 'Hochbordradweg',
     surface: 'asphalt',
     smoothness: null,
@@ -154,6 +166,8 @@ test('description: a cycleway beside a road names the side also by compass', () 
   // No compass for a loop: the text still names the side of the OSM way
   const loop = describeTask({
     id: parseTildaId('way/7/cycleway/right')!,
+    divided: false,
+    surfaceKey: 'surface',
     type: 'Hochbordradweg',
     surface: null,
     smoothness: null,
@@ -164,6 +178,23 @@ test('description: a cycleway beside a road names the side also by compass', () 
   })
   expect(loop).toContain('rechten Seite')
   expect(loop).not.toContain('Nordseite')
+})
+
+test('description: on a divided way only the cycleway is rated', () => {
+  const text = describeTask({
+    id: parseTildaId('way/7')!,
+    divided: true,
+    surfaceKey: 'cycleway:surface',
+    type: 'Hochbordradweg',
+    surface: 'asphalt',
+    smoothness: null,
+    smoothnessSource: null,
+    imageCount: 3,
+    suggestion: null,
+  })
+  expect(text).toContain('`cycleway:surface=asphalt`')
+  expect(text).toContain('Bewerte nur den Radweg')
+  expect(text).toContain('`cycleway:smoothness`')
 })
 
 test('list header: one list id and title per package', () => {
