@@ -50,11 +50,11 @@ struct Args {
     ind_stummel_wie_einer: bool,
     /// Ohne virtuelle Brückenschleifen: jede innere Fläche (auch mit mehreren Stummeln) per Induktion, danach Stummel,
     /// Sackgassen und Brücken nur als Zweipol mit Schienen aus den Flächenwegen; ohne Zweipol-Weg kein Weg
-    #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]
+    #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
     ind_bruecke_zweipol: bool,
     /// Sehnen der Außenfläche auflösen: Linien, die auf einem Kreis liegen, aber wegen einer Kreuzung ohne Knoten beidseitig an
     /// der Außenfläche liegen; je Kreuzung der kürzere Abschnitt aus den Flächen genommen (eigener Umlauf, Zweipol Fuß -> Fuß)
-    #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]
+    #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
     ind_aussen_sehnen: bool,
     /// Profilweg je Fläche (Kreis nach der Siegerform je Bin) als gewählter Weg
     #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]

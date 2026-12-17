@@ -375,3 +375,8 @@ Ketten), 3. Sammelschiene nach Station (Netzknoten bis `fenster_bus` um das Ende
 Richtungen haben 33 jetzt einen Weg (27 gleich HMM, Standard 28); Spindlersfelder Straße beide Richtungen Radweg wie HMM.
 Ohne Weg bleiben 0050_0021.01 und 47590033_0050.01 (Pankow, Fläche 18, beide Richtungen): Stück gelöst, Weg trifft sie nicht.
 Standard unverändert (bis auf die Gleichstand-Zeilen rvn 2656/2643).
+
+Vorgabe ab 2026-12-17: `--ind_bruecke_zweipol` und `--ind_aussen_sehnen` an (mit der Fuß-Schiene aus Schritt 7b). Lauf ohne
+Schalter (`abgleich_rvn_std2`) zeilengleich mit `abgleich_rvn_fs_zpas`: ohne Pfad 50, gleich HMM 9 908 / 10 653. Neue
+Referenz für Vergleiche: `abgleich_rvn_std2`; der alte Standard bleibt mit `--ind_bruecke_zweipol false
+--ind_aussen_sehnen false` erreichbar (`abgleich_rvn_st_std`).
