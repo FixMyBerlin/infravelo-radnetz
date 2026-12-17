@@ -317,3 +317,14 @@ Flächen, Brückenschleifen „Start = Ende“ / „kein Weg“).
 
 Stützanteil >= 20 %: Flächen 50, Brücken 38, Fenster 4 (Richtungen), Knotenring 126 von 1 221 Abbiegungen. Offen:
 Stützstrom als Lückenerkennung mit der Lückensuche vergleichen; Brüche im Umlauf +11 und Knotenring +4 prüfen.
+
+## Refaktor: Komponenten (2026-12-17)
+
+Ohne Verhaltensänderung: `induktion.rs` (rund 4 200 Zeilen) in Komponenten geteilt (Tabelle in README, „Aufbau“):
+Topologie, Leiternetz, Induktions-Löser (Kern, Flächen, Brückenschleifen), Zweipol-Löser (Kern, Fenster, Knotenring),
+Lesart, Ablauf, Ausgabe. Jeder Teilschritt ganz Berlin gegen die Referenzläufe `abgleich_rvn_st_std` (Standard),
+`abgleich_rvn_st_ring` (`--ind_ring_stuetz`) und `abgleich_rvn_gold_prof` (`--ind_pfad_profil`), alle Tabellen
+zeilengleich; Abweichungen nur an bekannten Gleichständen (Richtung/Alternativen rvn 2656, 2643; Pfad rvn 3405–3410
+mit gleich langen Zwillingsleitern), die auch zwischen zwei Läufen desselben Programms wechseln. Der letzte Stand ist in
+allen drei Läufen ohne jede Abweichung.
+

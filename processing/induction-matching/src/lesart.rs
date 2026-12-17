@@ -3,8 +3,10 @@
 
 use crate::geo::kum;
 use crate::geo::P2;
-use crate::induktion::{abtasten, dist_seg, proj, proj_s, rang, Hk, BUS, GESCH, KREUZ};
-use crate::induktion::{FlErg, IndPar};
+use crate::formen::{rang, BUS, GESCH, KREUZ};
+use crate::geo::{abtasten, dist_seg, proj, proj_s, Hk};
+use crate::induktion::FlErg;
+use crate::kontext::IndPar;
 use crate::netz::Leiter;
 use std::collections::BinaryHeap;
 use std::collections::HashMap;

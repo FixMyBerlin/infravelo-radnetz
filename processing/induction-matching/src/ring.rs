@@ -1,7 +1,6 @@
 //! Komponente Zweipol-Löser, Knotenring: Ringschritte zwischen den Wegen an einem Knotenpunkt, Abbiegen.
 
 use crate::geo::*;
-use crate::induktion::*;
 use crate::kontext::*;
 use rayon::prelude::*;
 use std::collections::{HashMap, HashSet};

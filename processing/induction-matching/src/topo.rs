@@ -4,7 +4,8 @@
 
 use crate::db;
 use crate::geo::{kum, wkt_linie, P2};
-use crate::induktion::{wkt, IndPar};
+use crate::geo::wkt;
+use crate::kontext::IndPar;
 use std::collections::{HashMap, HashSet};
 use std::time::Instant;
 

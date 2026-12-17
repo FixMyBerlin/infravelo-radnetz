@@ -4,7 +4,8 @@
 
 use crate::db;
 use crate::geo::{hyp, kum, wkt_linie, P2};
-use crate::induktion::{abtasten, KEINE, RAD};
+use crate::formen::{KEINE, RAD};
+use crate::geo::abtasten;
 use std::collections::{HashMap, HashSet};
 
 /// Leiter: Routingkante; a -> b ist die erlaubte (bzw. Geometrie-)Richtung

@@ -6,11 +6,13 @@ mod ausgabe;
 mod db;
 mod fenster;
 mod flaeche;
+mod formen;
 mod geo;
 mod induktion;
 mod kontext;
 mod lesart;
 mod netz;
+mod plan;
 mod ring;
 mod schleife;
 mod topo;
@@ -63,8 +65,8 @@ struct Args {
     ind_ring_stuetz: bool,
 }
 
-fn ind_par(a: &Args) -> induktion::IndPar {
-    induktion::IndPar {
+fn ind_par(a: &Args) -> kontext::IndPar {
+    kontext::IndPar {
         band: 60.0,
         diode: 10.0,
         schnapp: 0.01,
@@ -101,5 +103,5 @@ fn ind_par(a: &Args) -> induktion::IndPar {
 fn main() {
     let a = Args::parse();
     db::schemas_setzen(&a.ref_schema, &a.graph_schema);
-    induktion::lauf(&a.schema, &ind_par(&a));
+    plan::lauf(&a.schema, &ind_par(&a));
 }

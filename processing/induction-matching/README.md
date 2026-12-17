@@ -29,6 +29,22 @@ Hier ist nur das gewählte Verfahren, alle Parameter fest (`src/main.rs`).
 - **Knotenring:** an jedem RVN-Knoten die Übergänge zwischen den Wegen der ein- und auslaufenden Richtungen
   (`ring_*`, `verbindung`).
 
+## Aufbau (`src/`)
+
+Komponenten mit eigener Verantwortung; Löser bekommen nur den `Kontext` (Parameter, Topologie, Leiternetz,
+Diagnose-Sammler).
+
+| Komponente | Datei | Inhalt |
+|---|---|---|
+| 0 Topologie | `topo.rs` | RVN-Linien, Knoten, Halbkanten, Flächen, Übergänge, Brücken, Kreise, Teile, Umlauftest, Ketten |
+| 1 Leiternetz | `netz.rs` | Grundnetz (Leiter, Leitwerte, Dioden), Gitter, Kern zur RVN-Linie, Leiter einbauen, Knotensuche |
+| 2 Induktions-Löser | `induktion.rs`, `flaeche.rs`, `schleife.rs` | Knotenanalyse mit EMK und Dioden; Flächen; Brückenschleifen |
+| 3 Zweipol-Löser | `zweipol.rs`, `fenster.rs`, `ring.rs` | ideale Quelle zwischen zwei Polen, Zerlegung in Wege; Fenster; Knotenring |
+| 4 Lesart | `lesart.rs`, `formen.rs` | Bin-Sieger und Label, Fensterwege auf Abschnitte, Profilweg, Lesart der Fläche und der Brückenschleife |
+| 5 Ablauf | `plan.rs`, `kontext.rs` | Reihenfolge der Löser, Stummelschienen, Wahl des Wegs je Richtung, Verbindungen, Alternativen |
+| Ausgabe | `ausgabe.rs` | Tabellen anlegen und schreiben, HMM-Vergleich |
+| Hilfen | `geo.rs`, `db.rs`, `main.rs` | Geometrie, Datenbank (psql), Schalter |
+
 ## Ablauf
 
 ```sh

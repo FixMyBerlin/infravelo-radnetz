@@ -1,7 +1,6 @@
 //! Komponente Zweipol-Löser, Fenster: Sammelschienen an den Enden einer Kette von Abschnitten, Wege dazwischen.
 
 use crate::geo::*;
-use crate::induktion::*;
 use crate::kontext::*;
 use rayon::prelude::*;
 use std::collections::{HashMap, HashSet};

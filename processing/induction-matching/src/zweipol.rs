@@ -2,7 +2,8 @@
 //! Leitwerten je Richtung, Pol 0 = Quelle, Pol 1 = Senke) baut der Aufrufer (Fenster, Knotenring); hier: ideale Quelle
 //! von Pol 1 nach Pol 0, Lösung, Zerlegung des Stroms in Wege 0 -> 1, Zufluss an Pol 1.
 
-use crate::induktion::{loese_netz, Hk};
+use crate::geo::Hk;
+use crate::induktion::loese_netz;
 use std::collections::BinaryHeap;
 
 pub(crate) struct Zweipol<'a> {
