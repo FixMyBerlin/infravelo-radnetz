@@ -134,6 +134,17 @@ impl Netz {
         Netz { leiter, mit_rid, kn_xy, gitter, zelle }
     }
 
+    /// Leiter aller Gitterzellen, die das Rechteck [x0, x1] × [y0, y1] berühren, in die Menge
+    pub fn sammle(&self, x0: f64, y0: f64, x1: f64, y1: f64, menge: &mut HashSet<u32>) {
+        for gx in (x0 / self.zelle).floor() as i64..=(x1 / self.zelle).floor() as i64 {
+            for gy in (y0 / self.zelle).floor() as i64..=(y1 / self.zelle).floor() as i64 {
+                if let Some(v) = self.gitter.get(&(gx, gy)) {
+                    menge.extend(v.iter().copied());
+                }
+            }
+        }
+    }
+
     /// Leitwerte (hin, rück) eines Leiters; Diode: rückwärts 1 / (r_hin · diode)
     pub fn leitwerte(&self, k: usize, diode: f64) -> (f64, f64) {
         let l = &self.leiter[k];

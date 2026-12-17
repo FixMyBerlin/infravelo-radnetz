@@ -725,7 +725,6 @@ pub fn lauf(schema: &str, p: &IndPar) {
     let leiter = &netz.leiter;
     let mit_rid = &netz.mit_rid;
     let kn_xy = &netz.kn_xy;
-    let gitter = &netz.gitter;
     let zelle = netz.zelle;
     println!("INDUKTION: Netz {} Leiter, {} Knoten ({:.1} s)", leiter.len(), kn_xy.len(), t0.elapsed().as_secs_f64());
     // ---- Schritt 62: Fenster. Über aufeinanderfolgende Abschnitte a -> b -> c: Netz im Band um sie, Sammelschiene an a
@@ -819,13 +818,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     bb = [bb[0].min(q[0]), bb[1].min(q[1]), bb[2].max(q[0]), bb[3].max(q[1])];
                 }
                 let mut kand: HashSet<u32> = HashSet::new();
-                for gx in ((bb[0] - band3) / zelle).floor() as i64..=((bb[2] + band3) / zelle).floor() as i64 {
-                    for gy in ((bb[1] - band3) / zelle).floor() as i64..=((bb[3] + band3) / zelle).floor() as i64 {
-                        if let Some(v) = gitter.get(&(gx, gy)) {
-                            kand.extend(v.iter().copied());
-                        }
-                    }
-                }
+                netz.sammle(bb[0] - band3, bb[1] - band3, bb[2] + band3, bb[3] + band3, &mut kand);
                 let mut ls: Vec<usize> = kand
                     .into_iter()
                     .map(|k| k as usize)
@@ -1549,13 +1542,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
             let (gl_i, gl_o) = (dart_geom(i), dart_geom(o));
             // Leiter im Kreis
             let mut kand: HashSet<u32> = HashSet::new();
-            for gx in ((pk[0] - rr) / zelle).floor() as i64..=((pk[0] + rr) / zelle).floor() as i64 {
-                for gy in ((pk[1] - rr) / zelle).floor() as i64..=((pk[1] + rr) / zelle).floor() as i64 {
-                    if let Some(v) = gitter.get(&(gx, gy)) {
-                        kand.extend(v.iter().copied());
-                    }
-                }
-            }
+            netz.sammle(pk[0] - rr, pk[1] - rr, pk[0] + rr, pk[1] + rr, &mut kand);
             let mut ls: Vec<usize> = kand.into_iter().map(|k| k as usize).filter(|&k| leiter[k].c.iter().any(|&q| hyp(q, pk) <= rr) || sq_set.contains(&k) || ss.contains(&k)).collect();
             ls.sort_unstable();
             let mut n = 2usize;
@@ -1873,13 +1860,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     let r = 25.0;
                     let (x0, x1) = (w[0][0].min(w[1][0]) - r, w[0][0].max(w[1][0]) + r);
                     let (y0, y1) = (w[0][1].min(w[1][1]) - r, w[0][1].max(w[1][1]) + r);
-                    for gx in (x0 / zelle).floor() as i64..=(x1 / zelle).floor() as i64 {
-                        for gy in (y0 / zelle).floor() as i64..=(y1 / zelle).floor() as i64 {
-                            if let Some(v) = gitter.get(&(gx, gy)) {
-                                kand.extend(v.iter().copied());
-                            }
-                        }
-                    }
+                    netz.sammle(x0, y0, x1, y1, &mut kand);
                 }
                 for k in kand {
                     let l = &leiter[k as usize];
@@ -2012,13 +1993,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
             for w in poly.windows(2) {
                 let (x0, x1) = (w[0][0].min(w[1][0]) - band, w[0][0].max(w[1][0]) + band);
                 let (y0, y1) = (w[0][1].min(w[1][1]) - band, w[0][1].max(w[1][1]) + band);
-                for gx in (x0 / zelle).floor() as i64..=(x1 / zelle).floor() as i64 {
-                    for gy in (y0 / zelle).floor() as i64..=(y1 / zelle).floor() as i64 {
-                        if let Some(v) = gitter.get(&(gx, gy)) {
-                            kand.extend(v.iter().copied());
-                        }
-                    }
-                }
+                netz.sammle(x0, y0, x1, y1, &mut kand);
             }
             // Segmentgitter des Umlaufs für Abstandsprüfung
             let mut sg: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
@@ -3239,13 +3214,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
             for w in c.windows(2) {
                 let (x0, x1) = (w[0][0].min(w[1][0]) - r, w[0][0].max(w[1][0]) + r);
                 let (y0, y1) = (w[0][1].min(w[1][1]) - r, w[0][1].max(w[1][1]) + r);
-                for gx in (x0 / zelle).floor() as i64..=(x1 / zelle).floor() as i64 {
-                    for gy in (y0 / zelle).floor() as i64..=(y1 / zelle).floor() as i64 {
-                        if let Some(v) = gitter.get(&(gx, gy)) {
-                            kand.extend(v.iter().copied());
-                        }
-                    }
-                }
+                netz.sammle(x0, y0, x1, y1, &mut kand);
             }
             let ok_pt = |q: P2| {
                 let (s_, d, _) = proj_s(q, &c, &cm);
