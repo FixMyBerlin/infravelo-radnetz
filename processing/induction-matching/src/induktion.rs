@@ -189,7 +189,7 @@ fn wkt(c: &[P2]) -> String {
     format!("SRID=25833;LINESTRING({})", p.join(","))
 }
 
-fn dist_seg(p: P2, a: P2, b: P2) -> f64 {
+pub(crate) fn dist_seg(p: P2, a: P2, b: P2) -> f64 {
     let (abx, aby) = (b[0] - a[0], b[1] - a[1]);
     let l2 = (abx * abx + aby * aby).max(1e-12);
     let t = (((p[0] - a[0]) * abx + (p[1] - a[1]) * aby) / l2).clamp(0.0, 1.0);
@@ -933,103 +933,9 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 // Wege 0 -> 1 längs des Stroms
                 let (mut rest, adj) = zp.rest_und_wege(&strom, i_ges, m0);
                 let mut aus: Vec<(usize, Vec<(usize, bool)>, f64)> = vec![];
-                // Weg 0 -> 1 auf die Abschnitte des Fensters verteilen (Einheit, Leiter, Gewicht)
-                let verteile = |seq: &Vec<usize>, w_: f64| -> Vec<(usize, Vec<(usize, bool)>, f64)> {
-                    let mut out: Vec<(usize, Vec<(usize, bool)>, f64)> = vec![];
-                    let seq: &Vec<usize> = &seq.iter().copied().filter(|&j| j < m_real).collect();
-                    if seq.is_empty() {
-                        return out;
-                    }
-                        // Schritt 67: Fenster über viele Abschnitte -> monotone Zuordnung der Abtastpunkte zu den Abschnitten (DP)
-                        if ds.len() > 2 {
-                            let ugs_: Vec<Vec<P2>> = ds.iter().map(|&u| ug(u)).collect();
-                            let nu = ds.len();
-                            let mut proben: Vec<(usize, P2)> = vec![];
-                            for (ix, &j) in seq.iter().enumerate() {
-                                let k = ls[j];
-                                let c: Vec<P2> = if strom[j] > 0.0 { leiter[k].c.clone() } else { leiter[k].c.iter().rev().copied().collect() };
-                                for (q, _) in abtasten(&c, 5.0) {
-                                    proben.push((ix, q));
-                                }
-                            }
-                            let ns = proben.len();
-                            if ns > 0 {
-                                let mut kost = vec![0.0f64; nu];
-                                let mut von: Vec<Vec<usize>> = vec![vec![0usize; nu]; ns];
-                                for i in 0..ns {
-                                    let dv: Vec<f64> = ugs_.iter().map(|g| dpoly(proben[i].1, g)).collect();
-                                    if i == 0 {
-                                        kost = dv;
-                                    } else {
-                                        let (mut bv, mut bj) = (f64::INFINITY, 0usize);
-                                        let mut neu = vec![0.0f64; nu];
-                                        for j in 0..nu {
-                                            if kost[j] < bv {
-                                                bv = kost[j];
-                                                bj = j;
-                                            }
-                                            neu[j] = dv[j] + bv;
-                                            von[i][j] = bj;
-                                        }
-                                        kost = neu;
-                                    }
-                                }
-                                let mut j = (0..nu).min_by(|a, b| kost[*a].partial_cmp(&kost[*b]).unwrap()).unwrap_or(0);
-                                let mut zu_ = vec![0usize; ns];
-                                for i in (0..ns).rev() {
-                                    zu_[i] = j;
-                                    j = von[i][j];
-                                }
-                                // je Leiter der Abschnitt mit den meisten Abtastpunkten
-                                let mut je_u: Vec<Vec<(usize, bool)>> = vec![vec![]; nu];
-                                let mut i = 0usize;
-                                for (ix, &jl) in seq.iter().enumerate() {
-                                    let mut zahl: HashMap<usize, usize> = HashMap::new();
-                                    while i < ns && proben[i].0 == ix {
-                                        *zahl.entry(zu_[i]).or_insert(0) += 1;
-                                        i += 1;
-                                    }
-                                    if let Some(u_) = zahl.into_iter().max_by(|a, b| a.1.cmp(&b.1).then(b.0.cmp(&a.0))).map(|x| x.0) {
-                                        je_u[u_].push((ls[jl], strom[jl] > 0.0));
-                                    }
-                                }
-                                for (ui, l_) in je_u.into_iter().enumerate() {
-                                    if !l_.is_empty() {
-                                        out.push((ds[ui], l_, w_));
-                                    }
-                                }
-                            }
-                            return out;
-                        }
-                        // Schnitt bei b: nächste Halbkante, laufendes Maximum
-                        let (mut l1, mut l2): (Vec<(usize, bool)>, Vec<(usize, bool)>) = (vec![], vec![]);
-                        let mut stufe = 0u8;
-                        for &j in seq.iter() {
-                            let k = ls[j];
-                            let hin = strom[j] > 0.0;
-                            let c: Vec<P2> = if hin { leiter[k].c.clone() } else { leiter[k].c.iter().rev().copied().collect() };
-                            let (mut in1, mut in2) = (false, false);
-                            for (q, _) in abtasten(&c, 5.0) {
-                                if stufe == 0 && dpoly(q, &g2) < dpoly(q, &g1) {
-                                    stufe = 1;
-                                }
-                                if stufe == 0 { in1 = true } else { in2 = true }
-                            }
-                            if in1 {
-                                l1.push((k, hin));
-                            }
-                            if in2 {
-                                l2.push((k, hin));
-                            }
-                        }
-                        if !l1.is_empty() {
-                            out.push((d1, l1, w_));
-                        }
-                        if !l2.is_empty() {
-                            out.push((d2, l2, w_));
-                        }
-                    out
-                };
+                // Weg 0 -> 1 auf die Abschnitte des Fensters verteilen (Komponente lesart)
+                let fl = crate::lesart::FensterLesung { ds, ugs: ds.iter().map(|&u| ug(u)).collect(), ls: &ls, m_real, leiter, strom: &strom };
+                let verteile = |seq: &Vec<usize>, w_: f64| fl.verteile(seq, w_);
                 // Profilweg (--ind_pfad_profil): je 5-m-Bin längs der Fensterlinie die Siegerform des Vorwärtsstroms (Regel wie
                 // die Strom-Lesart), dann günstigster Weg 0 -> 1 auf dem vollen Strom mit Strafe je Meter abweichender Form;
                 // Rückgabe mit Gewicht -1 (Kennung), wird gewählter Weg, nicht Alternative
