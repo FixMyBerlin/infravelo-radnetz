@@ -2248,82 +2248,33 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     ]);
                 }
             }
-            // Vorwärtsstrom je Bin und Form längs der Fahrtrichtung, beide Seiten
-            let mut je: Vec<HashMap<String, f64>> = vec![HashMap::new(); nb];
-            let mut vk: HashMap<usize, (bool, f64)> = HashMap::new();
-            for j in 0..m0 {
-                if strom[j].abs() < 1e-12 {
-                    continue;
-                }
-                let lt = &leiter[ls[j]];
-                let hin = strom[j] >= 0.0;
-                let f = if hin { &lt.f_hin } else { &lt.f_rueck };
-                let sonder = f.starts_with('#');
-                let sg = strom[j].signum();
-                for (q, dv) in abtasten(&lt.c, 5.0) {
-                    let (s_, _, t) = proj_s(q, &c, &cm);
-                    if s_ < 0.0 || s_ >= ll || !ok_pt(q) {
-                        continue;
-                    }
-                    let lv = dv[0].hypot(dv[1]).max(1e-9);
-                    let fl = sg * (t[0] * dv[0] + t[1] * dv[1]) / lv;
-                    if fl <= 0.0 {
-                        continue;
-                    }
-                    let e = vk.entry(ls[j]).or_insert((hin, 0.0));
-                    e.1 = e.1.max(strom[j].abs() * fl);
-                    if !sonder {
-                        *je[bin(s_)].entry(f.clone()).or_insert(0.0) += strom[j].abs() * fl * lv / 5.0;
-                    }
-                }
-            }
+            // Lesart der Brückenschleife (Komponente lesart)
+            let bf = crate::lesart::BrueckenFeld {
+                strom: &strom,
+                ia: &ia,
+                ib: &ib,
+                m0,
+                ls: &ls,
+                leiter,
+                c: &c,
+                cm: &cm,
+                ll,
+                n,
+                nb,
+                k_start,
+                k_ende,
+                bin: &bin,
+                ok_pt: &ok_pt,
+            };
+            let (je, vk, weg) = crate::lesart::lies_bruecke(&bf);
             je_out.push((key, je, vk));
-            // dominanter Weg Start -> Ende über die Stromrichtung (Kosten Länge / Strom)
-            let mut adj: Vec<Vec<(usize, usize)>> = vec![vec![]; n];
-            for j in 0..m0 {
-                if strom[j].abs() < 1e-12 || ia[j] == ib[j] {
+            match weg {
+                Some(liste) => out.push((key, liste, 1)),
+                None => {
+                    fehler = Some("Schleife: kein Weg".into());
                     continue;
                 }
-                let (u, v) = if strom[j] > 0.0 { (ia[j], ib[j]) } else { (ib[j], ia[j]) };
-                adj[u].push((v, j));
             }
-            let mut dist = vec![f64::INFINITY; n];
-            let mut vor = vec![(usize::MAX, usize::MAX); n];
-            dist[k_start] = 0.0;
-            let mut h = BinaryHeap::new();
-            h.push(Hk(0.0, 0.0, k_start));
-            while let Some(Hk(negd, _, u)) = h.pop() {
-                let du = -negd;
-                if du > dist[u] {
-                    continue;
-                }
-                if u == k_ende {
-                    break;
-                }
-                for &(v, j) in &adj[u] {
-                    let cst = du + leiter[ls[j]].len / strom[j].abs().max(1e-12);
-                    if cst < dist[v] {
-                        dist[v] = cst;
-                        vor[v] = (u, j);
-                        h.push(Hk(-cst, 0.0, v));
-                    }
-                }
-            }
-            if !dist[k_ende].is_finite() {
-                fehler = Some("Schleife: kein Weg".into());
-                continue;
-            }
-            let mut liste: Vec<(usize, bool)> = vec![];
-            let mut v = k_ende;
-            let mut guard = 0;
-            while v != k_start && guard < m0 + 2 {
-                let (u, j) = vor[v];
-                liste.push((ls[j], strom[j] >= 0.0));
-                v = u;
-                guard += 1;
-            }
-            liste.reverse();
-            out.push((key, liste, 1));
         }
         (out, fehler, je_out)
     };

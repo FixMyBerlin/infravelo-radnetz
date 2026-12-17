@@ -1092,3 +1092,108 @@ pub(crate) fn lies_flaeche(f: &FlaechenFeld, e: &mut FlErg, p: &IndPar) {
     e.engpass = if eng_min.is_finite() { eng_min } else { 0.0 };
     e.zeit = tf.elapsed().as_secs_f64();
 }
+
+/// Gelöste Brückenschleife für die Lesart: Strom je Leiter (reale 0..m0), Linie der Richtung (c, kumuliert cm, Länge
+/// ll), Bins, Start- und Endknoten, Punkttest des Flussgebiets
+pub(crate) struct BrueckenFeld<'a> {
+    pub strom: &'a [f64],
+    pub ia: &'a [usize],
+    pub ib: &'a [usize],
+    pub m0: usize,
+    pub ls: &'a [usize],
+    pub leiter: &'a [Leiter],
+    pub c: &'a [P2],
+    pub cm: &'a [f64],
+    pub ll: f64,
+    pub n: usize,
+    pub nb: usize,
+    pub k_start: usize,
+    pub k_ende: usize,
+    pub bin: &'a dyn Fn(f64) -> usize,
+    pub ok_pt: &'a dyn Fn(P2) -> bool,
+}
+
+/// Lesart einer Brückenschleife: Vorwärtsstrom je Bin und Form längs der Fahrtrichtung (beide Seiten), Strom je Leiter,
+/// dominanter Weg Start -> Ende über die Stromrichtung (Kosten Länge / Strom); None ohne Weg
+#[allow(clippy::type_complexity)]
+pub(crate) fn lies_bruecke(f: &BrueckenFeld) -> (Vec<Bin>, HashMap<usize, (bool, f64)>, Option<Vec<(usize, bool)>>) {
+    let (strom, ia, ib, m0, ls, leiter, c, cm, ll, n, nb, k_start, k_ende) = (
+        f.strom, f.ia, f.ib, f.m0, f.ls, f.leiter, f.c, f.cm, f.ll, f.n, f.nb, f.k_start, f.k_ende,
+    );
+    let bin = f.bin;
+    let ok_pt = f.ok_pt;
+    // Vorwärtsstrom je Bin und Form längs der Fahrtrichtung, beide Seiten
+    let mut je: Vec<HashMap<String, f64>> = vec![HashMap::new(); nb];
+    let mut vk: HashMap<usize, (bool, f64)> = HashMap::new();
+    for j in 0..m0 {
+        if strom[j].abs() < 1e-12 {
+            continue;
+        }
+        let lt = &leiter[ls[j]];
+        let hin = strom[j] >= 0.0;
+        let f = if hin { &lt.f_hin } else { &lt.f_rueck };
+        let sonder = f.starts_with('#');
+        let sg = strom[j].signum();
+        for (q, dv) in abtasten(&lt.c, 5.0) {
+            let (s_, _, t) = proj_s(q, &c, &cm);
+            if s_ < 0.0 || s_ >= ll || !ok_pt(q) {
+                continue;
+            }
+            let lv = dv[0].hypot(dv[1]).max(1e-9);
+            let fl = sg * (t[0] * dv[0] + t[1] * dv[1]) / lv;
+            if fl <= 0.0 {
+                continue;
+            }
+            let e = vk.entry(ls[j]).or_insert((hin, 0.0));
+            e.1 = e.1.max(strom[j].abs() * fl);
+            if !sonder {
+                *je[bin(s_)].entry(f.clone()).or_insert(0.0) += strom[j].abs() * fl * lv / 5.0;
+            }
+        }
+    }
+    // dominanter Weg Start -> Ende über die Stromrichtung (Kosten Länge / Strom)
+    let mut adj: Vec<Vec<(usize, usize)>> = vec![vec![]; n];
+    for j in 0..m0 {
+        if strom[j].abs() < 1e-12 || ia[j] == ib[j] {
+            continue;
+        }
+        let (u, v) = if strom[j] > 0.0 { (ia[j], ib[j]) } else { (ib[j], ia[j]) };
+        adj[u].push((v, j));
+    }
+    let mut dist = vec![f64::INFINITY; n];
+    let mut vor = vec![(usize::MAX, usize::MAX); n];
+    dist[k_start] = 0.0;
+    let mut h = BinaryHeap::new();
+    h.push(Hk(0.0, 0.0, k_start));
+    while let Some(Hk(negd, _, u)) = h.pop() {
+        let du = -negd;
+        if du > dist[u] {
+            continue;
+        }
+        if u == k_ende {
+            break;
+        }
+        for &(v, j) in &adj[u] {
+            let cst = du + leiter[ls[j]].len / strom[j].abs().max(1e-12);
+            if cst < dist[v] {
+                dist[v] = cst;
+                vor[v] = (u, j);
+                h.push(Hk(-cst, 0.0, v));
+            }
+        }
+    }
+    if !dist[k_ende].is_finite() {
+        return (je, vk, None);
+    }
+    let mut liste: Vec<(usize, bool)> = vec![];
+    let mut v = k_ende;
+    let mut guard = 0;
+    while v != k_start && guard < m0 + 2 {
+        let (u, j) = vor[v];
+        liste.push((ls[j], strom[j] >= 0.0));
+        v = u;
+        guard += 1;
+    }
+    liste.reverse();
+    (je, vk, Some(liste))
+}
