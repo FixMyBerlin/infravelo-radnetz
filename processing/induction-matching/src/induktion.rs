@@ -866,21 +866,9 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     lk.insert(v, i);
                     i
                 };
-                let (mut ia, mut ib, mut eps, mut gh, mut gr) = (vec![], vec![], vec![], vec![], vec![]);
                 let r3 = 3.0 * p.kern_sigma;
-                for &k in &ls {
-                    let l = &leiter[k];
-                    let (a, b) = (knoten(l.a), knoten(l.b));
-                    let (mut h, mut r) = netz.leitwerte(k, p.diode);
-                    let f = netz.kern_faktor(k, p.beleg_beta, r3, |q| dpoly(q, &g12));
-                    h *= f;
-                    r *= f;
-                    ia.push(a);
-                    ib.push(b);
-                    eps.push(0.0);
-                    gh.push(h);
-                    gr.push(r);
-                }
+                let (mut ia, mut ib, mut gh, mut gr) =
+                    netz.leiter_einbauen(&ls, &mut knoten, p.diode, p.beleg_beta, r3, |q| dpoly(q, &g12));
                 // Stützleiter (--ind_fenster_stuetz): je Halbkante des Fensters ein virtueller Leiter längs der RVN-Linie
                 // zwischen den nächsten Netzknoten an ihren Enden (höchstens band), Widerstand Länge·stuetz; nie im Weg
                 let m_real = ia.len();
@@ -900,7 +888,6 @@ pub fn lauf(schema: &str, p: &IndPar) {
                                 let len = (hyp(kn_xy[va], g[0]) + kum(&g).last().copied().unwrap_or(0.0) + hyp(*g.last().unwrap(), kn_xy[vb])).max(0.5);
                                 ia.push(a);
                                 ib.push(b);
-                                eps.push(0.0);
                                 gh.push(1.0 / (len * p.stuetz));
                                 gr.push(1.0 / (len * p.stuetz));
                                 v_len.push(len);
@@ -1485,26 +1472,14 @@ pub fn lauf(schema: &str, p: &IndPar) {
             let mut ls: Vec<usize> = kand.into_iter().map(|k| k as usize).filter(|&k| leiter[k].c.iter().any(|&q| hyp(q, pk) <= rr) || sq_set.contains(&k) || ss.contains(&k)).collect();
             ls.sort_unstable();
             let mut n = 2usize;
-            let (mut ia, mut ib, mut eps, mut gh, mut gr) = (vec![], vec![], vec![], vec![], vec![]);
-            for &k in &ls {
-                let l = &leiter[k];
-                let mut kn = |v: usize| -> usize {
-                    *lk.entry(v).or_insert_with(|| {
-                        n += 1;
-                        n - 1
-                    })
-                };
-                let (a, b) = (kn(l.a), kn(l.b));
-                let (mut h, mut r) = netz.leitwerte(k, p.diode);
-                let f = netz.kern_faktor(k, p.beleg_beta, r_kern, |q| dpoly_r(q, &gl_i).min(dpoly_r(q, &gl_o)));
-                h *= f;
-                r *= f;
-                ia.push(a);
-                ib.push(b);
-                eps.push(0.0);
-                gh.push(h);
-                gr.push(r);
-            }
+            let mut kn = |v: usize| -> usize {
+                *lk.entry(v).or_insert_with(|| {
+                    n += 1;
+                    n - 1
+                })
+            };
+            let (mut ia, mut ib, mut gh, mut gr) =
+                netz.leiter_einbauen(&ls, &mut kn, p.diode, p.beleg_beta, r_kern, |q| dpoly_r(q, &gl_i).min(dpoly_r(q, &gl_o)));
             let m0 = ia.len();
             if m0 == 0 {
                 return ("kein_netz".into(), luecke, 0.0, vec![], vec![]);
@@ -1515,7 +1490,6 @@ pub fn lauf(schema: &str, p: &IndPar) {
             if mit_st {
                 ia.push(0);
                 ib.push(1);
-                eps.push(0.0);
                 gh.push(1.0 / (l_st.max(0.5) * p.stuetz));
                 gr.push(1.0 / (l_st.max(0.5) * p.stuetz));
             }

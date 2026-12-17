@@ -134,6 +134,33 @@ impl Netz {
         Netz { leiter, mit_rid, kn_xy, gitter, zelle }
     }
 
+    /// Leiter ls ins Teilnetz: Knoten über `knoten` (Netzknoten -> Teilnetzknoten, in der Reihenfolge a, b je Leiter),
+    /// Leitwerte (hin, rück) mit Diode und Kernbonus zur Bezugslinie `abstand`
+    pub fn leiter_einbauen(
+        &self,
+        ls: &[usize],
+        mut knoten: impl FnMut(usize) -> usize,
+        diode: f64,
+        beta: f64,
+        r3: f64,
+        abstand: impl Fn(P2) -> f64,
+    ) -> (Vec<usize>, Vec<usize>, Vec<f64>, Vec<f64>) {
+        let (mut ia, mut ib, mut gh, mut gr) = (vec![], vec![], vec![], vec![]);
+        for &k in ls {
+            let l = &self.leiter[k];
+            let (a, b) = (knoten(l.a), knoten(l.b));
+            let (mut h, mut r) = self.leitwerte(k, diode);
+            let f = self.kern_faktor(k, beta, r3, &abstand);
+            h *= f;
+            r *= f;
+            ia.push(a);
+            ib.push(b);
+            gh.push(h);
+            gr.push(r);
+        }
+        (ia, ib, gh, gr)
+    }
+
     /// Leiter aller Gitterzellen, die das Rechteck [x0, x1] × [y0, y1] berühren, in die Menge
     pub fn sammle(&self, x0: f64, y0: f64, x1: f64, y1: f64, menge: &mut HashSet<u32>) {
         for gx in (x0 / self.zelle).floor() as i64..=(x1 / self.zelle).floor() as i64 {
