@@ -3,7 +3,7 @@
 //! Brückenschleife) bauen daraus ihr Teilnetz.
 
 use crate::db;
-use crate::geo::{kum, wkt_linie, P2};
+use crate::geo::{hyp, kum, wkt_linie, P2};
 use crate::induktion::{abtasten, KEINE, RAD};
 use std::collections::{HashMap, HashSet};
 
@@ -170,5 +170,43 @@ impl Netz {
             sw += lv * if d >= r3 { 0.0 } else { 1.0 - d * d / (r3 * r3) };
         }
         1.0 + beta * sw / sl.max(1e-9)
+    }
+}
+
+/// Nächster Knoten einer Knotenmenge zu einem Punkt, höchstens r entfernt. Gitter mit Zelle `zelle`; gesucht werden so
+/// viele Zellringe, wie r verlangt (ceil(r / zelle)), also vollständig bis r. Gleicher Abstand: kleinere Knotennummer.
+pub(crate) struct KnotenSuche<'a> {
+    kn_xy: &'a [P2],
+    zelle: f64,
+    gitter: HashMap<(i64, i64), Vec<usize>>,
+}
+
+impl<'a> KnotenSuche<'a> {
+    pub fn neu(kn_xy: &'a [P2], knoten: impl Iterator<Item = usize>, zelle: f64) -> KnotenSuche<'a> {
+        let mut gitter: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
+        for v in knoten {
+            let q = kn_xy[v];
+            gitter.entry(((q[0] / zelle).floor() as i64, (q[1] / zelle).floor() as i64)).or_default().push(v);
+        }
+        KnotenSuche { kn_xy, zelle, gitter }
+    }
+
+    pub fn naechster(&self, q: P2, r: f64) -> Option<usize> {
+        let (cx, cy) = ((q[0] / self.zelle).floor() as i64, (q[1] / self.zelle).floor() as i64);
+        let ringe = (r / self.zelle).ceil().max(1.0) as i64;
+        let mut best: Option<(f64, usize)> = None;
+        for gx in cx - ringe..=cx + ringe {
+            for gy in cy - ringe..=cy + ringe {
+                if let Some(v) = self.gitter.get(&(gx, gy)) {
+                    for &k in v {
+                        let d = hyp(self.kn_xy[k], q);
+                        if d <= r && best.map(|b| d < b.0 || (d == b.0 && k < b.1)).unwrap_or(true) {
+                            best = Some((d, k));
+                        }
+                    }
+                }
+            }
+        }
+        best.map(|b| b.1)
     }
 }

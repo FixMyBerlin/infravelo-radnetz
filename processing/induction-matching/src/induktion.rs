@@ -887,10 +887,8 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 let mut v_len: Vec<f64> = vec![];
                 let mut v_d: Vec<usize> = vec![];
                 if p.fenster_stuetz && p.stuetz > 0.0 && m_real > 0 {
-                    let kn_g: Vec<usize> = lk.keys().copied().collect();
-                    let naechst = |q: P2| -> Option<usize> {
-                        kn_g.iter().map(|&v| (hyp(kn_xy[v], q), v)).filter(|x| x.0 <= band3).min_by(|a, b| a.0.partial_cmp(&b.0).unwrap()).map(|x| x.1)
-                    };
+                    let ks = crate::netz::KnotenSuche::neu(kn_xy, lk.keys().copied(), zelle);
+                    let naechst = |q: P2| -> Option<usize> { ks.naechster(q, band3) };
                     for &u in ds {
                         for &d in &einh[u] {
                             let g = dart_geom(d);
@@ -2043,28 +2041,8 @@ pub fn lauf(schema: &str, p: &IndPar) {
             let mut virt: Vec<Leiter> = vec![];
             let mut virt_d: Vec<usize> = vec![];
             if p.stuetz > 0.0 {
-                let mut kg: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
-                for &v in lk.keys() {
-                    let q = kn_xy[v];
-                    kg.entry(((q[0] / zelle).floor() as i64, (q[1] / zelle).floor() as i64)).or_default().push(v);
-                }
-                let naechst = |q: P2| -> Option<usize> {
-                    let (cx, cy) = ((q[0] / zelle).floor() as i64, (q[1] / zelle).floor() as i64);
-                    let mut best: Option<(f64, usize)> = None;
-                    for gx in cx - 1..=cx + 1 {
-                        for gy in cy - 1..=cy + 1 {
-                            if let Some(v) = kg.get(&(gx, gy)) {
-                                for &k in v {
-                                    let d = hyp(kn_xy[k], q);
-                                    if d <= band && best.map(|b| d < b.0).unwrap_or(true) {
-                                        best = Some((d, k));
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    best.map(|b| b.1)
-                };
+                let ks = crate::netz::KnotenSuche::neu(kn_xy, lk.keys().copied(), zelle);
+                let naechst = |q: P2| -> Option<usize> { ks.naechster(q, band) };
                 for &d in zyk.iter() {
                     let g = dart_geom(d);
                     if let (Some(a), Some(b)) = (naechst(g[0]), naechst(*g.last().unwrap())) {
