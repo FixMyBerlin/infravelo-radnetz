@@ -424,7 +424,7 @@ class ImportTest(unittest.TestCase):
         self.assertIn("Radfernweg Route C von Hand zugeordnet", corrected.loc["10000001_10000002.01", "aenderung"])
         self.assertIn("Lage korrigiert (nur in ren_netz_korrigiert.gpkg)", customer.loc["10000001_10000002.01", "aenderung"])
         self.assertNotIn("verschoben", customer.loc["10000001_10000002.01", "aenderung"])
-        self.assertIn("Verkehrsrichtung: nur in Pfeilrichtung (R)", customer.loc["10000003_10000004.01", "aenderung"])
+        self.assertIn("Verkehrsrichtung: nur in Linienrichtung (R)", customer.loc["10000003_10000004.01", "aenderung"])
         self.assertIn("Fahrbahntyp: richtungsfahrbahn", customer.loc["10000003_10000004.01", "aenderung"])
         self.assertIn("Fahrbahngruppe FG-0001 gebildet", customer.loc["10000003_10000004.01", "aenderung"])  # beschreibung of the app
         self.assertEqual(customer.loc["10000004_10000005.01", "aenderung"], "Kante ausgeschlossen; Ausschlussgrund: Tunnel")
@@ -603,6 +603,17 @@ class ImportTest(unittest.TestCase):
         self.assertEqual(customer.loc["80000001_80000002.01", "quelle"], "detailnetz_radfernweg")
         self.assertEqual(working.loc["10000002_10000003.01", "routen_quelle"], "auto")
         self.assertTrue((working["lage_korrigiert"] == "nein").all())
+
+    def test_default_direction(self):
+        """Radvorrangnetz without a direction becomes B, marked as ours; other networks and set directions stay."""
+        network = imp.blank_correction_columns(build_network().iloc[:3].assign(
+            verkehrsrichtung=[None, None, "G"],
+            radverkehrsnetz=["Radvorrangnetz", "Radergänzungsnetz", "Radvorrangnetz"]))
+        self.assertEqual(imp.set_default_direction(network), 1)
+        self.assertEqual(network["verkehrsrichtung"].fillna("leer").tolist(), ["B", "leer", "G"])
+        self.assertEqual(network["verkehrsrichtung_korrigiert"].tolist(), ["ja", "nein", "nein"])
+        self.assertTrue(network["verkehrsrichtung_original"].isna().iloc[0])
+        self.assertEqual(network["aenderung"].iloc[0], imp.DEFAULT_DIRECTION_SENTENCE)
 
     def test_second_run_gives_the_same_files(self):
         self.run_import()
@@ -910,7 +921,8 @@ class ImportTest(unittest.TestCase):
         self.assertNotIn("x4", {c["eintrag_id"] for c in conflicts})
         for name in ("ren_netz.gpkg", "ren_netz_korrigiert.gpkg"):
             network = self.read(name)
-            self.assertTrue(pd.isna(network.loc["10000007_10000008.01", "verkehrsrichtung"]), name)
+            # Radvorrangnetz: not recorded counts as both ways (set_default_direction)
+            self.assertEqual(network.loc["10000007_10000008.01", "verkehrsrichtung"], "B", name)
             self.assertEqual(network.loc["10000007_10000008.01", "verkehrsrichtung_original"], "B", name)
             self.assertEqual(network.loc["10000007_10000008.01", "verkehrsrichtung_korrigiert"], "ja", name)
 

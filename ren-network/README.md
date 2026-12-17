@@ -102,7 +102,7 @@ Spalten, die beide Netze zusätzlich zu denen von Schritt 1 tragen:
 | `ursprung_element_nr` | bei Teilkanten (Teilung an einem virtuellen Knoten) die `element_nr` der geteilten Kante, sonst leer |
 | `grund_aufnahme` | `radfernweg`, `radfernweg_manuell` oder leer |
 | `routen_fernradweg`, `routen_quelle` | Routennamen (mehrere mit `; `); `auto`, `manuell` oder `auto; manuell` |
-| `verkehrsrichtung`, `verkehrsrichtung_original`, `verkehrsrichtung_korrigiert` | B/R/G aus dem Detailnetz bzw. korrigiert; Wert vor der Korrektur; ja/nein |
+| `verkehrsrichtung`, `verkehrsrichtung_original`, `verkehrsrichtung_korrigiert` | B/R/G aus dem Detailnetz bzw. korrigiert; Wert vor der Korrektur; ja/nein. Kanten des Radvorrangnetzes ohne Angabe bekommen B (angenommen, `set_default_direction`): Original leer, korrigiert `ja` |
 | `fahrbahn_typ`, `fahrbahn_gruppe` | wie in der App erfasst, sonst leer |
 | `ausgeschlossen`, `ausschluss_grund` | ja/nein; Kommentar der Korrektur. Ausgeschlossene Kanten bleiben in beiden Netzen, sind aber markiert |
 | `eintrag_ids` | KV-Ids der Einträge, die diese Kante betreffen (`; `-getrennt) |

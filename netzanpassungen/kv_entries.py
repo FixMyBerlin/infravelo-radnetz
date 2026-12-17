@@ -19,7 +19,8 @@ Every entry carries the area tag next to the tag of its kind (`korrektur`, `zuor
 one read by area returns all kinds, the checks of the app included: `route_check` (tag `routenpruefung`), `parallel_check`
 (tag `parallel`) and `dead_end_check` (tag `sackgasse`). Step 3 picks the kinds it needs by `data.kind`; `route_check` and
 `parallel_check` are ignored by steps 1 and 3, `dead_end_check` by step 1 and applied by step 3. `auto_check` (tag
-`automatik`: a person checked a change the pipeline made by itself, ren-network/automatik.py) is ignored by steps 1 and 3.
+`automatik`: a person checked a change the pipeline made by itself, ren-network/automatik.py) and
+`direction_check` (tag `fahrtrichtung`: a direction of travel confirmed against OSM) are ignored by steps 1 and 3.
 Old entries of the removed check „Brücken und Tunnel“ (`bridge_check`, tag `bauwerk`, removed 2026-12-10) stay in the KV
 database; they are read like all others and ignored by every step.
 

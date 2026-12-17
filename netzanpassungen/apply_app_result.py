@@ -350,6 +350,19 @@ def blank_correction_columns(network):
     return network
 
 
+def set_default_direction(network):
+    """Edges of the Radvorrangnetz without a direction of travel count as open both ways (Tobias, 2026-12-17): B, marked
+    as our value, `verkehrsrichtung_original` stays empty. The app lists them in „Fahrtrichtung prüfen“, where a person
+    confirms B or sets a one-way direction. The app input keeps them empty, so they stay in that list.
+    Returns the number of edges."""
+    missing = (network["radverkehrsnetz"] == ren.RVN_VORRANG) & ~network["verkehrsrichtung"].map(has_text)
+    network.loc[missing, "verkehrsrichtung"] = "B"
+    network.loc[missing, "verkehrsrichtung_korrigiert"] = "ja"
+    for index in network.index[missing]:
+        add_change(network, index, DEFAULT_DIRECTION_SENTENCE)
+    return int(missing.sum())
+
+
 def add_entry_id(network, index, entry_id):
     """Trägt die KV-Id eines Eintrags in eintrag_ids der Kante ein (ohne Doppelte)."""
     current = network.at[index, "eintrag_ids"]
@@ -358,7 +371,8 @@ def add_entry_id(network, index, entry_id):
         network.at[index, "eintrag_ids"] = "; ".join(ids + [entry_id])
 
 
-DIRECTION_TEXT = {"B": "in beide Richtungen (B)", "R": "nur in Pfeilrichtung (R)", "G": "nur gegen Pfeilrichtung (G)"}
+DIRECTION_TEXT = {"B": "in beide Richtungen (B)", "R": "nur in Linienrichtung (R)", "G": "nur gegen Linienrichtung (G)"}
+DEFAULT_DIRECTION_SENTENCE = "Verkehrsrichtung: in beide Richtungen (B), angenommen, weil nicht erfasst"
 FIELD_TEXT = {"verkehrsrichtung": "Verkehrsrichtung", "fahrbahn_typ": "Fahrbahntyp", "fahrbahn_gruppe": "Fahrbahngruppe"}
 # Sentences about the position go to aenderung only in the working network; the customer network gets AENDERUNG_LAGE_HINT
 AENDERUNG_LAGE_HINT = "Lage korrigiert (nur in ren_netz_korrigiert.gpkg)"
@@ -2150,6 +2164,8 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+    stats["richtung_angenommen"] = set_default_direction(corrected)
+    logging.info(f"Radvorrangnetz without a direction, set to B: {stats['richtung_angenommen']}")
     customer, working = customer_and_working_network(corrected, original_geometry)
     assert_unique(customer)
     for network_frame, path, mapping_path in ((order_columns(customer), NETZ_PATH, KARTIERUNG_PATH),

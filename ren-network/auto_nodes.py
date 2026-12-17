@@ -814,7 +814,8 @@ def is_noop_correction(data):
 
 # Kinds of app entries that depend on no proposal and no element_nr of step 1 (bridge_check: removed check „Brücken und
 # Tunnel“, 2026-12-10; its old entries stay in the KV database and are ignored)
-IGNORED_APP_KINDS = ("route_check", "bridge_check", "dead_end_check", "auto_check", "parallel_check")
+IGNORED_APP_KINDS = ("route_check", "bridge_check", "dead_end_check", "auto_check", "parallel_check",
+                     "direction_check")
 
 
 def app_references(entries):
