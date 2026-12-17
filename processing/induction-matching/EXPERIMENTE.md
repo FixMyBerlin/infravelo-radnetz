@@ -251,3 +251,29 @@ Schiene). Getrennte Übergänge 1 449 → 1 443.
 
 Offen: Übergänge `ohne` 180 → 298 (direkt −70): der Verbinder zwischen aufeinanderfolgenden Richtungen findet bei
 Fensterwegen der Ketten offenbar keinen Strom; prüfen. Südstern-Sehne prüfen (HMM Kreuzungsweg).
+
+## Schritt 5: Profilweg je Fläche (`--ind_pfad_profil`, `--ind_profil_strafe`, 2026-12-17)
+
+Das Label kommt aus dem Strom (je 5-m-Bin die Siegerform, Summe aller parallelen Leiter), der Weg bisher aus dem
+schwersten Kreis der Zerlegung; beide passen oft nicht zusammen (Weg auf dem Gehweg neben der Straße). Neu mit Schalter
+(Standard aus): je Fläche zusätzlich der günstigste Kreis mit Umlaufzahl 1 auf dem vollen Strom (dieselbe Suche wie die
+Zerlegung: gehobener Graph mit Windungszahl über einen Strahl, Dijkstra von den Nahtleitern), Kosten Länge·Imax/|I| +
+Strafe je Meter, auf dem die Form des Leiters nicht der Siegerform des Bins entspricht, auf den er projiziert
+(Sonderleiter `#…` zählen als abweichend). Der Kreis wird wie die anderen an den Sektorgrenzen geschnitten; sein Stück
+ist der gewählte Weg der Richtung, die Alternativen bleiben aus der Zerlegung. Das Label bleibt unverändert. Fenster
+(Stummel, Spitze–Spitze, Ketten) noch ohne Profilweg.
+
+Ganz Berlin, Stand aller Korrekturen vom 2026-12-17 (Weg-Lesart = Form mit den meisten Metern auf dem Weg, ohne
+Kreuzungswege außer es gibt nur diese):
+
+| Strafe | gleich HMM (Label) | Weg-Lesart = Label | Weg-Lesart = HMM | ohne Wegzeilen | getrennt | Weg km |
+|---|---|---|---|---|---|---|
+| ohne Profilweg (`abgleich_rvn_uf_b_false`) | 9 906 | 10 092 | 9 621 | 126 | 1 449 | 1 880 |
+| 2 | 9 906 | 10 148 | 9 667 | 126 | 1 352 | 1 879 |
+| 10 | 9 906 | 10 186 | 9 684 | 117 | 1 328 | 1 881 |
+| 30 (Standard des Schalters) | 9 906 | 10 207 | 9 692 | 112 | 1 315 | 1 882 |
+| 100 | 9 906 | 10 211 | 9 695 | 110 | 1 323 | 1 882 |
+
+Befund: der Weg folgt dem Label deutlich öfter (+115 Richtungen), und die Wege aufeinanderfolgender Richtungen treffen
+sich öfter (−134 getrennte Übergänge), ohne Umwege (Weg-km gleich). Offen: Profilweg auch für Fenster (Weg von Schiene
+zu Schiene mit derselben Strafe); Rest-Abstand Weg ↔ Label (Lesregel Meter auf dem Weg gegen Siegerform je Bin).

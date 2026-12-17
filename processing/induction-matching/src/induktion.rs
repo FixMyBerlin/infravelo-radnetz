@@ -56,6 +56,12 @@ pub struct IndPar {
     pub stummel_schiene_m: f64,
     /// Ketten blockierter Richtungen (Umlauftest) als Fenster mit den Wegen der angrenzenden Lösungen als Schienen
     pub umlauf_fenster: bool,
+    /// Flächen mit mehreren Stummeln wie Flächen mit einem lösen (außer Außenfläche)
+    pub stummel_wie_einer: bool,
+    /// Profilweg: je Fläche ein Kreis mit Umlaufzahl 1 auf dem vollen Strom, Kosten Länge·Imax/|I| + profil_strafe je
+    /// Meter, auf dem die Form des Leiters nicht der Siegerform des Bins (Strom-Lesart) entspricht; sein Stück wird der Weg
+    pub pfad_profil: bool,
+    pub profil_strafe: f64,
     /// Stützleiter längs der RVN-Linie: Widerstand Länge · stuetz
     pub stuetz: f64,
     /// Außenfläche in Stücke von etwa x m Rand teilen (Rahmen um das Netz; 0 = aus)
@@ -1237,7 +1243,13 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     }
                 }
                 let n_sp = laeufe.iter().filter(|l| l.iter().any(|&i| wende(i))).count();
-                let kl: u8 = if alle_br || n_sp >= 2 { 2 } else { n_sp as u8 };
+                // --ind_stummel_wie_einer: Flächen mit mehreren Stummeln wie mit einem (Flächeninduktion, Stummelstücke an
+                // den Spitzen geteilt, am Fuß mit Schiene aus den Flächenwegen); nicht die Außenfläche, nicht nur Brücken
+                let kl: u8 = if alle_br || n_sp >= 2 {
+                    if p.stummel_wie_einer && !alle_br && flaeche_von(&faces[fi_]) < 0.0 { 1 } else { 2 }
+                } else {
+                    n_sp as u8
+                };
                 n_fl[kl as usize] += 1;
                 for &u in seq {
                     for &d in &einh[u] {
@@ -2158,6 +2170,8 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     (d, g, cm, [bb[0] - band, bb[1] - band, bb[2] + band, bb[3] + band])
                 })
                 .collect();
+            // Profilweg: je Leiter die Abtastpunkte mit (Halbkante, Bin, Sonderleiter, Meter)
+            let mut zuord: Vec<Vec<(usize, usize, bool, f64)>> = if p.pfad_profil { vec![vec![]; m] } else { vec![] };
             {
                 // Vorwärtsstrom je Halbkante, Bin und Form über alle realen Leiter (nächste Halbkantenlinie je Abtastpunkt)
                 for j in 0..m {
@@ -2195,10 +2209,13 @@ pub fn lauf(schema: &str, p: &IndPar) {
                             let d = dl[di].0;
                             let ent = e.vk.entry(d).or_default().entry(kg).or_insert((hin_g, 0.0));
                             ent.1 = ent.1.max(strom[j].abs() * fwd);
+                            let nb = ((*dl[di].2.last().unwrap() / 5.0).ceil() as usize).max(1);
+                            if p.pfad_profil {
+                                zuord[j].push((d, ((s_ / 5.0).floor() as usize).min(nb - 1), sonder, lv));
+                            }
                             if sonder {
                                 continue;
                             }
-                            let nb = ((*dl[di].2.last().unwrap() / 5.0).ceil() as usize).max(1);
                             let v_ = e.je.entry(d).or_insert_with(|| vec![HashMap::new(); nb]);
                             let b = ((s_ / 5.0).floor() as usize).min(nb - 1);
                             let w_ = strom[j].abs() * fwd * lv / 5.0;
@@ -2207,6 +2224,48 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     }
                 }
             }
+            let straf_m: Vec<f64> = if p.pfad_profil {
+                let sieger: HashMap<usize, Vec<Option<String>>> = e
+                    .je
+                    .iter()
+                    .map(|(&d, bins)| {
+                        let w: Vec<Option<String>> = bins
+                            .iter()
+                            .map(|je| {
+                                let ges: f64 = je.values().sum();
+                                if ges <= 0.0 {
+                                    return None;
+                                }
+                                let mut kand: Vec<(&String, f64)> =
+                                    je.iter().map(|(f, &w)| (f, w)).filter(|x| x.1 >= p.weich_min * ges).collect();
+                                if kand.iter().any(|x| x.0 == GESCH) {
+                                    kand.retain(|x| x.0 != BUS);
+                                }
+                                kand.iter()
+                                    .min_by(|x, y| rang(x.0).cmp(&rang(y.0)).then(y.1.partial_cmp(&x.1).unwrap()))
+                                    .map(|x| x.0.clone())
+                            })
+                            .collect();
+                        (d, w)
+                    })
+                    .collect();
+                (0..m)
+                    .map(|j| {
+                        let l = lc(j);
+                        let f = if strom[j] >= 0.0 { &l.f_hin } else { &l.f_rueck };
+                        zuord[j]
+                            .iter()
+                            .filter(|(d, b, sonder, _)| match sieger.get(d).and_then(|w| w.get(*b)).cloned().flatten() {
+                                Some(sf) => *sonder || &sf != f,
+                                None => false,
+                            })
+                            .map(|x| x.3)
+                            .sum()
+                    })
+                    .collect()
+            } else {
+                vec![]
+            };
             // Schritt 49: Lesart je Richtung aus dem erhaltenen Flächenstrom. Leiter nach Stromvorzeichen gerichtet
             // (Kirchhoff gilt je Knoten); Zelle eines Knotens = nächste Halbkante der Fläche (Brücken-Teilflächen:
             // Seite rechts der Halbkante). Weg je Richtung vom Eintritt aus einer Nachbarzelle (erste Hälfte) bis
@@ -2344,6 +2403,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 let eps_r = 1e-6 * imax;
                 let mut rest: Vec<f64> = (0..m).map(|j| if pfeil[j].is_some() { strom[j].abs() } else { 0.0 }).collect();
                 let mut zyklen: Vec<(f64, Vec<usize>)> = vec![];
+                let mut profil_zi: Option<usize> = None;
                 if let (Some((_, pq)), true) = (pz, ks >= 2) {
                     let s_poly_ = kreuz(&poly, pq);
                     if s_poly_ != 0 {
@@ -2357,6 +2417,73 @@ pub fn lauf(schema: &str, p: &IndPar) {
                         let phi0 = fluss_strahl(&rest);
                         const NW: usize = 7;
                         const OFF: i32 = 3;
+                        // Profilkreis (--ind_pfad_profil): günstigster Kreis mit Umlaufzahl 1 auf dem vollen Strom,
+                        // Kosten Länge·Imax/|I| + profil_strafe·Strafmeter; Gewicht 0, nur als gewählter Weg
+                        if p.pfad_profil {
+                            let voll: Vec<f64> = rest.clone();
+                            let kost_p = |j: usize| lc(j).len.max(0.1) * imax / voll[j] + p.profil_strafe * straf_m[j];
+                            let mut naht: Vec<usize> = (0..m).filter(|&j| nk[j] == s_poly_ && voll[j] > eps_r).collect();
+                            naht.sort_by(|a, b| kost_p(*a).partial_cmp(&kost_p(*b)).unwrap());
+                            naht.truncate(12);
+                            let mut best: Option<(f64, Vec<usize>)> = None;
+                            for &j0 in &naht {
+                                let (t0, h0) = pfeil[j0].unwrap();
+                                let ns = n * NW;
+                                let mut dist = vec![f64::INFINITY; ns];
+                                let mut vor = vec![(usize::MAX, usize::MAX); ns];
+                                let mut h = BinaryHeap::new();
+                                let s0 = h0 * NW + (nk[j0] + OFF) as usize;
+                                let ziel = t0 * NW + (s_poly_ + OFF) as usize;
+                                dist[s0] = 0.0;
+                                h.push(Hk(0.0, 0.0, s0));
+                                while let Some(Hk(negd, _, x)) = h.pop() {
+                                    let du = -negd;
+                                    if du > dist[x] {
+                                        continue;
+                                    }
+                                    if x == ziel {
+                                        break;
+                                    }
+                                    let (u, wu) = (x / NW, (x % NW) as i32 - OFF);
+                                    for &(v, j) in &adj_f[u] {
+                                        if j == j0 || voll[j] <= eps_r {
+                                            continue;
+                                        }
+                                        let wv = wu + nk[j];
+                                        if wv < -OFF || wv > OFF {
+                                            continue;
+                                        }
+                                        let y = v * NW + (wv + OFF) as usize;
+                                        let c = du + kost_p(j);
+                                        if c < dist[y] {
+                                            dist[y] = c;
+                                            vor[y] = (x, j);
+                                            h.push(Hk(-c, 0.0, y));
+                                        }
+                                    }
+                                }
+                                if !dist[ziel].is_finite() {
+                                    continue;
+                                }
+                                let tot = dist[ziel] + kost_p(j0);
+                                if best.as_ref().map(|b| tot < b.0).unwrap_or(true) {
+                                    let mut seq = vec![];
+                                    let mut x = ziel;
+                                    while vor[x].0 != usize::MAX && seq.len() < ns + 2 {
+                                        seq.push(vor[x].1);
+                                        x = vor[x].0;
+                                    }
+                                    seq.reverse();
+                                    let mut r = vec![j0];
+                                    r.extend(seq);
+                                    best = Some((tot, r));
+                                }
+                            }
+                            if let Some((_, r)) = best {
+                                profil_zi = Some(zyklen.len());
+                                zyklen.push((0.0, r));
+                            }
+                        }
                         for _ in 0..p.topo_n {
                             let mut naht: Vec<usize> = (0..m).filter(|&j| nk[j] == s_poly_ && rest[j] > eps_r).collect();
                             naht.sort_by(|a, b| rest[*b].partial_cmp(&rest[*a]).unwrap());
@@ -2532,7 +2659,11 @@ pub fn lauf(schema: &str, p: &IndPar) {
                             let summe: f64 = v.iter().map(|x| x.1).sum();
                             n_mit += 1;
                             eng_min = eng_min.min(v[0].1);
-                            e.zu.insert(d, (v[0].0.clone(), v.len()));
+                            let gewaehlt = match profil_zi {
+                                Some(pz_) => v.iter().find(|x| x.2.contains(&pz_)).unwrap_or(&v[0]).0.clone(),
+                                None => v[0].0.clone(),
+                            };
+                            e.zu.insert(d, (gewaehlt, v.len()));
                             for (rang, (liste, w_, _)) in v.iter().enumerate() {
                                 e.alt.push((d, rang + 1, *w_, w_ / summe.max(1e-12), liste.clone()));
                             }

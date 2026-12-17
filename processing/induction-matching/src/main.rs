@@ -33,6 +33,15 @@ struct Args {
     /// Ketten blockierter Richtungen (Umlauftest) als Fenster mit den Wegen der angrenzenden Lösungen als Schienen
     #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]
     ind_umlauf_fenster: bool,
+    /// Flächen mit mehreren Stummeln wie Flächen mit einem lösen (außer Außenfläche)
+    #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]
+    ind_stummel_wie_einer: bool,
+    /// Profilweg je Fläche (Kreis nach der Siegerform je Bin) als gewählter Weg
+    #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]
+    ind_pfad_profil: bool,
+    /// Profilweg: Strafe je Meter abweichender Form (in Metern des stärksten Strangs)
+    #[arg(long, default_value_t = 30.0)]
+    ind_profil_strafe: f64,
 }
 
 fn ind_par(a: &Args) -> induktion::IndPar {
@@ -50,6 +59,9 @@ fn ind_par(a: &Args) -> induktion::IndPar {
         ring_schiene_m: 40.0,
         stummel_schiene_m: 40.0,
         umlauf_fenster: a.ind_umlauf_fenster,
+        stummel_wie_einer: a.ind_stummel_wie_einer,
+        pfad_profil: a.ind_pfad_profil,
+        profil_strafe: a.ind_profil_strafe,
         hmm_tab: a.hmm_tab.clone(),
         stuetz: 10.0,
         aussen_m: 3000.0,
