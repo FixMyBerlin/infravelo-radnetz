@@ -127,3 +127,19 @@ python knotenpunkte/build_rvn_check.py    # -> output/knotenpunkte_rvn_check.geo
 - ML-Vorschläge gibt es für dieses Gebiet nicht. Ohne Vorschläge zeigt die App alle Attribute.
 - Die App zeigt `pruefhinweis` über dem Formular als „Prüfhinweis“, eine Zeile je Anlass.
 - `merge_bewertungen.py` liest das Gebiet mit; eine vollständige Bewertung dort ersetzt die aus `berlin` und die von 2025.
+
+## Abgleich der Bewertungen mit OSM (`osm_check/`)
+
+Einmalige Qualitätsprüfung: Passen die Bewertungen von 2025 und 2026 zu OSM und zu den Open Data der Ampeln? Die Skripte lesen nur; sie ändern weder Bewertungen noch OSM. Sie brauchen `osmium` (Luftbilder: `pillow`) und einen aktuellen OSM-Auszug von Berlin.
+
+```bash
+python knotenpunkte/osm_check/compare_attributes.py --osm berlin-latest.osm.pbf   # alle Attribute gegen OSM
+python knotenpunkte/osm_check/build_lsa_check.py --osm berlin-latest.osm.pbf      # Ampeln: Kontrollliste und App-Dateien
+python knotenpunkte/osm_check/aerial_sheet.py <Knoten-ID> …                       # Stichprobe auf dem Luftbild 2026
+.venv/bin/python knotenpunkte/osm_check/test_osm_check.py
+```
+
+- Ergebnisse liegen in `output/osm_check/` und gehören nicht ins Repo.
+- Die Regeln je Attribut und die Gruppen A bis E der Ampelliste stehen im Kopf der Skripte.
+- `LSA_KP` wird in `build_knotenpunkte.py` aus denselben zwei Quellen abgeleitet und in der App vorbelegt. Eine Übereinstimmung ist deshalb kein unabhängiger Beleg, ein Widerspruch schon ein Anlass zum Nachsehen.
+- **Offen:** Das Gebiet `berlin-lsa-check` liest `merge_bewertungen.py` noch nicht. Erst dort eintragen und die Mapillary-ID der früheren Bewertung erhalten, dann in der App bewerten.
