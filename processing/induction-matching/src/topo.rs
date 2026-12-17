@@ -3,8 +3,7 @@
 //! geteilt), Umlauftest (blockierte Teile), Ketten blockierter Richtungen, Teil je Halbkante.
 
 use crate::db;
-use crate::geo::{kum, wkt_linie, P2};
-use crate::geo::wkt;
+use crate::geo::{kum, wkt, wkt_linie, P2};
 use crate::kontext::IndPar;
 use std::collections::{HashMap, HashSet};
 use std::time::Instant;
@@ -89,6 +88,79 @@ pub(crate) fn flaeche_von_(lin: &[RLinie], zyk: &[usize]) -> f64 {
         fl += a[0] * b[1] - b[0] * a[1];
     }
     0.5 * fl
+}
+
+/// Graph-Brücken (Tarjan, iterativ) über die Knoten der Linienenden: je Linie, ob es keinen Weg außen herum gibt
+pub(crate) fn graph_bruecken(nk: usize, nl: usize, tok_k: &[usize]) -> Vec<bool> {
+    let mut adj: Vec<Vec<(usize, usize)>> = vec![vec![]; nk];
+    for i in 0..nl {
+        let (a, b) = (tok_k[2 * i], tok_k[2 * i + 1]);
+        adj[a].push((b, i));
+        adj[b].push((a, i));
+    }
+    let mut ein = vec![usize::MAX; nk];
+    let mut low = vec![0usize; nk];
+    let mut br = vec![false; nl];
+    let mut zeit = 0usize;
+    for s in 0..nk {
+        if ein[s] != usize::MAX {
+            continue;
+        }
+        // Stapel: (Knoten, Linie zum Vater, nächster Nachbar-Index)
+        let mut st: Vec<(usize, usize, usize)> = vec![(s, usize::MAX, 0)];
+        ein[s] = zeit;
+        low[s] = zeit;
+        zeit += 1;
+        while let Some(&mut (v, pl, ref mut k)) = st.last_mut() {
+            if *k < adj[v].len() {
+                let (w, li) = adj[v][*k];
+                *k += 1;
+                if li == pl {
+                    continue;
+                }
+                if ein[w] == usize::MAX {
+                    ein[w] = zeit;
+                    low[w] = zeit;
+                    zeit += 1;
+                    st.push((w, li, 0));
+                } else {
+                    low[v] = low[v].min(ein[w]);
+                }
+            } else {
+                st.pop();
+                if let Some(&(u, _, _)) = st.last() {
+                    low[u] = low[u].min(low[v]);
+                    if low[v] > ein[u] {
+                        br[pl] = true;
+                    }
+                }
+            }
+        }
+    }
+    br
+}
+
+/// Kreuzen sich zwei Linien (echte Schnitte zweier Segmente, nicht nur Berührung an Enden)?
+pub(crate) fn kreuzen(a: &[P2], b: &[P2]) -> bool {
+    let bb = |c: &[P2]| {
+        c.iter().fold([f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY], |m, q| {
+            [m[0].min(q[0]), m[1].min(q[1]), m[2].max(q[0]), m[3].max(q[1])]
+        })
+    };
+    let (ba, bb_) = (bb(a), bb(b));
+    if ba[2] < bb_[0] || bb_[2] < ba[0] || ba[3] < bb_[1] || bb_[3] < ba[1] {
+        return false;
+    }
+    let x = |o: P2, p: P2, q: P2| (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
+    for s in a.windows(2) {
+        for t in b.windows(2) {
+            let (d1, d2, d3, d4) = (x(t[0], t[1], s[0]), x(t[0], t[1], s[1]), x(s[0], s[1], t[0]), x(s[0], s[1], t[1]));
+            if d1 * d2 < 0.0 && d3 * d4 < 0.0 {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 /// Rahmen um das Netz (Hülle + rahmen_m); Rahmenpunkt eines Randpunkts = Strahl vom Schwerpunkt
@@ -264,21 +336,159 @@ pub(crate) fn baue(p: &IndPar, t_ges: Instant) -> Topologie {
         let l = &aus[v];
         l[(pos_in[&tw] + 1) % l.len()].1
     };
-    let mut face_of = vec![usize::MAX; 2 * nl];
-    let mut faces: Vec<Vec<usize>> = vec![];
-    for d0 in 0..2 * nl {
-        if face_of[d0] != usize::MAX {
-            continue;
+    // Flächen: Umläufe mit rechtester Abbiegung; Linien in `raus` gehören nicht dazu (Winkelordnung ohne sie)
+    let umlaeufe = |raus: &HashSet<usize>| -> (Vec<usize>, Vec<Vec<usize>>) {
+        let naechste_ohne = |d: usize| -> usize {
+            let l = &aus[head(d)];
+            let mut j = pos_in[&(d ^ 1)];
+            loop {
+                j = (j + 1) % l.len();
+                if !raus.contains(&(l[j].1 / 2)) || l[j].1 == (d ^ 1) {
+                    return l[j].1;
+                }
+            }
+        };
+        let mut face_of = vec![usize::MAX; 2 * nl];
+        let mut faces: Vec<Vec<usize>> = vec![];
+        for d0 in 0..2 * nl {
+            if face_of[d0] != usize::MAX || raus.contains(&(d0 / 2)) {
+                continue;
+            }
+            let fi = faces.len();
+            let mut z = vec![];
+            let mut d = d0;
+            while face_of[d] == usize::MAX {
+                face_of[d] = fi;
+                z.push(d);
+                d = if raus.is_empty() { naechste(d) } else { naechste_ohne(d) };
+            }
+            faces.push(z);
         }
-        let fi = faces.len();
-        let mut z = vec![];
-        let mut d = d0;
-        while face_of[d] == usize::MAX {
-            face_of[d] = fi;
-            z.push(d);
-            d = naechste(d);
+        (face_of, faces)
+    };
+    let mut raus: HashSet<usize> = HashSet::new();
+    let (mut face_of, mut faces) = umlaeufe(&raus);
+    if p.aussen_sehnen {
+        // Graph-Brücken (Tarjan, iterativ): Linie ohne Weg außen herum
+        let gbr = graph_bruecken(nk, nl, &tok_k);
+        let grad = |v: usize| aus[v].len();
+        // Abschnitt einer Linie: über Knoten vom Grad 2 bis zum nächsten Knoten mit Grad != 2
+        let abschnitt = |i: usize| -> Vec<usize> {
+            let mut t = vec![i];
+            for start in [tail(2 * i), head(2 * i)] {
+                let (mut v, mut vor) = (start, i);
+                while grad(v) == 2 {
+                    let nx = aus[v].iter().map(|x| x.1 / 2).find(|&j| j != vor);
+                    let Some(nx) = nx else { break };
+                    if t.contains(&nx) {
+                        break;
+                    }
+                    t.push(nx);
+                    vor = nx;
+                    v = if tail(2 * nx) == v { head(2 * nx) } else { tail(2 * nx) };
+                }
+            }
+            t
+        };
+        let mut n_kr = 0usize;
+        let mut protokoll: Vec<String> = vec![];
+        for _runde in 0..5 {
+            // Sehnen der Außenfläche: beide Halbkanten in einem Umlauf mit positiver Fläche, aber keine Graph-Brücke
+            let positiv: Vec<bool> = faces.iter().map(|f| flaeche_von_(&lin, f) > 0.0).collect();
+            let sehne: Vec<usize> = (0..nl)
+                .filter(|&i| !raus.contains(&i) && !gbr[i] && face_of[2 * i] == face_of[2 * i + 1] && positiv[face_of[2 * i]])
+                .collect();
+            if sehne.is_empty() {
+                break;
+            }
+            // Kreuzungen ohne Knoten einer Sehne mit einer anderen Linie
+            let mut paare: Vec<(usize, usize)> = vec![];
+            for &i in &sehne {
+                for j in 0..nl {
+                    if j == i || raus.contains(&j) {
+                        continue;
+                    }
+                    let (a1, a2, b1, b2) = (tail(2 * i), head(2 * i), tail(2 * j), head(2 * j));
+                    if a1 == b1 || a1 == b2 || a2 == b1 || a2 == b2 {
+                        continue;
+                    }
+                    if kreuzen(&lin[i].c, &lin[j].c) {
+                        paare.push((i.min(j), i.max(j)));
+                    }
+                }
+            }
+            paare.sort_unstable();
+            paare.dedup();
+            let mut neu = false;
+            for (i, j) in paare {
+                if raus.contains(&i) || raus.contains(&j) {
+                    continue;
+                }
+                let (si, sj) = (abschnitt(i), abschnitt(j));
+                let m = |s: &Vec<usize>| -> f64 { s.iter().map(|&k| *kum(&lin[k].c).last().unwrap()).sum() };
+                let (mi, mj) = (m(&si), m(&sj));
+                let weg = if mi < mj || (mi == mj && si.iter().min() < sj.iter().min()) { &si } else { &sj };
+                n_kr += 1;
+                protokoll.push(format!(
+                    "{} x {}: raus {} ({} Linien, {:.0} m; bleibt {:.0} m)",
+                    lin[i].enr,
+                    lin[j].enr,
+                    lin[weg[0]].enr,
+                    weg.len(),
+                    mi.min(mj),
+                    mi.max(mj)
+                ));
+                raus.extend(weg.iter().copied());
+                neu = true;
+            }
+            if !neu {
+                break;
+            }
+            let x = umlaeufe(&raus);
+            face_of = x.0;
+            faces = x.1;
         }
-        faces.push(z);
+        // je herausgenommenem Abschnitt ein eigener Umlauf hin und zurück (nur Brücken -> Fenster Fuß -> Fuß)
+        let mut erledigt: HashSet<usize> = HashSet::new();
+        let mut raus_l: Vec<usize> = raus.iter().copied().collect();
+        raus_l.sort_unstable();
+        for i in raus_l {
+            if erledigt.contains(&i) {
+                continue;
+            }
+            let ab: Vec<usize> = abschnitt(i).into_iter().filter(|k| raus.contains(k)).collect();
+            erledigt.extend(ab.iter().copied());
+            // Halbkanten des Abschnitts in Reihenfolge: ab einem Ende (Knoten, der nur einmal unter den Enden vorkommt)
+            let mut zahl: HashMap<usize, usize> = HashMap::new();
+            for &k in &ab {
+                *zahl.entry(tail(2 * k)).or_insert(0) += 1;
+                *zahl.entry(head(2 * k)).or_insert(0) += 1;
+            }
+            let k0 = *ab.iter().find(|&&k| zahl[&tail(2 * k)] == 1 || zahl[&head(2 * k)] == 1).unwrap_or(&ab[0]);
+            let mut d = if zahl[&tail(2 * k0)] == 1 { 2 * k0 } else { 2 * k0 + 1 };
+            let mut hin = vec![d];
+            let mut rest: Vec<usize> = ab.iter().copied().filter(|&k| k != k0).collect();
+            while let Some(pos) = rest.iter().position(|&k| tail(2 * k) == head(d) || head(2 * k) == head(d)) {
+                let k = rest.remove(pos);
+                d = if tail(2 * k) == head(d) { 2 * k } else { 2 * k + 1 };
+                hin.push(d);
+            }
+            let fi = faces.len();
+            let mut z = hin.clone();
+            z.extend(hin.iter().rev().map(|&d| d ^ 1));
+            for &d in &z {
+                face_of[d] = fi;
+            }
+            faces.push(z);
+        }
+        println!(
+            "INDUKTION: Außenflächen-Sehnen: {} Kreuzungen ohne Knoten aufgelöst, {} Linien aus den Flächen genommen",
+            n_kr,
+            raus.len()
+        );
+        for z in &protokoll {
+            println!("INDUKTION:   {}", z);
+        }
     }
     // RVN-Richtung je Halbkante: (rid, ri) falls vorhanden (Einbahn: nur ri 0 längs der Geometrie)
     let richtung = |d: usize| -> Option<(i64, i32)> { richtung_von(&lin, d) };

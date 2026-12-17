@@ -346,7 +346,7 @@ pub(crate) fn fenster_lauf(k: &Kontext, zweit: Option<&Vec<Zweit>>) -> FzErg {
             // --ind_stummel_wie_einer: Flächen mit mehreren Stummeln wie mit einem (Flächeninduktion, Stummelstücke an
             // den Spitzen geteilt, am Fuß mit Schiene aus den Flächenwegen); nicht die Außenfläche, nicht nur Brücken
             let kl: u8 = if alle_br || n_sp >= 2 {
-                if p.stummel_wie_einer && !alle_br && flaeche_von(&faces[fi_]) < 0.0 {
+                if (p.stummel_wie_einer || p.bruecke_zweipol) && !alle_br && flaeche_von(&faces[fi_]) < 0.0 {
                     1
                 } else {
                     2

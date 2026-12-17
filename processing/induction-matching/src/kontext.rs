@@ -68,6 +68,10 @@ pub struct IndPar {
     pub umlauf_fenster: bool,
     /// Flächen mit mehreren Stummeln wie Flächen mit einem lösen (außer Außenfläche)
     pub stummel_wie_einer: bool,
+    /// --ind_bruecke_zweipol: keine virtuellen Brückenschleifen; innere Flächen per Induktion, Brücken als Zweipol
+    pub bruecke_zweipol: bool,
+    /// --ind_aussen_sehnen: Sehnen der Außenfläche an Kreuzungen ohne Knoten auflösen (kürzerer Abschnitt raus)
+    pub aussen_sehnen: bool,
     /// Profilweg: je Fläche ein Kreis mit Umlaufzahl 1 auf dem vollen Strom, Kosten Länge·Imax/|I| + profil_strafe je
     /// Meter, auf dem die Form des Leiters nicht der Siegerform des Bins (Strom-Lesart) entspricht; sein Stück wird der Weg
     pub pfad_profil: bool,

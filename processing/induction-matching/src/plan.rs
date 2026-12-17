@@ -255,7 +255,8 @@ pub fn lauf(schema: &str, p: &IndPar) {
     //      Rückleiter vom Endknoten über den äußeren Rand zum Startknoten (nur im Löser, nie in Ausgaben). Im Korridor
     //      kein Fluss: alle Anlagen der Straße (beide Seiten) gleich angetrieben, Leitwert entscheidet, keine Seitenregel.
     let schleife_feld = |i: usize| -> (Vec<((i64, i32), Vec<(usize, bool)>, usize)>, Option<String>, LJe) { crate::schleife::schleife_feld(&k, i) };
-    let br_lin: Vec<usize> = (0..nl).filter(|&i| lin_br[2 * i]).collect();
+    // --ind_bruecke_zweipol: keine virtuellen Schleifen; Brücken-Richtungen nur aus den Zweipol-Fenstern
+    let br_lin: Vec<usize> = if p.bruecke_zweipol { vec![] } else { (0..nl).filter(|&i| lin_br[2 * i]).collect() };
     let lin_erg: Vec<(Vec<((i64, i32), Vec<(usize, bool)>, usize)>, Option<String>, LJe)> =
         br_lin.par_iter().map(|&i| schleife_feld(i)).collect();
     let mut lin_je: HashMap<(i64, i32), Vec<HashMap<String, f64>>> = HashMap::new();

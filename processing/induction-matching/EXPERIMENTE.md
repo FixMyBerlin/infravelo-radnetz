@@ -328,3 +328,38 @@ zeilengleich; Abweichungen nur an bekannten Gleichständen (Richtung/Alternative
 mit gleich langen Zwillingsleitern), die auch zwischen zwei Läufen desselben Programms wechseln. Der letzte Stand ist in
 allen drei Läufen ohne jede Abweichung.
 
+
+## Schritt 7: Brücken nur als Zweipol, Sehnen der Außenfläche aufgelöst (`--ind_bruecke_zweipol`, `--ind_aussen_sehnen`, 2026-12-17)
+
+Anlass: 38530026_38530040.02 ri 1 (Halensee) las „Keine Radinfrastruktur“ (HMM: Radweg). Die Linie liegt in Fläche 49 auf
+einer Sehne: Trabener Steg und Halenseestraße kreuzen sich ohne Knoten (Brücke), die Face-Suche (rechteste Abbiegung an
+Knoten) kann dort nicht abbiegen und läuft beide Seiten der Sehne in derselben Fläche. Fläche 49 hat damit ≥ 2 Stummel
+(Fenster Spitze–Spitze über 15,5 km, der Strom nimmt den kurzen Weg), die virtuelle Brückenschleife fand den Radweg nicht
+(nur nächster Knoten an den Enden, Leiter nur 10 m über die Enden).
+
+Klassen allein aus Topologie und Winkelordnung (ohne Kreuzungsgeometrie):
+- Linie im Inneren einer Fläche: beide Halbkanten im selben Umlauf (bisheriges „Brücke“).
+- davon Graph-Brücke (kein Weg außen herum, Tarjan): Stummel / Sackgassenbaum (Berlin 527 Linien: 525 Sackgassenbäume +
+  2 Linien Zufahrt Flughafen Tegel); keine Graph-Brücke: Sehne (liegt auf einem Kreis, Kreuzung ohne Knoten; 201 Linien).
+- Von 12 RVN-Kreuzungen ohne Knoten sind nach Urteil nur 2 fehlende Knoten (44610041_45610001.01 x 44610044_45610002.01,
+  41510040_41500035.01 x 0165_41510035.01), die übrigen höhenfrei oder Planungsrouten.
+
+`--ind_bruecke_zweipol` (Vorgabe aus): keine virtuellen Brückenschleifen; jede innere Fläche per Induktion (auch mit
+mehreren Stummeln), Stummel und Sehnen danach als Zweipol mit Schienen aus den Flächenwegen; ohne Zweipol-Weg kein Weg.
+`--ind_aussen_sehnen` (Vorgabe aus): Sehnen der Außenfläche (beide Seiten außen, keine Graph-Brücke) an ihren Kreuzungen
+ohne Knoten auflösen: von den zwei Abschnitten (über Knoten vom Grad 2 bis zum nächsten Knotenpunkt) der kürzere raus aus
+den Flächen; er bekommt einen eigenen Umlauf hin und zurück (Fenster Fuß -> Fuß). Aufgelöst: Spandau (raus Spekteweg /
+Galenstraße, 18 Linien, 3,8 km; bleibt Falkenseer Chaussee 5,3 km), Marzahn (raus 0031_0022.01, 2 Linien, 1,1 km).
+
+| Lauf (ganz Berlin) | gleich HMM | ohne Pfad |
+|---|---|---|
+| Standard (`abgleich_rvn_st_std`) | 9 916 | 28 |
+| `--ind_stummel_wie_einer` | 9 917 | 29 |
+| `--ind_bruecke_zweipol` (`abgleich_rvn_bz_zp`) | 9 817 | 148 |
+| `--ind_bruecke_zweipol --ind_aussen_sehnen` (`abgleich_rvn_as_zpas`) | 9 881 | 83 |
+
+Rest ohne Pfad mit beiden Schaltern (83): 25 auch im Standard ohne Pfad; 28 Sehnen innen (Esplanade / Dolomitenstraße /
+Norwegerstraße in Fläche 17, Kynaststraße, Märkische Allee), 16 Stummel innen und 14 echte Stummel der Außenfläche
+(Advokatensteig, Alt-Pichelsdorf, Bucher Chaussee, Wassersportallee …). Innen fehlt meist die Schiene: die Fläche ist schwach
+und hat am Fuß keinen Flächenweg in 40 m. Standard unverändert (bis auf die Zwillingsleiter rvn 3405–3410).
+Offen: Fuß ohne Schiene (Sammelschiene am Fuß als Rückfall?), Stummel der Außenfläche ohne Fenster-Weg.

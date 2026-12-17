@@ -48,6 +48,14 @@ struct Args {
     /// Flächen mit mehreren Stummeln wie Flächen mit einem lösen (außer Außenfläche)
     #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]
     ind_stummel_wie_einer: bool,
+    /// Ohne virtuelle Brückenschleifen: jede innere Fläche (auch mit mehreren Stummeln) per Induktion, danach Stummel,
+    /// Sackgassen und Brücken nur als Zweipol mit Schienen aus den Flächenwegen; ohne Zweipol-Weg kein Weg
+    #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]
+    ind_bruecke_zweipol: bool,
+    /// Sehnen der Außenfläche auflösen: Linien, die auf einem Kreis liegen, aber wegen einer Kreuzung ohne Knoten beidseitig an
+    /// der Außenfläche liegen; je Kreuzung der kürzere Abschnitt aus den Flächen genommen (eigener Umlauf, Zweipol Fuß -> Fuß)
+    #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]
+    ind_aussen_sehnen: bool,
     /// Profilweg je Fläche (Kreis nach der Siegerform je Bin) als gewählter Weg
     #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]
     ind_pfad_profil: bool,
@@ -81,6 +89,8 @@ fn ind_par(a: &Args) -> kontext::IndPar {
         stummel_schiene_m: 40.0,
         umlauf_fenster: a.ind_umlauf_fenster,
         stummel_wie_einer: a.ind_stummel_wie_einer,
+        bruecke_zweipol: a.ind_bruecke_zweipol,
+        aussen_sehnen: a.ind_aussen_sehnen,
         pfad_profil: a.ind_pfad_profil,
         profil_strafe: a.ind_profil_strafe,
         fenster_stuetz: a.ind_fenster_stuetz,
