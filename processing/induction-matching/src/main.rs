@@ -2,6 +2,7 @@
 //! Alle Verfahrensparameter sind fest (Stand Schritt 80 von circuit-stummel-schiene, Lauf k_induktion: Stummelschiene); einstellbar sind nur
 //! Schemas, Vergleichstabelle und Gebiet.
 
+mod ausgabe;
 mod db;
 mod geo;
 mod induktion;
