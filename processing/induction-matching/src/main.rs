@@ -5,12 +5,14 @@
 mod ausgabe;
 mod db;
 mod fenster;
+mod flaeche;
 mod geo;
 mod induktion;
 mod kontext;
 mod lesart;
 mod netz;
 mod ring;
+mod schleife;
 mod topo;
 mod zweipol;
 

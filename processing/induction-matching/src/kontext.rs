@@ -20,6 +20,11 @@ pub(crate) type Zweit = (Vec<usize>, Option<HashSet<usize>>, Option<HashSet<usiz
 /// Knotenring: ring_schritt, ring_abbiegen, ring_knoten, ring_ecke_ohne_pfad
 pub(crate) type RingZ = (Vec<Zeile>, Vec<Zeile>, Vec<Zeile>, Vec<Zeile>);
 
+/// Brückenschleife je Richtung: Vorwärtsstrom je Bin und Form, Strom je Leiter
+pub(crate) type LJe = Vec<((i64, i32), Vec<HashMap<String, f64>>, HashMap<usize, (bool, f64)>)>;
+/// Halbkanten-Geometrie je RVN-Linie und Seite (Linie, Hülle)
+pub(crate) type Halb = Vec<[Option<(Vec<crate::geo::P2>, [f64; 4])>; 2]>;
+
 pub(crate) struct Kontext<'a> {
     pub p: &'a IndPar,
     pub tp: &'a Topologie,
