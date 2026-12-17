@@ -116,6 +116,8 @@ felder AS (
            bikegraph.tr_wert(q.t, 'traffic_sign_forward', 'traffic_sign:forward') AS ts_vor,
            bikegraph.tr_wert(q.t, 'traffic_sign_backward', 'traffic_sign:backward') AS ts_rueck,
            lower(bikegraph.tr_strip(bikegraph.tr_wert(q.t, 'surface'))) AS surf,
+           -- geschliffenes Kopfsteinpflaster, GROUND_SETT_HINT in prepare_tilda_routing.py
+           strpos(coalesce(bikegraph.tr_wert(q.t, 'description'), ''), 'TILDA_sett_grinding') > 0 AS geschliffen,
            lower(bikegraph.tr_strip(bikegraph.tr_wert(q.t, 'surface_color', 'surface:color'))) AS farbwert,
            lower(bikegraph.tr_strip(bikegraph.tr_wert(q.t, 'separation_left', 'separation:left'))) AS sep_l,
            lower(bikegraph.tr_strip(bikegraph.tr_wert(q.t, 'separation_right', 'separation:right'))) AS sep_r,
@@ -190,6 +192,8 @@ regeln AS (
                 WHEN f.surf = 'asphalt' THEN 'Asphalt'
                 WHEN f.surf IN ('concrete', 'concrete:plates', 'concrete:lanes') THEN 'Beton (Platte etc.)'
                 WHEN f.surf IN ('paving_stones', 'mosaic_sett', 'small_sett', 'bricks')
+                     THEN 'Gepflastert (Berliner Platte, Mosaik, Kleinstein...)'
+                WHEN f.geschliffen AND f.surf IN ('large_sett', 'sett', 'stone')
                      THEN 'Gepflastert (Berliner Platte, Mosaik, Kleinstein...)'
                 WHEN f.surf IN ('large_sett', 'sett', 'stone') THEN 'Kopfsteinpflaster / Großstein'
                 WHEN f.surf IN ('unpaved', 'ground', 'grass', 'sand', 'compacted', 'fine_gravel', 'pebblestone', 'gravel') THEN 'Ungebunden'

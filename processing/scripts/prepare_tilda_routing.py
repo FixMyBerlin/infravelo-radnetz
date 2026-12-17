@@ -107,6 +107,12 @@ MAPPING_OFM_SURFACE = {
     "gravel": "Ungebunden",
 }
 
+# Geschliffenes Kopfsteinpflaster ist eben und zählt als „Gepflastert“. TILDA schreibt den Hinweis in `description`,
+# wenn der Weg in OSM `surface=sett` und den Text „Kopfsteinpflaster geschliffen (<Jahr>)“ in `description` hat.
+GROUND_SETT_HINT = "TILDA_sett_grinding"
+OFM_LARGE_SETT = MAPPING_OFM_SURFACE["large_sett"]
+OFM_GROUND_SETT = MAPPING_OFM_SURFACE["small_sett"]
+
 # Mappings für physische Protektion (PROTEK)
 MAPPING_PROTEK_SEPARATION = {
     "bollard": "Poller (auf Sperrfläche)",
@@ -312,6 +318,7 @@ def determine_pflicht(row, data_source: str) -> bool:
 def determine_ofm(row) -> str:
     """
     Bestimmt das Oberflächenmaterial basierend auf surface-Attribut.
+    Geschliffenes Kopfsteinpflaster (Hinweis von TILDA in `description`) zählt als „Gepflastert“.
     Alle nicht zugeordneten Surface-Werte werden als "Sonstige" kategorisiert.
     
     Args:
@@ -325,6 +332,10 @@ def determine_ofm(row) -> str:
     if not surface or surface == "nan":
         return "NICHT-GEFUNDEN"
     
+    # Nur Großstein: Auf einem Asphaltstreifen neben geschliffenem Pflaster bleibt der Wert Asphalt
+    if GROUND_SETT_HINT in str(row.get("description", "")) and MAPPING_OFM_SURFACE.get(surface) == OFM_LARGE_SETT:
+        return OFM_GROUND_SETT
+
     # Prüfe auf "none" Wert
     if surface == "none":
         return "[TODO] Fehlt"

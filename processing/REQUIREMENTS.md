@@ -123,6 +123,7 @@ Vorgehen im Detail TBD. Wir starten mal mit dieser einfachen Lösung. Es könnte
   - => `surface='concrete', 'concrete:plates', 'concrete:lanes',`
 - "Gepflastert (Berliner Platte, Mosaik, Kleinstein...)"
   - => `surface=paving_stones OR mosaic_sett OR small_sett OR bricks`
+  - => `surface=large_sett OR sett OR stone`, wenn `description` den Hinweis `TILDA_sett_grinding` enthält (geschliffenes Kopfsteinpflaster)
 - "Kopfsteinpflaster / Großstein"
   - => `surface=large_sett OR sett OR stone`
 - "Ungebunden"
@@ -131,6 +132,9 @@ Vorgehen im Detail TBD. Wir starten mal mit dieser einfachen Lösung. Es könnte
 **Werte:** Die Zuordnung kennt nur Werte aus den Topic-Docs von TILDA (`surface` in [`roads.yaml`](https://github.com/FixMyBerlin/tilda-geo/blob/develop/topic-docs/roads_bikelanes/roads.yaml)). Andere OSM-Werte vereinheitlicht TILDA vorher, z. B. `cobblestone` zu `large_sett`.
 
 **Steingröße:** TILDA teilt `surface=sett` nach `sett:length`: bis 8 cm `mosaic_sett`, bis 13 cm `small_sett`, darüber `large_sett`. Ohne lesbare Größe bleibt `sett`; das zählt als Großstein, bis die Größe in OSM erfasst ist. Bis Dezember 2026 stand `large_sett` fälschlich bei „Gepflastert“, auch in der Lieferung 2025 (https://github.com/FixMyBerlin/private-issues/issues/3961). Die Zuordnung steht auch in `graph-interface/bikegraph/sql/04_input.sql`.
+
+**Geschliffenes Kopfsteinpflaster:** In Berlin wird Kopfsteinpflaster an einigen Orten abgeschliffen und ist danach eben. Es zählt als „Gepflastert“, die Nummer `ofm_nr` folgt daraus (131 & 140 statt 132). OSM hat dafür keinen eigenen Tag: Am Weg stehen `surface=sett` und in `description` der Text `Kopfsteinpflaster geschliffen (<Jahr>)`. TILDA macht daraus den Hinweis `TILDA_sett_grinding` in `description`, und `determine_ofm` liest ihn. Bei anderen Oberflächen ändert der Hinweis nichts, z. B. auf einem Asphaltstreifen neben dem Pflaster.
+Stand 17.12.2026: Die Regel ist eingebaut, in OSM ist der Text aber noch an keinem Weg eingetragen. Er fehlt an 39 Wegen an sechs Orten (Liste: `osm-cleanup/ground-sett-2026-12/`). Bis sie erfasst sind und TILDA und die Verarbeitung neu gelaufen sind, stehen diese Wege weiter als „Kopfsteinpflaster / Großstein“ in den Datensätzen.
 
 **Fehlt (eine Regel für alle, `processing/helpers/ofm.py`):** `ofm` fehlt, wenn es keine der fünf Klassen ist (NULL, „Sonstige“, „NICHT-GEFUNDEN“, „[TODO] Fehlt“). Pflicht ist es für alle Stücke außer Kreuzungswegen und „Keine Radinfrastruktur vorhanden“. In Datensatz B ist eine Lücke erst ab 50 m je Kantenrichtung zu erfassen (Leistungsbeschreibung 4.3.1). Die Validierung (B-OFM, C-OFM) und die MAID-Liste `osm-cleanup/surface-*` nutzen diese Regel; `processing/test_ofm.py` prüft das.
 

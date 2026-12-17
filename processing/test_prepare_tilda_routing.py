@@ -56,6 +56,21 @@ class DetermineOfm(unittest.TestCase):
             with self.subTest(surface=surface):
                 self.assertEqual(ptr.determine_ofm({"surface": surface}), self.GROSSSTEIN)
 
+    def test_ground_sett_is_gepflastert(self):
+        hint = "TILDA_sett_grinding;OSM-`description`: Kopfsteinpflaster geschliffen (2025)"
+        for surface in ("large_sett", "sett"):
+            with self.subTest(surface=surface):
+                self.assertEqual(ptr.determine_ofm({"surface": surface, "description": hint}), self.GEPFLASTERT)
+        # An asphalt strip next to ground sett stays asphalt; other hints and no description change nothing
+        self.assertEqual(ptr.determine_ofm({"surface": "asphalt", "description": hint}), "Asphalt")
+        for description in ("TILDA_access_road", None, float("nan")):
+            with self.subTest(description=description):
+                self.assertEqual(ptr.determine_ofm({"surface": "sett", "description": description}), self.GROSSSTEIN)
+
+    @unittest.skipUnless(TOPIC_DOCS.exists(), "tilda-geo is not next to this repository")
+    def test_the_hint_for_ground_sett_is_the_one_of_tilda(self):
+        self.assertIn(f"value: {ptr.GROUND_SETT_HINT}\n", TOPIC_DOCS.read_text())
+
     @unittest.skipUnless(TOPIC_DOCS.exists(), "tilda-geo is not next to this repository")
     def test_only_values_of_the_tilda_topic_docs(self):
         block = re.search(r"- key: surface\n(.*?)\n  - key:", TOPIC_DOCS.read_text(), re.S).group(1)
@@ -70,6 +85,12 @@ class DetermineOfm(unittest.TestCase):
                 self.assertIsNotNone(values)
                 self.assertEqual(set(re.findall(r"'([^']+)'", values.group(1))),
                                  {surface for surface, value in ptr.MAPPING_OFM_SURFACE.items() if value == ofm})
+        ground = re.search(r"WHEN f\.geschliffen AND f\.surf IN \(([^)]*)\)\s+THEN '([^']+)'", sql)
+        self.assertIsNotNone(ground)
+        self.assertEqual(set(re.findall(r"'([^']+)'", ground.group(1))),
+                         {surface for surface, value in ptr.MAPPING_OFM_SURFACE.items() if value == self.GROSSSTEIN})
+        self.assertEqual(ground.group(2), self.GEPFLASTERT)
+        self.assertIn(f"'{ptr.GROUND_SETT_HINT}') > 0 AS geschliffen", sql)
 
 
 class DetermineFuehrung(unittest.TestCase):
