@@ -5,6 +5,7 @@
 mod db;
 mod geo;
 mod induktion;
+mod netz;
 
 use clap::Parser;
 

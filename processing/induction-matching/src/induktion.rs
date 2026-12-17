@@ -19,6 +19,7 @@
 
 use crate::db;
 use crate::geo::{hyp, kum, wkt_linie, P2};
+use crate::netz::Leiter;
 use faer::linalg::solvers::Solve;
 use faer::sparse::{SparseColMat, Triplet};
 use faer::{Mat, Side};
@@ -84,7 +85,7 @@ pub struct IndPar {
     pub lat: f64,
 }
 
-const RAD: [&str; 12] = [
+pub(crate) const RAD: [&str; 12] = [
     "Radfahrstreifen",
     "Radfahrstreifen mit Linienverkehr frei (Z237 mit Z1026-32)",
     "Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022\u{2010}10)",
@@ -102,7 +103,7 @@ const GESCH: &str = "Geschützter Radfahrstreifen";
 const BUS: &str = "Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022\u{2010}10)";
 const MISCH: &str = "Mischverkehr mit motorisiertem Verkehr";
 const KREUZ: &str = "Kreuzungsweg";
-const KEINE: &str = "Keine Radinfrastruktur vorhanden";
+pub(crate) const KEINE: &str = "Keine Radinfrastruktur vorhanden";
 
 fn rang(f: &str) -> i32 {
     if RAD.contains(&f) {
@@ -166,7 +167,7 @@ fn proj(p: P2, poly: &[P2], cum: &[f64]) -> (f64, f64, P2) {
 }
 
 /// Abtastung einer Linie in Stücke <= h: (Mittelpunkt, Vektor)
-fn abtasten(c: &[P2], h: f64) -> Vec<(P2, P2)> {
+pub(crate) fn abtasten(c: &[P2], h: f64) -> Vec<(P2, P2)> {
     let mut out = vec![];
     for w in c.windows(2) {
         let l = hyp(w[0], w[1]);
@@ -195,19 +196,6 @@ fn dist_seg(p: P2, a: P2, b: P2) -> f64 {
     (p[0] - a[0] - t * abx).hypot(p[1] - a[1] - t * aby)
 }
 
-/// Leiter: Routingkante; a -> b ist die erlaubte (bzw. Geometrie-)Richtung
-struct Leiter {
-    kante: i64,
-    a: usize,
-    b: usize,
-    c: Vec<P2>,
-    len: f64,
-    r_hin: f64,
-    /// Widerstand der Gegenrichtung (None = Diode)
-    r_rueck: Option<f64>,
-    f_hin: String,
-    f_rueck: String,
-}
 
 /// Projektion mit signiertem Querabstand (links positiv)
 fn proj_s(p: P2, poly: &[P2], cum: &[f64]) -> (f64, f64, P2) {
@@ -731,105 +719,15 @@ pub fn lauf(schema: &str, p: &IndPar) {
         bruecke.iter().filter(|&&b| b).count()
     );
 
-    // ---- Routingnetz
+    // ---- Routingnetz (Komponente netz: Grundnetz, Gitter, Leitwerte, Kern)
     let t0 = Instant::now();
-    let mut kn_id: HashMap<i64, usize> = HashMap::new();
-    let mut leiter: Vec<Leiter> = vec![];
-    // je Leiter: Kante mit routing_id (nur diese erhalten den Kern im Leitwert)
-    let mut mit_rid: Vec<bool> = vec![];
-    for r in db::lesen(&format!(
-        "SELECT g.id, g.source, g.target, coalesce(g.faktor0::text, ''), coalesce(g.faktor1::text, ''), coalesce(g.fuehr0, ''),
-                coalesce(g.fuehr1, ''), coalesce(g.herkunft, ''), coalesce(g.highway, ''), ST_AsText(g.geom), coalesce(g.zusatz, ''),
-                (g.routing_id IS NOT NULL)::text
-         FROM {} g WHERE g.len > 0",
-        db::graph_tab()
-    )) {
-        let c = wkt_linie(&r[9]);
-        if c.len() < 2 {
-            continue;
-        }
-        let (s, t): (i64, i64) = (r[1].parse().unwrap(), r[2].parse().unwrap());
-        let n = kn_id.len();
-        let ia = *kn_id.entry(s).or_insert(n);
-        let n = kn_id.len();
-        let ib = *kn_id.entry(t).or_insert(n);
-        let len = (*kum(&c).last().unwrap()).max(0.5);
-        if r[3].is_empty() && r[4].is_empty() {
-            // nicht routbar: Zusatzweg (beide Richtungen)
-            let (kl, fx) = match r[10].as_str() {
-                "service" => ("#service", 1.5),
-                "treppe" => ("#treppe", 3.0),
-                "baustelle" => ("#baustelle", 3.0),
-                _ => ("#gesperrt", 30.0),
-            };
-            mit_rid.push(r[11] == "true");
-            leiter.push(Leiter {
-                kante: r[0].parse().unwrap(),
-                a: ia,
-                b: ib,
-                c,
-                len,
-                r_hin: len * fx,
-                r_rueck: Some(len * fx),
-                f_hin: kl.into(),
-                f_rueck: kl.into(),
-            });
-            continue;
-        }
-        let name = |f: &str| if f.is_empty() { KEINE.to_string() } else { f.to_string() };
-        let (f0, f1) = (&r[3], &r[4]);
-        let (fh, fr) = (name(&r[5]), name(&r[6]));
-        // Standard-Leitwert: Radinfra Länge, Straße (Misch) und übrige Formen Länge · strasse_fak
-        let rr = |form: &str| {
-            let fk = if RAD.contains(&form) { 1.0 } else { 1.0f64.max(p.strasse_fak) };
-            len * fk
-        };
-        if !f0.is_empty() {
-            mit_rid.push(r[11] == "true");
-            leiter.push(Leiter {
-                kante: r[0].parse().unwrap(),
-                a: ia,
-                b: ib,
-                c,
-                len,
-                r_hin: rr(&fh),
-                r_rueck: if f1.is_empty() { None } else { Some(rr(&fr)) },
-                f_hin: fh,
-                f_rueck: fr,
-            });
-        } else {
-            mit_rid.push(r[11] == "true");
-            leiter.push(Leiter {
-                kante: r[0].parse().unwrap(),
-                a: ib,
-                b: ia,
-                c: c.iter().rev().copied().collect(),
-                len,
-                r_hin: rr(&fr),
-                r_rueck: None,
-                f_hin: fr,
-                f_rueck: fh,
-            });
-        }
-    }
-    let mut kn_xy = vec![[0.0, 0.0]; kn_id.len()];
-    for l in &leiter {
-        kn_xy[l.a] = l.c[0];
-        kn_xy[l.b] = *l.c.last().unwrap();
-    }
-    // Gitter der Leiter (Abtastpunkte alle 5 m), Zelle 50 m
-    let zelle = 50.0;
-    let mut gitter: HashMap<(i64, i64), Vec<u32>> = HashMap::new();
-    for (k, l) in leiter.iter().enumerate() {
-        let mut zs: HashSet<(i64, i64)> = HashSet::new();
-        for q in l.c.iter().copied().chain(abtasten(&l.c, 5.0).into_iter().map(|x| x.0)) {
-            zs.insert(((q[0] / zelle).floor() as i64, (q[1] / zelle).floor() as i64));
-        }
-        for z in zs {
-            gitter.entry(z).or_default().push(k as u32);
-        }
-    }
-    println!("INDUKTION: Netz {} Leiter, {} Knoten ({:.1} s)", leiter.len(), kn_id.len(), t0.elapsed().as_secs_f64());
+    let netz = crate::netz::Netz::laden(p.strasse_fak);
+    let leiter = &netz.leiter;
+    let mit_rid = &netz.mit_rid;
+    let kn_xy = &netz.kn_xy;
+    let gitter = &netz.gitter;
+    let zelle = netz.zelle;
+    println!("INDUKTION: Netz {} Leiter, {} Knoten ({:.1} s)", leiter.len(), kn_xy.len(), t0.elapsed().as_secs_f64());
     // ---- Schritt 62: Fenster. Über aufeinanderfolgende Abschnitte a -> b -> c: Netz im Band um sie, Sammelschiene an a
     //      (Quelle) und an c (Senke), ideale Quelle, Dioden. Strom in Wege a -> c zerlegt (günstigster Weg auf dem
     //      Reststrom, Gewicht = Engpass / Gesamtstrom), jeder Weg auf die Abschnitte verteilt. Je Halbkante gleiche Stücke
@@ -980,23 +878,10 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 for &k in &ls {
                     let l = &leiter[k];
                     let (a, b) = (knoten(l.a), knoten(l.b));
-                    let mut h = 1.0 / l.r_hin;
-                    let mut r = match l.r_rueck {
-                        Some(x) => 1.0 / x,
-                        None => 1.0 / (l.r_hin * p.diode),
-                    };
-                    if mit_rid[k] {
-                        let (mut sw, mut sl) = (0.0, 0.0);
-                        for (q, dv) in abtasten(&l.c, 2.0) {
-                            let lv = dv[0].hypot(dv[1]);
-                            let d_ = dpoly(q, &g12);
-                            sl += lv;
-                            sw += lv * if d_ >= r3 { 0.0 } else { 1.0 - d_ * d_ / (r3 * r3) };
-                        }
-                        let f = 1.0 + p.beleg_beta * sw / sl.max(1e-9);
-                        h *= f;
-                        r *= f;
-                    }
+                    let (mut h, mut r) = netz.leitwerte(k, p.diode);
+                    let f = netz.kern_faktor(k, p.beleg_beta, r3, |q| dpoly(q, &g12));
+                    h *= f;
+                    r *= f;
                     ia.push(a);
                     ib.push(b);
                     eps.push(0.0);
@@ -1684,23 +1569,10 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     })
                 };
                 let (a, b) = (kn(l.a), kn(l.b));
-                let mut h = 1.0 / l.r_hin;
-                let mut r = match l.r_rueck {
-                    Some(x) => 1.0 / x,
-                    None => 1.0 / (l.r_hin * p.diode),
-                };
-                if mit_rid[k] {
-                    let (mut sw, mut sl) = (0.0, 0.0);
-                    for (q, dv) in abtasten(&l.c, 2.0) {
-                        let lv = dv[0].hypot(dv[1]);
-                        let d_ = dpoly_r(q, &gl_i).min(dpoly_r(q, &gl_o));
-                        sl += lv;
-                        sw += lv * if d_ >= r_kern { 0.0 } else { 1.0 - d_ * d_ / (r_kern * r_kern) };
-                    }
-                    let f = 1.0 + p.beleg_beta * sw / sl.max(1e-9);
-                    h *= f;
-                    r *= f;
-                }
+                let (mut h, mut r) = netz.leitwerte(k, p.diode);
+                let f = netz.kern_faktor(k, p.beleg_beta, r_kern, |q| dpoly_r(q, &gl_i).min(dpoly_r(q, &gl_o)));
+                h *= f;
+                r *= f;
                 ia.push(a);
                 ib.push(b);
                 eps.push(0.0);
@@ -2342,28 +2214,20 @@ pub fn lauf(schema: &str, p: &IndPar) {
             {
                 // Schritt 50: Leitwert = Typ/Länge · (1 + β·k̄), k̄ = längengewichteter Kern des Abstands zur Flächenschleife
                 let r3 = 3.0 * p.kern_sigma;
-                let kern = |q: P2| -> f64 {
+                let abstand = |q: P2| -> f64 {
                     let mut dmin = f64::INFINITY;
                     if let Some(v) = sg.get(&((q[0] / zelle).floor() as i64, (q[1] / zelle).floor() as i64)) {
                         for &jj in v {
                             dmin = dmin.min(dist_seg(q, poly[jj], poly[jj + 1]));
                         }
                     }
-                    if dmin >= r3 { 0.0 } else { 1.0 - dmin * dmin / (r3 * r3) }
+                    dmin
                 };
                 for j in 0..m0 {
-                    let k_ = ls[j];
-                    if !mit_rid[k_] {
+                    if !mit_rid[ls[j]] {
                         continue;
                     }
-                    let l = lc(j);
-                    let (mut sw, mut sl) = (0.0, 0.0);
-                    for (q, dv) in abtasten(&l.c, 2.0) {
-                        let lv = dv[0].hypot(dv[1]);
-                        sl += lv;
-                        sw += kern(q) * lv;
-                    }
-                    let f = 1.0 + p.beleg_beta * sw / sl.max(1e-9);
+                    let f = netz.kern_faktor(ls[j], p.beleg_beta, r3, abstand);
                     g_hin[j] *= f;
                     g_rueck[j] *= f;
                 }
@@ -3441,27 +3305,11 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 ia.push(lk[&lt.a]);
                 ib.push(lk[&lt.b]);
                 eps.push(emk(&lt.c));
-                let mut gh = 1.0 / lt.r_hin;
-                let mut gr = match lt.r_rueck {
-                    Some(rr) => 1.0 / rr,
-                    None => 1.0 / (lt.r_hin * p.diode),
-                };
-                if mit_rid[k] {
-                    // Schritt 50: Kern des Abstands zur Linie der Sackgasse
-                    let r3 = 3.0 * p.kern_sigma;
-                    let (mut sw, mut sl) = (0.0, 0.0);
-                    for (q, dv) in abtasten(&lt.c, 2.0) {
-                        let lv = dv[0].hypot(dv[1]);
-                        let d = proj(q, &c, &cm).1;
-                        sl += lv;
-                        if d < r3 {
-                            sw += (1.0 - d * d / (r3 * r3)) * lv;
-                        }
-                    }
-                    let f = 1.0 + p.beleg_beta * sw / sl.max(1e-9);
-                    gh *= f;
-                    gr *= f;
-                }
+                // Schritt 50: Kern des Abstands zur Linie der Sackgasse
+                let (mut gh, mut gr) = netz.leitwerte(k, p.diode);
+                let f = netz.kern_faktor(k, p.beleg_beta, 3.0 * p.kern_sigma, |q| proj(q, &c, &cm).1);
+                gh *= f;
+                gr *= f;
                 g_hin.push(gh);
                 g_rueck.push(gr);
             }
