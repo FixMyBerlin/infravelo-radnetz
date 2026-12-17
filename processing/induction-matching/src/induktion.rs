@@ -336,6 +336,8 @@ struct FlErg {
     zeit: f64,
     /// je Halbkante: Liste (Leiter-Index global, Strom > 0 = a->b) in Umlaufreihenfolge, Läufe
     zu: HashMap<usize, (Vec<(usize, bool)>, usize)>,
+    /// Lesart des Wegs je Halbkante (Diagnose): profil, kreis, zelle
+    zu_art: HashMap<usize, &'static str>,
     /// je Halbkante und Bin: Vorwärtsstrom je Form (Lesart wie der Standard)
     je: HashMap<usize, Vec<HashMap<String, f64>>>,
     /// je Halbkante: Vorwärtsstrom je Leiter (max über die Abtastpunkte) und Stromrichtung (hin = a -> b)
@@ -1984,6 +1986,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 its: 0,
                 zeit: 0.0,
                 zu: HashMap::new(),
+                zu_art: HashMap::new(),
                 je: HashMap::new(),
                 vk: HashMap::new(),
                 ecken_m: 0.0,
@@ -2783,10 +2786,11 @@ pub fn lauf(schema: &str, p: &IndPar) {
                             let summe: f64 = v.iter().map(|x| x.1).sum();
                             n_mit += 1;
                             eng_min = eng_min.min(v[0].1);
-                            let gewaehlt = match profil_zi {
-                                Some(pz_) => v.iter().find(|x| x.2.contains(&pz_)).unwrap_or(&v[0]).0.clone(),
-                                None => v[0].0.clone(),
+                            let (gewaehlt, art_) = match profil_zi.and_then(|pz_| v.iter().find(|x| x.2.contains(&pz_))) {
+                                Some(x) => (x.0.clone(), "profil"),
+                                None => (v[0].0.clone(), "kreis"),
                             };
+                            e.zu_art.insert(d, art_);
                             e.zu.insert(d, (gewaehlt, v.len()));
                             for (rang, (liste, w_, _)) in v.iter().enumerate() {
                                 e.alt.push((d, rang + 1, *w_, w_ / summe.max(1e-12), liste.clone()));
@@ -3014,6 +3018,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     let liste: Vec<(usize, bool)> = seq.iter().filter_map(|&j| real(j, strom[j])).collect();
                     if !liste.is_empty() {
                         e.zu.insert(*d, (liste, 1));
+                        e.zu_art.entry(*d).or_insert("zelle");
                     }
                 }
             }
@@ -3634,6 +3639,21 @@ pub fn lauf(schema: &str, p: &IndPar) {
             Some(format!("{:.3}", bins_belegt as f64 / nb as f64)),
             fuehr,
             if flag.is_empty() { None } else { Some(flag) },
+            Some(
+                if fz.contains_key(&d) {
+                    if in_kette.contains(&d) { "kette" } else { "fenster" }
+                } else if in_kette.contains(&d) {
+                    "ohne"
+                } else if lin_br[d] {
+                    if lin_zu.contains_key(&(rid, ri)) { "linie" } else { "ohne" }
+                } else if fe.zu.contains_key(&d) {
+                    "flaeche"
+                } else {
+                    "ohne"
+                }
+                .to_string(),
+            ),
+            if fz.contains_key(&d) || lin_br[d] { None } else { fe.zu_art.get(&d).map(|x| x.to_string()) },
         ]);
     }
     // Flächen-Tabelle
@@ -3872,7 +3892,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
             sch
         ),
         format!(
-            "CREATE TABLE {}.richtung (rvn_id bigint, ri int, flaeche int, laeufe int, m numeric, l numeric, bin_anteil numeric, fuehr text, flag text)",
+            "CREATE TABLE {}.richtung (rvn_id bigint, ri int, flaeche int, laeufe int, m numeric, l numeric, bin_anteil numeric, fuehr text, flag text, quelle text, lesart text)",
             sch
         ),
         format!("CREATE TABLE {}.alternative (rvn_id bigint, ri int, rang int, gewicht numeric, anteil numeric, m numeric, hauptform text, geom geometry(MultiLineString, 25833))", sch),
