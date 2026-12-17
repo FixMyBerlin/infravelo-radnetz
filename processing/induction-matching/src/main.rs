@@ -6,6 +6,7 @@ mod db;
 mod geo;
 mod induktion;
 mod netz;
+mod zweipol;
 
 use clap::Parser;
 

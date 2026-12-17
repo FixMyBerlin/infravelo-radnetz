@@ -238,7 +238,7 @@ fn s_poly(q: P2, poly: &[P2], bb: &[f64; 4]) -> f64 {
 }
 
 /// Knotenanalyse mit Serien-EMK und Dioden: I_j = g_j (V_a - V_b + eps_j); g je Stromrichtung (g_hin, g_rueck)
-fn loese_netz(n: usize, ia: &[usize], ib: &[usize], eps: &[f64], g_hin: &[f64], g_rueck: &[f64]) -> Result<(Vec<f64>, usize), String> {
+pub(crate) fn loese_netz(n: usize, ia: &[usize], ib: &[usize], eps: &[f64], g_hin: &[f64], g_rueck: &[f64]) -> Result<(Vec<f64>, usize), String> {
     loese_netz_v(n, ia, ib, eps, g_hin, g_rueck).map(|(s, i, _)| (s, i))
 }
 
@@ -307,7 +307,7 @@ fn loese_netz_v(n: usize, ia: &[usize], ib: &[usize], eps: &[f64], g_hin: &[f64]
 }
 
 #[derive(PartialEq, PartialOrd)]
-struct Hk(f64, f64, usize);
+pub(crate) struct Hk(pub f64, pub f64, pub usize);
 impl Eq for Hk {}
 impl Ord for Hk {
     fn cmp(&self, o: &Self) -> std::cmp::Ordering {
@@ -916,14 +916,9 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 if m0 == 0 || !quelle_da || !senke_da {
                     return (2u8, vec![]);
                 }
-                let gmax = gh.iter().chain(gr.iter()).fold(0.0f64, |x, &y| x.max(y));
-                ia.push(1);
-                ib.push(0);
-                eps.push(1.0);
-                gh.push(1e4 * gmax);
-                gr.push(1e4 * gmax);
-                let strom = match loese_netz(n, &ia, &ib, &eps, &gh, &gr) {
-                    Ok((x, _)) => x,
+                let zp = crate::zweipol::Zweipol { n, ia: &ia, ib: &ib, gh: &gh, gr: &gr };
+                let strom = match zp.loese() {
+                    Ok(x) => x,
                     Err(_) => return (3u8, vec![]),
                 };
                 let i_ges = strom[m0].abs();
@@ -949,16 +944,8 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     }
                 }
                 // Wege 0 -> 1 längs des Stroms
-                let mut rest: Vec<f64> = (0..m0).map(|j| if ia[j] != ib[j] && strom[j].abs() > 1e-9 * i_ges { strom[j].abs() } else { 0.0 }).collect();
-                let mut adj: Vec<Vec<(usize, usize)>> = vec![vec![]; n];
-                for j in 0..m0 {
-                    if rest[j] > 0.0 {
-                        let (u, v) = if strom[j] > 0.0 { (ia[j], ib[j]) } else { (ib[j], ia[j]) };
-                        adj[u].push((v, j));
-                    }
-                }
+                let (mut rest, adj) = zp.rest_und_wege(&strom, i_ges, m0);
                 let mut aus: Vec<(usize, Vec<(usize, bool)>, f64)> = vec![];
-                let mut summe = 0.0;
                 // Weg 0 -> 1 auf die Abschnitte des Fensters verteilen (Einheit, Leiter, Gewicht)
                 let verteile = |seq: &Vec<usize>, w_: f64| -> Vec<(usize, Vec<(usize, bool)>, f64)> {
                     let mut out: Vec<(usize, Vec<(usize, bool)>, f64)> = vec![];
@@ -1160,56 +1147,10 @@ pub fn lauf(schema: &str, p: &IndPar) {
                         aus.extend(verteile(&seq, -1.0));
                     }
                 }
-                for _ in 0..p.topo_n {
-                    let mut dist = vec![f64::INFINITY; n];
-                    let mut vor = vec![(usize::MAX, usize::MAX); n];
-                    let mut hp = BinaryHeap::new();
-                    dist[0] = 0.0;
-                    hp.push(Hk(0.0, 0.0, 0));
-                    while let Some(Hk(negd, _, u)) = hp.pop() {
-                        let du = -negd;
-                        if du > dist[u] {
-                            continue;
-                        }
-                        if u == 1 {
-                            break;
-                        }
-                        for &(v, j) in &adj[u] {
-                            if rest[j] <= 1e-9 * i_ges {
-                                continue;
-                            }
-                            let c = du + len_j(j).max(0.1) * i_ges / rest[j];
-                            if c < dist[v] {
-                                dist[v] = c;
-                                vor[v] = (u, j);
-                                hp.push(Hk(-c, 0.0, v));
-                            }
-                        }
-                    }
-                    if !dist[1].is_finite() {
-                        break;
-                    }
-                    let mut seq = vec![];
-                    let mut x = 1;
-                    while x != 0 && seq.len() <= n {
-                        let (u, j) = vor[x];
-                        seq.push(j);
-                        x = u;
-                    }
-                    seq.reverse();
-                    let bott = seq.iter().map(|&j| rest[j]).fold(f64::INFINITY, f64::min);
-                    for &j in &seq {
-                        rest[j] = (rest[j] - bott).max(0.0);
-                    }
-                    let w_ = bott / i_ges;
-                    summe += w_;
+                for (seq, w_) in zp.zerlege(&mut rest, &adj, i_ges, p.topo_n, |j| len_j(j), Some(1.0 - p.topo_rest)) {
                     aus.extend(verteile(&seq, w_));
-                    if summe >= 1.0 - p.topo_rest {
-                        break;
-                    }
                 }
-                let zufluss1: f64 = (0..m0).filter(|&j| ib[j] == 1 && ia[j] != 1).map(|j| strom[j]).sum::<f64>()
-                    - (0..m0).filter(|&j| ia[j] == 1 && ib[j] != 1).map(|j| strom[j]).sum::<f64>();
+                let zufluss1 = zp.zufluss(&strom, m0);
                 if zufluss1 < 0.5 * i_ges {
                     return (4u8, aus);
                 }
@@ -1579,14 +1520,9 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 gr.push(1.0 / (l_st.max(0.5) * p.stuetz));
             }
             let m_st = ia.len();
-            let gmax = gh.iter().chain(gr.iter()).fold(0.0f64, |x, &y| x.max(y));
-            ia.push(1);
-            ib.push(0);
-            eps.push(1.0);
-            gh.push(1e4 * gmax);
-            gr.push(1e4 * gmax);
-            let strom = match loese_netz(n, &ia, &ib, &eps, &gh, &gr) {
-                Ok((x, _)) => x,
+            let zp = crate::zweipol::Zweipol { n, ia: &ia, ib: &ib, gh: &gh, gr: &gr };
+            let strom = match zp.loese() {
+                Ok(x) => x,
                 Err(_) => return ("fehler".into(), luecke, 0.0, vec![], vec![]),
             };
             let i_ges = strom[m_st].abs();
@@ -1603,62 +1539,14 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     ]);
                 }
             }
-            let zufluss: f64 = (0..m0).filter(|&j| ib[j] == 1 && ia[j] != 1).map(|j| strom[j]).sum::<f64>()
-                - (0..m0).filter(|&j| ia[j] == 1 && ib[j] != 1).map(|j| strom[j]).sum::<f64>();
+            let zufluss = zp.zufluss(&strom, m0);
             if !(i_ges > 1e-12) || zufluss < 0.5 * i_ges {
                 return ("kein_strom".into(), luecke, 0.0, vec![], vec![]);
             }
-            let mut rest: Vec<f64> = (0..m0).map(|j| if ia[j] != ib[j] && strom[j].abs() > 1e-9 * i_ges { strom[j].abs() } else { 0.0 }).collect();
-            let mut adj: Vec<Vec<(usize, usize)>> = vec![vec![]; n];
-            for j in 0..m0 {
-                if rest[j] > 0.0 {
-                    let (u, v) = if strom[j] > 0.0 { (ia[j], ib[j]) } else { (ib[j], ia[j]) };
-                    adj[u].push((v, j));
-                }
-            }
+            let (mut rest, adj) = zp.rest_und_wege(&strom, i_ges, m0);
             let mut alts: Vec<(Vec<(usize, bool)>, f64)> = vec![];
-            for _ in 0..5 {
-                let mut dist = vec![f64::INFINITY; n];
-                let mut vor = vec![(usize::MAX, usize::MAX); n];
-                let mut hp = BinaryHeap::new();
-                dist[0] = 0.0;
-                hp.push(Hk(0.0, 0.0, 0));
-                while let Some(Hk(negd, _, u)) = hp.pop() {
-                    let du = -negd;
-                    if du > dist[u] {
-                        continue;
-                    }
-                    if u == 1 {
-                        break;
-                    }
-                    for &(v, j) in &adj[u] {
-                        if rest[j] <= 1e-9 * i_ges {
-                            continue;
-                        }
-                        let c = du + leiter[ls[j]].len.max(0.1) * i_ges / rest[j];
-                        if c < dist[v] {
-                            dist[v] = c;
-                            vor[v] = (u, j);
-                            hp.push(Hk(-c, 0.0, v));
-                        }
-                    }
-                }
-                if !dist[1].is_finite() {
-                    break;
-                }
-                let mut seq = vec![];
-                let mut x = 1;
-                while x != 0 && seq.len() <= n {
-                    let (u, j) = vor[x];
-                    seq.push(j);
-                    x = u;
-                }
-                seq.reverse();
-                let bott = seq.iter().map(|&j| rest[j]).fold(f64::INFINITY, f64::min);
-                for &j in &seq {
-                    rest[j] = (rest[j] - bott).max(0.0);
-                }
-                alts.push((seq.iter().map(|&j| (ls[j], strom[j] > 0.0)).collect(), bott / i_ges));
+            for (seq, w_) in zp.zerlege(&mut rest, &adj, i_ges, 5, |j| leiter[ls[j]].len, None) {
+                alts.push((seq.iter().map(|&j| (ls[j], strom[j] > 0.0)).collect(), w_));
             }
             if alts.is_empty() {
                 return ("kein_weg".into(), luecke, 0.0, vec![], vec![]);
