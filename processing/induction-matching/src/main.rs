@@ -42,6 +42,15 @@ struct Args {
     /// Profilweg: Strafe je Meter abweichender Form (in Metern des stärksten Strangs)
     #[arg(long, default_value_t = 30.0)]
     ind_profil_strafe: f64,
+    /// Stützleiter auch in Fenstern (Stummel, Spitze–Spitze, Ketten)
+    #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
+    ind_fenster_stuetz: bool,
+    /// Stützleiter auch in den Brückenschleifen
+    #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
+    ind_bruecke_stuetz: bool,
+    /// Stützleiter auch im Knotenring (Schiene -> Knotenpunkt -> Schiene)
+    #[arg(long, default_value_t = false, action = clap::ArgAction::Set)]
+    ind_ring_stuetz: bool,
 }
 
 fn ind_par(a: &Args) -> induktion::IndPar {
@@ -62,6 +71,9 @@ fn ind_par(a: &Args) -> induktion::IndPar {
         stummel_wie_einer: a.ind_stummel_wie_einer,
         pfad_profil: a.ind_pfad_profil,
         profil_strafe: a.ind_profil_strafe,
+        fenster_stuetz: a.ind_fenster_stuetz,
+        bruecke_stuetz: a.ind_bruecke_stuetz,
+        ring_stuetz: a.ind_ring_stuetz,
         hmm_tab: a.hmm_tab.clone(),
         stuetz: 10.0,
         aussen_m: 3000.0,

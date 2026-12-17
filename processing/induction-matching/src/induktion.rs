@@ -61,6 +61,10 @@ pub struct IndPar {
     /// Profilweg: je Fläche ein Kreis mit Umlaufzahl 1 auf dem vollen Strom, Kosten Länge·Imax/|I| + profil_strafe je
     /// Meter, auf dem die Form des Leiters nicht der Siegerform des Bins (Strom-Lesart) entspricht; sein Stück wird der Weg
     pub pfad_profil: bool,
+    /// Stützleiter (Widerstand Länge·stuetz) auch in Fenstern, Brückenschleifen und (wahlweise) im Knotenring
+    pub fenster_stuetz: bool,
+    pub bruecke_stuetz: bool,
+    pub ring_stuetz: bool,
     pub profil_strafe: f64,
     /// Stützleiter längs der RVN-Linie: Widerstand Länge · stuetz
     pub stuetz: f64,
@@ -838,6 +842,9 @@ pub fn lauf(schema: &str, p: &IndPar) {
     let aufschub: std::sync::Mutex<Vec<Aufschub>> = std::sync::Mutex::new(vec![]);
     // Fenster ohne Weg (Diagnose -> <schema>.fenster_ohne_weg): Art, Status, Abschnitte, Länge, RVN-Linien, Geometrie
     let fenster_fehl: std::sync::Mutex<Vec<Vec<Option<String>>>> = std::sync::Mutex::new(vec![]);
+    // Strom über Stützleiter (Diagnose, Lückensignal -> <schema>.stuetz_strom): Art, RVN-Linie, Richtung, (Ring: abgehende
+    // Linie und Richtung), Anteil am Gesamtstrom der Lösung, Länge
+    let stuetz_z: std::sync::Mutex<Vec<Vec<Option<String>>>> = std::sync::Mutex::new(vec![]);
     let fenster_lauf = |zweit: Option<&Vec<Zweit>>| -> FzErg {
         let mut fz: HashMap<usize, (Vec<(usize, bool)>, usize)> = HashMap::new();
         let mut fz_alt: Vec<(usize, usize, f64, f64, Vec<(usize, bool)>)> = vec![];
@@ -996,6 +1003,37 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     gh.push(h);
                     gr.push(r);
                 }
+                // Stützleiter (--ind_fenster_stuetz): je Halbkante des Fensters ein virtueller Leiter längs der RVN-Linie
+                // zwischen den nächsten Netzknoten an ihren Enden (höchstens band), Widerstand Länge·stuetz; nie im Weg
+                let m_real = ia.len();
+                let mut v_len: Vec<f64> = vec![];
+                let mut v_d: Vec<usize> = vec![];
+                if p.fenster_stuetz && p.stuetz > 0.0 && m_real > 0 {
+                    let kn_g: Vec<usize> = lk.keys().copied().collect();
+                    let naechst = |q: P2| -> Option<usize> {
+                        kn_g.iter().map(|&v| (hyp(kn_xy[v], q), v)).filter(|x| x.0 <= band3).min_by(|a, b| a.0.partial_cmp(&b.0).unwrap()).map(|x| x.1)
+                    };
+                    for &u in ds {
+                        for &d in &einh[u] {
+                            let g = dart_geom(d);
+                            if let (Some(va), Some(vb)) = (naechst(g[0]), naechst(*g.last().unwrap())) {
+                                let (a, b) = (lk[&va], lk[&vb]);
+                                if a == b {
+                                    continue;
+                                }
+                                let len = (hyp(kn_xy[va], g[0]) + kum(&g).last().copied().unwrap_or(0.0) + hyp(*g.last().unwrap(), kn_xy[vb])).max(0.5);
+                                ia.push(a);
+                                ib.push(b);
+                                eps.push(0.0);
+                                gh.push(1.0 / (len * p.stuetz));
+                                gr.push(1.0 / (len * p.stuetz));
+                                v_len.push(len);
+                                v_d.push(d);
+                            }
+                        }
+                    }
+                }
+                let len_j = |j: usize| -> f64 { if j < m_real { leiter[ls[j]].len } else { v_len[j - m_real] } };
                 let m0 = ia.len();
                 let quelle_da = ia.iter().chain(ib.iter()).any(|&x| x == 0);
                 let senke_da = ia.iter().chain(ib.iter()).any(|&x| x == 1);
@@ -1016,6 +1054,24 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 if !(i_ges > 1e-12) {
                     return (2u8, vec![]);
                 }
+                if !v_d.is_empty() {
+                    let mut sz = stuetz_z.lock().unwrap();
+                    for (t, &d) in v_d.iter().enumerate() {
+                        let j = m_real + t;
+                        let dr = if strom[j] >= 0.0 { d } else { d ^ 1 };
+                        if let Some((rid, ri)) = richtung(dr) {
+                            sz.push(vec![
+                                Some("fenster".into()),
+                                Some(rid.to_string()),
+                                Some(ri.to_string()),
+                                None,
+                                None,
+                                Some(format!("{:.4}", strom[j].abs() / i_ges)),
+                                Some(format!("{:.1}", v_len[t])),
+                            ]);
+                        }
+                    }
+                }
                 // Wege 0 -> 1 längs des Stroms
                 let mut rest: Vec<f64> = (0..m0).map(|j| if ia[j] != ib[j] && strom[j].abs() > 1e-9 * i_ges { strom[j].abs() } else { 0.0 }).collect();
                 let mut adj: Vec<Vec<(usize, usize)>> = vec![vec![]; n];
@@ -1030,6 +1086,10 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 // Weg 0 -> 1 auf die Abschnitte des Fensters verteilen (Einheit, Leiter, Gewicht)
                 let verteile = |seq: &Vec<usize>, w_: f64| -> Vec<(usize, Vec<(usize, bool)>, f64)> {
                     let mut out: Vec<(usize, Vec<(usize, bool)>, f64)> = vec![];
+                    let seq: &Vec<usize> = &seq.iter().copied().filter(|&j| j < m_real).collect();
+                    if seq.is_empty() {
+                        return out;
+                    }
                         // Schritt 67: Fenster über viele Abschnitte -> monotone Zuordnung der Abtastpunkte zu den Abschnitten (DP)
                         if ds.len() > 2 {
                             let ugs_: Vec<Vec<P2>> = ds.iter().map(|&u| ug(u)).collect();
@@ -1129,7 +1189,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     let nb = ((ll12 / 5.0).ceil() as usize).max(1);
                     let mut bins: Vec<HashMap<String, f64>> = vec![HashMap::new(); nb];
                     let mut zuord: Vec<Vec<(usize, bool, f64)>> = vec![vec![]; m0];
-                    for j in 0..m0 {
+                    for j in 0..m_real {
                         if rest[j] <= 0.0 {
                             continue;
                         }
@@ -1172,6 +1232,9 @@ pub fn lauf(schema: &str, p: &IndPar) {
                         .collect();
                     let straf: Vec<f64> = (0..m0)
                         .map(|j| {
+                            if j >= m_real {
+                                return v_len[j - m_real];
+                            }
                             let k = ls[j];
                             let f = if strom[j] > 0.0 { &leiter[k].f_hin } else { &leiter[k].f_rueck };
                             zuord[j]
@@ -1201,7 +1264,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                             if rest[j] <= 1e-9 * i_ges {
                                 continue;
                             }
-                            let c = du + leiter[ls[j]].len.max(0.1) * i_ges / rest[j] + p.profil_strafe * straf[j];
+                            let c = du + len_j(j).max(0.1) * i_ges / rest[j] + p.profil_strafe * straf[j];
                             if c < dist[v] {
                                 dist[v] = c;
                                 vor[v] = (u, j);
@@ -1239,7 +1302,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                             if rest[j] <= 1e-9 * i_ges {
                                 continue;
                             }
-                            let c = du + leiter[ls[j]].len.max(0.1) * i_ges / rest[j];
+                            let c = du + len_j(j).max(0.1) * i_ges / rest[j];
                             if c < dist[v] {
                                 dist[v] = c;
                                 vor[v] = (u, j);
@@ -1648,6 +1711,17 @@ pub fn lauf(schema: &str, p: &IndPar) {
             if m0 == 0 {
                 return ("kein_netz".into(), luecke, 0.0, vec![], vec![]);
             }
+            // Stützleiter (--ind_ring_stuetz): Schiene 0 -> Knotenpunkt -> Schiene 1 längs der RVN, Widerstand Länge·stuetz
+            let l_st = hyp(pe, pk) + hyp(pk, ps);
+            let mit_st = p.ring_stuetz && p.stuetz > 0.0;
+            if mit_st {
+                ia.push(0);
+                ib.push(1);
+                eps.push(0.0);
+                gh.push(1.0 / (l_st.max(0.5) * p.stuetz));
+                gr.push(1.0 / (l_st.max(0.5) * p.stuetz));
+            }
+            let m_st = ia.len();
             let gmax = gh.iter().chain(gr.iter()).fold(0.0f64, |x, &y| x.max(y));
             ia.push(1);
             ib.push(0);
@@ -1658,7 +1732,20 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 Ok((x, _)) => x,
                 Err(_) => return ("fehler".into(), luecke, 0.0, vec![], vec![]),
             };
-            let i_ges = strom[m0].abs();
+            let i_ges = strom[m_st].abs();
+            if mit_st && i_ges > 1e-12 {
+                if let (Some((ri_, rii)), Some((ro_, roi))) = (richtung(i), richtung(o)) {
+                    stuetz_z.lock().unwrap().push(vec![
+                        Some("ring".into()),
+                        Some(ri_.to_string()),
+                        Some(rii.to_string()),
+                        Some(ro_.to_string()),
+                        Some(roi.to_string()),
+                        Some(format!("{:.4}", strom[m0].abs() / i_ges)),
+                        Some(format!("{:.1}", l_st)),
+                    ]);
+                }
+            }
             let zufluss: f64 = (0..m0).filter(|&j| ib[j] == 1 && ia[j] != 1).map(|j| strom[j]).sum::<f64>()
                 - (0..m0).filter(|&j| ia[j] == 1 && ib[j] != 1).map(|j| strom[j]).sum::<f64>();
             if !(i_ges > 1e-12) || zufluss < 0.5 * i_ges {
@@ -2107,6 +2194,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
             // Stützleiter: je Halbkante der Fläche ein virtueller Leiter längs der RVN-Linie zwischen den nächsten
             // Bandknoten an ihren Enden, Widerstand Länge·stuetz; schließt den Umlauf über Netzlücken
             let mut virt: Vec<Leiter> = vec![];
+            let mut virt_d: Vec<usize> = vec![];
             if p.stuetz > 0.0 {
                 let mut kg: HashMap<(i64, i64), Vec<usize>> = HashMap::new();
                 for &v in lk.keys() {
@@ -2140,6 +2228,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                         c.extend_from_slice(&g);
                         c.push(kn_xy[b]);
                         let len = (*kum(&c).last().unwrap()).max(0.5);
+                        virt_d.push(d);
                         virt.push(Leiter {
                             kante: -1,
                             a,
@@ -2330,6 +2419,28 @@ pub fn lauf(schema: &str, p: &IndPar) {
             }
             e.its = its;
             e.imax = strom.iter().fold(0.0f64, |a, &b| a.max(b.abs()));
+            {
+                // Stützstrom je Richtung (Anteil am Höchststrom der Fläche)
+                let mut sz = stuetz_z.lock().unwrap();
+                for (t, &d) in virt_d.iter().enumerate() {
+                    let j = m0 + t;
+                    if j >= strom.len() || e.imax <= 0.0 {
+                        continue;
+                    }
+                    let dr = if strom[j] >= 0.0 { d } else { d ^ 1 };
+                    if let Some((rid, ri)) = richtung(dr) {
+                        sz.push(vec![
+                            Some("flaeche".into()),
+                            Some(rid.to_string()),
+                            Some(ri.to_string()),
+                            None,
+                            None,
+                            Some(format!("{:.4}", strom[j].abs() / e.imax)),
+                            Some(format!("{:.1}", virt[t].len)),
+                        ]);
+                    }
+                }
+            }
             // Halbkanten der Fläche für die Zuordnung
             let dl: Vec<(usize, Vec<P2>, Vec<f64>, [f64; 4])> = zyk
                 .iter()
@@ -3364,6 +3475,17 @@ pub fn lauf(schema: &str, p: &IndPar) {
             eps.push(emk(&vg));
             g_hin.push(1.0);
             g_rueck.push(1.0);
+            // Stützleiter (--ind_bruecke_stuetz): längs der Linie Start -> Ende, Widerstand Länge·stuetz; nie im Weg
+            let j_st = if p.bruecke_stuetz && p.stuetz > 0.0 && k_start != k_ende {
+                ia.push(k_start);
+                ib.push(k_ende);
+                eps.push(0.0);
+                g_hin.push(1.0 / (ll.max(0.5) * p.stuetz));
+                g_rueck.push(1.0 / (ll.max(0.5) * p.stuetz));
+                Some(ia.len() - 1)
+            } else {
+                None
+            };
             let strom = match loese_netz(n, &ia, &ib, &eps, &g_hin, &g_rueck) {
                 Ok((x, _)) => x,
                 Err(e) => {
@@ -3371,6 +3493,20 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     continue;
                 }
             };
+            if let Some(js) = j_st {
+                let i_r = strom[m0].abs();
+                if i_r > 0.0 {
+                    stuetz_z.lock().unwrap().push(vec![
+                        Some("bruecke".into()),
+                        Some(key.0.to_string()),
+                        Some(key.1.to_string()),
+                        None,
+                        None,
+                        Some(format!("{:.4}", (strom[js].abs() / i_r).min(1.0))),
+                        Some(format!("{:.1}", ll)),
+                    ]);
+                }
+            }
             // Vorwärtsstrom je Bin und Form längs der Fahrtrichtung, beide Seiten
             let mut je: Vec<HashMap<String, f64>> = vec![HashMap::new(); nb];
             let mut vk: HashMap<usize, (bool, f64)> = HashMap::new();
@@ -3976,6 +4112,14 @@ pub fn lauf(schema: &str, p: &IndPar) {
         // Knotenfeld: Tabelle bleibt leer (nur in den entfernten Knotenmodi Mehrtor/Randströme gefüllt)
         let z: Vec<Vec<Option<String>>> = vec![];
         db::schreiben(&format!("{}.knoten_feld", sch), &z);
+    }
+    {
+        let z = std::mem::take(&mut *stuetz_z.lock().unwrap());
+        db::ausfuehren(&[format!(
+            "CREATE TABLE {}.stuetz_strom (art text, rvn_id bigint, ri int, rvn_o bigint, ri_o int, anteil numeric, m numeric)",
+            sch
+        )]);
+        db::schreiben(&format!("{}.stuetz_strom", sch), &z);
     }
     {
         let z = std::mem::take(&mut *fenster_fehl.lock().unwrap());

@@ -287,3 +287,33 @@ mehreren Fenstern der häufigste Profilweg. Die Verteilung eines Wegs auf die Ab
 (`verteile`); ohne Schalter bleibt der Lauf in allen Tabellen gleich (geprüft). Mit Fenstern: Weg = Label +21,
 getrennt −19. Offen: Rest-Abstand Weg ↔ Label (425 Richtungen, davon 112 ohne Wegzeilen; Lesregel Meter auf dem Weg
 gegen Siegerform je Bin).
+
+## Schritt 6: Stützleiter auch in Fenstern, Brückenschleifen und (wahlweise) im Knotenring (2026-12-17)
+
+Bisher hatten nur Flächen einen virtuellen Stützleiter längs der RVN-Linie (Widerstand Länge·stuetz = 10·Länge); in
+Fenstern, Brückenschleifen und im Knotenring scheiterte die Lösung an einer Lücke. Neu (gleicher Widerstand, nie Teil
+eines Wegs):
+- Fenster (`--ind_fenster_stuetz`, Standard an): je Halbkante des Fensters ein Stützleiter zwischen den nächsten
+  Netzknoten an ihren Enden.
+- Brückenschleifen (`--ind_bruecke_stuetz`, Standard an): Stützleiter längs der Linie Start -> Ende.
+- Knotenring (`--ind_ring_stuetz`, Standard aus): Schiene 0 -> Knotenpunkt -> Schiene 1.
+- Strom über die Stützleiter aller Lösungen in `<schema>.stuetz_strom` (Art, Richtung, Anteil am Gesamtstrom bzw.
+  Höchststrom der Fläche, Länge) als Lückensignal.
+
+Ganz Berlin (alle drei aus = Stand vorher, gleich bis auf Gleichstand-Rauschen):
+
+| Lauf | gleich HMM | ohne Label | ohne Weg | Fenster ohne Weg | Schleife kein Weg | Brüche im Umlauf | Knotenring offen |
+|---|---|---|---|---|---|---|---|
+| aus (`abgleich_rvn_st_aus`) | 9 909 | 28 | 81 | 7 | 19 | 351 | 104 |
+| Standard: Fenster + Brücken (`abgleich_rvn_st_std`) | 9 916 | 28 | 79 | 1 | 17 | 362 | 108 |
+| zusätzlich Knotenring (`abgleich_rvn_st_ring`) | 9 916 | 28 | 79 | 1 | 17 | 362 | 110 |
+
+Die Fenster der Außenfläche (Spitze–Spitze, 104 km) scheiterten bisher alle bis auf eines (11 km) an Lücken; jetzt
+bekommen 245 Richtungen ihren Weg aus einem Fenster statt aus der Fläche und 197 statt aus einer Brückenschleife. Von den
+24 Richtungen dieser Fenster ohne Weg liegen 15 auf harten oder weichen Lücken der Lückensuche (Stützanteil meist
+0,88–1,00), 3 ohne Abschnitt (Spreetunnel Friedrichshagen 0,90 / 1,00: der Tunnelweg fehlt im Leiternetz, weil er nur
+über Treppen angebunden ist und als Insel entfernt wird), 6 auf verbundenen Abschnitten (kurze Kanten in schwachen
+Flächen, Brückenschleifen „Start = Ende“ / „kein Weg“).
+
+Stützanteil >= 20 %: Flächen 50, Brücken 38, Fenster 4 (Richtungen), Knotenring 126 von 1 221 Abbiegungen. Offen:
+Stützstrom als Lückenerkennung mit der Lückensuche vergleichen; Brüche im Umlauf +11 und Knotenring +4 prüfen.
