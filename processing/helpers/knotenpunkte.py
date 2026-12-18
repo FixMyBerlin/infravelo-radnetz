@@ -4,9 +4,9 @@ knotenpunkte.py
 Knotenpunkte des REN+ für die Prozessierung: knotenpunkte_abgabe.gpkg, die Knotenliste von
 knotenpunkte/build_knotenpunkte.py mit den Bewertungen der Knotenpunkt-App aus deren KV-Datenbank
 (knotenpunkte/merge_bewertungen.py, in 2_process_tilda.sh ein eigener Schritt vor der Hauptverarbeitung).
-start_bikelane_conversion.py konvertiert an Knoten mit KP_Nichtbetrachten = 0 kurze Abschnitte zu
+start_bikelane_conversion.py konvertiert an allen Knoten außer denen mit KP_Nichtbetrachten = 1 kurze Abschnitte zu
 „Kreuzungsweg (Konvertiert)“ (helpers/convert_segments_near_intersections.py); noch nicht bewertete Knoten
-(leer) zählen nicht.
+(leer) zählen mit.
 """
 
 import logging
@@ -35,7 +35,7 @@ def knotenpunkte_pfad(gesamt=KNOTENPUNKTE_GESAMT, abgabe=KNOTENPUNKTE_ABGABE):
 
 
 def load_knotenpunkte(path):
-    """Knotenpunkte in DEFAULT_CRS; meldet, an wie vielen konvertiert wird (KP_Nichtbetrachten = 0)."""
+    """Knotenpunkte in DEFAULT_CRS; meldet die Zahl der Knoten je Wert von KP_Nichtbetrachten; konvertiert wird an 0 und leer."""
     knoten = gpd.read_file(path)
     if knoten.crs is None or knoten.crs.to_epsg() != DEFAULT_CRS:
         knoten = knoten.to_crs(DEFAULT_CRS)

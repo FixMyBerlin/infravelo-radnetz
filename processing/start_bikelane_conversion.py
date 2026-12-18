@@ -15,8 +15,8 @@ INPUT:
 - output/bus_stops_on_ren.fgb (Bushaltestellen am REN+, scripts/prepare_bus_stops.py)
 - Knotenpunkte des REN+ (helpers/knotenpunkte.py): knotenpunkte/output/knotenpunkte_abgabe.gpkg (mit den
   Bewertungen der Knotenpunkt-App, knotenpunkte/merge_bewertungen.py), solange es sie nicht gibt
-  knotenpunkte_gesamt.gpkg (knotenpunkte/build_knotenpunkte.py, nur die Bewertungen von 2025). Konvertiert wird nur an Knoten mit KP_Nichtbetrachten = 0;
-  noch nicht bewertete Knoten (leer) zählen nicht. Fehlen beide Dateien, bricht der Schritt ab.
+  knotenpunkte_gesamt.gpkg (knotenpunkte/build_knotenpunkte.py, nur die Bewertungen von 2025). Konvertiert wird an allen Knoten außer denen mit KP_Nichtbetrachten = 1;
+  noch nicht bewertete Knoten (leer) zählen mit. Fehlen beide Dateien, bricht der Schritt ab.
 
 OUTPUT:
 - output/snapping_converted_bikelanes.fgb (nach allen Konvertierungen)

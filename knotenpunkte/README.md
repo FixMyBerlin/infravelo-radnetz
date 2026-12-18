@@ -63,7 +63,7 @@ In `knotenpunkte/output/`:
 | `../knotenpunkte_bewerten_stand.json` | Eingecheckt, nicht in `output/`: der Stand der zuletzt freigegebenen Knoten, ihre Zahl und wann es ihn zuerst gab. Nur die Freigabe am Ende von `1_build_ren_netz.sh` schreibt ihn, und nur, wenn sich die Knoten geändert haben. Danach einchecken und pushen: Die Knotenpunkt-App liest die Datei von GitHub (`main`) und zeigt „Neue Knotendaten“, bis die neue Datei importiert ist. Zum Importieren: `netzanpassungen/output/released/knotenpunkte_bewerten.geojson` |
 | `knotenpunkte_vorschlaege.json` | ML-Vorschläge je Knoten und Attribut aus `infravelo-ml-knotenpunkte`, hier abgelegt für den Upload in die App |
 | `pruefliste.csv` | Auffälligkeiten mit `lon`/`lat`: Lage-Rückfälle, 2025-Knoten ohne Treffer, abweichende Werte 2025, Knoten, die das Netz nicht erreicht, Kanten ohne Knoten |
-| `knotenpunkte_abgabe.gpkg` / `.geojson` | Abgabestand nach `merge_bewertungen.py`; daraus liest die Prozessierung die Knoten für die Kreuzungswege (`KP_Nichtbetrachten = 0`, `processing/helpers/knotenpunkte.py`) |
+| `knotenpunkte_abgabe.gpkg` / `.geojson` | Abgabestand nach `merge_bewertungen.py`; daraus liest die Prozessierung die Knoten für die Kreuzungswege (alle Knoten außer `KP_Nichtbetrachten = 1`, auch noch nicht bewertete; `processing/helpers/knotenpunkte.py`) |
 | `knotenpunkte_abgabe_kv.json` | Stand der KV-Datenbank beim letzten `merge_bewertungen.py` (Bereich, Zahl der Einträge, letzte Änderung), für `--pruefen` |
 | `knotenpunkte_rvn_check.geojson` | Knoten für das Gebiet `berlin-rvn-check` (`build_rvn_check.py`), siehe [Nachprüfung Radvorrangnetz](#nachprüfung-radvorrangnetz-berlin-rvn-check) |
 

@@ -13,7 +13,7 @@ Diese Funktion konvertiert bestimmte Führungsformen an Knotenpunkten zu "Kreuzu
 - Radweg
 
 Bedingungen für Konvertierung:
-1. Knotenpunkt hat KP_Nichtbetrachten = 0 (wird betrachtet)
+1. Knotenpunkt hat nicht KP_Nichtbetrachten = 1: auch noch nicht bewertete Knoten (leer) werden betrachtet
 2. Segment liegt mindestens 60% innerhalb vom Radius um Knotenpunkt
 3. Segment ist kürzer als 50m
 4. Segment hat eine der relevanten Führungsformen
@@ -118,6 +118,12 @@ def append_conversion_comment(gdf, idx, old_fuehr, new_fuehr):
         gdf.loc[idx, 'Kommentar'] = str(current_comment) + "; " + conversion_note
 
 
+def betrachtete_knoten_maske(werte):
+    """True für jeden Knoten außer denen mit KP_Nichtbetrachten = 1; leer (NaN, None, <NA>, "") zählt als betrachtet."""
+    zahlen = pd.to_numeric(pd.Series(werte), errors='coerce')
+    return ~zahlen.eq(1).fillna(False).astype(bool)
+
+
 def convert_segments_near_intersections(
     gdf,
     knotenpunkte_gdf,
@@ -156,13 +162,13 @@ def convert_segments_near_intersections(
     # Kopie erstellen
     result_gdf = gdf.copy()
     
-    # Filtere Knotenpunkte: nur die mit KP_Nichtbetrachten = 0
+    # Filtere Knotenpunkte: alle außer denen mit KP_Nichtbetrachten = 1; noch nicht bewertete (leer) zählen mit
     active_knotenpunkte = knotenpunkte_gdf[
-        knotenpunkte_gdf['KP_Nichtbetrachten'] == 0
+        betrachtete_knoten_maske(knotenpunkte_gdf['KP_Nichtbetrachten'])
     ].copy()
     
     logger.info(f"Knotenpunkte total: {len(knotenpunkte_gdf)}")
-    logger.info(f"Knotenpunkte zu betrachten (KP_Nichtbetrachten=0): {len(active_knotenpunkte)}")
+    logger.info(f"Knotenpunkte zu betrachten (KP_Nichtbetrachten != 1, auch leer): {len(active_knotenpunkte)}")
     logger.info(f"Buffer-Radius: {buffer_radius}m")
     logger.info(f"Minimale Überlappung: {min_overlap_ratio * 100}%")
     logger.info(f"Maximale Segmentlänge: {max_segment_length}m")
