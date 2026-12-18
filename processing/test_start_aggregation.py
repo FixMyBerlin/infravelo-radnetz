@@ -438,6 +438,46 @@ class ZustandNachOsmTest(unittest.TestCase):
         ]))
         self.assertEqual(edge["zustand_nach_osm"], "bad")
 
+    def test_estimated_flag_follows_the_chosen_value(self):
+        """`zustand_nach_osm_geschaetzt` beschreibt den gewählten Wert, nicht irgendein Segment der Kante."""
+        def flag(*rows):
+            return agg.aggregate_edge_group(segments([
+                (length, {"fuehr": "Radweg", "zustand_nach_osm": value, "tilda_smoothness_source": source})
+                for length, value, source in rows
+            ]))[agg.SMOOTHNESS_ESTIMATED_COLUMN]
+
+        # Der längere, geschätzte Wert gewinnt; das kurze getaggte Segment mit anderem Wert zählt nicht
+        self.assertEqual(flag((80, "good", "surface_to_smoothness"), (20, "bad", "tag")), "ja")
+        # Umgekehrt: der gewinnende Wert ist getaggt, das geschätzte Segment mit anderem Wert ändert nichts
+        self.assertEqual(flag((80, "good", "tag"), (20, "bad", "parent_highway_tag")), "nein")
+        self.assertEqual(flag((80, "good", "tag_normalized"), (20, "bad", "surface_to_smoothness")), "nein")
+        # Gleiche Länge: die schlechtere Fahrqualität gewinnt, und deren Herkunft zählt
+        self.assertEqual(flag((50, "good", "tag"), (50, "bad", "surface_to_smoothness")), "ja")
+        self.assertEqual(flag((50, "good", "surface_to_smoothness"), (50, "bad", "tag")), "nein")
+        # Der gewählte Wert liegt auf mehreren Segmenten: der größere Längenanteil entscheidet, bei Gleichstand getaggt
+        self.assertEqual(flag((30, "good", "tag"), (50, "good", "surface_to_smoothness"), (20, "bad", "tag")), "ja")
+        self.assertEqual(flag((50, "good", "tag"), (30, "good", "surface_to_smoothness"), (20, "bad", "tag")), "nein")
+        self.assertEqual(flag((40, "good", "tag"), (40, "good", "surface_to_smoothness"), (20, "bad", "tag")), "nein")
+
+    def test_estimated_flag_ignores_crossings_and_missing_values(self):
+        edge = agg.aggregate_edge_group(segments([
+            (60, {"fuehr": "Radweg", "zustand_nach_osm": "good", "tilda_smoothness_source": "surface_to_smoothness"}),
+            (200, {"fuehr": "Kreuzungsweg", "zustand_nach_osm": "excellent", "tilda_smoothness_source": "tag"}),
+        ]))
+        self.assertEqual(edge["zustand_nach_osm"], "good")
+        self.assertEqual(edge[agg.SMOOTHNESS_ESTIMATED_COLUMN], "ja")
+        # Ohne Wert auch keine Angabe
+        edge = agg.aggregate_edge_group(segments([
+            (60, {"fuehr": "Radweg", "zustand_nach_osm": None, "tilda_smoothness_source": None}),
+        ]))
+        self.assertIsNone(edge["zustand_nach_osm"])
+        self.assertIsNone(edge[agg.SMOOTHNESS_ESTIMATED_COLUMN])
+
+    def test_estimated_flag_column_follows_the_value(self):
+        order = agg.AGGREGATED_COLUMN_ORDER
+        self.assertEqual(order.index(agg.SMOOTHNESS_ESTIMATED_COLUMN),
+                         order.index("zustand_nach_osm_anteile") + 1)
+
     def test_conversion_renames_matching_column(self):
         import start_bikelane_conversion as conversion
         self.assertEqual(

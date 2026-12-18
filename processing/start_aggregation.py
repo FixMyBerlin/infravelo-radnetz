@@ -31,6 +31,8 @@ Aggregationsregeln (Schema infravelo):
 - Schlechteste Ausprägung ohne Mindestlänge: Nutzungsbeschränkung (physische Sperre > Schadensschild > keine),
   weil dort jede Änderung signifikant ist
 - Verkehrsrichtung: längster Wert unter den Segmenten mit der Führungsform der Kante
+- `zustand_nach_osm_geschaetzt`: „ja“, wenn der gewählte Wert von `zustand_nach_osm` nicht in OSM selbst getaggt ist
+  (smoothness_estimated); die Herkunft zählt nur bei den Segmenten mit dem gewählten Wert.
 - Spalten `*_fuehr` (`breite_fuehr`, `trennstreifen_fuehr`, `ofm_fuehr`, `zustand_nach_osm_fuehr`,
   `tempolimit_nach_osm_fuehr`, mit infraVelo abgestimmt): dieselbe Regel wie bei der Spalte ohne Endung, aber nur
   über die Segmente ohne Kreuzungswege mit der Führungsform der Kante. Die Spalten ohne Endung bleiben unverändert.
@@ -151,6 +153,12 @@ MAXSPEED_COLUMNS_C = {
 # Kategorien des zweiten Tempos nach dem Teil der Woche, in dem es gilt (bei gleichem Tempo zählt der größere)
 TIMED_CATEGORY_ORDER = ["day", "weekend", "night", "night_and_weekend"]
 
+# Herkunft von `tilda_smoothness_source` (TILDA, `smoothness_source`), bei der die Fahrqualität in OSM selbst steht;
+# alle anderen Herkünfte (`surface_to_smoothness`, `parent_highway_tag`, …) sind aus Oberfläche oder Straße abgeleitet
+TAGGED_SMOOTHNESS_SOURCES = ("tag", "tag_normalized")
+# Spalte in C: „ja“, wenn der Wert von `zustand_nach_osm` geschätzt ist (siehe smoothness_estimated)
+SMOOTHNESS_ESTIMATED_COLUMN = "zustand_nach_osm_geschaetzt"
+
 # Hilfsspalten, die vor der Aggregation einmal berechnet und danach gelöscht werden (siehe add_helper_columns)
 LENGTH_COLUMN = "_laenge_segment"
 CROSSING_COLUMN = "_ist_kreuzungsweg"
@@ -227,6 +235,7 @@ AGGREGATED_COLUMN_ORDER = [
     "trennstreifen",          # 16. trennstreifen
     "nutz_beschr",            # 17. nutzungsbeschränkung
     "zustand_nach_osm",       # 17a. Zustand nach OSM (Leistungsbeschreibung Nr. 23)
+    SMOOTHNESS_ESTIMATED_COLUMN,  # 17a1. „ja“, wenn dieser Wert geschätzt ist (nicht in OSM selbst getaggt)
     "tempolimit_nach_osm",    # 17b. Tempolimit nach OSM (höchstes Tempo der Woche)
     "tempolimit_tagsueber_nach_osm",  # 17c. Tempo werktags tagsüber
     "tempolimit_zeitweise_nach_osm",  # 17d. zweites Tempo zu einer Zeit mit Kategorie, z. B. „30 (night)“
@@ -775,6 +784,28 @@ def longest_smoothness(segments_group, column='zustand_nach_osm'):
     return max(lengths, key=lambda value: (lengths[value], rank[value]))
 
 
+def smoothness_estimated(segments_group, column='zustand_nach_osm', source_column='tilda_smoothness_source'):
+    """
+    Ob der Wert von `zustand_nach_osm`, den longest_smoothness für die Kante wählt, geschätzt ist: „ja“, wenn er nicht
+    in OSM selbst getaggt ist, sondern aus Oberfläche oder Straße abgeleitet (Herkunft nicht in
+    TAGGED_SMOOTHNESS_SOURCES), sonst „nein“. Die Herkunft zählt nur bei den Segmenten mit dem gewählten Wert: Ein
+    Segment mit anderem Wert ändert die Antwort nicht, auch wenn es getaggt ist. Hat der gewählte Wert Segmente beider
+    Herkünfte, entscheidet der größere Längenanteil; bei Gleichstand gilt er als getaggt. Ohne Wert oder ohne Spalte
+    mit der Herkunft None.
+    """
+    if column not in segments_group.columns or source_column not in segments_group.columns:
+        return None
+    winner = longest_smoothness(segments_group, column)
+    if winner is None:
+        return None
+    lengths = segment_lengths(segments_group)
+    chosen = np.array([value == winner for value in segments_group[column]], dtype=bool)
+    tagged = np.array([isinstance(source, str) and source in TAGGED_SMOOTHNESS_SOURCES
+                       for source in segments_group[source_column]], dtype=bool)
+    tagged_length = float(np.sum(lengths[chosen & tagged]))
+    return 'nein' if 2 * tagged_length >= float(np.sum(lengths[chosen])) else 'ja'
+
+
 def highest_maxspeed(segments_group, column='tempolimit_nach_osm'):
     """Höchste numerische `tempolimit_nach_osm` der Segmente einer Kante (km/h), sonst None.
     Werte über 200 sind Tippfehler in OSM (z. B. eine Telefonnummer im Tag) und zählen nicht."""
@@ -961,6 +992,8 @@ def aggregate_edge_group(edge_group):
     raw_breite = aggregated.get('breite')
     evaluated = evaluation_values(counted, aggregated.get('fuehr'))
     aggregated.update(evaluated)
+    if 'zustand_nach_osm' in edge_group.columns:
+        aggregated[SMOOTHNESS_ESTIMATED_COLUMN] = smoothness_estimated(counted)
     if 'fuehr' in edge_group.columns:
         aggregated.update(fuehr_values(counted, aggregated.get('fuehr'), evaluated))
     if only_crossings and 'breite' in edge_group.columns:
