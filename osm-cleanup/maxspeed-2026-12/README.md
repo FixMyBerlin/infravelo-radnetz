@@ -30,19 +30,19 @@ A value gets `source:maxspeed` only as far as something backs it.
 
 | Option | Tags |
 | --- | --- |
-| „Senat stimmt: <value>“ with an image of the sign | `maxspeed=<value>`, `source:maxspeed=sign`, `source:traffic_sign:mapillary=<image id>` |
-| … with an image of a Zone 30 sign only | `maxspeed=30`, `source:maxspeed=DE:zone30`, `source:traffic_sign:mapillary=<image id>` |
+| „Senat stimmt: <value>“ with an image of the sign | `maxspeed=<value>`, `source:maxspeed=sign` |
+| … with an image of a Zone 30 sign only | `maxspeed=30`, `source:maxspeed=DE:zone30` |
 | … default 50, nothing ordered, no sign image | `maxspeed=50`, `source:maxspeed=DE:urban` |
 | … otherwise | `maxspeed=<value>` only; the option text says to check the sign in infra3D or on site first |
-| „OSM stimmt: <value>“, only with an image of a sign showing the OSM value | `source:traffic_sign:mapillary=<image id>`; `maxspeed` and `source:maxspeed` stay |
 | „Zeitlich wie Senat: <value>“, where the Senate value can be written exactly in OSM | `maxspeed:conditional=<value>`; on a speed task „Senat stimmt“ sets it too |
 | „Kein zeitlicher Wert“, where only OSM has one | removes `maxspeed:conditional`; only when no sign with times is on current images |
 
 - Where OSM only has `maxspeed:forward` or `maxspeed:backward`, the options write that directional key (and `source:maxspeed:forward` / `:backward`).
-- A way whose value comes from `highway=living_street` gets no option (62 tasks): the description asks to check the highway type, and the mapper changes it by hand or skips the task.
+- A way whose value comes from `highway=living_street` gets no option (62 tasks): the description asks to check the highway type, and the mapper changes it by hand or marks the task done.
 - No `check_date`: MAID has no placeholder for the day of the answer.
 - The sign check does not see additional signs with times, so tasks for timed values have no Mapillary verdict: the mapper looks through the images.
-- Not clear: skip the task.
+- No option writes an image id: the mapper picks the image that shows the sign best in MAID's photo panel and takes its id over as `source:traffic_sign:mapillary`, the key TILDA reads. An image named by the list is often not the best one. So there is no „OSM stimmt“: where OSM is right, the mapper adds the image and marks the task done („Erledigt“). Until 2026-12-18 the options wrote the image as `maxspeed:mapillary`, which nothing reads.
+- Not clear: „Ignorieren“. The ignored tasks are exported and checked on site.
 
 Each task has up to 20 Mapillary images (`mapillary`): images of the speed signs found within 25 m of the way in the last 24 months first, then images along the way.
 

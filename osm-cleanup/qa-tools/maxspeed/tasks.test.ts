@@ -232,18 +232,16 @@ const noSigns: WayImages = {
 
 test('options: tags of a value that a sign image backs', () => {
   const options = buildOptions(way, images)
-  // No "OSM stimmt": no sign image for 30, and without check_date there would be nothing to write
   expect(options.map((option) => option.id)).toEqual(['senat-stimmt'])
   expect(options[0]!.set).toEqual({
     maxspeed: '50',
     'source:maxspeed': 'sign',
-    'source:traffic_sign:mapillary': '222',
   })
   // No check_date anywhere: Maid has no placeholder for the day of the answer
   expect(JSON.stringify(options)).not.toContain('check_date')
 })
 
-test('options: OSM stimmt only adds the image of a sign with the OSM value, source tags stay', () => {
+test('options: no option writes an image id, and there is no OSM stimmt', () => {
   const both = buildOptions(way, {
     ...images,
     bySpeed: new Map([
@@ -251,10 +249,9 @@ test('options: OSM stimmt only adds the image of a sign with the OSM value, sour
       [30, '111'],
     ]),
   })
-  expect(both.map((option) => option.id)).toEqual(['senat-stimmt', 'osm-stimmt'])
-  expect(both[1]!.set).toEqual({ 'source:traffic_sign:mapillary': '111' })
-  expect(both[1]!.set).not.toHaveProperty('maxspeed')
-  expect(both[1]!.set).not.toHaveProperty('source:maxspeed')
+  expect(both.map((option) => option.id)).toEqual(['senat-stimmt'])
+  expect(JSON.stringify(both)).not.toContain(':mapillary"')
+  expect(both[0]!.description).toContain('übernimm in der App das Bild')
 })
 
 test('options: without a sign image no sign tags, no image, and the text says to check the sign', () => {
@@ -285,7 +282,6 @@ test('options: source:maxspeed by what backs the value', () => {
   expect(buildOptions(zone, zoneImages)[0]!.set).toEqual({
     maxspeed: '30',
     'source:maxspeed': 'DE:zone30',
-    'source:traffic_sign:mapillary': '333',
   })
 })
 
@@ -310,7 +306,6 @@ test('options: a way with only a directional value gets the directional tag', ()
   expect(options[0]!.set).toEqual({
     'maxspeed:forward': '50',
     'source:maxspeed:forward': 'sign',
-    'source:traffic_sign:mapillary': '222',
   })
   expect(options[0]!.set).not.toHaveProperty('maxspeed')
   const backward = { ...way, osmSource: 'maxspeed:backward_tag' }

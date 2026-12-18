@@ -477,14 +477,19 @@ const verdictText: Record<Verdict, (way: Way) => string> = {
     'Auf Mapillary wurde in den letzten 24 Monaten kein Tempo-Schild in der Nähe gefunden. Das heißt nicht, dass es keins gibt.',
 }
 
-/** What to do. `osmOption` is whether the task offers "OSM stimmt". */
-function todoText(way: Way, osmOption: boolean) {
+/**
+ * How the mapper records the image of a sign: they pick it in Maid's photo panel and take its id over. The list names no
+ * image, because the one it would name is often not the best.
+ */
+const addImageText =
+  'übernimm in der App das Bild, auf dem das Schild am besten zu sehen ist, als `source:traffic_sign:mapillary`'
+
+/** What to do. */
+function todoText(way: Way) {
   if (osmValueKind(way) === 'living_street') {
     return 'Dieser Weg ist in OSM als Spielstraße (`highway=living_street`) eingetragen, deshalb gilt dort Schritttempo. Prüfe, ob der Straßentyp stimmt: Steht dort das Zeichen „Verkehrsberuhigter Bereich“? Wenn nicht, ändere `highway` von Hand. Diese Aufgabe hat keine Antwort, die `maxspeed` setzt. Ist der Straßentyp richtig, wähle „Erledigt“.'
   }
-  const keep = osmOption
-    ? 'wähle „OSM stimmt“'
-    : 'lass den Wert stehen, trage die ID eines Bilds, das das Schild zeigt, als `source:traffic_sign:mapillary` ein und wähle „Erledigt“'
+  const keep = `lass den Wert stehen, ${addImageText} und wähle „Erledigt“`
   switch (way.verdict) {
     case 'stuetzt_senat':
       return 'Schau dir das Schild auf den Bildern an. Prüfe, ob es zu diesem Weg gehört und in Fahrtrichtung steht. Wenn ja, wähle „Senat stimmt“.'
@@ -557,23 +562,21 @@ export function describeTask(way: Way, images: WayImages, pairLengthM: number) {
   }
   lines.push('')
   const options = buildOptions(way, images)
-  const osmOption = options.some((option) => option.id === 'osm-stimmt')
   if (!speedDiffers) {
     lines.push(`**Was zu tun ist:** ${timedTodo(way.condition, options)}`)
   } else {
-    lines.push(`**Was zu tun ist:** ${todoText(way, osmOption)}`)
+    lines.push(`**Was zu tun ist:** ${todoText(way)}`)
     if (timed)
       lines.push(`Prüfe dabei auch den zeitlichen Wert. ${timedTodo(way.condition, options)}`)
   }
   if (
     speedDiffers &&
-    !osmOption &&
     !missing &&
     osmValueKind(way) !== 'living_street' &&
     way.verdict !== 'stuetzt_osm'
   ) {
     lines.push(
-      'Stimmt der OSM-Wert, lass ihn stehen, trage die ID eines Bilds, das das Schild zeigt, als `source:traffic_sign:mapillary` ein und wähle „Erledigt“. Ist es unklar, wähle „Ignorieren“.',
+      `Stimmt der OSM-Wert, lass ihn stehen, ${addImageText} und wähle „Erledigt“. Ist es unklar, wähle „Ignorieren“.`,
     )
   }
   if (images.ids.length === 0) {
@@ -625,8 +628,8 @@ const checkSignText =
 
 /**
  * Options of a task. There is no `check_date`: Maid has no placeholder for the day the mapper answers, and the
- * day the list was made would be wrong. "OSM stimmt" has nothing to write without an image that shows the
- * OSM value, so it is not offered then; the mapper skips the task.
+ * day the list was made would be wrong. No option writes an image id: the mapper picks the image in Maid (see
+ * `addImageText`). So there is no "OSM stimmt" either, it would write nothing: the mapper marks the task done.
  */
 export function buildOptions(way: Way, images: WayImages): MaidOption[] {
   const kind = osmValueKind(way)
@@ -672,12 +675,10 @@ function speedOptions(way: Way, images: WayImages, kind: OsmValueKind): MaidOpti
   let senatText = `Setzt \`${keys.maxspeed}=${speedTag(way.senatSpeed)}\``
   if (senat.kind === 'sign') {
     senatTags[keys.source] = 'sign'
-    senatTags['source:traffic_sign:mapillary'] = senat.image
-    senatText += ` und \`${keys.source}=sign\`. Das Bild ${senat.image} zeigt das Schild und wird als Beleg eingetragen.`
+    senatText += ` und \`${keys.source}=sign\`. Das Bild ${senat.image} zeigt das Schild; ${addImageText}.`
   } else if (senat.kind === 'zone') {
     senatTags[keys.source] = 'DE:zone30'
-    senatTags['source:traffic_sign:mapillary'] = senat.image
-    senatText += ` und \`${keys.source}=DE:zone30\`. Auf dem Bild ${senat.image} ist das Schild der Zone 30 zu sehen; es wird als Beleg eingetragen.`
+    senatText += ` und \`${keys.source}=DE:zone30\`. Auf dem Bild ${senat.image} ist das Schild der Zone 30 zu sehen; ${addImageText}.`
   } else if (senat.kind === 'urban') {
     senatTags[keys.source] = 'DE:urban'
     senatText += ` und \`${keys.source}=DE:urban\`. Der Senat hat nichts angeordnet, es gilt die Regelgeschwindigkeit innerorts.`
@@ -696,18 +697,6 @@ function speedOptions(way: Way, images: WayImages, kind: OsmValueKind): MaidOpti
     set: senatTags,
   })
 
-  if (way.osmSpeed !== null) {
-    // Existing `maxspeed` and source tags stay as they are; the only thing to add is the image of the sign
-    const osm = backingOf(way, images, way.osmSpeed)
-    if (osm.kind === 'sign' || osm.kind === 'zone') {
-      options.push({
-        id: 'osm-stimmt',
-        label: `OSM stimmt: ${speedText(way.osmSpeed)}`,
-        description: `Lässt \`maxspeed\` und \`source:maxspeed\` unverändert. Das Bild ${osm.image} zeigt das Schild und wird als \`source:traffic_sign:mapillary\` eingetragen.`,
-        set: { 'source:traffic_sign:mapillary': osm.image },
-      })
-    }
-  }
   return options
 }
 
