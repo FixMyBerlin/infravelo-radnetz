@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>RVN-Matching auf TILDA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<style>
+  body { margin: 0; font: 13px/1.35 system-ui, sans-serif; }
+  #karte { position: absolute; inset: 0; }
+  #panel { position: absolute; top: 10px; left: 10px; background: rgba(255,255,255,.94); padding: 10px 12px; border-radius: 6px;
+           max-height: calc(100vh - 40px); overflow: auto; width: 270px; box-shadow: 0 1px 6px rgba(0,0,0,.25); }
+  #panel h1 { font-size: 15px; margin: 0 0 6px; }
+  #panel h2 { font-size: 12px; margin: 10px 0 4px; text-transform: uppercase; color: #555; }
+  #panel label { display: block; cursor: pointer; }
+  .leg { display: inline-block; width: 18px; height: 4px; margin-right: 6px; vertical-align: middle; }
+  .maplibregl-popup-content { font-size: 12px; max-width: 360px; }
+  .maplibregl-popup-content table td { padding: 1px 4px; vertical-align: top; }
+</style>
+</head>
+<body>
+<div id="karte"></div>
+<div id="panel">
+  <h1>RVN-Matching auf TILDA</h1>
+  <div>Eingabe: RVN 2026 (korrigiert), fehlende Kanten.
+  Matching: induction (Induktion + Stummelauflösung mit Schiene am Flächenweg).
+  Vergleich: hmm_c / hmm_osm_cuts (HMM/Viterbi von main, Lauf 2026-12-14, nur Radvorrangnetz).</div>
+  <h2>Ebenen</h2>
+  <div id="ebenen"></div>
+  <h2>Luftbild</h2>
+  <label>Deckkraft <input type="range" id="luftbild" min="0" max="1" step="0.05" value="0.9"></label>
+  <h2>Führungsform</h2>
+  <div id="legende"></div>
+</div>
+<script>
+const MARTIN = "http://localhost:3000";
+const FARBE = {
+  "Radweg": "#00c853", "Radfahrstreifen": "#64dd17", "Schutzstreifen": "#aeea00", "Geschützter Radfahrstreifen": "#00bfa5",
+  "Gemeinsamer Geh- und Radweg mit Z240": "#2e7d32", "Fahrradstraße /-zone (Z 244)": "#1de9b6",
+  "Gehweg mit Zusatzzeichen \"Radverkehr frei\" (Z239 mit Z1022-10)": "#c6ff00",
+  "Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022‐10)": "#2962ff",
+  "Radfahrstreifen mit Linienverkehr frei (Z237 mit Z1026-32)": "#448aff",
+  "Mischverkehr mit motorisiertem Verkehr": "#ff9100", "Keine Radinfrastruktur vorhanden": "#ff1744",
+  "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)": "#d500f9", "Kreuzungsweg": "#ffffff"
+};
+const formFarbe = (feld) => ["match", ["get", feld], ...Object.entries(FARBE).flat(), "#9e9e9e"];
+const quelle = (n) => ({ type: "vector", tiles: [`${MARTIN}/${n}/{z}/{x}/{y}`], minzoom: 0, maxzoom: 20 });
+
+const map = new maplibregl.Map({
+  container: "karte", center: [13.3835, 52.4937], zoom: 15, maxZoom: 21, hash: true,
+  style: {
+    version: 8,
+    glyphs: "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
+    sources: {
+      luftbild: { type: "raster", tileSize: 256, maxzoom: 20, attribution: "Luftbild: Geoportal Berlin / DOP20 2025",
+                  tiles: ["https://tiles.codefor.de/berlin/geoportal/luftbilder/2025-truedop20rgb/{z}/{x}/{y}.png"] },
+      osm_roads: quelle("osm_roads"), osm_bike_infra: quelle("osm_bike_infra"), osm_paths: quelle("osm_paths"), osm_footways: quelle("osm_footways"), osm_service_ways: quelle("osm_service_ways"), osm_other: quelle("osm_other"),
+      rvn: quelle("rvn"), rvn_missing: quelle("rvn_missing"), induction_path: quelle("induction_path"), induction_alternatives: quelle("induction_alternatives"),
+      induction_gaps: quelle("induction_gaps"),
+      hmm_c: quelle("hmm_c"), hmm_osm_cuts: quelle("hmm_osm_cuts")
+    },
+    layers: [{ id: "luftbild", type: "raster", source: "luftbild", paint: { "raster-opacity": 0.9 } }]
+  }
+});
+
+// Ebenen: [id, Titel, sichtbar, Layer-Definition]
+const EBENEN = [
+  ["osm_roads", "osm_roads: Straßen ohne service (blau, 2/m)", true, { source: "osm_roads", "source-layer": "osm_roads", type: "line",
+    paint: { "line-color": "#2962ff", "line-width": 1.5, "line-opacity": 0.7 } }],
+  ["osm_bike_infra", "osm_bike_infra: Radinfrastruktur (grün, 1/m)", true, { source: "osm_bike_infra", "source-layer": "osm_bike_infra", type: "line",
+    paint: { "line-color": "#00c853", "line-width": 1.5, "line-opacity": 0.7 } }],
+  ["osm_paths", "osm_paths: Wege: path, track, bridleway, cycleway ohne Infra (hellbraun, 2/m)", true, { source: "osm_paths", "source-layer": "osm_paths", type: "line",
+    paint: { "line-color": "#a1887f", "line-width": 1.5, "line-opacity": 0.7 } }],
+  ["osm_footways", "osm_footways: Fußwege: footway, pedestrian (braun, 2/m)", true, { source: "osm_footways", "source-layer": "osm_footways", type: "line",
+    paint: { "line-color": "#6d4c41", "line-width": 1.5, "line-opacity": 0.7 } }],
+  ["osm_service_ways", "osm_service_ways: highway=service (blaugrau, 2–3,5/m)", true, { source: "osm_service_ways", "source-layer": "osm_service_ways", type: "line",
+    paint: { "line-color": "#90a4ae", "line-width": 1.5, "line-opacity": 0.7 } }],
+  ["osm_other", "osm_other: Treppen, Aufzüge, Baustellen, gesperrte Straßen (rot, 3–30/m)", true, { source: "osm_other", "source-layer": "osm_other", type: "line",
+    paint: { "line-color": "#ff1744", "line-width": 1.5, "line-opacity": 0.7 } }],
+  ["induction_alternatives", "induction_alternatives: Alternativen (Rang >= 2, blau, Breite = Anteil)", false, { source: "induction_alternatives", "source-layer": "induction_alternatives", type: "line", filter: [">=", ["get", "rang"], 2],
+    paint: { "line-color": "#2962ff", "line-width": ["+", 1.5, ["*", 8, ["to-number", ["get", "anteil"]]]], "line-opacity": 0.6, "line-dasharray": [1, 1] } }],
+  ["induction_path", "induction_path: Weg je Richtung, Induktion + Stummelauflösung (Farbe = Form)", true, { source: "induction_path", "source-layer": "induction_path", type: "line",
+    paint: { "line-color": formFarbe("pfad_form"), "line-width": 4.5 } }],
+  ["induction_gaps", "induction_gaps: Brüche Induktion + Stummelauflösung (rot = Wege getrennt, Größe = Abstand; schwarz = Richtung ohne Weg)", true, { source: "induction_gaps", "source-layer": "induction_gaps", type: "circle",
+    paint: { "circle-color": ["match", ["get", "art"], "ohne_pfad", "#000000", "#ff1744"],
+             "circle-radius": ["case", ["==", ["get", "art"], "ohne_pfad"], 7, ["min", 12, ["+", 4, ["/", ["to-number", ["get", "abstand_m"]], 10]]]],
+             "circle-stroke-color": "#fff", "circle-stroke-width": 1.5, "circle-opacity": 0.85 } }],
+  ["hmm_c", "hmm_c: HMM/Viterbi von main, Datensatz C (Farbe = Form; ri 0 rechts, ri 1 links der Digitalisierung)", false, { source: "hmm_c", "source-layer": "hmm_c", type: "line",
+    paint: { "line-color": formFarbe("fuehr"), "line-width": 4, "line-offset": ["case", ["==", ["get", "ri"], 0], 4, -4], "line-opacity": 0.9 } }],
+  ["hmm_osm_cuts", "hmm_osm_cuts: HMM/Viterbi von main, gewonnene Wegstücke je Intervall statt Datensatz B (Farbe = Form, rechts in Fahrtrichtung)", false, { source: "hmm_osm_cuts", "source-layer": "hmm_osm_cuts", type: "line",
+    paint: { "line-color": formFarbe("fuehr"), "line-width": 3, "line-offset": 2.5, "line-opacity": 0.9 } }],
+  ["hmm_osm_cuts_pfeile", "hmm_osm_cuts: Pfeile in Fahrtrichtung", false, { source: "hmm_osm_cuts", "source-layer": "hmm_osm_cuts", type: "symbol",
+    layout: { "symbol-placement": "line", "symbol-spacing": 50, "text-field": ">", "text-size": 14, "text-font": ["Open Sans Semibold"],
+              "text-keep-upright": false, "text-allow-overlap": true, "text-offset": [0, 0.2] },
+    paint: { "text-color": "#000", "text-halo-color": "#fff", "text-halo-width": 1.2 } }],
+  ["rvn", "RVN (grau)", true, { source: "rvn", "source-layer": "rvn", type: "line",
+    paint: { "line-color": "#9e9e9e", "line-width": 2, "line-opacity": 0.9 } }],
+  ["rvn_pfeile", "RVN: Einbahnen, Pfeile in Fahrtrichtung (lila)", true, { source: "rvn", "source-layer": "rvn", type: "symbol", filter: ["==", ["get", "einbahn"], true],
+    layout: { "symbol-placement": "line", "symbol-spacing": 60, "text-field": ">", "text-size": 18, "text-font": ["Open Sans Semibold"],
+              "text-keep-upright": false, "text-allow-overlap": true },
+    paint: { "text-color": "#d500f9", "text-halo-color": "#fff", "text-halo-width": 1.5 } }],
+  ["rvn_missing", "RVN_MISSING: fehlende Kanten (rot, orange am Netzrand)", true, { source: "rvn_missing", "source-layer": "rvn_missing", type: "line",
+    paint: { "line-color": ["match", ["get", "andere_seite"], "beidrichtung", "#ff1744", "aussen", "#ff9100", "#2979ff"], "line-width": 5, "line-opacity": 0.9 } }],
+  ["rvn_missing_pfeile", "RVN_MISSING: Pfeile in fehlender Richtung", true, { source: "rvn_missing", "source-layer": "rvn_missing", type: "symbol",
+    layout: { "symbol-placement": "line", "symbol-spacing": 60, "text-field": ">", "text-size": 18, "text-font": ["Open Sans Semibold"],
+              "text-keep-upright": false, "text-allow-overlap": true },
+    paint: { "text-color": "#fff", "text-halo-color": "#000", "text-halo-width": 1.5 } }]
+];
+
+map.on("load", () => {
+  const box = document.getElementById("ebenen");
+  for (const [id, titel, an, def] of EBENEN) {
+    map.addLayer({ id, ...def, layout: { ...(def.layout || {}), visibility: an ? "visible" : "none" } });
+    const l = document.createElement("label");
+    l.innerHTML = `<input type="checkbox" ${an ? "checked" : ""}> ${titel}`;
+    l.querySelector("input").onchange = (e) => map.setLayoutProperty(id, "visibility", e.target.checked ? "visible" : "none");
+    box.appendChild(l);
+    map.on("click", id, (e) => {
+      const p = e.features[0].properties;
+      const zeilen = Object.entries(p).map(([k, v]) => `<tr><td><b>${k}</b></td><td>${v}</td></tr>`).join("");
+      new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`<b>${titel}</b><table>${zeilen}</table>`).addTo(map);
+    });
+    map.on("mouseenter", id, () => map.getCanvas().style.cursor = "pointer");
+    map.on("mouseleave", id, () => map.getCanvas().style.cursor = "");
+  }
+  document.getElementById("luftbild").oninput = (e) => map.setPaintProperty("luftbild", "raster-opacity", +e.target.value);
+  document.getElementById("legende").innerHTML = Object.entries(FARBE)
+    .map(([f, c]) => `<div><span class="leg" style="background:${c};border:1px solid #888"></span>${f.split(" (")[0]}</div>`).join("");
+});
+</script>
+</body>
+</html>

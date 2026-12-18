@@ -1,0 +1,133 @@
+# Martin für das Induktions-Matching (processing/induction-matching, induktion.sh).
+# Eingang: rvn (RVN 2026 korrigiert, abgleich_rvn_flaechen.kanten), rvn_missing (fehlende Kanten,
+#   abgleich_rvn_flaechen.rvn_fehlende_kanten); RVN: abgleich_matching_rvn2026_korr (sql/30 + sql/31).
+# Matching (abgleich_induktion_karte, sql/60_karte.sql aus einem Lauf):
+#   induction_path / induction_alternatives / induction_gaps – Induktion + Stummelauflösung
+#   induction_gaps: Punkte; getrennt = Übergang zwischen aufeinanderfolgenden Richtungen, deren Wege sich nicht berühren
+#   (Mitte der kürzesten Verbindung, abstand_m), ohne_pfad = Richtung ohne Weg (Mitte der RVN-Kante)
+# Leiternetz nach Klasse: osm_roads, osm_bike_infra, osm_paths, osm_footways, osm_service_ways, osm_other.
+# HMM/Viterbi von main (tilda-static-data 7cc4a4e, Lauf 2026-12-14; induktion.sh hmm, sql/50_hmm.sql):
+#   hmm_c         Datensatz C wie geliefert, nur Radvorrangnetz (abgleich_hmm.datensatz_c)
+#   hmm_osm_cuts  statt Datensatz B: je Zeile von B und gewonnenem Weg das Stück des TILDA-Routing-Wegs, in Fahrtrichtung
+#                 (abgleich_hmm.b_osm_schnitte; abstand_m = größter Abstand des Stücks zur B-Zeile)
+# Start (im Repo-Wurzelverzeichnis):
+#   docker run -d --rm --name induktion-martin --network host -e DATABASE_URL=postgresql://USER:PASS@localhost:5433/postgres \
+#     -v "$PWD/processing/induction-matching/martin:/cfg:ro" ghcr.io/maplibre/martin:latest --config /cfg/induktion.yaml
+# Karte: processing/induction-matching/martin/induktion.html im Browser öffnen (lädt Kacheln von http://localhost:3000)
+listen_addresses: '0.0.0.0:3000'
+cache_size_mb: 0
+web_ui: enable-for-all
+postgres:
+  connection_string: ${DATABASE_URL}
+  auto_publish: false
+  tables:
+    rvn:
+      schema: abgleich_rvn_flaechen
+      table: kanten
+      srid: 25833
+      geometry_column: geom
+      geometry_type: LINESTRING
+      id_column: rvn_id
+      properties: {rvn_id: int8, element_nr: text, strassenname: text, verkehrsrichtung: text, einbahn: bool}
+    rvn_missing:
+      schema: abgleich_rvn_flaechen
+      table: rvn_fehlende_kanten
+      srid: 25833
+      geometry_column: geom
+      geometry_type: LINESTRING
+      properties: {rvn_id: int8, element_nr: text, strassenname: text, verkehrsrichtung: text, flaeche_id: int8,
+                   gesperrt: text, flaeche_kanten: int4, flaeche_einbahn_kanten: int4, andere_seite: text,
+                   rand_m: numeric, laenge_m: numeric}
+    induction_path:
+      schema: abgleich_induktion_karte
+      table: induction_path
+      srid: 25833
+      geometry_column: geom
+      geometry_type: MULTILINESTRING
+      id_column: id
+      properties: {rvn_id: int8, ri: int4, element_nr: text, pfad_form: text, hauptform: text, hmm: text, gleich_hmm: bool, m: numeric}
+    induction_alternatives:
+      schema: abgleich_induktion_karte
+      table: induction_alternatives
+      srid: 25833
+      geometry_column: geom
+      geometry_type: MULTILINESTRING
+      id_column: id
+      properties: {rvn_id: int8, ri: int4, rang: int4, gewicht: numeric, anteil: numeric, m: numeric, hauptform: text}
+    induction_gaps:
+      schema: abgleich_induktion_karte
+      table: induction_gaps
+      srid: 25833
+      geometry_column: geom
+      geometry_type: POINT
+      id_column: id
+      properties: {luecke_key: text, art: text, rvn_a: int8, ri_a: int4, element_nr_a: text, rvn_b: int8, ri_b: int4, element_nr_b: text,
+                   verbindung: text, gleiche_flaeche: bool, abstand_m: numeric}
+    osm_roads:
+      schema: abgleich_induktion_karte
+      table: osm_roads
+      srid: 25833
+      geometry_column: geom
+      geometry_type: LINESTRING
+      id_column: id
+      properties: {typ: text, form: text, widerstand_m: numeric, einbahn: bool, herkunft: text, highway: text, kern_bonus: bool, m: numeric}
+    osm_bike_infra:
+      schema: abgleich_induktion_karte
+      table: osm_bike_infra
+      srid: 25833
+      geometry_column: geom
+      geometry_type: LINESTRING
+      id_column: id
+      properties: {typ: text, form: text, widerstand_m: numeric, einbahn: bool, herkunft: text, highway: text, kern_bonus: bool, m: numeric}
+    osm_paths:
+      schema: abgleich_induktion_karte
+      table: osm_paths
+      srid: 25833
+      geometry_column: geom
+      geometry_type: LINESTRING
+      id_column: id
+      properties: {typ: text, form: text, widerstand_m: numeric, einbahn: bool, herkunft: text, highway: text, kern_bonus: bool, m: numeric}
+    osm_footways:
+      schema: abgleich_induktion_karte
+      table: osm_footways
+      srid: 25833
+      geometry_column: geom
+      geometry_type: LINESTRING
+      id_column: id
+      properties: {typ: text, form: text, widerstand_m: numeric, einbahn: bool, herkunft: text, highway: text, kern_bonus: bool, m: numeric}
+    osm_service_ways:
+      schema: abgleich_induktion_karte
+      table: osm_service_ways
+      srid: 25833
+      geometry_column: geom
+      geometry_type: LINESTRING
+      id_column: id
+      properties: {typ: text, form: text, widerstand_m: numeric, einbahn: bool, herkunft: text, highway: text, kern_bonus: bool, m: numeric}
+    osm_other:
+      schema: abgleich_induktion_karte
+      table: osm_other
+      srid: 25833
+      geometry_column: geom
+      geometry_type: LINESTRING
+      id_column: id
+      properties: {typ: text, form: text, widerstand_m: numeric, einbahn: bool, herkunft: text, highway: text, kern_bonus: bool, m: numeric}
+    hmm_c:
+      schema: abgleich_hmm
+      table: datensatz_c
+      srid: 25833
+      geometry_column: geom
+      geometry_type: LINESTRING
+      id_column: id
+      properties: {element_nr: text, ri: int4, strassenname: text, radverkehrsnetz: text, fuehr: text, fuehr_anteile: text,
+                   pflicht: text, breite: text, ofm: text, protek: text, trennstreifen: text, nutz_beschr: text, verkehrsri: text,
+                   tilda_ids: text, data_source: text, hmm_regel: text, hmm_konfidenz: float8, tilda_link: text}
+    hmm_osm_cuts:
+      schema: abgleich_hmm
+      table: b_osm_schnitte
+      srid: 25833
+      geometry_column: geom
+      geometry_type: LINESTRING
+      id_column: id
+      properties: {b_id: int4, element_nr: text, ri: int4, strassenname: text, fuehr: text, pflicht: text, breite: text, ofm: text,
+                   data_source: text, hmm_regel: text, hmm_konfidenz: float8, tilda_id: text, haupt_weg: bool, weg_nr: int4,
+                   n_wege: int4, kategorie: text, versatz_m: numeric, osm_m: numeric, rvn_m: numeric, abstand_m: numeric}
