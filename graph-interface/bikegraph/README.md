@@ -86,6 +86,10 @@ LABEL_A=lieferung2025 LABEL_B=neu ./graph-interface/bikegraph/diff_geo.sh \
 - Beide Datensätze in Stücke von 5 m mit Fahrtrichtung (`ri` 0 in Digitalisierungsrichtung, 1 umgekehrt); Gegenstück ist
   das nächste Stück der anderen Seite bis 2 m mit höchstens 45° Richtungsabweichung (`SAMPLE_M`, `TOL_M`, `MAX_WINKEL`).
 - Verglichen: `fuehr`, `pflicht`, `breite` (als Zahl), `ofm`, `farbe`, `protek`, `trennstreifen`, `nutz_beschr`.
+- Dazu `verkehrsri`, `zustand_nach_osm` und `tempolimit_nach_osm` (als Zahl), wenn beide Seiten die Spalte haben (Datensatz B
+  und C; die Lieferung 2025 hat die beiden `_nach_osm` nicht). Fehlt eine Spalte auf einer Seite, wird sie nicht verglichen
+  (sonst stünde bei jedem Abschnitt „leer → Wert“), die Ausgabe nennt es, und ihre Spalten in der Ausgabe bleiben leer.
+  Auf 10 Zeichen gekürzte Shapefile-Namen (`zustand_na`, `tempolimit`) werden erkannt.
 - Eine andere Breite gilt nicht als Änderung, wenn beide Seiten „Mischverkehr mit motorisiertem Verkehr“ sind: 2026 ist
   dort die Fahrbahnbreite neu eingetragen (gegen die Lieferung 2025 sonst gut 400 km „Breite: leer → Zahl“).
   `BREITE_MISCH=1` vergleicht die Breite auch dort.

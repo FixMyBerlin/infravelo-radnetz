@@ -8,7 +8,10 @@ graph-interface/bikegraph/diff_geo.sh (sql/80_diff_geo.sql), for when no Postgre
 Both datasets are cut into pieces of at most SAMPLE_M m per direction (ri 0 along the line, ri 1 against it). Each
 piece looks for the nearest piece of the other side within TOL_M m whose direction differs at most MAX_WINKEL degrees.
 Paired pieces are compared in fuehr, pflicht, breite (as a number, 2 = 2.0), ofm, farbe, protek, trennstreifen and
-nutz_beschr; a different width counts not where both sides are „Mischverkehr mit motorisiertem Verkehr“ (as diff_geo.sh
+nutz_beschr, and, where both sides have the column, in verkehrsri, zustand_nach_osm and tempolimit_nach_osm (as a number,
+30 = 30.0; a column one side lacks, e.g. the two _nach_osm columns in the delivery of 2025, is skipped with a note, as
+every section would differ otherwise; names cut to 10 characters by a shapefile, zustand_na and tempolimit, are
+recognised); a different width counts not where both sides are „Mischverkehr mit motorisiertem Verkehr“ (as diff_geo.sh
 with BREITE_MISCH=0). Neighbouring pieces with the same result are joined into sections per edge (element_nr) and
 direction, also across the several features of an edge in Datensatz B. Sections
 shorter than MIN_SECTION_M m are left out, of every art: a few metres at a node are matching noise, not a difference
@@ -50,26 +53,59 @@ JOIN_M = 0.5
 ATTRIBUTES = [("fuehr", "Führungsform"), ("pflicht", "Pflicht"), ("breite", "Breite"), ("ofm", "Oberfläche"),
               ("farbe", "Farbe"), ("protek", "Protektion"), ("trennstreifen", "Trennstreifen"),
               ("nutz_beschr", "Nutzungsbeschränkung")]
+# Compared only where both deliveries have the column (Datensatz B and C; not the delivery of 2025)
+OPTIONAL_ATTRIBUTES = [("verkehrsri", "Verkehrsrichtung"), ("zustand_nach_osm", "Zustand nach OSM"),
+                       ("tempolimit_nach_osm", "Tempolimit nach OSM")]
+# Compared as numbers: 2 = 2.0
+NUMERIC_ATTRIBUTES = ("breite", "tempolimit_nach_osm")
 MISCH = "Mischverkehr mit motorisiertem Verkehr"
 RVN = "Radvorrangnetz"
 
 
+def field_name(names, attribute):
+    """The property of the file for `attribute`: the exact name (any case), else the name cut to 10 characters as a
+    shapefile does; None if the file has none."""
+    for candidate in (attribute, attribute[:10]):
+        for name in names:
+            if name.lower() == candidate:
+                return name
+    return None
+
+
 def read(path, rvn_only):
+    """The features as a frame; `frame.attrs["columns"]` lists the optional attributes the file has."""
     opener = gzip.open if str(path).endswith(".gz") else open
     with opener(path, "rt", encoding="utf-8") as handle:
         features = json.load(handle)["features"]
     rows, geometries = [], []
     # A delivery of the RVN alone (2025) has no field radverkehrsnetz: all of it is RVN
     has_field = any("radverkehrsnetz" in feature["properties"] for feature in features[:100])
+    names = set().union(*(feature["properties"].keys() for feature in features[:100])) if features else set()
+    optional = {attribute: field_name(names, attribute) for attribute, _ in OPTIONAL_ATTRIBUTES}
     for feature in features:
         p = feature["properties"]
         if rvn_only and has_field and p.get("radverkehrsnetz") != RVN:
             continue
         rows.append({"element_nr": p.get("element_nr"), "ri": int(p.get("ri") or 0),
-                     **{name: p.get(name) for name, _ in ATTRIBUTES}})
+                     **{name: p.get(name) for name, _ in ATTRIBUTES},
+                     **{attribute: p.get(field) if field else None for attribute, field in optional.items()}})
         geometries.append(shapely.geometry.shape(feature["geometry"]))
     frame = gpd.GeoDataFrame(rows, geometry=geometries, crs="EPSG:4326").to_crs(CRS)
+    frame.attrs["columns"] = [attribute for attribute, field in optional.items() if field]
     return frame
+
+
+def compared_attributes(frame_a, frame_b, label_a, label_b):
+    """ATTRIBUTES plus the optional ones both frames have; prints a note for each optional one that one side lacks."""
+    attributes = list(ATTRIBUTES)
+    for attribute, label in OPTIONAL_ATTRIBUTES:
+        missing = [name for name, frame in ((label_a, frame_a), (label_b, frame_b))
+                   if attribute not in frame.attrs["columns"]]
+        if missing:
+            print(f"   {attribute} nicht verglichen: fehlt in {' und '.join(missing)}")
+        else:
+            attributes.append((attribute, label))
+    return attributes
 
 
 def lines_of(geometry):
@@ -143,13 +179,15 @@ def width(value):
     return None if math.isnan(number) else number
 
 
-def differences(row_a, row_b):
+def differences(row_a, row_b, attributes=ATTRIBUTES):
     """[(attribute, label, value a, value b)] where the rows differ."""
     found = []
-    for name, label in ATTRIBUTES:
+    for name, label in attributes:
         va, vb = row_a[name], row_b[name]
-        if name == "breite":
-            if width(va) == width(vb) or (row_a["fuehr"] == MISCH and row_b["fuehr"] == MISCH):
+        if name in NUMERIC_ATTRIBUTES:
+            if width(va) == width(vb):
+                continue
+            if name == "breite" and row_a["fuehr"] == MISCH and row_b["fuehr"] == MISCH:
                 continue
         elif text(va) == text(vb):
             continue
@@ -157,7 +195,8 @@ def differences(row_a, row_b):
     return found
 
 
-def sections(side, own, other_frame, best, label_own, label_other, kind_only, other_pieces, frame, pair_only=False):
+def sections(side, own, other_frame, best, label_own, label_other, kind_only, other_pieces, frame, pair_only=False,
+             attributes=ATTRIBUTES):
     """Join neighbouring pieces of one feature with the same result into sections; returns feature dicts."""
     result, current = [], None
     rows_own = frame.to_dict("records")
@@ -171,8 +210,8 @@ def sections(side, own, other_frame, best, label_own, label_other, kind_only, ot
             else:
                 key = ("only",)
         else:
-            diffs = differences(rows_own[f], rows_other[other_pieces["feature"][j]]) if side == "a" else \
-                differences(rows_other[other_pieces["feature"][j]], rows_own[f])
+            diffs = differences(rows_own[f], rows_other[other_pieces["feature"][j]], attributes) if side == "a" else \
+                differences(rows_other[other_pieces["feature"][j]], rows_own[f], attributes)
             key = ("diff", tuple(diffs)) if diffs else None
         other_nr = rows_other[other_pieces["feature"][j]]["element_nr"] if j >= 0 else None
         same_run = (current is not None and current["feature"] == f and current["key"] == key
@@ -257,12 +296,14 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     frame_a, frame_b = read(args.a, args.rvn), read(args.b, args.rvn)
+    attributes = compared_attributes(frame_a, frame_b, args.label_a, args.label_b)
     pieces_a, pieces_b = pieces(frame_a), pieces(frame_b)
     best_a, best_b = match(pieces_a, pieces_b), match(pieces_b, pieces_a)
     # Attribute differences from side A (each pair once); pieces only in A from A, only in B from B
-    found = sections("a", pieces_a, frame_b, best_a, args.label_a, args.label_b, "a", pieces_b, frame_a)
+    found = sections("a", pieces_a, frame_b, best_a, args.label_a, args.label_b, "a", pieces_b, frame_a,
+                     attributes=attributes)
     found += [item for item in sections("b", pieces_b, frame_a, best_b, args.label_b, args.label_a, "b", pieces_a,
-                                        frame_b) if item[3]["art"] != "Attribute anders"]
+                                        frame_b, attributes=attributes) if item[3]["art"] != "Attribute anders"]
     all_count, all_km = len(found), sum(item[3]["laenge_m"] for item in found) / 1000
     found = [item for item in found if item[3]["laenge_m"] >= args.min_laenge]
     found.sort(key=lambda item: (item[0], item[1], item[2], item[3]["art"]))

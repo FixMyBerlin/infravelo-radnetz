@@ -39,7 +39,13 @@ SELECT json_build_object(
                 (22, :'col_trennstreifen_a', to_json(pg_temp.wert_a(d.art, d.:"col_trennstreifen_a", d.:"col_trennstreifen_b"))),
                 (23, :'col_trennstreifen_b', to_json(pg_temp.wert_b(d.:"col_trennstreifen_b"))),
                 (24, :'col_nutz_beschr_a', to_json(pg_temp.wert_a(d.art, d.:"col_nutz_beschr_a", d.:"col_nutz_beschr_b"))),
-                (25, :'col_nutz_beschr_b', to_json(pg_temp.wert_b(d.:"col_nutz_beschr_b")))
+                (25, :'col_nutz_beschr_b', to_json(pg_temp.wert_b(d.:"col_nutz_beschr_b"))),
+                (26, :'col_verkehrsri_a', to_json(pg_temp.wert_a(d.art, d.:"col_verkehrsri_a", d.:"col_verkehrsri_b"))),
+                (27, :'col_verkehrsri_b', to_json(pg_temp.wert_b(d.:"col_verkehrsri_b"))),
+                (28, :'col_zustand_nach_osm_a', to_json(pg_temp.wert_a(d.art, d.:"col_zustand_nach_osm_a", d.:"col_zustand_nach_osm_b"))),
+                (29, :'col_zustand_nach_osm_b', to_json(pg_temp.wert_b(d.:"col_zustand_nach_osm_b"))),
+                (30, :'col_tempolimit_nach_osm_a', to_json(pg_temp.wert_a(d.art, d.:"col_tempolimit_nach_osm_a", d.:"col_tempolimit_nach_osm_b"))),
+                (31, :'col_tempolimit_nach_osm_b', to_json(pg_temp.wert_b(d.:"col_tempolimit_nach_osm_b")))
             ) p(n, k, v)
             WHERE v::text <> 'null'),
         'geometry', ST_AsGeoJSON(ST_Transform(d.geom, 4326), 7)::json
