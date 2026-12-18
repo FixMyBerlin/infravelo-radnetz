@@ -480,22 +480,22 @@ const verdictText: Record<Verdict, (way: Way) => string> = {
 /** What to do. `osmOption` is whether the task offers "OSM stimmt". */
 function todoText(way: Way, osmOption: boolean) {
   if (osmValueKind(way) === 'living_street') {
-    return 'Dieser Weg ist in OSM als Spielstraße (`highway=living_street`) eingetragen, deshalb gilt dort Schritttempo. Prüfe, ob der Straßentyp stimmt: Steht dort das Zeichen „Verkehrsberuhigter Bereich“? Wenn nicht, ändere `highway` von Hand. Diese Aufgabe hat keine Antwort, die `maxspeed` setzt. Ist der Straßentyp richtig, überspringe die Aufgabe.'
+    return 'Dieser Weg ist in OSM als Spielstraße (`highway=living_street`) eingetragen, deshalb gilt dort Schritttempo. Prüfe, ob der Straßentyp stimmt: Steht dort das Zeichen „Verkehrsberuhigter Bereich“? Wenn nicht, ändere `highway` von Hand. Diese Aufgabe hat keine Antwort, die `maxspeed` setzt. Ist der Straßentyp richtig, wähle „Erledigt“.'
   }
   const keep = osmOption
     ? 'wähle „OSM stimmt“'
-    : 'lass den Weg unverändert und überspringe die Aufgabe'
+    : 'lass den Wert stehen, trage die ID eines Bilds, das das Schild zeigt, als `source:traffic_sign:mapillary` ein und wähle „Erledigt“'
   switch (way.verdict) {
     case 'stuetzt_senat':
       return 'Schau dir das Schild auf den Bildern an. Prüfe, ob es zu diesem Weg gehört und in Fahrtrichtung steht. Wenn ja, wähle „Senat stimmt“.'
     case 'stuetzt_osm':
       return `Schau dir das Schild auf den Bildern an. Prüfe, ob es zu diesem Weg gehört und in Fahrtrichtung steht. Wenn ja, ${keep}.`
     case 'beide_werte':
-      return 'Schau dir die Schilder auf den Bildern an und prüfe, welches für diesen Weg gilt. Gelten beide in verschiedenen Abschnitten, überspringe die Aufgabe und teile den Weg in OSM.'
+      return 'Schau dir die Schilder auf den Bildern an und prüfe, welches für diesen Weg gilt. Gelten beide in verschiedenen Abschnitten, teile den Weg in OSM, trage die Werte von Hand ein und wähle „Erledigt“.'
     case 'anderer_wert':
-      return 'Schau dir das Schild auf den Bildern an. Wenn es für diesen Weg gilt, trage den Wert von Hand ein. Sonst überspringe die Aufgabe.'
+      return 'Schau dir das Schild auf den Bildern an. Wenn es für diesen Weg gilt, trage den Wert von Hand ein und wähle „Erledigt“. Sonst wähle „Ignorieren“.'
     case 'keine_schilder':
-      return `Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, überspringe die Aufgabe.`
+      return `Schau in infra3D nach oder suche ältere Mapillary-Bilder. Findest du ein Schild, wähle die passende Antwort. Findest du nichts, wähle „Ignorieren“.`
   }
 }
 
@@ -572,7 +572,9 @@ export function describeTask(way: Way, images: WayImages, pairLengthM: number) {
     osmValueKind(way) !== 'living_street' &&
     way.verdict !== 'stuetzt_osm'
   ) {
-    lines.push('Stimmt der OSM-Wert, gibt es nichts einzutragen: überspringe die Aufgabe.')
+    lines.push(
+      'Stimmt der OSM-Wert, lass ihn stehen, trage die ID eines Bilds, das das Schild zeigt, als `source:traffic_sign:mapillary` ein und wähle „Erledigt“. Ist es unklar, wähle „Ignorieren“.',
+    )
   }
   if (images.ids.length === 0) {
     lines.push('Zu diesem Weg gibt es keine Mapillary-Bilder in der Liste. Nutze infra3D.')
@@ -592,7 +594,7 @@ function timedTodo(condition: WayCondition | undefined, options: MaidOption[]) {
     )
   if (ids.has('zeitlich-entfernen'))
     parts.push('Steht dort kein Zusatzzeichen mit Zeiten, wähle „Kein zeitlicher Wert“.')
-  parts.push('Stimmt OSM oder ist es unklar, überspringe die Aufgabe.')
+  parts.push('Stimmt OSM, wähle „Erledigt“; ist es unklar, „Ignorieren“.')
   return parts.join(' ')
 }
 
@@ -670,11 +672,11 @@ function speedOptions(way: Way, images: WayImages, kind: OsmValueKind): MaidOpti
   let senatText = `Setzt \`${keys.maxspeed}=${speedTag(way.senatSpeed)}\``
   if (senat.kind === 'sign') {
     senatTags[keys.source] = 'sign'
-    senatTags['maxspeed:mapillary'] = senat.image
+    senatTags['source:traffic_sign:mapillary'] = senat.image
     senatText += ` und \`${keys.source}=sign\`. Das Bild ${senat.image} zeigt das Schild und wird als Beleg eingetragen.`
   } else if (senat.kind === 'zone') {
     senatTags[keys.source] = 'DE:zone30'
-    senatTags['maxspeed:mapillary'] = senat.image
+    senatTags['source:traffic_sign:mapillary'] = senat.image
     senatText += ` und \`${keys.source}=DE:zone30\`. Auf dem Bild ${senat.image} ist das Schild der Zone 30 zu sehen; es wird als Beleg eingetragen.`
   } else if (senat.kind === 'urban') {
     senatTags[keys.source] = 'DE:urban'
@@ -701,8 +703,8 @@ function speedOptions(way: Way, images: WayImages, kind: OsmValueKind): MaidOpti
       options.push({
         id: 'osm-stimmt',
         label: `OSM stimmt: ${speedText(way.osmSpeed)}`,
-        description: `Lässt \`maxspeed\` und \`source:maxspeed\` unverändert. Das Bild ${osm.image} zeigt das Schild und wird als \`maxspeed:mapillary\` eingetragen.`,
-        set: { 'maxspeed:mapillary': osm.image },
+        description: `Lässt \`maxspeed\` und \`source:maxspeed\` unverändert. Das Bild ${osm.image} zeigt das Schild und wird als \`source:traffic_sign:mapillary\` eingetragen.`,
+        set: { 'source:traffic_sign:mapillary': osm.image },
       })
     }
   }
@@ -718,7 +720,7 @@ export function listHeader(number: number, count: number, districts: string) {
     title: `Tempo prüfen im Radvorrangnetz, Paket ${number} von ${count}`,
     description:
       `Straßen im Radvorrangnetz, auf denen der Radverkehr im Mischverkehr mit dem Autoverkehr fährt und bei denen OSM und die Tempolimits des Senats voneinander abweichen: beim dauerhaften Tempo (\`maxspeed\`) oder beim zeitlichen (\`maxspeed:conditional\`). Bezirke: ${districts}. ` +
-      'Schau dir die Mapillary-Bilder an und wähle, welcher Wert stimmt. Ist es unklar, überspringe die Aufgabe. ' +
+      'Schau dir die Mapillary-Bilder an und wähle, welcher Wert stimmt. Ist es unklar, wähle „Ignorieren“: diese Stellen prüfen wir vor Ort. ' +
       'Mapillary-Bilder: CC BY-SA 4.0, © Mapillary. Senatsdaten: dl-de/zero-2.0. OSM-Daten: ODbL.',
   }
 }

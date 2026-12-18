@@ -30,11 +30,11 @@ A value gets `source:maxspeed` only as far as something backs it.
 
 | Option | Tags |
 | --- | --- |
-| „Senat stimmt: <value>“ with an image of the sign | `maxspeed=<value>`, `source:maxspeed=sign`, `maxspeed:mapillary=<image id>` |
-| … with an image of a Zone 30 sign only | `maxspeed=30`, `source:maxspeed=DE:zone30`, `maxspeed:mapillary=<image id>` |
+| „Senat stimmt: <value>“ with an image of the sign | `maxspeed=<value>`, `source:maxspeed=sign`, `source:traffic_sign:mapillary=<image id>` |
+| … with an image of a Zone 30 sign only | `maxspeed=30`, `source:maxspeed=DE:zone30`, `source:traffic_sign:mapillary=<image id>` |
 | … default 50, nothing ordered, no sign image | `maxspeed=50`, `source:maxspeed=DE:urban` |
 | … otherwise | `maxspeed=<value>` only; the option text says to check the sign in infra3D or on site first |
-| „OSM stimmt: <value>“, only with an image of a sign showing the OSM value | `maxspeed:mapillary=<image id>`; `maxspeed` and `source:maxspeed` stay |
+| „OSM stimmt: <value>“, only with an image of a sign showing the OSM value | `source:traffic_sign:mapillary=<image id>`; `maxspeed` and `source:maxspeed` stay |
 | „Zeitlich wie Senat: <value>“, where the Senate value can be written exactly in OSM | `maxspeed:conditional=<value>`; on a speed task „Senat stimmt“ sets it too |
 | „Kein zeitlicher Wert“, where only OSM has one | removes `maxspeed:conditional`; only when no sign with times is on current images |
 
