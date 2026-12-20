@@ -14,6 +14,7 @@
 /output/virtuelle_knoten_vorschlaege.gpkg
 /output/automatische_aenderungen.geojson
 /output/bearbeitet_2025_abweichungen.csv
+/output/radverkehrsnetz_abgleich.csv
 /output/element_nr_nicht_im_detailnetz.csv
 /output/korrekturen_konflikte.csv
 /output/radfernweg_zuordnungen.csv

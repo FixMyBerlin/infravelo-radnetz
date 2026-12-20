@@ -158,6 +158,31 @@ class AutoNodesTest(unittest.TestCase):
         self.assertEqual(sorted(result["element_nr"]), ["1_2.01", "P392000-5815010_1.01"])  # the shorter part gets its own number
         self.assertEqual(result[result["element_nr"] == "1_2.01"].geometry.length.iloc[0], 200.0)
 
+    def cut_line(self, third_arm):
+        """1_2.01 cut at 125 m where the class changes (vorab_geteilt), with or without a line ending there."""
+        rows = [("1_2.01", "Radergänzungsnetz", "k", line((0, 0), (125, 0))),
+                ("1_2.01", "Radvorrangnetz", "k", line((125, 0), (190, 0)))]
+        if third_arm:
+            rows.append((None, "Radvorrangnetz", None, line((125, 0), (125, 300))))
+        lines = gpd.GeoDataFrame({"element_nr": [r[0] for r in rows], "element_nr_berechnet": ["nein"] * len(rows),
+                                  "radverkehrsnetz": [r[1] for r in rows], an.PRESPLIT_COLUMN: [r[2] for r in rows]},
+                                 geometry=[r[3] for r in rows], crs=CRS)
+        official = gpd.GeoDataFrame({ID: ["1", "2"]}, geometry=[point(0, 0), point(190, 0)], crs=CRS)
+        result, _, _ = an.snap_and_number(lines, official, gpd.GeoDataFrame({ID: []}, geometry=[], crs=CRS), [], ID)
+        return result[result["ursprung_element_nr"].eq("1_2.01") | result["element_nr"].eq("1_2.01")]
+
+    def test_pieces_cut_where_a_node_splits_anyway_all_get_new_numbers(self):
+        """28560013_28560036.01: cut where a line ends (a junction); without the cut the node had split it there."""
+        result = self.cut_line(third_arm=True)
+        self.assertEqual(sorted(result["element_nr"]), ["1_P392125-5815000.01", "P392125-5815000_2.01"])
+        self.assertEqual(set(result["ursprung_element_nr"]), {"1_2.01"})
+
+    def test_pieces_cut_where_nothing_else_is_keep_the_number_on_the_longest(self):
+        """41540002_41530048.01: cut where only the class changes; without the cut it was one edge."""
+        result = self.cut_line(third_arm=False)
+        self.assertEqual(sorted(result["element_nr"]), ["1_2.01", "P392125-5815000_2.01"])
+        self.assertEqual(result[result["element_nr"] == "1_2.01"].geometry.length.iloc[0], 125.0)
+
     def test_a_number_is_never_issued_twice(self):
         """nn counts on top of every number REN+ used before, also of a line that is split and dropped."""
         lines = gpd.GeoDataFrame({"element_nr": ["1_2.05", "1_2.03", None], "element_nr_berechnet": ["nein"] * 3},

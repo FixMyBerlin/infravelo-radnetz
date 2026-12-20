@@ -119,6 +119,62 @@ class SpandauTest(unittest.TestCase):
         self.assertTrue(pd.isna(edge["knoten_anfang"]) and pd.isna(edge["knoten_ende"]))
 
 
+class ClassOfMergedEdgeTest(unittest.TestCase):
+    """Network class radverkehrsnetz of an edge made of several lines: a Radverkehrsnetz line that covers the edge only
+    partly (netz_quellen_teilweise) does not raise it. Modelled on Jülicher Straße (Berlin): the Radschnellverbindung
+    45580023_46590005.02 (242 m) lies on the Ergänzungsnetz line 45580018_46580014.02. The Radverkehrsnetz of the Senate
+    has a Radvorrangnetz line with the number 45580023_46590005.02, but only 118 m, elsewhere; merge_by_element_nr
+    marks the Radverkehrsnetz as partial there and still gives that edge the class Radvorrangnetz."""
+
+    def jülicher(self, partial_class=mn.RVN_VORRANG):
+        nodes = official(**{"45580018": (0, 0), "46580014": (0, 242)})
+        net = network([
+            ("45580018_46580014.02", RVN, None, line((0, 0), (0, 242))),
+            ("45580023_46590005.02", RSV, None, line((0, 0), (0, 242))),
+        ])
+        net["netz_quellen"] = [f"{RSV};{RVN}"] * 2
+        net["radverkehrsnetz"] = [mn.RVN_ERGAENZUNG, partial_class]
+        net["netz_quellen_teilweise"] = [None, RVN]
+        return net, nodes
+
+    def merged(self, net, nodes):
+        detail = ["45580018_46580014.02"]
+        result, _, _ = an.snap_and_number(lines_of(net), nodes, EMPTY_2025, detail, ID, combine=mn.combine_parallel)
+        return result
+
+    def test_a_partly_covering_radvorrang_line_does_not_raise_the_class(self):
+        result = self.merged(*self.jülicher())
+        self.assertEqual(list(result["element_nr"]), ["45580018_46580014.02"])
+        edge = result.iloc[0]
+        self.assertEqual(edge["radverkehrsnetz"], mn.RVN_ERGAENZUNG)
+        self.assertEqual(edge["netz_quellen"], f"{RSV};{RVN}")
+        self.assertEqual(edge["netz_quellen_teilweise"], RVN)
+
+    def test_a_fully_covering_radvorrang_line_still_wins_among_covering_rows(self):
+        net, nodes = self.jülicher()
+        net["netz_quellen_teilweise"] = [None, None]
+        self.assertEqual(self.merged(net, nodes).iloc[0]["radverkehrsnetz"], mn.RVN_VORRANG)
+
+    def test_without_a_class_of_a_covering_row_the_partial_class_is_used(self):
+        net, nodes = self.jülicher()
+        net["radverkehrsnetz"] = [None, mn.RVN_ERGAENZUNG]
+        self.assertEqual(self.merged(net, nodes).iloc[0]["radverkehrsnetz"], mn.RVN_ERGAENZUNG)
+        net["radverkehrsnetz"] = [None, None]
+        self.assertTrue(pd.isna(self.merged(net, nodes).iloc[0]["radverkehrsnetz"]))
+
+    def test_one_element_nr_with_two_classes_stays_radvorrangnetz(self):
+        """Klemkestraße 44610041_45610001.01: the WFS has the number twice (Radvorrangnetz 116 m, Ergänzungsnetz 253 m).
+        The merge keeps the higher class; the cut by class afterwards (source_cover.py) gives each piece its own."""
+        sources = gpd.GeoDataFrame({
+            "element_nr": ["44610041_45610001.01"] * 2,
+            "radverkehrsnetz": [mn.RVN_VORRANG, mn.RVN_ERGAENZUNG],
+            "strassenname": [None, None], "strassenklasse": [None, None],
+            "netz": [RVN, RVN], "element_nr_berechnet": [False, False],
+        }, geometry=[line((0, 0), (0, 116)), line((0, 116), (0, 369))], crs=CRS)
+        result = mn.merge_by_element_nr(sources)
+        self.assertEqual(list(result["radverkehrsnetz"]), [mn.RVN_VORRANG])
+
+
 class NamedNodeTest(unittest.TestCase):
     def test_overshoot_is_cut_and_far_ends_stay(self):
         nodes = official(**{"1": (0, 0), "2": (200, 0)})
@@ -324,6 +380,15 @@ class DecidedMergeTest(unittest.TestCase):
         result = mn.merge_decided_pairs(self.pair(), mn.decided_merges([self.entry()]))
         self.assertEqual(list(result["element_nr"]), ["P388340-5822964_43570029.01"])
         self.assertEqual(result.iloc[0]["netz_quellen"], "radschnellverbindungen;radverkehrsnetz")
+
+    def test_without_an_edge_to_keep_the_one_in_the_detailnetz_wins(self):
+        """Oberbaumstraße 49520012_49520051.01 (Detailnetz, Hauptstraßennetz) and 49520011_49520051.01 (Radverkehrsnetz):
+        the edge keeps the number, nodes and line it was decided on."""
+        net = self.pair()
+        net["netz_quellen"] = [HSN, RVN]
+        net["in_detailnetz"] = ["ja", "nein"]
+        result = mn.merge_decided_pairs(net, mn.decided_merges([self.entry()]))
+        self.assertEqual(list(result["element_nr"]), ["P388340-5822964_43570029.01"])
 
     def test_the_edge_chosen_to_keep_wins(self):
         entry = self.entry()

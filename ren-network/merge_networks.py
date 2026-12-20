@@ -18,11 +18,24 @@ Detailnetz dieselben zwei Knotenpunkte, wird dessen element_nr übernommen,
 sonst entsteht von_bis.01. Kanten, an deren Enden kein Knotenpunkt gefunden
 wird, bleiben ohne element_nr einzeln erhalten.
 
-Pro element_nr entsteht eine Kante. Kantenenden bis 15 m vor dem Knoten, den ihre element_nr nennt, enden auf
-diesem Knoten. Linien verschiedener Quellen zwischen denselben zwei Knoten, die höchstens 15 m (Hausdorff)
-auseinander liegen, werden eine Kante, auch wenn die Quellen verschiedene element_nr tragen (z. B. Radverkehrsnetz
-27570001_28560007.01, Hauptstraßennetz 27570001_28560007.02); sie behält die niedrigste Nummer. Linien derselben
-Quelle bleiben getrennt.
+Pro element_nr entsteht eine Kante. Ihre Geometrie kommt immer von der Quelle höchster Priorität (SOURCE_PRIORITY:
+Radverkehrsnetz, Radschnellverbindungen, dann Hauptstraßennetz als Plan B). Reicht eine nachrangige Quelle mit
+derselben Nummer weiter (mehr als REMAINDER_TOL_M daneben, an einem Ende der Linie), wird dieses Stück eine eigene
+Zeile ohne element_nr. Kantenenden bis 15 m vor dem Knoten, den ihre element_nr nennt, enden auf diesem Knoten.
+Linien verschiedener Quellen zwischen denselben zwei Knoten, die höchstens 15 m (Hausdorff) auseinander liegen, werden
+eine Kante, auch wenn die Quellen verschiedene element_nr tragen (z. B. Radverkehrsnetz 27570001_28560007.01,
+Hauptstraßennetz 27570001_28560007.02); sie behält die niedrigste Nummer und die Linie der Quelle höchster Priorität
+unter den Linien, die beide Knoten erreichen (höchstens GEOMETRY_LENGTH_TOLERANCE_M kürzer als die längste).
+Linien derselben Quelle bleiben getrennt.
+
+Class and Radschnellverbindung by geometry (source_cover.py, English): the network maps the Radverkehrsnetz of the
+customer exactly. Before the numbering, an edge with the Radverkehrsnetz is cut where the class of the WFS lines on it
+changes (Klemkestraße 44610041_45610001.01: one number of the WFS for 116 m Radvorrangnetz and 254 m
+Radergänzungsnetz); the cut becomes a node proposal. After all merges of step 1, class and Radschnellverbindung of
+every edge are measured once more from the lines on it. The Radschnellverbindungen are matched on top and do not cut
+edges. ren-network/output/radverkehrsnetz_abgleich.csv lists every edge and WFS line that does not fit; empty when
+the network maps the Radverkehrsnetz exactly. Lines kept by a person in the app („Zusammenlegen“, `behalten`) stay
+even where they are not the line of the Radverkehrsnetz; the report lists them as `versatz`.
 
 Then (auto_nodes.py, English): edges are split at the 53 virtual nodes of 2025
 (active ones, read from the KV database of the Netzanpassungen app) and at node proposals found by snapping edge ends to other
@@ -74,6 +87,8 @@ OUTPUT:
 - ren-network/output/element_nr_nicht_im_detailnetz.csv
 - ren-network/output/automatische_aenderungen.geojson (ends moved onto their node, with the reason; automatik.py)
 - ren-network/output/bearbeitet_2025_abweichungen.csv
+- ren-network/output/radverkehrsnetz_abgleich.csv (edges and WFS lines whose class or Radschnellverbindung does not
+  fit the sources; source_cover.source_report)
 """
 
 import gzip
@@ -85,7 +100,8 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 import shapely
-from shapely.geometry import LineString, MultiLineString
+from shapely.geometry import LineString, MultiLineString, Point
+from shapely.ops import substring
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.append(str(ROOT / "processing"))
@@ -96,10 +112,11 @@ sys.path.append(str(ROOT / "netzanpassungen"))
 
 import auto_nodes  # noqa: E402
 import automatik  # noqa: E402
+import source_cover  # noqa: E402
 from kv_entries import decided_merges  # noqa: E402
 from helpers.knoten_ids import assign_element_numbers, assign_node_ids_to_points  # noqa: E402
 from helpers.district_assignment import NOTE_SUFFIX, assign_district_with_note  # noqa: E402
-from helpers.radverkehrsnetz import RVN_ERGAENZUNG, RVN_KEIN, RVN_VORRANG, best_rvn as _best_rvn  # noqa: E402,F401
+from helpers.radverkehrsnetz import RVN_ERGAENZUNG, RVN_KEIN, RVN_VORRANG, best_rvn, best_rvn as _best_rvn  # noqa: E402,F401
 from helpers import hauptverkehrsstrasse as hvs  # noqa: E402
 from download_inputs import download as download_inputs, radverkehrsnetz_path  # noqa: E402
 import virtuelle_knotenpunkte as vk  # noqa: E402
@@ -127,6 +144,7 @@ PROPOSALS_LAYER = "virtuelle_knoten_vorschlaege"
 # What step 1 moved by itself, with the reason (automatik.py); the app Netzanpassungen shows it
 AUTOMATIK_PATH = OUTPUT_DIR / "automatische_aenderungen.geojson"
 MISSING_REPORT_PATH = OUTPUT_DIR / "element_nr_nicht_im_detailnetz.csv"
+SOURCE_REPORT_PATH = OUTPUT_DIR / "radverkehrsnetz_abgleich.csv"
 # Ergebnis 2025 (Datensatz C): lebt nur in tilda-static-data, das als Schwesterordner
 # ausgecheckt sein muss. processing/3_publish_ergebnisse_tilda.sh schreibt es dorthin.
 TILDA_STATIC_DATA_DIR = ROOT.parent / "tilda-static-data"
@@ -137,10 +155,21 @@ RESULT_2025_REPORT_PATH = OUTPUT_DIR / "bearbeitet_2025_abweichungen.csv"
 # Reihenfolge bestimmt, aus welcher Quelle die Geometrie übernommen wird
 SOURCE_PRIORITY = ["radverkehrsnetz", "radschnellverbindungen", "hauptstrassennetz"]
 
-# Deckt eine Quelle nur einen Teil der Kante ab (z.B. das Radverkehrsnetz, das
-# vor dem Knotenpunkt abbiegt), gewinnt die Quelle mit der vollständigen
-# Geometrie. Bis zu dieser Differenz gelten Geometrien als gleich lang.
+# Pro element_nr kommt die Geometrie immer aus der Quelle mit der höchsten Priorität (merge_by_element_nr). Ist eine
+# andere Quelle derselben Kante bis zu dieser Differenz kürzer, gilt sie als ganze Abdeckung, sonst steht sie in
+# netz_quellen_teilweise. Bei Linien verschiedener Nummern zwischen denselben Knoten (combine_parallel) zählen für die
+# Geometrie nur die Linien, die höchstens so viel kürzer als die längste sind.
 GEOMETRY_LENGTH_TOLERANCE_M = 10
+# Reicht eine nachrangige Quelle derselben element_nr weiter als die vorrangige (z. B. das Hauptstraßennetz über das
+# Ende des Radverkehrsnetzes hinaus), wird das Stück, das mehr als REMAINDER_TOL_M von der vorrangigen Linie entfernt
+# liegt und mindestens REMAINDER_MIN_M lang ist, eine eigene Zeile (merge_by_element_nr). REMAINDER_TOL_M wie
+# auto_nodes.PARALLEL_TOL_M: Linien derselben Straße liegen bis dahin nebeneinander. Gemessen alle REMAINDER_STEP_M.
+REMAINDER_TOL_M = 15.0
+REMAINDER_MIN_M = 10.0
+REMAINDER_STEP_M = 2.0
+# The line of an element_nr counts as a piece of the lower source that runs on beyond it when at least this share of it
+# lies within REMAINDER_TOL_M of that source (merge_by_element_nr)
+REMAINDER_ON_SHARE = 0.8
 
 # Werte und Rang der Netzklasse radverkehrsnetz: processing/helpers/radverkehrsnetz.py
 
@@ -353,8 +382,59 @@ def _first_valid(values):
     return None
 
 
+def _remainder_pieces(line, covered, tolerance=REMAINDER_TOL_M, min_length=REMAINDER_MIN_M):
+    """Pieces at the start or end of `line` (LineString) that run farther than `tolerance` from the geometry `covered`
+    and are at least `min_length` long: where the line goes on beyond `covered`. A stretch in the middle that leaves
+    `covered` for a while (a Radschnellverbindung drawn up to 23 m beside the street on the Y-Trasse) is no piece. The
+    inner end of a piece is laid onto the nearest end of `covered` (or onto the nearest point of it), so it stays
+    connected: it starts where the source of higher priority stops."""
+    if line.length < min_length:
+        return []
+    count = max(2, int(line.length // REMAINDER_STEP_M) + 1)
+    stations = [line.length * i / (count - 1) for i in range(count)]
+    far = [line.interpolate(station).distance(covered) > tolerance for station in stations]
+    ends = [point for part in auto_nodes._parts(covered) for point in (shapely.get_point(part, 0),
+                                                                        shapely.get_point(part, -1))]
+    pieces, i = [], 0
+    while i < count:
+        if not far[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < count and far[j + 1]:
+            j += 1
+        start = stations[i - 1] if i > 0 else 0.0
+        end = stations[j + 1] if j + 1 < count else line.length
+        at_line_end = i == 0 or j == count - 1
+        i = j + 1
+        if not at_line_end or end - start < min_length:
+            continue
+        piece = substring(line, start, end)
+        coords = list(piece.coords)
+        for side, inner in ((0, start > 0), (-1, end < line.length)):
+            if not inner:
+                continue
+            point = Point(coords[side])
+            nearest_end = min(ends, key=point.distance) if ends else None
+            if nearest_end is not None and nearest_end.distance(point) <= tolerance + REMAINDER_STEP_M:
+                target = nearest_end
+            else:
+                target = covered.interpolate(covered.project(point))
+            coords[side] = (target.x, target.y)
+        piece = LineString(coords)
+        if piece.length >= min_length:
+            pieces.append(piece)
+    return pieces
+
+
 def merge_by_element_nr(sources):
-    """Eine Kante pro element_nr; Kanten ohne element_nr bleiben einzeln."""
+    """Eine Kante pro element_nr; Kanten ohne element_nr bleiben einzeln. Die Geometrie kommt aus der Quelle mit der
+    höchsten Priorität (SOURCE_PRIORITY): Radverkehrsnetz, dann Radschnellverbindungen, dann Hauptstraßennetz. Reicht
+    eine nachrangige Quelle weiter (mehr als REMAINDER_TOL_M daneben, mindestens REMAINDER_MIN_M lang), wird dieses
+    Stück eine eigene Zeile ohne element_nr mit der Geometrie und den Attributen dieser Quelle; es beginnt am Ende der
+    vorrangigen Linie (_remainder_pieces). Liegt die Linie der element_nr auf der nachrangigen, werden beide wie die eine
+    Linie der nachrangigen Quelle nummeriert (auto_nodes.PRESPLIT_COLUMN), so bleiben die Nummern dieselben wie mit
+    deren Geometrie. Die Klasse misst danach source_cover.py an der Geometrie."""
     sources = sources.copy()
     sources["prio"] = sources["netz"].map({n: i for i, n in enumerate(SOURCE_PRIORITY)})
 
@@ -363,23 +443,37 @@ def merge_by_element_nr(sources):
 
     rows = []
     multi_part_groups = 0
-    partial_geometry_groups = 0
+    remainder_groups = 0
     for element_nr, group in keyed.groupby("element_nr", sort=False):
-        # Geometrie aus der Quelle mit höchster Priorität, die die Kante vollständig abdeckt
-        length_by_prio = group.geometry.length.groupby(group["prio"]).sum()
-        complete = length_by_prio[length_by_prio >= length_by_prio.max() - GEOMETRY_LENGTH_TOLERANCE_M]
-        best_prio = complete.index.min()
-        if best_prio != group["prio"].min():
-            partial_geometry_groups += 1
-        # Quellen, die nur einen Teil der Kante abdecken
-        partial_sources = sorted(set(group.loc[~group["prio"].isin(complete.index), "netz"]))
+        best_prio = group["prio"].min()
         parts = list(group.loc[group["prio"] == best_prio, "geometry"])
         if len(parts) > 1:
             multi_part_groups += 1
+        geometry = _merge_parts(parts)
         ordered = group.sort_values("prio")
+        # Lower sources that run on beyond the geometry: their own rows, without element_nr
+        covered = geometry
+        remainders = []
+        for prio in sorted(set(group["prio"]) - {best_prio}):
+            lower = group[group["prio"] == prio]
+            for _, source_row in lower.iterrows():
+                for line in auto_nodes._parts(source_row.geometry):
+                    for piece in _remainder_pieces(line, covered):
+                        remainders.append((source_row, piece))
+                        covered = covered.union(piece)
+        # Sources that cover only a part of the edge (shorter by more than GEOMETRY_LENGTH_TOLERANCE_M after their
+        # remainders went to own rows)
+        rest_length = pd.Series([piece.length for _, piece in remainders], dtype=float).groupby(
+            [row["netz"] for row, _ in remainders]).sum()
+        source_length = group.geometry.length.groupby(group["netz"]).sum().sub(rest_length, fill_value=0)
+        partial_sources = sorted(source_length[source_length < geometry.length - GEOMETRY_LENGTH_TOLERANCE_M].index)
         rows.append({
             "element_nr": element_nr,
-            "geometry": _merge_parts(parts),
+            "geometry": geometry,
+            # The class of the element_nr as a start value; source_cover.split_at_source_changes sets the class of each
+            # piece from the lines that lie on it (the WFS has some element_nr twice with two classes, e.g.
+            # Klemkestraße 44610041_45610001.01: a Radvorrangnetz piece of 116 m and a Radergänzungsnetz piece of
+            # 253 m one after the other).
             "radverkehrsnetz": _best_rvn(group["radverkehrsnetz"]),
             "strassenname": _first_valid(ordered["strassenname"].iloc[::-1]),
             "strassenklasse": _first_valid(ordered["strassenklasse"].iloc[::-1]),
@@ -387,6 +481,29 @@ def merge_by_element_nr(sources):
             "netz_quellen_teilweise": ";".join(partial_sources) or None,
             "element_nr_berechnet": "ja" if group["element_nr_berechnet"].any() else "nein",
         })
+        if remainders:
+            remainder_groups += 1
+            # Where the line of the element_nr lies on the longer line of the lower source, it and the remainders are
+            # pieces of that line: numbered as that line would be (auto_nodes.PRESPLIT_COLUMN), the geometry step 1
+            # gave the number before. Not where the lower source carries the number at another place
+            # (Radschnellverbindungen on Jülicher Straße, numbers shifted by one)
+            lower_lines = shapely.union_all([row.geometry for row, _ in remainders])
+            family = None
+            if geometry.intersection(lower_lines.buffer(REMAINDER_TOL_M)).length >= REMAINDER_ON_SHARE * geometry.length:
+                family = f"rest:{element_nr}"
+                rows[-1][auto_nodes.PRESPLIT_COLUMN] = family
+        for source_row, piece in remainders:
+            rows.append({
+                "element_nr": None,
+                "element_nr_berechnet": None,
+                "geometry": _as_multiline(piece),
+                "radverkehrsnetz": source_row["radverkehrsnetz"],
+                "strassenname": source_row["strassenname"],
+                "strassenklasse": source_row["strassenklasse"],
+                "netz_quellen": source_row["netz"],
+                "netz_quellen_teilweise": None,
+                auto_nodes.PRESPLIT_COLUMN: family,
+            })
 
     for _, row in unkeyed.iterrows():
         rows.append({
@@ -403,9 +520,9 @@ def merge_by_element_nr(sources):
     merged = gpd.GeoDataFrame(rows, geometry="geometry", crs=f"EPSG:{DEFAULT_CRS}")
     logging.info(
         f"Zusammengeführt: {len(keyed)} + {len(unkeyed)} Quellkanten -> {len(merged)} Kanten "
-        f"({merged['element_nr'].notna().sum()} mit element_nr, {len(unkeyed)} ohne). "
+        f"({merged['element_nr'].notna().sum()} mit element_nr, {merged['element_nr'].isna().sum()} ohne). "
         f"element_nr mit mehreren Teilgeometrien in derselben Quelle: {multi_part_groups}. "
-        f"Geometrie aus nachrangiger Quelle, weil die vorrangige nur einen Teil abdeckt: {partial_geometry_groups}"
+        f"element_nr, bei denen eine nachrangige Quelle weiterreicht (eigene Zeile): {remainder_groups}"
     )
     return merged
 
@@ -419,16 +536,39 @@ def _line_ends(geometry):
     return shapely.get_point(parts[0], 0), shapely.get_point(parts[-1], -1)
 
 
+def _covers_edge_with_rvn(row):
+    """True if the Radverkehrsnetz line(s) of this row cover the whole row (radverkehrsnetz is not a partial source)."""
+    return "radverkehrsnetz" not in _sources(row.get("netz_quellen_teilweise"))
+
+
+def combine_rvn(rows):
+    """Class radverkehrsnetz of an edge made of parallel rows (different element_nr, same two nodes). It comes from the
+    rows whose Radverkehrsnetz line covers the whole row: the Senate's own classification of that stretch. A row that
+    the Radverkehrsnetz covers only partly (netz_quellen_teilweise) does not raise it. Example: the Radschnellverbindung
+    45580023_46590005.02 lies on Jülicher Straße (242 m) next to the Ergänzungsnetz line 45580018_46580014.02, while
+    the Radvorrangnetz line with the number 45580023_46590005.02 is a 118 m piece somewhere else; the edge stays
+    Ergänzungsnetz. Among rows that cover the whole row, the highest class wins. Only if none of them has a class, the
+    highest class of the partial rows is used (the edge then has no classification of its own; the partial line is all
+    the Radverkehrsnetz says about it)."""
+    complete = best_rvn([row["radverkehrsnetz"] for row in rows if _covers_edge_with_rvn(row)])
+    return complete or best_rvn([row["radverkehrsnetz"] for row in rows])
+
+
 def combine_parallel(rows, owner):
     """Eine Kante aus parallelen Linien verschiedener Quellen zwischen denselben Knoten (Zeilen als dict).
     Wie beim Zusammenführen pro element_nr: Geometrie aus der vorrangigen Quelle, außer sie ist mehr als
-    GEOMETRY_LENGTH_TOLERANCE_M kürzer; radverkehrsnetz nach höchstem Rang; netz_quellen alle Quellen;
+    GEOMETRY_LENGTH_TOLERANCE_M kürzer; radverkehrsnetz nach combine_rvn (Klasse der Zeilen, die das Radverkehrsnetz
+    ganz abdeckt; eine nur teilweise überlappende Linie hebt sie nicht an); netz_quellen alle Quellen;
     strassenname/strassenklasse aus der Quelle, die sie hat. element_nr und Knoten bleiben die von rows[owner],
     die Geometrie wird in dessen Richtung gedreht."""
     prio = {name: i for i, name in enumerate(SOURCE_PRIORITY)}
     ranks = [min((prio.get(s, len(prio)) for s in _sources(row["netz_quellen"])), default=len(prio)) for row in rows]
     lengths = [row["geometry"].length for row in rows]
     complete = [i for i in range(len(rows)) if lengths[i] >= max(lengths) - GEOMETRY_LENGTH_TOLERANCE_M]
+    # Lines of different numbers between the same two nodes: the line of the source with the highest priority among
+    # those that reach both nodes (at most GEOMETRY_LENGTH_TOLERANCE_M shorter than the longest). A line of the
+    # Radverkehrsnetz that stops before a node (Zeppelinpark: 10 m before 27570001, 8 m beside the street) would move
+    # the edge off the line hand work in the app was done on; its class still counts (source_cover, OFFSET_TOL_M)
     best = min(complete, key=lambda i: (ranks[i], i))
 
     geometry = rows[best]["geometry"]
@@ -444,7 +584,7 @@ def combine_parallel(rows, owner):
     return {
         **rows[owner],
         "geometry": geometry,
-        "radverkehrsnetz": _best_rvn([row["radverkehrsnetz"] for row in rows]),
+        "radverkehrsnetz": combine_rvn(rows),
         "strassenname": _first_valid([row["strassenname"] for row in by_low_priority]),
         "strassenklasse": _first_valid([row["strassenklasse"] for row in by_low_priority]),
         "netz_quellen": ";".join(sorted(sources)),
@@ -584,18 +724,22 @@ def merge_decided_pairs(network, pairs, log=None):
     """One edge of each pair decided in the app (decided_merges), on every run: attributes from combine_parallel,
     all sources in netz_quellen. The edge keeps the element_nr, end nodes and geometry of the member the person chose
     to keep (`behalten`, e.g. where the other one runs on to a wrong node), else of the one that is in the Detailnetz,
-    else of the one from the higher-ranked source, else of the longer one, so number, nodes and line fit together.
+    else of the one from the higher-ranked source, else of the longer one, so number, nodes and line fit together and
+    stay those the pair was decided on. Class and Radschnellverbindung are measured afterwards (set_source_attributes);
+    where the kept line is not that of the Radverkehrsnetz, source_report lists it (`versatz`).
     A pair is (a, b) or (a, b, keep). Pairs that share an edge are applied in a chain: an edge merged away stands for the one that took it,
     except in a pair with an edge to keep whose other edge is gone already: that pair is done.
-    A pair whose edges step 1 no longer has (another cut) is logged and skipped. Edges that ended at a node of the
-    merged-away edge are laid onto the edge that took it (reattach_at_merged_nodes); `log` gets those moves."""
+    A pair whose edges step 1 no longer has (another cut), or whose edges no longer lie on each other
+    (decided_pair_still_parallel; a number now names another piece of the line), is logged and skipped. Edges that
+    ended at a node of the merged-away edge are laid onto the edge that took it (reattach_at_merged_nodes); `log` gets
+    those moves."""
     if not pairs:
         return network
     network = network.reset_index(drop=True)
     index = {nr: i for i, nr in enumerate(network["element_nr"])}
     prio = {name: i for i, name in enumerate(SOURCE_PRIORITY)}
     records = network.to_dict("records")
-    dropped, merged, missing = set(), [], []
+    dropped, merged, missing, apart = set(), [], [], []
     taken_by = {}  # dropped row -> the row that took it
 
     def survivor(position):
@@ -619,6 +763,9 @@ def merge_decided_pairs(network, pairs, log=None):
         if members[0] == members[1]:
             continue
         rows = [records[i] for i in members]
+        if not decided_pair_still_parallel(rows[0]["geometry"], rows[1]["geometry"]):
+            apart.append(f"{a} + {b}")
+            continue
 
         def rank(position):
             row = rows[position]
@@ -633,11 +780,31 @@ def merge_decided_pairs(network, pairs, log=None):
     logging.info(f"Edges merged as decided in the app (Parallele Kanten, zusammenlegen): {len(merged)} {merged}")
     if missing:
         logging.warning(f"Decisions „zusammenlegen“ of the app whose edges step 1 does not have (skipped): {missing}")
+    if apart:
+        logging.warning(f"Decisions „zusammenlegen“ of the app whose edges no longer lie on each other (skipped): "
+                        f"{apart}")
     reattached = reattach_at_merged_nodes(records, dropped, survivor, log)
     if reattached:
         logging.info(f"Edge ends laid onto the edge that took a merged one (they ended at its node): {reattached}")
     return gpd.GeoDataFrame([r for i, r in enumerate(records) if i not in dropped], geometry="geometry",
                             crs=network.crs)
+
+
+# Two edges of a pair decided in the app still lie on each other when the shorter one lies within DECIDED_CORRIDOR_M of
+# the other on at least DECIDED_MIN_SHARE of its length: the corridor and share by which the queue „Parallele Kanten“
+# offers pairs (netzanpassungen/check_parallel_edges.py, CORRIDOR_DISTANCE_M, MIN_SHARE)
+DECIDED_CORRIDOR_M = 25.0
+DECIDED_MIN_SHARE = 0.8
+
+
+def decided_pair_still_parallel(a, b):
+    """Whether the geometries `a` and `b` of a pair decided in the app still lie on each other. They do not when step 1
+    gives one of the numbers to another piece of the line (Cecilienstraße: 58550028_58550039.01 named a parallel line
+    when the pair was decided and now names the piece after the one it was decided with)."""
+    shorter, longer = sorted((a, b), key=lambda g: g.length)
+    if shorter.length == 0:
+        return True
+    return shorter.intersection(longer.buffer(DECIDED_CORRIDOR_M)).length >= DECIDED_MIN_SHARE * shorter.length
 
 
 # An edge that ended at a node of an edge merged away (merge_decided_pairs) is laid onto the edge that took it when its
@@ -830,6 +997,38 @@ def write_proposals(proposals, path=None):
     logging.info(f"Node proposals: {len(proposals)} ({proposals['art'].value_counts().to_dict()}): {path}")
 
 
+def split_by_class(network, source_lines):
+    """Cuts every edge where the class of the Radverkehrsnetz lines on it changes and sets the class from the lines
+    (source_cover.py). The cut points become node proposals in number_edges, which numbers the pieces as the edge would
+    be numbered without the cut (auto_nodes.PRESPLIT_COLUMN). The Radschnellverbindung follows in
+    set_source_attributes."""
+    before = len(network)
+    network, cut = source_cover.split_at_source_changes(network, source_lines, mark_column=auto_nodes.PRESPLIT_COLUMN)
+    logging.info(f"Class by geometry: {cut} edges cut where the class of the Radverkehrsnetz changes "
+                 f"({before} -> {len(network)} edges)")
+    return network
+
+
+def set_source_attributes(network, source_lines):
+    """Class and Radschnellverbindung once more from the lines on each edge, after the merges of step 1 (pieces of
+    different sources between the same nodes, pairs decided in the app), which combine attributes of several rows."""
+    network, changed = source_cover.set_source_attributes(network, source_lines)
+    logging.info(f"Class and Radschnellverbindung by geometry after merging: {changed} edges changed")
+    return network
+
+
+def write_source_report(report, path=None):
+    """Edges whose class or Radschnellverbindung does not match the source lines on them (source_cover.source_report).
+    Empty when the network maps the Radverkehrsnetz exactly."""
+    path = path or SOURCE_REPORT_PATH
+    report.to_csv(path, index=False)
+    if len(report):
+        logging.warning(f"{len(report)} edges do not match the Radverkehrsnetz or the Radschnellverbindungen on them "
+                        f"({report['art'].value_counts().to_dict()}): {path}")
+    else:
+        logging.info(f"All edges match the Radverkehrsnetz and the Radschnellverbindungen on them: {path}")
+
+
 def write_missing_report(network):
     """Schreibt alle Kanten, deren element_nr nicht im Detailnetz vorkommt, in eine CSV."""
     missing = network.loc[network["in_detailnetz"] == "nein", MISSING_REPORT_COLUMNS]
@@ -865,17 +1064,22 @@ def main():
     network = snap_ends_to_named_nodes(network, nodes, nodes_2025, moved_ends)
     network = merge_parallel_edges(network, frozenset(detail["element_nr"].dropna()))
     network = add_detailnetz_attributes(network, detail)
+    source_lines = source_cover.SourceLines.from_sources(sources)
+    network = split_by_class(network, source_lines)
     network, proposals = number_edges(network, detail, nodes, nodes_2025, app_refs, log=moved_ends)
     network = merge_decided_pairs(network, decided_merges(entries), log=moved_ends)
+    network = set_source_attributes(network, source_lines)
     network = add_district(network)
     network = add_bearbeitet_2025(network)
     network = finalize(network)
     log_summary(network)
+    report = source_cover.source_report(network, source_lines)
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     write_network(network, OUTPUT_PATH)
     write_proposals(proposals)
     write_missing_report(network)
+    write_source_report(report)
     automatik.write(automatik.features(moved_ends, network), AUTOMATIK_PATH)
 
 

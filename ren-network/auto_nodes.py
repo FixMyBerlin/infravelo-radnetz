@@ -52,7 +52,12 @@ a proposal it gives it a number; step 3 replaces the proposal id by that number.
 
 Numbering: an existing element_nr is never changed unless it has to be. An edge keeps its element_nr
 when it was not split (even if an end is off its node) and it is the longest edge with that element_nr.
-All other edges (split pieces, extra separate parts of a multi-part edge, edges without element_nr) get
+Lines that step 1 cut out of one line before (column `vorab_geteilt`: where the class of the Radverkehrsnetz changes,
+source_cover.py, or where a lower source runs on beyond the line of the number) are numbered as that one line would be:
+if this step splits that line anyway (put together again, presplit_families), all pieces get a new number, as the
+pieces of a split line; else the longest piece keeps the number, as the line would. So the numbers do not depend on
+whether step 1 cuts there. All other edges (split pieces, extra separate parts of a multi-part edge, edges without
+element_nr) get
 `<von>_<bis>.<nn>`, `nn` counting per unordered node pair on top of the highest number ever used by the
 Detailnetz and by REN+ before this step (dropped numbers included, so a number is never issued twice).
 Direction in the name is the direction of the line. The element_nr before the change stays in
@@ -133,7 +138,12 @@ OVERLAP_NODE_TOL_M = 6.0
 
 # Two lines that meet at a proposal with nothing else there are joined unless they differ in a column the network
 # carries per edge; these columns do not count (numbers, recomputed from the number later, geometry)
-JOIN_IGNORED_COLUMNS = {"geometry", "element_nr", "element_nr_berechnet", "ursprung_element_nr", "in_detailnetz"}
+JOIN_IGNORED_COLUMNS = {"geometry", "element_nr", "element_nr_berechnet", "ursprung_element_nr", "in_detailnetz",
+                        "vorab_geteilt"}
+# Lines that step 1 cut out of one line before this step carry the same id here (source_cover.split_at_source_changes
+# where the class of the Radverkehrsnetz changes, merge_networks.merge_by_element_nr where a lower source runs on). They
+# are numbered as that one line would be (number_pieces, presplit_families)
+PRESPLIT_COLUMN = "vorab_geteilt"
 # Rounds of joining (a chain of k lines through such points needs about log2(k) rounds)
 MAX_JOIN_ROUNDS = 50
 
@@ -921,10 +931,46 @@ def join_two_arm_proposals(lines, official, nodes_2025, official_column, app_ref
     return lines, dropped, count, refused, skipped, crossed
 
 
-def number_pieces(lines, pieces, nodes, detail_element_nrs):
+def presplit_families(lines, official, nodes_2025, official_column, app_refs=frozenset(),
+                      detail_element_nrs=frozenset()):
+    """Lines (indices) cut before this step out of one line (same id in PRESPLIT_COLUMN, a family) that this step
+    splits anyway: the family is put together into its one line again and split like all lines (build_nodes_and_pieces
+    on the network with that line). Their pieces are numbered as the pieces of a split line (all new); the lines of
+    the other families as one line (the longest piece keeps the number), also a family whose lines do not form one
+    line (parts of a number with several parts: the longest part keeps it, as before the cut)."""
+    if PRESPLIT_COLUMN not in lines.columns:
+        return set()
+    family = {i: value for i, value in enumerate(lines[PRESPLIT_COLUMN]) if isinstance(value, str) and value != ""}
+    if not family:
+        return set()
+    members = defaultdict(list)
+    for line, name in family.items():
+        members[name].append(line)
+    records = lines.to_dict("records")
+    whole = [record for i, record in enumerate(records) if i not in family]
+    names, merged_rows = [], []
+    for name, lines_of_family in members.items():
+        merged = shapely.line_merge(shapely.MultiLineString([records[i]["geometry"] for i in lines_of_family]))
+        if merged.geom_type != "LineString":
+            whole += [records[i] for i in lines_of_family]
+            continue
+        longest = max(lines_of_family, key=lambda i: records[i]["geometry"].length)
+        merged_rows.append({**records[longest], "geometry": merged})
+        names.append(name)
+    whole += merged_rows  # last, so a piece's parent says its family
+    whole_lines = gpd.GeoDataFrame(whole, columns=lines.columns, geometry="geometry", crs=lines.crs)
+    _, pieces, _, _ = build_nodes_and_pieces(whole_lines, official, nodes_2025, official_column, app_refs,
+                                             detail_element_nrs)
+    first = len(whole) - len(names)
+    split = {names[piece["parent"] - first] for piece in pieces if piece["parent"] >= first and piece["split"]}
+    return {line for line, name in family.items() if name in split}
+
+
+def number_pieces(lines, pieces, nodes, detail_element_nrs, presplit=frozenset()):
     """element_nr per piece: an existing number is never changed unless it has to be (principle agreed with the
     customer). Kept: edges that were not split, the longest one where a number occurs on several lines. New
-    `<von>_<bis>.<nn>`: edges without number, the pieces of split edges, the extra lines of a duplicated number.
+    `<von>_<bis>.<nn>`: edges without number, the pieces of split edges (also of the lines `presplit`, cut before this
+    step out of a line that this step splits anyway, presplit_families), the extra lines of a duplicated number.
     Returns (element_nr list, kept flags)."""
     names = lambda key: nodes[key]["name"]
     used = defaultdict(int)  # unordered pair -> highest nn
@@ -938,7 +984,7 @@ def number_pieces(lines, pieces, nodes, detail_element_nrs):
 
     keep = {}
     for index, piece in enumerate(pieces):
-        if piece["split"]:
+        if piece["split"] or piece["parent"] in presplit:
             continue
         element_nr = lines["element_nr"].iloc[piece["parent"]]
         if isinstance(element_nr, str) and element_nr != "":
@@ -1051,7 +1097,8 @@ def snap_and_number(network, official, nodes_2025, detail_element_nrs, official_
                                                                   frozenset(detail_element_nrs))
     report["joined"], report["join_refused"], report["join_skipped_app"] = joined, refused, skipped
     report["join_detail_arm"] = crossed
-    element_nrs, kept = number_pieces(lines, pieces, nodes, list(detail_element_nrs) + dropped_numbers)
+    presplit = presplit_families(lines, official, nodes_2025, official_column, app_refs, frozenset(detail_element_nrs))
+    element_nrs, kept = number_pieces(lines, pieces, nodes, list(detail_element_nrs) + dropped_numbers, presplit)
     report["ends_moved"] = snap_piece_ends(pieces, nodes, element_nrs, lines, log=log)
 
     rows = []

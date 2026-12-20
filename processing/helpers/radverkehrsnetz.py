@@ -3,7 +3,9 @@ Netzklasse `radverkehrsnetz` (Attribut nach Leistungsbeschreibung): einzige Defi
 
 Bestimmt wird sie in ren-network/merge_networks.py, nur aus dem Datensatz Radverkehrsnetz
 (Spalte ist_radvorrangnetz). Radschnellverbindungen und Hauptstraßennetz tragen keine Klasse,
-eine Kante nur aus ihnen ist „Kein Radverkehrsnetz vorhanden“. Die Prozessierung reicht die
+eine Kante nur aus ihnen ist „Kein Radverkehrsnetz vorhanden“. Die Klasse einer Kante ist die Klassifizierung des
+Senats für genau diese Kante (ihre elem_nr). Werden Linien verschiedener element_nr zu einer Kante, hebt eine Linie,
+die die Kante nur teilweise überlappt, die Klasse nicht an (merge_networks.combine_rvn). Die Prozessierung reicht die
 Klasse je Kante bis in Datensatz A, B und C durch (Netzattribut, helpers/netzattribut.py),
 Knotenpunkte übernehmen sie von den Kanten.
 """
@@ -29,6 +31,7 @@ pruefe = NETZATTRIBUT.pruefe
 
 
 def best_rvn(values):
-    """Höchste Klasse unter values (Vorrang > Ergänzung), None ohne Klasse."""
+    """Höchste Klasse unter values (Vorrang > Ergänzung), None ohne Klasse. Welche Werte in values kommen, entscheidet
+    der Aufrufer (merge_networks.combine_rvn: nur Zeilen, die das Radverkehrsnetz ganz abdeckt)."""
     ranked = [v for v in values if v in RVN_RANK]
     return max(ranked, key=RVN_RANK.get) if ranked else None
