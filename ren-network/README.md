@@ -79,7 +79,7 @@ Schritt 3 schreibt dorthin die Ergebnisnetze (siehe unten): `ren_netz.gpkg` / `.
 
 ## Ergebnisnetze (Schritt 3)
 
-In der App Netzanpassungen (Repo [infravelo-apps](https://github.com/FixMyBerlin/infravelo-apps), Ordner `netzanpassungen/`) werden die Radfernwege den Kanten zugeordnet und REN+-Kanten korrigiert: Stützpunkte verschieben oder einfügen, `fahrbahn_typ`, `fahrbahn_gruppe`, `verkehrsrichtung` setzen, Kanten ausschließen. `von_knoten`, `bis_knoten` und `element_nr` einer Kante ändern sich dabei nie. `apply_app_result.py` liest die Einträge der App direkt aus ihrer KV-Datenbank (`netzanpassungen/kv_entries.py`, nur lesend; ersatzweise `--export` mit dem App-Export „Alle Einträge“) und spielt sie auf `netzanpassungen/output/ren_netz_auto.gpkg` (Schritt 2) ab:
+In der App Netzanpassungen (Repo [infravelo-apps](https://github.com/FixMyBerlin/infravelo-apps), Ordner `netzanpassungen/`) werden die Radfernwege den Kanten zugeordnet und REN+-Kanten korrigiert: Stützpunkte verschieben oder einfügen, `fahrbahn_typ`, `fahrbahn_gruppe`, `verkehrsrichtung` und `radverkehrsnetz` (Netzklasse, mit Begründung) setzen, Kanten ausschließen. `von_knoten`, `bis_knoten` und `element_nr` einer Kante ändern sich dabei nie. `apply_app_result.py` liest die Einträge der App direkt aus ihrer KV-Datenbank (`netzanpassungen/kv_entries.py`, nur lesend; ersatzweise `--export` mit dem App-Export „Alle Einträge“) und spielt sie auf `netzanpassungen/output/ren_netz_auto.gpkg` (Schritt 2) ab:
 
 ```bash
 python netzanpassungen/apply_app_result.py                  # Einträge direkt aus der KV-Datenbank der App (Gebiet berlin)
@@ -105,6 +105,7 @@ Spalten, die beide Netze zusätzlich zu denen von Schritt 1 tragen:
 | `grund_aufnahme` | `radfernweg`, `radfernweg_manuell` oder leer |
 | `routen_fernradweg`, `routen_quelle` | Routennamen (mehrere mit `; `); `auto`, `manuell` oder `auto; manuell` |
 | `verkehrsrichtung`, `verkehrsrichtung_original`, `verkehrsrichtung_korrigiert` | B/R/G aus dem Detailnetz bzw. korrigiert; Wert vor der Korrektur; ja/nein. Kanten des Radvorrangnetzes ohne Angabe bekommen B (angenommen, `set_default_direction`): Original leer, korrigiert `ja` |
+| `radverkehrsnetz`, `radverkehrsnetz_original`, `radverkehrsnetz_korrigiert` | Netzklasse (aktuell, Schritt 1 bzw. in der App korrigiert); Wert aus Schritt 1; ja/nein. Die Begründung steht in `aenderung` (`Netzklasse: <neu> (vorher: <alt>), Begründung: <Text>`); ohne Begründung gilt die Korrektur nicht |
 | `fahrbahn_typ`, `fahrbahn_gruppe` | wie in der App erfasst, sonst leer |
 | `ausgeschlossen`, `ausschluss_grund` | ja/nein; Kommentar der Korrektur. Ausgeschlossene Kanten bleiben in beiden Netzen, sind aber markiert |
 | `eintrag_ids` | KV-Ids der Einträge, die diese Kante betreffen (`; `-getrennt) |

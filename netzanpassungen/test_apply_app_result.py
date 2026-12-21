@@ -108,6 +108,12 @@ def build_network():
         geometry=[r[2] for r in rows], crs=imp.CRS)
 
 
+def line_points(element_nr):
+    """The points (x, y) of the line of an edge of build_network()."""
+    geometry = build_network().set_index("element_nr").loc[element_nr, "geometry"]
+    return [(x - X0, y - Y0) for x, y in geometry.geoms[0].coords]
+
+
 def build_detailnetz():
     """Detailnetz-Datei für von Hand zugeordnete Kanten (Spalten wie die Datei der Senatsverwaltung)."""
     rows = [
@@ -925,6 +931,92 @@ class ImportTest(unittest.TestCase):
             self.assertEqual(network.loc["10000007_10000008.01", "verkehrsrichtung"], "B", name)
             self.assertEqual(network.loc["10000007_10000008.01", "verkehrsrichtung_original"], "B", name)
             self.assertEqual(network.loc["10000007_10000008.01", "verkehrsrichtung_korrigiert"], "ja", name)
+
+    def class_entry(self, entry_id, ref, value, begruendung="Die Linie des Senats verläuft dort, wo es keinen Weg gibt",
+                    von_wert="Radvorrangnetz"):
+        """An attribute-only correction of the network class of an edge of build_network()."""
+        original = coords(*line_points(ref))
+        row = {"art": "attribut", "feld": "radverkehrsnetz", "von_wert": von_wert, "nach_wert": value,
+               **({"begruendung": begruendung} if begruendung is not None else {})}
+        return stored(entry_id, correction(ref, ref, original, original, {"radverkehrsnetz": value}, [change(**row)]))
+
+    def test_network_class_correction(self):
+        """The class of the input is rerouted on purpose: the corrected class is in both networks, the mark columns say what it was."""
+        ref = "10000009_10000010.01"  # the virtual node n1 splits it, both pieces carry the class
+        entries = build_entries() + [self.class_entry("c1", ref, imp.ren.RVN_ERGAENZUNG)]
+        self.export.write_text(json.dumps({"gebiet": "test", "exported_at": "x", "entries": entries}), encoding="utf-8")
+        stats, conflicts = self.run_import()
+        self.assertNotIn("c1", {c["eintrag_id"] for c in conflicts})
+        for name in ("ren_netz.gpkg", "ren_netz_korrigiert.gpkg"):
+            network = self.read(name)
+            pieces = network[network["eintrag_ids"].fillna("").str.contains("c1")]
+            self.assertEqual(len(pieces), 2, name)
+            self.assertEqual(set(pieces["radverkehrsnetz"]), {"Radergänzungsnetz"}, name)
+            self.assertEqual(set(pieces["radverkehrsnetz_original"]), {"Radvorrangnetz"}, name)
+            self.assertEqual(set(pieces["radverkehrsnetz_korrigiert"]), {"ja"}, name)
+            for text in pieces["aenderung"]:
+                self.assertIn("Netzklasse: Radergänzungsnetz (vorher: Radvorrangnetz), Begründung: Die Linie des Senats "
+                              "verläuft dort, wo es keinen Weg gibt", text, name)
+            # An edge without a correction stays as it was
+            plain = network.loc["10000003_10000004.01"]
+            self.assertEqual((plain["radverkehrsnetz"], plain["radverkehrsnetz_original"], plain["radverkehrsnetz_korrigiert"]),
+                             ("Radvorrangnetz", "Radvorrangnetz", "nein"), name)
+            self.assertNotIn("Netzklasse", str(plain["aenderung"]), name)
+            self.assertEqual(set(network.loc[~network.index.isin(pieces.index), "radverkehrsnetz_korrigiert"]), {"nein"}, name)
+        self.assertEqual(stats["klasse_korrigiert"], 2)
+        # The mapping files read the same class
+        for name in ("ren_netz_kartierung", "ren_netz_kartierung_korrigiert"):
+            mapping = gpd.read_file(self.dir / "out" / f"{name}.gpkg", layer="ren_netz")
+            self.assertEqual(set(mapping.loc[mapping["radverkehrsnetz_korrigiert"] == "ja", "radverkehrsnetz"]),
+                             {"Radergänzungsnetz"}, name)
+
+    def test_network_class_correction_survives_processing_preparation(self):
+        """prepare_ren_netz (processing) takes the class of the step 3 files as it is; netz_aenderung comes from the history."""
+        sys.path.append(str(Path(__file__).resolve().parent.parent / "processing"))
+        sys.path.append(str(Path(__file__).resolve().parent.parent / "processing" / "scripts"))
+        import prepare_ren_netz as prn
+        ref = "10000003_10000004.01"
+        entries = [self.class_entry("c1", ref, imp.ren.RVN_KEIN)]
+        self.export.write_text(json.dumps({"gebiet": "test", "exported_at": "x", "entries": entries}), encoding="utf-8")
+        self.run_import()
+        no_nodes = gpd.GeoDataFrame({prn.vk.ID_COLUMN: [], "geometry": []}, geometry="geometry", crs=imp.CRS)
+        for name in ("ren_netz.gpkg", "ren_netz_korrigiert.gpkg"):
+            source = gpd.read_file(self.dir / "out" / name, layer="ren_netz")
+            source = source[source["element_nr"] == ref].reset_index(drop=True)
+            self.assertEqual(source.loc[0, "radverkehrsnetz"], "Kein Radverkehrsnetz vorhanden", name)
+            prepared = prn.vorbereiten(source, no_nodes, name != "ren_netz.gpkg", modus="warnung")
+            self.assertEqual(prepared.loc[0, "radverkehrsnetz"], "Kein Radverkehrsnetz vorhanden", name)
+
+    def test_network_class_without_reason_or_with_unknown_value_is_a_conflict(self):
+        entries = [self.class_entry("c1", "10000003_10000004.01", imp.ren.RVN_ERGAENZUNG, begruendung=None),
+                   self.class_entry("c2", "10000004_10000005.01", imp.ren.RVN_ERGAENZUNG, begruendung="   "),
+                   self.class_entry("c3", "10000005_10000006.01", "Radschnellweg")]
+        self.export.write_text(json.dumps({"gebiet": "test", "exported_at": "x", "entries": entries}), encoding="utf-8")
+        _, conflicts = self.run_import()
+        reasons = {c["eintrag_id"]: c["grund"] for c in conflicts}
+        self.assertIn("ohne Begründung", reasons["c1"])
+        self.assertIn("ohne Begründung", reasons["c2"])
+        self.assertIn("Radschnellweg", reasons["c3"])
+        for name in ("ren_netz.gpkg", "ren_netz_korrigiert.gpkg"):
+            network = self.read(name)
+            for element_nr in ("10000003_10000004.01", "10000004_10000005.01", "10000005_10000006.01"):
+                self.assertEqual(network.loc[element_nr, "radverkehrsnetz"], "Radvorrangnetz", (name, element_nr))
+                self.assertEqual(network.loc[element_nr, "radverkehrsnetz_korrigiert"], "nein", (name, element_nr))
+
+    def test_network_class_set_back_to_the_input_class_is_not_marked(self):
+        entries = [self.class_entry("c1", "10000003_10000004.01", imp.ren.RVN_VORRANG)]
+        self.export.write_text(json.dumps({"gebiet": "test", "exported_at": "x", "entries": entries}), encoding="utf-8")
+        self.run_import()
+        network = self.read("ren_netz.gpkg")
+        self.assertEqual(network.loc["10000003_10000004.01", "radverkehrsnetz"], "Radvorrangnetz")
+        self.assertEqual(network.loc["10000003_10000004.01", "radverkehrsnetz_korrigiert"], "nein")
+
+    def test_replay_of_the_network_class(self):
+        original = [[13.0, 52.0], [13.1, 52.1]]
+        _, attribute = imp.replay(original, [{"art": "attribut", "feld": "radverkehrsnetz", "nach_wert": "Radergänzungsnetz",
+                                              "begruendung": "x"},
+                                             {"art": "attribut", "feld": "irgendwas", "nach_wert": "x"}])
+        self.assertEqual(attribute, {"radverkehrsnetz": "Radergänzungsnetz"})  # an unknown field stays ignored
 
     def test_replay(self):
         original = [[13.0, 52.0], [13.1, 52.1]]

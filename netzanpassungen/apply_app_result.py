@@ -10,10 +10,14 @@ wird nie aus data/ zurückgeschrieben: Alles, was von Hand entsteht, lebt in der
 
 Einträge des Exports (Einträge mit geloescht = true werden übersprungen):
 - edge_correction: Korrektur einer REN+-Kante (Geometrie, fahrbahn_typ, fahrbahn_gruppe,
-  verkehrsrichtung, ausgeschlossen). Wird auf ren_netz_auto.gpkg abgespielt. Eine in der App verworfene
+  verkehrsrichtung, radverkehrsnetz, ausgeschlossen). Wird auf ren_netz_auto.gpkg abgespielt. Eine in der App verworfene
   Korrektur (verworfen = true, ihre Kante gab es nicht mehr) wird übersprungen. Eine Korrektur einer Kante, die
   Schritt 1 nach einer Entscheidung „zusammenlegen“ (Parallele Kanten) nicht mehr hat, ist durch diese Entscheidung
   erledigt: nur ein Info-Eintrag im Log, kein Konflikt.
+  `radverkehrsnetz` (Radvorrangnetz | Radergänzungsnetz | Kein Radverkehrsnetz vorhanden) setzt die Netzklasse der Kante, wo die
+  Klasse aus der Eingabe bewusst auf andere Kanten umgelegt wird (z. B. verläuft eine Linie des Senats dort, wo es keinen Weg gibt).
+  Das Protokoll braucht dazu eine Begründung (`begruendung` der Zeile `radverkehrsnetz`); ohne Begründung oder mit einem
+  unbekannten Wert gilt der Eintrag nicht (Konflikt).
 - section_assignment: Entscheidung zu einem Abschnitt eines Radfernwegs (radfernweg_abschnitte.gpkg).
   zugeordnet: routen_fernradweg/routen_quelle (manuell) auf den gewählten Kanten; eine Detailnetzkante,
   die noch nicht im Netz ist, kommt mit quelle = detailnetz_manuell und grund_aufnahme =
@@ -72,7 +76,8 @@ markiert:
   und den Kennzahlen hausdorff_m, max_verschiebung_m, differenzflaeche_m2, laenge_alt_m, laenge_neu_m.
 Spalten (beide): quelle (radnetz | detailnetz_radfernweg | detailnetz_manuell | neu_gezeichnet), ursprung_element_nr, grund_aufnahme,
 routen_fernradweg, routen_quelle (auto | manuell | auto; manuell), verkehrsrichtung (aktuell),
-verkehrsrichtung_original, verkehrsrichtung_korrigiert (ja/nein), fahrbahn_typ, fahrbahn_gruppe,
+verkehrsrichtung_original, verkehrsrichtung_korrigiert (ja/nein), radverkehrsnetz (aktuell),
+radverkehrsnetz_original, radverkehrsnetz_korrigiert (ja/nein), fahrbahn_typ, fahrbahn_gruppe,
 ausgeschlossen (ja/nein), ausschluss_grund, eintrag_ids, anzahl_vorgaenge, letzte_aenderung_am,
 letzte_aenderung_von, korrektur_kommentar. Ausgeschlossene Kanten bleiben in beiden Netzen, sind aber
 markiert; die Kartierung und processing/scripts/prepare_ren_netz.py lassen sie weg.
@@ -140,6 +145,7 @@ from write_app_input import (  # noqa: E402
 from match_cycle_routes import append_detail_rows, routes_text  # noqa: E402
 from helpers.district_assignment import assign_district_to_points  # noqa: E402
 from helpers import bezirke  # noqa: E402
+from helpers.radverkehrsnetz import WERTE as RVN_VALUES  # noqa: E402
 
 CRS = f"EPSG:{ren.DEFAULT_CRS}"
 
@@ -177,7 +183,8 @@ DEAD_END_SOURCES = ("pruefung", "gezeichnet", "detailnetz")
 NODE_COLUMNS = ("von_knoten", "bis_knoten", "knoten_anfang", "knoten_ende")
 
 # Spalten, die beide Ergebnisnetze zusätzlich zum Netz aus Schritt 2 tragen (Reihenfolge der Datei)
-MARK_COLUMNS = ["verkehrsrichtung_original", "verkehrsrichtung_korrigiert", "fahrbahn_typ", "fahrbahn_gruppe",
+MARK_COLUMNS = ["verkehrsrichtung_original", "verkehrsrichtung_korrigiert", "radverkehrsnetz_original",
+                "radverkehrsnetz_korrigiert", "fahrbahn_typ", "fahrbahn_gruppe",
                 "ausgeschlossen", "ausschluss_grund", "eintrag_ids", "anzahl_vorgaenge", "letzte_aenderung_am",
                 "letzte_aenderung_von", "korrektur_kommentar", "aenderung", "element_nr_eingabe",
                 "sackgasse", "sackgasse_quelle"]
@@ -195,7 +202,7 @@ SPLIT_END_TOLERANCE_M = 0.5
 REN_END_ON_EDGE_M = 1.5
 REN_CUT_MIN_M = 2.0
 
-ATTRIBUTE_FIELDS = ("fahrbahn_typ", "fahrbahn_gruppe", "verkehrsrichtung")
+ATTRIBUTE_FIELDS = ("fahrbahn_typ", "fahrbahn_gruppe", "verkehrsrichtung", "radverkehrsnetz")
 ELEMENT_NR_PATTERN = re.compile(r"^(.+)_(.+)\.(\d+)$")
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s", force=True)
@@ -259,7 +266,7 @@ def replay(original_coordinates, changes):
     „Wiederholt: …“-Zeilen im Protokoll, das Abspielen in Reihenfolge deckt das ab.
 
     Wie replayCorrection in der App: `verschoben` mit Index außerhalb der Linie und `eingefuegt` mit
-    Index hinter dem Ende werden übersprungen, `entfernt` nimmt nur einen inneren Stützpunkt heraus, `attribut` gilt nur für die drei Felder,
+    Index hinter dem Ende werden übersprungen, `entfernt` nimmt nur einen inneren Stützpunkt heraus, `attribut` gilt nur für die Felder von ATTRIBUTE_FIELDS,
     `ausgeschlossen` setzt `nach_wert is True`, eine unbekannte Art wird mit Warnung ignoriert."""
     coordinates = [list(point) for point in original_coordinates]
     attribute = {}
@@ -321,13 +328,17 @@ class Parts:
 
 
 def blank_correction_columns(network):
-    """Markierungsspalten: leer, wo nichts aus der App kommt. `verkehrsrichtung` (aus dem Detailnetz) bleibt
-    der aktuelle Wert, `verkehrsrichtung_original` hält den Wert vor der Korrektur."""
+    """Markierungsspalten: leer, wo nichts aus der App kommt. `verkehrsrichtung` (aus dem Detailnetz) und `radverkehrsnetz`
+    (aus Schritt 1) bleiben der aktuelle Wert, `*_original` hält den Wert vor der Korrektur."""
     network = network.copy()
     if "verkehrsrichtung" not in network.columns:
         network["verkehrsrichtung"] = None
     network["verkehrsrichtung_original"] = network["verkehrsrichtung"]
     network["verkehrsrichtung_korrigiert"] = "nein"
+    if "radverkehrsnetz" not in network.columns:
+        network["radverkehrsnetz"] = None
+    network["radverkehrsnetz_original"] = network["radverkehrsnetz"]
+    network["radverkehrsnetz_korrigiert"] = "nein"
     network["lage_korrigiert"] = "nein"
     network["aenderung"] = None
     network["aenderung_lage"] = None
@@ -373,7 +384,8 @@ def add_entry_id(network, index, entry_id):
 
 DIRECTION_TEXT = {"B": "in beide Richtungen (B)", "R": "nur in Linienrichtung (R)", "G": "nur gegen Linienrichtung (G)"}
 DEFAULT_DIRECTION_SENTENCE = "Verkehrsrichtung: in beide Richtungen (B), angenommen, weil nicht erfasst"
-FIELD_TEXT = {"verkehrsrichtung": "Verkehrsrichtung", "fahrbahn_typ": "Fahrbahntyp", "fahrbahn_gruppe": "Fahrbahngruppe"}
+FIELD_TEXT = {"verkehrsrichtung": "Verkehrsrichtung", "fahrbahn_typ": "Fahrbahntyp", "fahrbahn_gruppe": "Fahrbahngruppe",
+              "radverkehrsnetz": "Netzklasse"}
 # Sentences about the position go to aenderung only in the working network; the customer network gets AENDERUNG_LAGE_HINT
 AENDERUNG_LAGE_HINT = "Lage korrigiert (nur in ren_netz_korrigiert.gpkg)"
 
@@ -393,8 +405,23 @@ def format_m(value):
     return f"{value:.1f} m".replace(".", ",") if isinstance(value, numbers.Number) else "?"
 
 
+def class_change_sentence(change):
+    """`Netzklasse: <neu> (vorher: <alt>), Begründung: <Text>` for a log row of the network class. Built here and not
+    taken from `beschreibung`, so that the reason is always part of it (no `; ` inside: that separates the sentences)."""
+    value = change.get("nach_wert")
+    before = change.get("von_wert")
+    sentence = f"{FIELD_TEXT['radverkehrsnetz']}: {value if value is not None else 'nicht erfasst'}"
+    if has_text(before):
+        sentence += f" (vorher: {before})"
+    if has_text(change.get("begruendung")):
+        sentence += f", Begründung: {change['begruendung'].strip()}"
+    return sentence
+
+
 def change_sentence(change):
     """One sentence for one step of the correction log: its `beschreibung` from the app, else built from the step."""
+    if change.get("art") == "attribut" and change.get("feld") == "radverkehrsnetz":
+        return class_change_sentence(change)
     if has_text(change.get("beschreibung")):
         return change["beschreibung"]
     art = change.get("art")
@@ -412,6 +439,29 @@ def change_sentence(change):
         text = DIRECTION_TEXT.get(value, value) if field == "verkehrsrichtung" else value
         return f"{FIELD_TEXT.get(field, field)}: {text if text is not None else 'nicht erfasst'}"
     return f"Änderung {art}" if art else None
+
+
+def class_reason(data):
+    """The documented reason of the class correction: `begruendung` of the last log row `attribut` / `radverkehrsnetz`
+    (None when there is none or it is empty)."""
+    rows = [change for change in data.get("aenderungen", [])
+            if change.get("art") == "attribut" and change.get("feld") == "radverkehrsnetz"]
+    reason = rows[-1].get("begruendung") if rows else None
+    return reason.strip() if has_text(reason) and reason.strip() else None
+
+
+def class_problem(data):
+    """Why the class of an edge_correction cannot be applied, else None: the value is none of the three classes, or the
+    log has no `begruendung` for it. A class correction is a decision against the input (the class is rerouted), so the
+    reason belongs to it; the whole entry stays unapplied and is a conflict."""
+    value = data.get("attribute", {}).get("radverkehrsnetz")
+    if value is None:
+        return None
+    if value not in RVN_VALUES:
+        return f"Netzklasse {value!r} ist keiner der Werte {', '.join(RVN_VALUES)}"
+    if class_reason(data) is None:
+        return "Netzklasse ohne Begründung (begruendung im Protokoll der Korrektur fehlt oder ist leer)"
+    return None
 
 
 def is_position_change(change):
@@ -594,6 +644,8 @@ def apply_corrections(network, entries):
             if not same_coordinates(replayed, data["coordinates"]) or \
                     significant_attributes(attribute) != significant_attributes(data.get("attribute", {})):
                 reason = "original_coordinates + aenderungen ergeben nicht den gespeicherten Stand"
+        if reason is None:
+            reason = class_problem(data)
         if reason is not None:
             kept = kept_ends(data, item["line"]) if item is not None else None
             if kept is not None:
@@ -632,6 +684,11 @@ def apply_corrections(network, entries):
             if direction != (original if has_text(original) else None):
                 network.at[index, "verkehrsrichtung_korrigiert"] = "ja"
             network.at[index, "verkehrsrichtung"] = direction
+        if attribute.get("radverkehrsnetz") is not None:
+            # The class of the input is rerouted on purpose (documented in the log); what step 1 computed stays in _original
+            if attribute["radverkehrsnetz"] != network.at[index, "radverkehrsnetz_original"]:
+                network.at[index, "radverkehrsnetz_korrigiert"] = "ja"
+            network.at[index, "radverkehrsnetz"] = attribute["radverkehrsnetz"]
         if attribute.get("ausgeschlossen"):
             network.at[index, "ausgeschlossen"] = "ja"
             network.at[index, "ausschluss_grund"] = data.get("kommentar")
@@ -1457,6 +1514,7 @@ def add_drawn_edges(network, original_geometry, new_edges, entries, extra_routes
             "grund_aufnahme": "radfernweg_manuell" if data.get("quelle") == "radfernweg" else None,
             "routen_fernradweg": routes, "routen_quelle": "manuell" if routes else None,
             "verkehrsrichtung": edge.verkehrsrichtung, "verkehrsrichtung_original": edge.verkehrsrichtung,
+            "radverkehrsnetz_original": ren.RVN_KEIN,
             "eintrag_ids": "; ".join(dict.fromkeys(entry_ids)),
             "aenderung": "; ".join(changes),
             "geometry": MultiLineString([edge.geometry]),
@@ -1464,7 +1522,8 @@ def add_drawn_edges(network, original_geometry, new_edges, entries, extra_routes
     added = gpd.GeoDataFrame(rows, geometry="geometry", crs=CRS)
     added = ren.add_district(added)
     added["laenge_m"] = added.geometry.length.round(1)
-    for column, value in (("verkehrsrichtung_korrigiert", "nein"), ("lage_korrigiert", "nein"), ("ausgeschlossen", "nein"),
+    for column, value in (("verkehrsrichtung_korrigiert", "nein"), ("radverkehrsnetz_korrigiert", "nein"),
+                          ("lage_korrigiert", "nein"), ("ausgeschlossen", "nein"),
                           ("anzahl_vorgaenge", 0)):
         added[column] = value
     first = int(network["lfd_nr"].max()) + 1 if len(network) else 1
@@ -2164,6 +2223,11 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+    # Rows added after the corrections (Detailnetz edges taken in by hand) carry the class they came with
+    corrected["radverkehrsnetz_korrigiert"] = corrected["radverkehrsnetz_korrigiert"].fillna("nein")
+    corrected["radverkehrsnetz_original"] = corrected["radverkehrsnetz_original"].fillna(corrected["radverkehrsnetz"])
+    stats["klasse_korrigiert"] = int((corrected["radverkehrsnetz_korrigiert"] == "ja").sum())
+    logging.info(f"Edges with a corrected network class (radverkehrsnetz_korrigiert = ja): {stats['klasse_korrigiert']}")
     stats["richtung_angenommen"] = set_default_direction(corrected)
     logging.info(f"Radvorrangnetz without a direction, set to B: {stats['richtung_angenommen']}")
     customer, working = customer_and_working_network(corrected, original_geometry)
