@@ -10,6 +10,8 @@ Radinfrastruktur vorhanden" (no OSM way). Each OSM way of such a piece without `
 TILDA becomes one task. Ways on an edge direction with 50 m or more without width come first: Datensatz C writes
 "[TODO] Breite fehlt" there.
 
+Ways in `skipped_ways.csv` (next to the maid folder) get no task.
+
 The tasks are split into packages of neighbouring Bezirke, each about 12 hours of work at MINUTES_PER_TASK, one
 MAID list per package.
 
@@ -45,6 +47,8 @@ PACKAGES = [
 BEZIRK_NAMES = bezirke.names()
 TILDA_TABLES = ["bikelanes", "roads", "roadsPathClasses"]
 MAX_IMAGES = 20
+# Ways we decided not to map, with the reason
+SKIPPED_WAYS = Path(__file__).resolve().parents[1] / "skipped_ways.csv"
 # 50 m rule of Datensatz C (processing/helpers/breite.py)
 GAP_M = MIN_SIGNIFICANT_LENGTH
 
@@ -83,6 +87,14 @@ def road_de(road: str, key: str) -> str:
 def pieces_needing_width(segments: pd.DataFrame) -> pd.Series:
     """Pieces that need a width (processing/helpers/breite.py) and have an OSM way."""
     return piece_needs_width(segments["fuehr"]) & segments["tilda_id"].notna()
+
+
+def skipped_tilda_ids() -> set[str]:
+    """TILDA ids of the ways in skipped_ways.csv."""
+    skipped = pd.read_csv(SKIPPED_WAYS, dtype=str, keep_default_na=False)
+    return {
+        f"way/{way}/cycleway/{side}" if side else f"way/{way}" for way, side in zip(skipped["way"], skipped["side"])
+    }
 
 
 def way_key(tilda_id: str) -> str:
@@ -150,6 +162,7 @@ def build(processing: Path):
     ]
     pieces = b[pieces_needing_width(b)].merge(edges[["element_nr", "ri"]], on=["element_nr", "ri"])
     pieces = pieces[pieces["tilda_id"].map(without_width).fillna(False).astype(bool)]
+    pieces = pieces[~pieces["tilda_id"].isin(skipped_tilda_ids())]
 
     missing = pieces.groupby(["element_nr", "ri"])["Länge"].sum().rename("fehlt_m").reset_index()
     missing["luecke_50m"] = missing["fehlt_m"] >= GAP_M

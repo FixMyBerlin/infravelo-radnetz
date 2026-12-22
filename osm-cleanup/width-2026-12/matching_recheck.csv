@@ -1,0 +1,82 @@
+element_nr,ri,street,kind,length_m,width_todo,osm_ways
+0001_49570001.01,1,Anton-Saefkow-Straße,against_oneway,165.5,yes,way/177913163;way/682521075;way/771348049;way/771348051
+41530048_41530049.01,1,Hardenbergplatz,against_oneway,130.3,yes,way/420802801;way/465740580;way/465740581
+42500040_42500084.01,1,Innsbrucker Platz,against_oneway,29.2,yes,way/292869782;way/464921874
+44540014_44530033.01,0,,wrong_level,52.0,yes,way/1472852033
+44540014_44530033.01,1,,wrong_level,52.0,yes,way/1472852033
+45520019_45520022.01,1,Hallesches Ufer,against_oneway,244.9,yes,way/64261736;way/64261746
+46510029_46510002.01,1,Gneisenaustraße,against_oneway,130.4,yes,way/602798196;way/851506407
+46510029_46510032.01,1,Südstern,against_oneway,135.6,yes,way/537239505
+47510022_47510024.01,1,Fichtestraße,against_oneway,26.0,yes,way/61408187
+47510023_47510021.01,1,Körtestraße,against_oneway,30.5,yes,way/61408187
+47510023_47510024.01,1,Körtestraße,against_oneway,27.7,yes,way/61408187
+47520040_47520041.03,1,Kottbusser Tor,against_oneway,57.4,yes,way/478218220
+47520041_47520042.03,1,Kottbusser Tor,against_oneway,26.1,yes,way/1061889501;way/961712023
+47520042_47520043.01,1,Kottbusser Tor,against_oneway,25.8,yes,way/386659481;way/386659482
+47520043_47520044.02,1,Kottbusser Tor,against_oneway,22.0,yes,way/386659466
+47520044_47520040.02,1,Kottbusser Tor,against_oneway,13.9,yes,way/386659482;way/478218216
+48520012_48520025.02,1,Paul-Lincke-Ufer,against_oneway,176.2,yes,way/1118451340;way/196544921;way/356950620
+48530036_48530041.02,1,Bethaniendamm,against_oneway,143.7,yes,way/51735937
+35570001_34570003.01,1,Am Juliusturm,against_oneway,14.3,no,way/1214319177
+35570002_35570003.01,1,Am Juliusturm,against_oneway,17.0,no,way/1214319212;way/1214319213
+36570001_35570001.01,1,Nonnendammallee,against_oneway,32.0,no,way/1214319186;way/1214319187;way/1214319215
+37540046_37540031.01,1,Theodor-Heuss-Platz,against_oneway,21.2,no,way/163640435
+37540058_37540052.01,1,Theodor-Heuss-Platz,against_oneway,19.9,no,way/34036893
+38480036_38480047.01,1,Königin-Luise-Straße,against_oneway,42.2,no,way/1240840558;way/311904868
+38500031_38500030.02,1,Hundekehlestraße,against_oneway,38.0,no,way/1049144716;way/1164119975
+39670039_39670029.01,1,Ludolfingerplatz,against_oneway,4.1,no,way/837441875
+39670040_39670043.01,1,Ludolfingerplatz,against_oneway,26.1,no,way/1521864654;way/935506934
+39670043_39670038.01,1,Ludolfingerplatz,against_oneway,22.7,no,way/919789760
+40460014_40460012.01,1,Hindenburgdamm,against_oneway,59.1,no,way/26005177;way/26005181
+41530049_41530022.01,1,Hardenbergplatz,against_oneway,17.2,no,way/274269282
+42500032_42500040.01,1,Hauptstraße,against_oneway,21.9,no,way/464921874
+42500084_42500077.01,1,Hauptstraße,against_oneway,44.9,no,way/292869782;way/720895634
+42510060_42510083.02,1,Bayerischer Platz,against_oneway,55.5,no,way/47653485
+42510083_42510068.02,1,Bayerischer Platz,against_oneway,23.0,no,way/474295618
+42530048_42530044.02,1,Wittenbergplatz,against_oneway,56.8,no,way/367250367;way/378949105
+42540016_42540018.01,1,Großer Stern,against_oneway,49.7,no,way/27250281
+42540018_43540010.01,1,Großer Stern,against_oneway,20.6,no,way/27250281
+43520020_43520039.01,1,Nollendorfplatz,against_oneway,32.6,no,way/379346475
+43520038_43520042.01,1,Nollendorfplatz,against_oneway,27.6,no,way/1106126535
+43520041_43520016.01,1,Nollendorfplatz,against_oneway,23.4,no,way/464749160
+43520042_43520041.01,1,Nollendorfplatz,against_oneway,44.5,no,way/1106128307
+43540007_43540008.01,1,Großer Stern,against_oneway,22.9,no,way/27250281
+43540008_43540009.01,1,Großer Stern,against_oneway,41.0,no,way/27250281
+43540009_42540016.01,1,Großer Stern,against_oneway,43.0,no,way/27250281
+43600018_43600032.02,1,Mariabrunner Weg,against_oneway,4.9,no,way/41218257
+43660003_43660004.01,1,Alt-Lübars,against_oneway,60.0,no,way/1000656233;way/282191706
+43660004_43660009.01,1,Alt-Lübars,against_oneway,22.4,no,way/1000656233
+44480013_45480011.02,1,Friedensplatz,against_oneway,48.0,no,way/311105540
+44520009_45520028.02,1,Tempelhofer Ufer,against_oneway,32.7,no,way/694578011
+44520013_44520011.01,1,Bülowstraße,against_oneway,8.1,no,way/1441917609
+44530025_44530064.01,1,Reichpietschufer,against_oneway,3.3,no,way/1444599144
+44530061_45520021.02,1,Hallesches Ufer,against_oneway,371.6,no,way/64261748
+45480001_45480010.02,1,Friedensplatz,against_oneway,46.4,no,way/311105540
+45480010_44480013.02,1,Friedensplatz,against_oneway,32.6,no,way/311105540
+45480011_45480001.02,1,Friedensplatz,against_oneway,27.1,no,way/311105540
+45520022_45520012.01,1,Hallesches Ufer,against_oneway,20.8,no,way/49065863
+46510007_46510033.01,1,Südstern,against_oneway,71.2,no,way/537239507
+46520017_46520044.03,1,Urbanpark,against_oneway,61.5,no,way/1272512085;way/46775094;way/52582239
+47500010_47500025.02,1,Herrfurthplatz,against_oneway,56.6,no,way/371123593
+47530033_47530050.03,1,Oranienplatz,against_oneway,31.1,no,way/25964682;way/25964686
+47530050_47530032.02,1,Oranienplatz,against_oneway,33.5,no,way/25964683;way/51799152
+47600002_46600027.01,1,Breite Straße,against_oneway,111.4,no,way/1130864858;way/450126671
+47600009_47600002.01,1,Breite Straße,against_oneway,48.7,no,way/200199681
+47600043_47600054.01,1,Breite Straße,against_oneway,53.4,no,way/1353019902;way/200199681
+47600054_46600027.01,1,Breite Straße,against_oneway,75.4,no,way/1130864857
+48530006_48530040.01,1,Engeldamm,against_oneway,185.6,no,way/1228388287
+49560018_49560019.02,1,Anton-Saefkow-Straße,against_oneway,84.6,no,way/187956870
+49570001_49560018.02,1,Anton-Saefkow-Straße,against_oneway,82.2,no,way/187956870
+49570027_49570003.02,1,Storkower Straße,against_oneway,49.3,no,way/1091926928;way/1094721511;way/1202236945
+51550012_51540045.02,1,Möllendorffstraße,against_oneway,8.3,no,way/494231691
+52530007_52520040.02,1,Lückstraße,against_oneway,41.5,no,way/380267138;way/931906298
+53470046_53470054.01,1,Spreestraße,against_oneway,21.1,no,way/169523603
+53470052_53480007.02,1,Spreestraße,against_oneway,6.2,no,way/1086780473
+53470054_53470052.02,1,Spreestraße,against_oneway,6.0,no,way/1086780472
+53480007_53480002.01,1,Spreestraße,against_oneway,3.7,no,way/159713992
+53490017_54490001.02,1,Rummelsburger Straße,against_oneway,7.8,no,way/32765902
+54490014_53490017.01,1,Rummelsburger Straße,against_oneway,51.0,no,way/1329187321;way/1393090596;way/1393090598;way/1393090600
+54530007_54530027.03,1,Alt-Friedrichsfelde,against_oneway,36.1,no,way/41712230;way/891218285
+54530019_54530003.02,1,Alt-Friedrichsfelde,against_oneway,9.6,no,way/43914590
+54530027_54530028.02,1,Alt-Friedrichsfelde,against_oneway,48.6,no,way/195327070;way/444626877
+54530028_54530019.01,1,Alt-Friedrichsfelde,against_oneway,31.1,no,way/25921141;way/60770057

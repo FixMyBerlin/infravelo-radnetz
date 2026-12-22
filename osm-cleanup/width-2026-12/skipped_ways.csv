@@ -1,0 +1,4 @@
+way,side,reason,edges,tags_seen,decided_on,note
+4752143,,not_visible_remotely,0424_36510009.01:0;0424_36510009.01:1,highway=footway;tunnel=yes;bicycle=dismount;est_width=3.5,2026-12-22,"Pedestrian tunnel, 120 m on the edge: the width cannot be measured in aerial images or photos, OSM only has an estimate"
+50276534,,no_cycling_infrastructure,0094_44560041.01:0;0094_44560041.01:1,highway=steps;ramp=no,2026-12-22,"Steps, 17 m on the edge: not cycling infrastructure, so the width does not matter"
+33913102,,no_cycling_infrastructure,0094_44560041.01:0;0094_44560041.01:1,highway=footway;surface=sett,2026-12-22,"Footway to the steps way/50276534, 7 m on the edge: only leads to the steps, so the width does not matter"

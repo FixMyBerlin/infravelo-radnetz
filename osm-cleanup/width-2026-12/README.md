@@ -20,7 +20,7 @@ A piece of Datensatz B on an edge direction of the Radvorrangnetz needs a width,
 - mixed traffic on the carriageway (`Mischverkehr mit motorisiertem Verkehr`);
 - "Keine Radinfrastruktur vorhanden" (no OSM way).
 
-Each OSM way of a piece without `width` in TILDA is one task (`task_id` `way-<id>`, or `way-<id>-cycleway-<side>` for a cycleway mapped on the road line, tag `cycleway:<side>:width`).
+Ways in [`skipped_ways.csv`](skipped_ways.csv) get no task. Each other OSM way of a piece without `width` in TILDA is one task (`task_id` `way-<id>`, or `way-<id>-cycleway-<side>` for a cycleway mapped on the road line, tag `cycleway:<side>:width`).
 
 50 tasks are cycleways mapped on the road line, mostly Radfahrstreifen and Schutzstreifen.
 
@@ -39,6 +39,24 @@ Order in each package: first the 153 ways on an edge direction where pieces with
 | Führung unklar (`[TODO]` in B) | 19 | 0.5 km | 2 |
 
 `edge_directions.csv` lists the 396 edge directions (262 edges) with a piece without width: `fehlt_m` is the length without width, `luecke_50m` whether it reaches 50 m (131 edge directions), `osm_ways` the ways of the list.
+
+## Ways we skip
+
+[`skipped_ways.csv`](skipped_ways.csv) lists the ways whose width we decided not to map, with the reason. The script leaves them out.
+
+- `way` is the OSM id, `side` `left` or `right` for a cycleway mapped on the road line, `edges` the edge directions (`element_nr:ri`).
+- `reason`: `not_visible_remotely` (cannot be measured in aerial images or photos) or `no_cycling_infrastructure` (for example steps, the width does not matter).
+- `tags_seen` are the OSM tags at the time of the decision. When they change, look at the way again.
+
+The processing does not read this file: Datensatz C keeps "[TODO] Breite fehlt" on these edge directions.
+
+## Check again after the routing-based matching
+
+[`matching_recheck.csv`](matching_recheck.csv) lists edge directions of the Radvorrangnetz whose pieces of Datensatz B probably sit on the wrong OSM way (run of 2026-12-22). Nothing to map here: the routing-based matching should solve them. When it is in use, check that these edge directions no longer get the ways in `osm_ways`.
+
+- `kind` `against_oneway`: the street is a one-way street, and the direction against it gets a footway, steps or a station underpass ("Sonstige Wege") instead of "Keine Radinfrastruktur vorhanden". Found by geometry, not checked one by one.
+- `kind` `wrong_level`: the edge gets a tunnel way two levels below the street.
+- `width_todo` `yes`: Datensatz C shows "[TODO] Breite fehlt" there because of it.
 
 ## Tags
 
