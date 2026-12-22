@@ -92,7 +92,7 @@ CREATE INDEX ON tilda_dir (id, side);
 --   D  übrige Fahrwege ohne routing-Zeile (Zufahrten, Service, Autobahn, bicycle=no)               -> herkunft fahrbahn
 --   C  alles übrige (Gehwege, Querungen ohne Radfreigabe, ...)                                     -> herkunft verbindung
 -- Radverkehr auf der Fahrbahn selbst: nicht bei bicycle=no oder use_sidepath (Radweg benutzungspflichtig). Die Kante
--- bleibt Faltziel und kommt in den Radnetz-Graphen, wo etwas auf sie gefaltet ist (sql/40_network.sql).
+-- bleibt im Graphen (Seitenobjekte liegen auf ihr).
 -- way_fwd/way_bwd: Richtungen, in denen ein Rad die Fahrbahn befahren darf, unabhängig vom Radzugang (routing oneway);
 -- kfz_fwd/kfz_bwd: Kfz-Richtungen (zusätzlich oneway_motor).
 CREATE TEMP TABLE way_class ON COMMIT DROP AS
