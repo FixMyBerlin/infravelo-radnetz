@@ -74,7 +74,7 @@ INPUT:
 - data/Berlin Verbindungspunkte Detailnetz.fgb
 - data/Berlin Bezirke.gpkg, data/Berlin Bezirke Zusatzflächen.gpkg (edges outside Berlin, data/build_district_extensions.py)
 - KV database of the Netzanpassungen app (kv_entries.py): the 53 virtual nodes of 2025 as entries
-  (data/virtuelle_knotenpunkte.py read_registry; the file in netzanpassungen/one_time_import/2025/ is an archive)
+  (data/virtuelle_knotenpunkte.py read_registry)
 - ../tilda-static-data/geojson/region-infravelo/infravelo-datensatz-c-fortlaufend/
   aggregated_rvn_final.geojson.gz (Ergebnis 2025; tilda-static-data muss als
   Schwesterordner ausgecheckt sein)

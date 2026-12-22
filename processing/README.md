@@ -4,7 +4,7 @@ Die Pipeline überträgt die TILDA-Radinfrastruktur auf das Radvorrangnetz (RVN)
 
 Alle Pfade in diesem Ordner sind relativ zu `processing/`. Die Shell-Skripte wechseln selbst hierher und können von überall aufgerufen werden. Gemeinsame Eingangsdaten liegen im Projekt-Root unter `data/`. `processing/data` ist ein Symlink darauf.
 
-Das System nutzt Zwischendateien zur Beschleunigung, was zu **Caching-Problemen** führen kann. Bei Problemen: `output`-Ordner löschen oder `--clean-cache` verwenden.
+Jeder Schritt schreibt Zwischendateien nach `output/`, aus denen ein Lauf mit `--start-step` weitermacht. Ein Lauf ab Schritt 1 schreibt sie neu.
 
 Siehe [REQUIREMENTS.md](./REQUIREMENTS.md) für Geodaten-Anforderungen. *Getestet mit Python 3.13.3.*
 
@@ -62,7 +62,7 @@ Schritt 4 holt die Bewertungen der Knotenpunkt-App aus deren KV-Datenbank und sc
 
 Von Hand danach: `./3_publish_ergebnisse_tilda.sh` bringt Datensatz B und C (Kategorie „Ergebnisse REN+ 2026“) und die Knotenpunkte in `../../tilda-static-data/geojson/region-infravelo` auf den neuesten Stand und baut danach die CSV für TILDA in `../tilda-pseudo-tags`. Es committet nichts; beide Repos danach prüfen und einchecken. Details unter [Ergebnisse 2026 in TILDA](#ergebnisse-2026-in-tilda).
 
-`execute_processing.sh` und `run_validation.sh` akzeptieren `--clip neukoelln|norden|sueden`. `execute_processing.sh` außerdem `--start-step 1-5` und `--clean-cache` (über `2_process_tilda.sh --clean-cache` durchgereicht).
+`execute_processing.sh` und `run_validation.sh` akzeptieren `--clip neukoelln|norden|sueden`. `execute_processing.sh` außerdem `--start-step 1-5`.
 
 ### Zielnetz und RVN-Teilnetz
 

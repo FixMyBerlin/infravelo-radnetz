@@ -27,10 +27,6 @@
    "type": "vector",
    "url": "http://localhost:3001/routing_strassen"
   },
-  "routing_rvn_diff": {
-   "type": "vector",
-   "url": "http://localhost:3001/routing_rvn_diff"
-  },
   "routing_routen": {
    "type": "vector",
    "url": "http://localhost:3001/routing_routen"
@@ -212,45 +208,6 @@
      17,
      3
     ]
-   },
-   "layout": {
-    "visibility": "none"
-   }
-  },
-  {
-   "id": "routing_rvn_diff",
-   "type": "line",
-   "source": "routing_rvn_diff",
-   "source-layer": "routing_rvn_diff",
-   "paint": {
-    "line-color": [
-     "match",
-     [
-      "get",
-      "art"
-     ],
-     "entfernt",
-     "#d50000",
-     "gelöst",
-     "#ff9100",
-     "neu",
-     "#00c853",
-     "#000000"
-    ],
-    "line-width": [
-     "interpolate",
-     [
-      "linear"
-     ],
-     [
-      "zoom"
-     ],
-     10,
-     3,
-     17,
-     9
-    ],
-    "line-opacity": 0.8
    },
    "layout": {
     "visibility": "none"

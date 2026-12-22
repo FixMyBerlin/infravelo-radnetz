@@ -21,5 +21,7 @@
 /output/knicke.csv
 /output/knicke.geojson
 /output/parallele_kanten.csv
+
+# Output of a removed script, still on some machines: delete the files there, then these lines
 /output/doppelte_kanten.csv
 /output/doppelte_kanten.geojson

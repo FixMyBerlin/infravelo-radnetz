@@ -40,7 +40,6 @@
 #   processing/2_process_tilda.sh --ohne-download  # mit den vorhandenen Dateien in data-raw-tilda/ und der
 #                                                  # gespeicherten Prüfliste
 #   processing/2_process_tilda.sh --neu-uebersetzen  # Schritt 2 auch, wenn seine Ausgaben aktuell sind
-#   processing/2_process_tilda.sh --clean-cache    # an execute_processing.sh durchgereicht
 
 set -euo pipefail
 
@@ -50,16 +49,14 @@ PYTHON="${PYTHON:-$(cd .. && pwd)/.venv/bin/python}"
 DOWNLOAD=true
 DOWNLOAD_ARGS=()
 FORCE_TRANSLATE=false
-EXECUTE_ARGS=()
 
 while [[ $# -gt 0 ]]; do
     case $1 in
         --ohne-download) DOWNLOAD=false; shift ;;
         --neu-laden) DOWNLOAD_ARGS+=(--neu); shift ;;
         --neu-uebersetzen) FORCE_TRANSLATE=true; shift ;;
-        --clean-cache) EXECUTE_ARGS+=(--clean-cache); shift ;;
-        -h|--help) sed -n '4,43p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
-        *) echo "❌ Unbekanntes Argument: $1 (erlaubt: --ohne-download, --neu-laden, --neu-uebersetzen, --clean-cache)" >&2; exit 1 ;;
+        -h|--help) sed -n '4,42p' "$SCRIPT" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        *) echo "❌ Unbekanntes Argument: $1 (erlaubt: --ohne-download, --neu-laden, --neu-uebersetzen)" >&2; exit 1 ;;
     esac
 done
 
@@ -230,7 +227,7 @@ case $RATINGS_RC in
         exit "$RATINGS_RC"
         ;;
 esac
-step 5 "Hauptverarbeitung" ./execute_processing.sh ${EXECUTE_ARGS[@]+"${EXECUTE_ARGS[@]}"}
+step 5 "Hauptverarbeitung" ./execute_processing.sh
 step 6 "GeoJSON-Export" "$PYTHON" scripts/convert_to_geojson.py
 
 echo ""

@@ -108,13 +108,12 @@ Die TILDA-Wege sind die „Traces“, die gerichteten RVN-Kanten `(element_nr, r
    Danach werden Lücken geschlossen, Kleinstschnipsel entfernt und gleiche Nachbarn verschmolzen.
    Beide Richtungen jeder Kante werden immer ausgegeben; Abschnitte ohne Match, auch die Gegenrichtung einer Einbahnstraße, bekommen „Keine Radinfrastruktur vorhanden“.
 5. **Evaluation** (`src/eval`): längengewichteter Vergleich mit der Referenz über lineare
-   Referenzierung. Der Bericht enthält Attributquoten, Konfusionsmatrix, Bezirke und den Anteil
-   der Abweichungen an Stellen mit manuellen Eingriffen des Altverfahrens.
+   Referenzierung. Der Bericht enthält Attributquoten, Konfusionsmatrix und Bezirke. Die Referenz
+   (`paths.reference` in `config/default.toml`, das Ergebnis der Pipeline von 2025) liegt nicht im Repo;
+   ohne sie laufen `eval` und `tune` nicht.
 
-Die manuellen OSM-Listen (`include_ways`, `exclude_ways`, `override_ways`) werden **nicht**
-verwendet, nur in der Evaluation zur Einordnung. Die Liste `opposite_edge_overwrite_element_nr.txt` (`manual_element_lists`) liegt seit 2026-11 im Archiv
-`netzanpassungen/one_time_import/2025/` und wird bis zur Lieferung des RVN von dort gelesen, ebenfalls nur in der Evaluation.
-Fürs REN+ sind ihre Fälle als Korrekturen in der App Netzanpassungen erfasst (`verkehrsrichtung`).
+Das Matching kennt keine Listen einzelner Wege oder Kanten. Entscheidungen zu einer einzelnen Stelle stehen in der App
+Netzanpassungen und kommen mit dem Netz herein (z. B. `verkehrsrichtung`).
 
 Das REN+-Netz (`output/ren/ren_netz_details_combined.fgb`) übernimmt `../process_radnetz.sh` mit
 `scripts/prepare_ren_netz.py` direkt aus `ren_netz_korrigiert.gpkg`, wenn die Datei existiert (`--quelle original`

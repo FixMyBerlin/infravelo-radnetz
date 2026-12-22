@@ -114,8 +114,4 @@ Achtung Kartierung: Der TILDA-Datensatz `infravelo-ren-netz-kartierung` (Symlink
 
 ## Altlisten
 
-[`one_time_import/`](./one_time_import/README.md) enthält die Dateien für die einmalige Übernahme in die App und ist ein Archiv (die 53 virtuellen Knoten von 2025 hat die App selbst übernommen, `2025/Virtuelle-Knotenpunkte.gpkg`; die Pipeline liest sie aus der App). `altlisten_korrekturen.json` enthält die Altlisten als `edge_correction`-Einträge (`von_nutzer: "Altliste"`) zum Einspielen in der App („Korrekturen einspielen“): `verkehrsrichtung` aus `rvn_korrekturen.csv` und `opposite_edge_overwrite_element_nr.txt` (Modus `remove`, nur Kanten mit Detailnetz-`verkehrsrichtung` B, neu R) sowie die Ausschlüsse aus `ausschluss_element_nr.csv`. Die drei Listen liegen als Archiv in `one_time_import/2025/`; die Auswertung von `processing/map-matching` liest `opposite_edge_overwrite_element_nr.txt` von dort. Erzeugt hat die Datei ein einmaliges Skript, das nicht im Repo liegt (Stand 2026-11-10).
-
-## QGIS-Stil
-
-Nur für ältere Dateien: Den GeoJSON-Export `netz-aenderungen` gibt es in der App nicht mehr (ersetzt durch die Spalte `aenderung`). `netz-aenderungen.qml` stylt den GeoJSON-Export `netz-aenderungen` der App nach `darstellung`: `alt` grau gestrichelt, `neu` blau, `differenz` rot halbtransparent, `vektor` roter Pfeil von alt nach neu mit `abstand_m` als Beschriftung, `attribut` orange, `gruppe` grün dünn gestrichelt. Der Export enthält Linien und Flächen; QGIS legt dafür zwei Layer an, auf beide den Stil laden (Layer-Eigenschaften, Symbolisierung, Stil, Stil laden).
+[`one_time_import/`](./one_time_import/README.md) ist ein Archiv: die Listen und die 53 virtuellen Knoten von 2025, die einmal in die App übernommen wurden. Kein Skript, kein Test und keine App liest den Ordner. Korrekturen stehen nur in der App.

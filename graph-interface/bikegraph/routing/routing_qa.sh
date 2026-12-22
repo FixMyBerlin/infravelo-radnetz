@@ -36,7 +36,7 @@ schritt "Eingänge"
 fehlt=0
 for paar in bikegraph.edges:graph.sh bikegraph.osm_ways:graph.sh bikegraph.input_edges:graph.sh bikegraph.bl_input:radweg_faltung.sh \
             bikegraph.bl_faltung:radweg_faltung.sh "bikegraph.dc_input:datensatz_c.sh (Schritt sql/104_datensatz_c_eingang.sql)" \
-            "matching.reference_edges:dem Laden des RVN fürs Matching"; do
+            "matching.reference_edges:../load.sh"; do
     t="${paar%%:*}"
     if [ "$("${P[@]}" -At -c "SELECT to_regclass('$t') IS NOT NULL")" != t ]; then
         echo "FEHLER: $t fehlt, wird gebaut von graph-interface/bikegraph/${paar#*:}"; fehlt=1

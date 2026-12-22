@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Self-test for virtuelle_knotenpunkte.py (registry of 2025 and the output file of step 3).
+Self-test for virtuelle_knotenpunkte.py (output file of step 3 and the old ids of 2025).
 
     .venv/bin/python data/test_virtuelle_knotenpunkte.py
 """
@@ -26,11 +26,15 @@ def frame(rows):
 
 
 class VirtualNodesTest(unittest.TestCase):
-    def test_registry_is_the_frozen_53(self):
-        registry = vk.read_all(vk.REGISTRY_PATH)
-        self.assertEqual(vk.check(registry), [])
-        self.assertEqual(vk.check_registry_frozen(registry), [])
-        self.assertEqual(vk.old_to_new()["V1112"], "0001")
+    def test_old_ids_of_the_53_nodes(self):
+        mapping = vk.old_to_new()
+        self.assertEqual(vk.check_old_to_new(mapping), [])
+        self.assertEqual(mapping["V1112"], "0001")
+
+    def test_check_of_the_old_ids_finds_a_missing_and_a_double_number(self):
+        mapping = vk.old_to_new()
+        self.assertTrue(vk.check_old_to_new({old: new for old, new in mapping.items() if new != "0001"}))
+        self.assertTrue(vk.check_old_to_new({**mapping, "V1112": "0002"}))
 
     def test_translate_element_nr(self):
         self.assertEqual(vk.translate_element_nr("V6475_V4789.01"), "0039_0022.01")
@@ -56,13 +60,6 @@ class VirtualNodesTest(unittest.TestCase):
                 path, layer=vk.LAYER, driver="GPKG")
             with self.assertRaises(ValueError):
                 vk.read_active(path)
-
-    def test_frozen_check_rejects_a_new_node(self):
-        registry = vk.read_all(vk.REGISTRY_PATH)
-        extra = frame([{vk.ID_COLUMN: "0054", "ist_virtuell": 1, "status": "aktiv"}])
-        errors = vk.check_registry_frozen(gpd.GeoDataFrame(
-            __import__("pandas").concat([registry, extra[registry.columns]], ignore_index=True), crs=vk.CRS))
-        self.assertTrue(errors)
 
 
 if __name__ == "__main__":

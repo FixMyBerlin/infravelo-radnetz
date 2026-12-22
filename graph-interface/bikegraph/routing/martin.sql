@@ -1,7 +1,5 @@
 -- Martin-Ebenen des Routing-Matchers (routing_qa.sh nach abschnitte.sh und luecken.sql), Schema routing_martin. Eigene Tabellen mit id und
 -- festem Geometrietyp (Martin), unabhängig von routing_abschnitte, das jeder Lauf neu baut.
---   routing_rvn_diff   unsere Änderungen am RVN (matching_korr.korrektur): entfernte Kanten (Geometrie aus dem
---                      ursprünglichen RVN, matching_orig), gelöste und neue Kanten (Geometrie aus dem korrigierten RVN)
 --   routing_radwege    Kanten des Routing-Graphen mit Radinfrastruktur (Stufe 1 in einer Richtung: Radwege, Rad- und
 --                      Schutzstreifen, Busspuren, Fahrradstraßen, Kreuzungswege, [TODO])
 --   routing_wege       die übrigen Wegeklassen (footway, path, pedestrian, steps, track, bridleway, elevator, corridor,
@@ -27,22 +25,6 @@
 -- Radstreifen auf ihrer Seite statt auf der Straßenmittellinie.
 DROP SCHEMA IF EXISTS routing_martin CASCADE;
 CREATE SCHEMA routing_martin;
-
--- Änderungen am RVN (nur nach der wahlweisen Korrektur rvn_korrektur.sh, sonst leer)
-CREATE TABLE routing_martin.routing_rvn_diff (id int, element_nr text, art text, beschreibung text, element_darunter text,
-    strassenname text, laenge_m numeric, geom geometry(MultiLineString, 25833));
-SELECT to_regclass('matching_korr.korrektur') IS NOT NULL AND to_regclass('matching_orig.reference_edges') IS NOT NULL AS mit_korrektur \gset
-\if :mit_korrektur
-INSERT INTO routing_martin.routing_rvn_diff
-SELECT row_number() OVER (ORDER BY k.art, k.element_nr)::int AS id, k.element_nr, k.art, k.beschreibung, k.element_darunter,
-       coalesce(n.strassenname, o.strassenname)::text AS strassenname, round(ST_Length(coalesce(n.geom, o.geom))::numeric) AS laenge_m,
-       ST_Multi(coalesce(n.geom, o.geom))::geometry(MultiLineString, 25833) AS geom
-FROM matching_korr.korrektur k
-LEFT JOIN (SELECT element_nr, max(strassenname) AS strassenname, ST_Collect(geom) AS geom FROM matching_orig.reference_edges GROUP BY 1) o
-       ON o.element_nr = k.element_nr
-LEFT JOIN (SELECT element_nr, max(strassenname) AS strassenname, ST_Collect(geom) AS geom FROM matching.reference_edges GROUP BY 1) n
-       ON n.element_nr = k.element_nr AND k.art <> 'entfernt';
-\endif
 
 -- Routing-Graph in drei Klassen
 CREATE TEMP TABLE graph AS
@@ -159,7 +141,7 @@ LEFT JOIN LATERAL (SELECT r.id, ST_Distance(r.geom, b.geom) AS d FROM matching.r
 DO $$
 DECLARE t text;
 BEGIN
-    FOREACH t IN ARRAY ARRAY['routing_rvn_diff', 'routing_radwege', 'routing_wege', 'routing_strassen', 'routing_routen', 'routing_crossings',
+    FOREACH t IN ARRAY ARRAY['routing_radwege', 'routing_wege', 'routing_strassen', 'routing_routen', 'routing_crossings',
                              'routing_unbequem', 'routing_rvn', 'routing_diff_v7', 'routing_urteil_routing', 'routing_urteil_v7',
                              'routing_urteil_grenzfall', 'routing_haltestellen', 'routing_luecken'] LOOP
         EXECUTE format('ALTER TABLE routing_martin.%I ADD PRIMARY KEY (id)', t);
@@ -168,8 +150,7 @@ BEGIN
     END LOOP;
 END $$;
 \echo 'Martin-Ebenen (Zeilen)'
-SELECT 'routing_rvn_diff' AS ebene, count(*) FROM routing_martin.routing_rvn_diff
-UNION ALL SELECT 'routing_radwege', count(*) FROM routing_martin.routing_radwege
+SELECT 'routing_radwege' AS ebene, count(*) FROM routing_martin.routing_radwege
 UNION ALL SELECT 'routing_wege', count(*) FROM routing_martin.routing_wege
 UNION ALL SELECT 'routing_strassen', count(*) FROM routing_martin.routing_strassen
 UNION ALL SELECT 'routing_routen', count(*) FROM routing_martin.routing_routen

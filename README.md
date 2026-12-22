@@ -19,7 +19,7 @@ Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 - [`bearbeitungsstand/`](./bearbeitungsstand/README.md) – Liest aus dem Mapping-Editor, welche Linien erledigt sind; genutzt von den beiden Ordnern darüber.
 - [`tilda-qa/`](./tilda-qa/README.md) – QA-Ansichten in TILDA je Lieferung: Bereiche je Netzkante und Referenzwerte zum Stand der Lieferung (SQL-Dateien für tilda-geo `data-schema/`).
 - [`osm-cleanup/`](./osm-cleanup/README.md) – Bereinigungen in OSM, je Bereinigung ein Ordner mit README, Regeln und Skripten; zuerst [`oneway-2026-11/`](./osm-cleanup/oneway-2026-11/README.md) (falsche `cycleway:*:oneway=yes`), dann [`sidepath-direction-2026-11/`](./osm-cleanup/sidepath-direction-2026-11/README.md) (separate Radwege mit `-1` oder gegen den Verkehr daneben, Maid-Aufgabenlisten).
-- [`data/`](./data/README.md) – Gemeinsame Eingangsdaten (Detailnetz, Radvorrangsnetz, Bezirke, manuelle Listen).
+- [`data/`](./data/README.md) – Gemeinsame Eingangsdaten (Detailnetz, Netzquellen, Bezirke, Ampeln, Bushaltestellen).
 
 **Virtuelle Knotenpunkte:** Nummern, Anlegen, Löschen und `element_nr` regelt [`data/VIRTUELLE-KNOTENPUNKTE.md`](./data/VIRTUELLE-KNOTENPUNKTE.md). Gilt für alle Repos des Projekts.
 

@@ -7,17 +7,16 @@ Virtual nodes (virtuelle Knotenpunkte). Rules: data/VIRTUELLE-KNOTENPUNKTE.md.
 
 Sources:
 - The 53 nodes of 2025 (0001-0053) are entries of the Netzanpassungen app (KV database, herkunft
-  rvn_2025, id_rvn_2025 = the id in the 2025 delivery: V1112, V44530016-44530064, ...). The app took them
-  over once from netzanpassungen/one_time_import/2025/Virtuelle-Knotenpunkte.gpkg (now an archive) when
-  the area berlin was opened by a logged-in user. read_registry() reads them from the database; step 1
-  splits REN+ at them, step 3 copies them into the output file.
+  rvn_2025, id_rvn_2025 = the id in the 2025 delivery: V1112, V44530016-44530064, ...).
+  read_registry() reads them from the database; step 1 splits REN+ at them, step 3 copies them into the
+  output file.
 - netzanpassungen/output/virtuelle_knoten.gpkg (OUTPUT_PATH): written by step 3
   (netzanpassungen/apply_app_result.py) = the 53 + every node of the Netzanpassungen app (active and
   deleted). This is what processing/ and knotenpunkte/ read through read_active().
+- data/virtuelle_knotenpunkte_alt_neu.csv (OLD_TO_NEW_PATH): id of the 2025 delivery -> number, for data that
+  still carries the old ids. It never changes.
 
-Numbers are given only by the Netzanpassungen app (counter in its KV database). The commands of 2026-11
-that gave numbers here (nummerieren, uebernehmen, loeschen, umnummerieren) are done and removed; see
-data/VIRTUELLE-KNOTENPUNKTE.md.
+Numbers are given only by the Netzanpassungen app (counter in its KV database).
 
 As a module: read_active() gives the active virtual nodes for the pipeline, read_all() all rows of a
 file, read_registry() the 53 of 2025, translate_element_nr() translates 2025 ids in an element_nr.
@@ -37,15 +36,11 @@ import pandas as pd
 
 DATA_DIR = Path(__file__).resolve().parent
 ROOT = DATA_DIR.parent
-# The 53 of 2025 as delivered; an archive since they live in the app (read only for tests and old ids)
-ARCHIVE_PATH = ROOT / "netzanpassungen" / "one_time_import" / "2025" / "Virtuelle-Knotenpunkte.gpkg"
-PATH = ARCHIVE_PATH
-REGISTRY_PATH = ARCHIVE_PATH
 HERKUNFT_2025 = "rvn_2025"
 AREA_2025 = "berlin"
 OUTPUT_PATH = ROOT / "netzanpassungen" / "output" / "virtuelle_knoten.gpkg"  # step 3: the 53 + app nodes
 LAYER = "Virtuelle-Knotenpunkte"
-OLD_TO_NEW_PATH = DATA_DIR / "virtuelle_knotenpunkte_alt_neu.csv"
+OLD_TO_NEW_PATH = DATA_DIR / "virtuelle_knotenpunkte_alt_neu.csv"  # columns id_rvn_2025, neue_id
 CRS = "EPSG:25833"
 
 ID_COLUMN = "Knotenpunkt-ID"  # with an ASCII hyphen, as in this file since 2025
@@ -134,7 +129,7 @@ def registry_from_entries(entries):
 
 def read_registry(path=None, entries=None):
     """The 53 nodes of 2025. Default: from the app entries in the KV database (`entries`, else fetched for
-    area berlin); `path`: from a file (the archive, tests). Stops when they are not all there or break the rules.
+    area berlin); `path`: from a file (tests). Stops when they are not all there or break the rules.
     Deleted ones stay in the result with status geloescht (their number stays taken)."""
     if path is None:
         if entries is None:
@@ -146,8 +141,8 @@ def read_registry(path=None, entries=None):
         if missing:
             raise SystemExit(
                 f"{len(missing)} of the {REGISTRY_SIZE} nodes of 2025 are not in the Netzanpassungen app yet "
-                f"(e.g. {missing[:3]}). Open the area {AREA_2025} once in the app while logged in: it takes them "
-                "over from netzanpassungen/one_time_import/2025/ by itself.")
+                f"(e.g. {missing[:3]}). Open the area {AREA_2025} once in the app while logged in: it creates "
+                "the missing entries by itself.")
         errors = check(gdf)
         if errors:
             raise ValueError("The nodes of 2025 in the app break the rules:\n- " + "\n- ".join(errors))
@@ -173,11 +168,10 @@ def read_active(path=OUTPUT_PATH):
     return active
 
 
-def old_to_new(path=REGISTRY_PATH):
-    """Id of the 2025 delivery (e.g. 'V44530016-44530064') -> number, for data from before 2026-11."""
-    gdf = read_all(path)
-    known = gdf[gdf["id_rvn_2025"].notna()]
-    return dict(zip(known["id_rvn_2025"], known[ID_COLUMN]))
+def old_to_new(path=OLD_TO_NEW_PATH):
+    """Id of the 2025 delivery (e.g. 'V44530016-44530064') -> number, for data that carries the old ids."""
+    table = pd.read_csv(path, dtype=str, keep_default_na=False)
+    return dict(zip(table["id_rvn_2025"], table["neue_id"]))
 
 
 def translate_element_nr(element_nr, mapping=None):
@@ -241,18 +235,12 @@ def check(gdf):
     return errors
 
 
-def check_registry_frozen(gdf):
-    """The registry holds exactly the 53 active nodes 0001-0053, each with its id_rvn_2025."""
-    errors = []
-    expected = {str(number).zfill(ID_DIGITS) for number in range(1, REGISTRY_SIZE + 1)}
-    if set(gdf[ID_COLUMN].dropna()) != expected or len(gdf) != REGISTRY_SIZE:
-        errors.append(f"The registry must hold exactly 0001-{REGISTRY_SIZE:04d} ({len(gdf)} rows); "
-                      "new nodes are set only in the Netzanpassungen app")
-    if (gdf["status"] != STATUS_ACTIVE).any():
-        errors.append(f"Registry rows not active: {sorted(gdf.loc[gdf['status'] != STATUS_ACTIVE, ID_COLUMN])}")
-    if gdf["id_rvn_2025"].isna().any():
-        errors.append(f"Registry rows without id_rvn_2025: {sorted(gdf.loc[gdf['id_rvn_2025'].isna(), ID_COLUMN])}")
-    return errors
+def check_old_to_new(mapping):
+    """The table holds exactly the 53 nodes of 2025: every number 0001-0053 once."""
+    expected = [str(number).zfill(ID_DIGITS) for number in range(1, REGISTRY_SIZE + 1)]
+    if sorted(mapping.values()) != expected:
+        return [f"The table must hold every number 0001-{REGISTRY_SIZE:04d} exactly once ({len(mapping)} old ids)"]
+    return []
 
 
 def highest_number(gdf):
@@ -263,9 +251,9 @@ def highest_number(gdf):
 
 
 def cmd_pruefen(_args):
-    registry = read_all(REGISTRY_PATH)
-    errors = [f"{REGISTRY_PATH.name}: {error}" for error in check(registry) + check_registry_frozen(registry)]
-    logging.info(f"{REGISTRY_PATH.name}: {len(registry)} rows (frozen, 2025)")
+    mapping = old_to_new()
+    errors = [f"{OLD_TO_NEW_PATH.name}: {error}" for error in check_old_to_new(mapping)]
+    logging.info(f"{OLD_TO_NEW_PATH.name}: {len(mapping)} old ids")
     if OUTPUT_PATH.exists():
         output = read_all(OUTPUT_PATH)
         errors += [f"{OUTPUT_PATH.name}: {error}" for error in check(output)]
@@ -280,7 +268,7 @@ def cmd_pruefen(_args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Check the virtual nodes (registry of 2025 and output of step 3)")
+    parser = argparse.ArgumentParser(description="Check the virtual nodes (output of step 3 and table of the old ids)")
     sub = parser.add_subparsers(dest="befehl", required=True)
     sub.add_parser("pruefen", help="check the rules").set_defaults(func=cmd_pruefen)
     args = parser.parse_args()

@@ -3,7 +3,7 @@
 # startet nur, wenn alle Tabellen existieren, also erst routing_qa.sh laufen lassen. Start (Verbindung aus DATABASE_URL):
 #   docker run -d --name routing-qa-martin --network host -e DATABASE_URL=postgresql://USER:PASS@localhost:5433/postgres \
 #     -v "$PWD/graph-interface/bikegraph/martin:/cfg:ro" ghcr.io/maplibre/martin:latest --config /cfg/routing_qa.yaml
-# Vorschau: http://localhost:3001/ · Kacheln: http://localhost:3001/{routing_radwege,routing_wege,routing_strassen,routing_rvn_diff,routing_routen,routing_crossings,routing_unbequem,routing_luecken,routing_rvn,routing_diff_v7,routing_urteil_routing,routing_urteil_v7,routing_urteil_grenzfall,routing_haltestellen}/{z}/{x}/{y}
+# Vorschau: http://localhost:3001/ · Kacheln: http://localhost:3001/{routing_radwege,routing_wege,routing_strassen,routing_routen,routing_crossings,routing_unbequem,routing_luecken,routing_rvn,routing_diff_v7,routing_urteil_routing,routing_urteil_v7,routing_urteil_grenzfall,routing_haltestellen}/{z}/{x}/{y}
 listen_addresses: '0.0.0.0:3001'
 # Kein Kachel-Cache: routing_qa.sh baut die Tabellen neu
 cache_size_mb: 0
@@ -70,20 +70,6 @@ postgres:
         zusatz: text
         faktor_plus: numeric
         len: numeric
-    routing_rvn_diff:
-      schema: routing_martin
-      table: routing_rvn_diff
-      srid: 25833
-      geometry_column: geom
-      geometry_type: MULTILINESTRING
-      id_column: id
-      properties:
-        element_nr: text
-        art: text
-        beschreibung: text
-        element_darunter: text
-        strassenname: text
-        laenge_m: numeric
     routing_routen:
       schema: routing_martin
       table: routing_routen

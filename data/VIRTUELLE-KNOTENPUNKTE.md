@@ -7,7 +7,7 @@ Ein virtueller Knotenpunkt ist ein Knoten, den es im Detailnetz nicht gibt. Er t
 ## 1. Wo virtuelle Knoten entstehen und stehen
 
 - **Die App Netzanpassungen ist der einzige Ort, an dem virtuelle Knoten angelegt, verschoben und gelöscht werden, und sie vergibt ihre Nummern** (seit 2026-11-19). Kein Bearbeiten in QGIS, kein `virtuelle_knotenpunkte.py nummerieren` oder `uebernehmen` mehr.
-- **Die 53 Knoten von 2025** (`0001`–`0053`) sind Einträge der App (KV-Datenbank, `virtual_node` mit `herkunft: rvn_2025`, `nummer`, `id_rvn_2025`, feste Eintrags-Ids `rvn2025-0001` …). Die App hat sie einmalig selbst übernommen, als ein angemeldeter Nutzer das Gebiet `berlin` geöffnet hat (`netzanpassungen/src/network/take-over-2025.ts` in infravelo-apps). Die Lieferung liegt seitdem als Archiv in [`netzanpassungen/one_time_import/2025/Virtuelle-Knotenpunkte.gpkg`](../netzanpassungen/one_time_import/2025/Virtuelle-Knotenpunkte.gpkg) (Layer `Virtuelle-Knotenpunkte`, EPSG:25833) und wird von der Pipeline nicht mehr gelesen (nur Tests und `old_to_new()` für alte Kennungen). Ab der Übernahme zählen nur noch die Daten der App.
+- **Die 53 Knoten von 2025** (`0001`–`0053`) sind Einträge der App (KV-Datenbank, `virtual_node` mit `herkunft: rvn_2025`, `nummer`, `id_rvn_2025`, feste Eintrags-Ids `rvn2025-0001` …). Es zählen nur die Daten der App; die Datei der Lieferung liegt im Archiv [`netzanpassungen/one_time_import/`](../netzanpassungen/one_time_import/README.md) und wird von nichts gelesen.
 - **Die Pipeline liest die 53 aus der KV-Datenbank:** `read_registry()` in [`virtuelle_knotenpunkte.py`](virtuelle_knotenpunkte.py) liest sie und bricht mit einem Hinweis ab, wenn nicht alle 53 da sind (dann das Gebiet `berlin` einmal angemeldet in der App öffnen). Schritt 1 teilt das REN+ an den aktiven; die Eingabedatei der App enthält sie nicht als `knoten` (die App hat sie als Einträge).
 - **Alle Knoten zusammen** schreibt Schritt 3 (`netzanpassungen/apply_app_result.py`) bei jedem Lauf nach `netzanpassungen/output/virtuelle_knoten.gpkg`: die 53 und jeden nummerierten Knoten der App, aktiv und gelöscht (die Zeilen der 53 aus ihren Einträgen).
 - **Alle anderen lesen nur:** Python-Skripte nutzen `read_active()` aus [`data/virtuelle_knotenpunkte.py`](virtuelle_knotenpunkte.py); es liest `virtuelle_knoten.gpkg` und bricht mit dem Hinweis ab, erst Schritt 3 laufen zu lassen, wenn die Datei fehlt.
@@ -30,7 +30,7 @@ Nummern als Text: In GeoPackage und FlatGeobuf als Textspalte, in GeoJSON und CS
 
 ## 3. Spalten
 
-`netzanpassungen/output/virtuelle_knoten.gpkg` (dieselben Spalten wie das Archiv der 53 in `netzanpassungen/one_time_import/2025/`):
+`netzanpassungen/output/virtuelle_knoten.gpkg`:
 
 | Spalte | Inhalt |
 |---|---|
@@ -66,7 +66,7 @@ Die 53 von 2025 sind nach der Übernahme gewöhnliche Einträge der App: Verschi
 
 **Ältere Einträge ohne Nummer** (vorläufige Namen `neu-<n>`, alte `V…`-Namen) nummeriert die App einmalig, älteste zuerst, wenn ein Admin das Gebiet öffnet. Bis dahin zählen sie in Schritt 3 nicht (Hinweis in `korrekturen_konflikte.csv`).
 
-**Prüfen:** `.venv/bin/python data/virtuelle_knotenpunkte.py pruefen` prüft die Regeln für das Archiv der 53 (unverändert) und für `virtuelle_knoten.gpkg`. Die Prüfungen `VK-…` in `processing/validation/checks/virtuelle_knotenpunkte.py` prüfen zusätzlich die Lage am REN+ und laufen in `run_validation.sh` mit. Jedes Skript, das die Knoten liest, bricht bei Regelverstößen ab.
+**Prüfen:** `.venv/bin/python data/virtuelle_knotenpunkte.py pruefen` prüft die Regeln für `virtuelle_knoten.gpkg` und die Zuordnung der alten Kennungen (`virtuelle_knotenpunkte_alt_neu.csv`, genau die 53). Die Prüfungen `VK-…` in `processing/validation/checks/virtuelle_knotenpunkte.py` prüfen zusätzlich die Lage am REN+ und laufen in `run_validation.sh` mit. Jedes Skript, das die Knoten liest, bricht bei Regelverstößen ab.
 
 ## 5. element_nr
 
@@ -85,4 +85,3 @@ Die 53 von 2025 sind nach der Übernahme gewöhnliche Einträge der App: Verschi
 - **Lieferung 2025:** Datensatz C und der Knotendatensatz 2025 tragen weiter die alten Kennungen (48 Knoten, 210 `element_nr`). Sie werden nicht nachträglich geändert. Zum Vergleich übersetzt `translate_element_nr()` aus dem Modul eine alte `element_nr` (`V6475_V4789.01` → `0039_0022.01`). `knotenpunkt_id_2025` im Knotendatensatz behält die alte Kennung.
 - **Bewertungen der Knotenpunkte-App:** Alte Bewertungen unter alter Kennung übersetzt `knotenpunkte/merge_bewertungen.py` beim Zusammenführen. Die Einträge im KV-Projekt `knotenpunkte` werden nicht umbenannt.
 - **Netzanpassungen-App:** Verweise auf alte Kennungen (`k:V1112`) in gespeicherten Kanten löst die App (und Schritt 3) über `id_rvn_2025` der Einträge auf. KV-Einträge werden nicht umgeschrieben.
-- **Manuelle Listen:** In `netzanpassungen/one_time_import/2025/opposite_edge_overwrite_element_nr.txt` (bis 2026-11 `data/`, jetzt Archiv) sind die 21 Einträge mit alter Kennung übersetzt.

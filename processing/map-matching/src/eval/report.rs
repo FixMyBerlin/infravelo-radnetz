@@ -15,7 +15,6 @@ pub struct ReportMeta<'a> {
     pub reference: &'a Path,
     pub candidate: &'a str,
     pub ref_stats: &'a LoadStats,
-    pub note: &'a str,
 }
 
 fn km(m: f64) -> String {
@@ -32,9 +31,6 @@ pub fn markdown(res: &EvalResult, meta: &ReportMeta) -> String {
         "- Referenz-Features: {} (nicht im Netz: {}, nicht projizierbar: {})",
         meta.ref_stats.features, meta.ref_stats.not_in_network, meta.ref_stats.not_projectable
     );
-    if !meta.note.is_empty() {
-        let _ = writeln!(s, "- Hinweis: {}", meta.note);
-    }
     let _ = writeln!(s, "\n## Haupt-KPI\n");
     let _ = writeln!(s, "| Kennzahl | Wert |\n|---|---|");
     let _ = writeln!(s, "| **`fuehr`-Übereinstimmung (Anteil Referenzlänge)** | **{:.1} %** |", res.fuehr_score());
@@ -51,17 +47,6 @@ pub fn markdown(res: &EvalResult, meta: &ReportMeta) -> String {
         "| Abweichende `fuehr`-Länge | {} ({:.1} % der Referenz) |",
         km(res.disagreement_m),
         pct(res.disagreement_m, res.reference_m)
-    );
-    let _ = writeln!(
-        s,
-        "| davon an Stellen mit manuellen Eingriffen des Altverfahrens | {} ({:.1} % der Abweichungen) |",
-        km(res.disagreement_manual_m),
-        pct(res.disagreement_manual_m, res.disagreement_m)
-    );
-    let _ = writeln!(
-        s,
-        "| `fuehr`-Übereinstimmung ohne manuell beeinflusste Stellen | {:.1} % |",
-        pct(res.fuehr_agree_m, res.reference_m - res.disagreement_manual_m)
     );
 
     let _ = writeln!(s, "\n## Attribut-Übereinstimmung (auf gemeinsam abgedeckter Länge)\n");
@@ -150,7 +135,6 @@ pub fn write_all(dir: &Path, net: &Network, res: &EvalResult, meta: &ReportMeta)
         ("kand_fuehr", FieldKind::Str),
         ("ref_tilda_id", FieldKind::Str),
         ("kand_tilda_id", FieldKind::Str),
-        ("manuell", FieldKind::Int),
     ];
     let rows = res.disagreements.iter().map(|d| {
         let e = &net.edges[d.edge as usize];
@@ -164,7 +148,6 @@ pub fn write_all(dir: &Path, net: &Network, res: &EvalResult, meta: &ReportMeta)
                 d.cand_fuehr.as_str().into(),
                 d.ref_tilda_id.as_deref().into(),
                 d.cand_tilda_id.as_deref().into(),
-                Value::Int(d.manual as i64),
             ],
         )
     });

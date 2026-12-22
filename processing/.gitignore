@@ -11,24 +11,13 @@
 /output/logs/
 /output/diff/
 /output/map-matching-ren/
-/output/mm-datensatz-c-analyse/
 /output/analysis/
 /output/ren-verteilung/
 /output/mm-datensatz-c/
-/output/mm-datensatz-c-zusammenhang/
-/output/ren_zusammenhang.csv
-/output/ren_zusammenhang_bauwerke.md
-/output/mm-datensatz-c-2026-11-23/
 /output/radweg-faltung/
-/output/alte-pipeline-osm-2026-11-22/
 /validation/runs/
 
 # prepare_tilda_routing.py
-/output/TILDA-routing/TILDA Routing Bikelanes Translated.fgb
-/output/TILDA-routing/TILDA Routing Paths Translated.fgb
-/output/TILDA-routing/TILDA Routing Streets Translated.fgb
-/output/TILDA-routing/ausserhalb_hauptnetz.fgb
-/output/TILDA-routing/report.json
 /output/TILDA-routing-ren/TILDA Routing Bikelanes Translated.fgb
 /output/TILDA-routing-ren/TILDA Routing Paths Translated.fgb
 /output/TILDA-routing-ren/TILDA Routing Streets Translated.fgb
@@ -36,24 +25,12 @@
 /output/TILDA-routing-ren/report.json
 
 # process_radnetz.sh
-/output/ren/Berlin Detailnetz_mit_virtuellen-knotenpunkten.fgb
 /output/ren/ren_netz_details_combined.fgb
-/output/ren/ren_netz_mit_virtuellen-knotenpunkten.fgb
-/output/ren/ren_netz_with_element_nr.fgb
-/output/rvn/Berlin Detailnetz_mit_virtuellen-knotenpunkten.fgb
-/output/rvn/Berlin Radvorrangsnetz_mit_virtuellen-knotenpunkten.fgb
-/output/rvn/Berlin Vorrangnetz_with_element_nr.fgb
-/output/rvn/vorrangnetz_details_combined_rvn.fgb
-/output/knotenpunkte/betrachtete_knotenpunkt_radius_25m.fgb
-/output/knotenpunkte/betrachtete_knotenpunkt_radius_30m.fgb
-/output/knotenpunkte/knotenpunkte_mit_id.gpkg
-/output/knotenpunkte/knotenpunkte_mit_id_und_bezirken.gpkg
 
 # execute_processing.sh (matching, conversion, aggregation, back-mapping, RVN-Teilnetz)
 /output/map-matching/matched_tilda_ways.fgb
 /output/map-matching/matched_tilda_ways_neukoelln.fgb
 /output/bus_stops_on_ren.fgb
-/output/bus_stops_on_rvn.fgb
 /output/snapping_network_enriched_ren.fgb
 /output/snapping_converted_bikelanes_ren_korrigiert.fgb
 /output/aggregated_rvn_final_ren_korrigiert.gpkg
@@ -74,11 +51,8 @@
 /output-last-run/aggregated_rvn_final.geojson.gz
 /output-last-run/aggregated_rvn_final.geojson
 /output-last-run/aggregated_rvn_final_neukoelln.gpkg
-/output-last-run/aggregated_rvn_final_view.gpkg
 /output-last-run/matched_tilda_ways.fgb
 /output-last-run/snapping_converted_bikelanes_neukoelln.fgb
-/output-last-run/snapping_network_enriched_neukoelln.fgb
-/output-last-run/snapping_network_enriched_view.fgb
 
 # convert_to_geojson.py
 /output/matched_tilda_ways_ren.geojson.gz
@@ -87,3 +61,22 @@
 /output/matched_tilda_ways.geojson.gz
 /output/snapping_converted_bikelanes.geojson.gz
 /output/aggregated_rvn_final.geojson.gz
+
+# Output of removed scripts and single runs, still on some machines: delete the files there, then these lines
+/output/ren/Berlin Detailnetz_mit_virtuellen-knotenpunkten.fgb
+/output/ren/ren_netz_mit_virtuellen-knotenpunkten.fgb
+/output/ren/ren_netz_with_element_nr.fgb
+/output/rvn/Berlin Detailnetz_mit_virtuellen-knotenpunkten.fgb
+/output/rvn/Berlin Radvorrangsnetz_mit_virtuellen-knotenpunkten.fgb
+/output/rvn/Berlin Vorrangnetz_with_element_nr.fgb
+/output/rvn/vorrangnetz_details_combined_rvn.fgb
+/output/knotenpunkte/betrachtete_knotenpunkt_radius_25m.fgb
+/output/knotenpunkte/knotenpunkte_mit_id.gpkg
+/output/bus_stops_on_rvn.fgb
+/output/mm-datensatz-c-2026-11-23/
+/output/alte-pipeline-osm-2026-11-22/
+/output/TILDA-routing/TILDA Routing Bikelanes Translated.fgb
+/output/TILDA-routing/TILDA Routing Paths Translated.fgb
+/output/TILDA-routing/TILDA Routing Streets Translated.fgb
+/output/TILDA-routing/ausserhalb_hauptnetz.fgb
+/output/TILDA-routing/report.json

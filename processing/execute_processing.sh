@@ -23,7 +23,7 @@
 # Ausgaben: Datensatz A, B und C des REN+ mit dem Zusatz _ren (Matching in output/map-matching-ren/) und das
 # RVN-Teilnetz unter den bisherigen RVN-Namen ohne _ren (Pfade in helpers/netz.py, datensaetze).
 #
-# Verwendung: ./execute_processing.sh [--clip <region>] [--start-step <1-5>] [--clean-cache]
+# Verwendung: ./execute_processing.sh [--clip <region>] [--start-step <1-5>]
 # 
 # Argumente:
 #   --clip <region>     Regionaler Zuschnitt: neukoelln, norden oder sueden
@@ -32,7 +32,6 @@
 #                       3: Schutzstreifen-Konvertierung
 #                       4: Finale Aggregation
 #                       5: Rückmatching auf ren_netz.gpkg, Grünanlagen-Flag und RVN-Teilnetz
-#   --clean-cache       Vollständige Bereinigung aller Cache-Dateien vor der Verarbeitung
 # 
 # Voraussetzung: Python venv ist bereits erstellt und requirements.txt wurde installiert
 #               ./process_radnetz.sh ist gelaufen, das TILDA-Routing ist vorbereitet (scripts/prepare_tilda_routing.py,
@@ -68,6 +67,7 @@ cleanup_backups() {
 
 # Funktion zur Wiederherstellung bei Fehler
 restore_backups() {
+    (( ${#BACKUP_FILES[@]} )) || return 0
     echo "" >&2
     echo "⚠️  Fehler erkannt - stelle Backup-Dateien wieder her..." >&2
     for file in "${BACKUP_FILES[@]}"; do
@@ -98,7 +98,6 @@ OPTIONEN:
                        3 = Schutzstreifen-Konvertierung
                        4 = Finale Aggregation
                        5 = Rückmatching auf ren_netz.gpkg, Grünanlagen-Flag und RVN-Teilnetz
-  --clean-cache        Vollständige Cache-Bereinigung vor Verarbeitung
   --help, -h           Zeigt diese Hilfe an
 
 BEISPIELE:
@@ -149,7 +148,6 @@ show_total_time() {
 # CLI-Argumente verarbeiten
 CLIP_REGION=""
 START_STEP=1
-CLEAN_CACHE=""
 
 # Verarbeite alle Argumente
 while [[ $# -gt 0 ]]; do
@@ -164,10 +162,6 @@ while [[ $# -gt 0 ]]; do
         --start-step)
             START_STEP="$2"
             shift 2
-            ;;
-        --clean-cache)
-            CLEAN_CACHE="--clean-cache"
-            shift
             ;;
         *)
             echo "❌ Unbekanntes Argument: $1"
@@ -249,28 +243,6 @@ WORK_SUFFIX="${WORK_NETZ_SUFFIX}${CLIP_SUFFIX}"
 
 BASE_OUT_DIR="output"
 mkdir -p "$BASE_OUT_DIR"
-
-# Zusätzliche Cache-Bereinigung falls --clean-cache gesetzt ist
-if [[ -n "$CLEAN_CACHE" ]]; then
-    echo "🧹 Vollständige Cache-Bereinigung aktiviert..."
-    echo "  - Lösche alle Zwischendateien aus output/"
-    
-    # Bereinige alle Zwischendateien
-    for dir in "output"; do
-        if [ -d "$dir" ]; then
-            echo "    Bereinige $dir/..."
-            rm -rf $dir/matching/ $dir/matched/ $dir/snapping/ 2>/dev/null || true
-            rm -f $dir/snapping_network_enriched*.fgb 2>/dev/null || true
-            rm -f $dir/snapping_converted_bikelanes*.fgb 2>/dev/null || true
-            rm -f $dir/aggregated_rvn_final*.gpkg 2>/dev/null || true
-            rm -f $dir/aggregated_rvn_final*.fgb 2>/dev/null || true
-        fi
-    done
-    
-    # Recreate necessary directories
-    mkdir -p ${BASE_OUT_DIR}/matching ${BASE_OUT_DIR}/matched ${BASE_OUT_DIR}/snapping
-    echo "  ✅ Cache vollständig bereinigt und Verzeichnisse neu erstellt"
-fi
 
 # Verschiebe finale Dateien (falls vorhanden)
 for f in "snapping_converted_bikelanes${SUFFIX}.fgb" \
@@ -452,7 +424,6 @@ echo "   - ${MM_OUT_DIR}/ (Ergebnisse und Reports des Map-Matchings)"
 echo "   - output-last-run/ (gesicherte Dateien vom vorherigen Lauf)"
 echo ""
 echo "🔍 Für QA-Zwecke:"
-echo "   - Öffne das QGIS Projekt: QGIS QA Processing.qgz"
 echo "   - Führe die Validierung durch: ./run_validation.sh${CLIP_REGION:+ --clip $CLIP_REGION} (nur RVN: --teilnetz rvn; Vergleich: ./run_validation.sh diff)"
 echo "   - Rückmatching: output/rueckmatching${SUFFIX}.json, output/rueckmatching${SUFFIX}_ohne_wert.csv"
 echo "   - auf dem Netz des Matchings: output/aggregated_rvn_final${WORK_SUFFIX}.gpkg, output/snapping_converted_bikelanes${WORK_SUFFIX}.fgb"

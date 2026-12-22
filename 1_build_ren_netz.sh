@@ -69,10 +69,6 @@ while [[ $# -gt 0 ]]; do
             RELEASE=0
             shift
             ;;
-        --ohne-tilda)
-            # Earlier option; the TILDA outputs are now ./build_mapper_outputs.sh and never part of this script.
-            shift
-            ;;
         -h|--help)
             sed -n '4,45p' "$0"
             exit 0

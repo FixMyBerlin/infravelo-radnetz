@@ -155,9 +155,7 @@ flowchart TD
   - `graph-interface/bikegraph/routing/abschnitte_2s_steiner.py`
 - `graph-interface/bikegraph/routing/routing_qa.sh`
   - `graph-interface/bikegraph/routing/abschnitte.sh`
-- `graph-interface/bikegraph/routing/rvn_korrektur.sh`
 - `graph-interface/bikegraph/routing/martin_konfig.py`
-- `ren-network/audit_double_edges.py`
 - `tilda-qa/build_qa_cells.py`
 - `tilda-qa/build_qa_reference.py`
 - `osm-cleanup/oneway-2026-11/scripts/run.sh`

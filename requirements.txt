@@ -5,10 +5,6 @@ numpy
 scipy
 networkx
 
-# OSM traffic signal
-osmnx
-scikit-learn
-
 # Gemeinsamer S3-Bucket (data/s3_store.py)
 boto3
 

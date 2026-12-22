@@ -8,7 +8,7 @@ use tracing::{info, warn};
 
 use crate::config::Config;
 use crate::eval::report::{self, ReportMeta};
-use crate::eval::{self, EvalResult, LinSeg, LoadStats, ManualLists};
+use crate::eval::{self, EvalResult, LinSeg, LoadStats};
 use crate::hmm;
 use crate::io::{self, GeomType};
 use crate::pipeline::{self, Prepared, RunOptions};
@@ -112,8 +112,7 @@ pub fn load_reference(cfg: &Config, p: &Prepared, secondary: bool, path: Option<
 
 fn evaluate_against(cfg: &Config, p: &Prepared, cand: &[LinSeg], cand_label: &str, secondary: bool) -> Result<EvalResult> {
     let (ref_path, reference, stats) = load_reference(cfg, p, secondary, None)?;
-    let manual = ManualLists::load(cfg);
-    let res = eval::compare(&p.net, &cfg.eval.attributes, &reference, cand, &manual, &cfg.assemble.no_infra_fuehr);
+    let res = eval::compare(&cfg.eval.attributes, &reference, cand, &cfg.assemble.no_infra_fuehr);
     let name = if secondary { "sekundaer_aggregiert" } else { "primaer_snapping" };
     let dir = cfg.output_dir().join(format!("evaluation{}", p.suffix)).join(name);
     let title = if secondary {
@@ -121,8 +120,7 @@ fn evaluate_against(cfg: &Config, p: &Prepared, cand: &[LinSeg], cand_label: &st
     } else {
         "Evaluation gegen snapping_network_enriched (gleiche Pipeline-Stufe)"
     };
-    let note = "Die manuellen Listen (include/exclude/override/opposite_edge) werden im neuen Verfahren nicht verwendet.";
-    let meta = ReportMeta { title, reference: &ref_path, candidate: cand_label, ref_stats: &stats, note };
+    let meta = ReportMeta { title, reference: &ref_path, candidate: cand_label, ref_stats: &stats };
     report::write_all(&dir, &p.net, &res, &meta)?;
     info!("Bericht: {}", dir.join("report.md").display());
     Ok(res)
@@ -134,11 +132,10 @@ pub fn eval_file(cfg: &Config, opts: &RunOptions, candidate: Option<PathBuf>, re
     let cand_path = candidate.unwrap_or_else(|| pipeline::output_path(cfg, &p.suffix));
     let (cand, _) = eval::load_linear(&cand_path, &[], &p.net, &cfg.eval.attributes, cfg.eval.max_projection_distance_m)?;
     let (ref_path, reference, stats) = load_reference(cfg, &p, secondary, reference.as_deref())?;
-    let manual = ManualLists::load(cfg);
-    let res = eval::compare(&p.net, &cfg.eval.attributes, &reference, &cand, &manual, &cfg.assemble.no_infra_fuehr);
+    let res = eval::compare(&cfg.eval.attributes, &reference, &cand, &cfg.assemble.no_infra_fuehr);
     let dir = cfg.output_dir().join(format!("evaluation{}", p.suffix)).join(if secondary { "sekundaer_aggregiert" } else { "primaer_snapping" });
     let label = cand_path.display().to_string();
-    let meta = ReportMeta { title: "Evaluation", reference: &ref_path, candidate: &label, ref_stats: &stats, note: "" };
+    let meta = ReportMeta { title: "Evaluation", reference: &ref_path, candidate: &label, ref_stats: &stats };
     report::write_all(&dir, &p.net, &res, &meta)?;
     println!("{}", report::markdown(&res, &meta));
     Ok(())
@@ -198,7 +195,6 @@ pub fn tune(cfg: &Config, opts: &RunOptions, grid_path: &Path) -> Result<()> {
     info!("Tuning: {} Kombinationen", combos.len());
     let p = pipeline::prepare(cfg, opts)?;
     let (_, reference, _) = load_reference(cfg, &p, false, None)?;
-    let manual = ManualLists::load(cfg);
     let mut rows = Vec::new();
     for (i, combo) in combos.iter().enumerate() {
         let c = match cfg.with_overrides(combo) {
@@ -211,7 +207,7 @@ pub fn tune(cfg: &Config, opts: &RunOptions, grid_path: &Path) -> Result<()> {
         let t = Instant::now();
         let r = pipeline::match_and_assemble(&p, &c, false);
         let cand = pipeline::to_linseg(&p, &c, &r.assembled.segments, &c.eval.attributes);
-        let res = eval::compare(&p.net, &c.eval.attributes, &reference, &cand, &manual, &c.assemble.no_infra_fuehr);
+        let res = eval::compare(&c.eval.attributes, &reference, &cand, &c.assemble.no_infra_fuehr);
         info!(
             "[{}/{}] {:?}: fuehr {:.2} %, tilda_id {:.2} %, Abdeckung {:.1} % ({:.1} s)",
             i + 1,

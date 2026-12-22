@@ -10,11 +10,10 @@ use std::path::Path;
 
 use anyhow::Result;
 use rayon::prelude::*;
-use rustc_hash::{FxHashMap, FxHashSet};
+use rustc_hash::FxHashMap;
 use serde::Serialize;
 use tracing::{info, warn};
 
-use crate::config::Config;
 use crate::io;
 use crate::network::Network;
 
@@ -107,44 +106,6 @@ pub fn load_linear(path: &Path, layers: &[String], net: &Network, attributes: &[
     Ok((segs, stats))
 }
 
-/// Manuelle Eingriffe des Altverfahrens (nur zur Einordnung der Abweichungen).
-#[derive(Debug, Default)]
-pub struct ManualLists {
-    pub osm_ways: FxHashSet<String>,
-    pub element_nrs: FxHashSet<String>,
-}
-
-impl ManualLists {
-    pub fn load(cfg: &Config) -> ManualLists {
-        let mut m = ManualLists::default();
-        let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
-        for p in &cfg.paths.manual_way_lists {
-            for line in read(&cfg.resolve(p)).lines() {
-                let t = line.trim();
-                if !t.is_empty() && !t.starts_with('#') {
-                    m.osm_ways.insert(t.split(|c: char| !c.is_ascii_digit()).next().unwrap_or("").to_string());
-                }
-            }
-        }
-        for p in &cfg.paths.manual_element_lists {
-            for line in read(&cfg.resolve(p)).lines() {
-                let t = line.trim();
-                if !t.is_empty() && !t.starts_with('#') {
-                    m.element_nrs.insert(t.split('|').next().unwrap_or("").trim().to_string());
-                }
-            }
-        }
-        m.osm_ways.remove("");
-        m
-    }
-
-    fn touches(&self, tilda_id: Option<&str>) -> bool {
-        tilda_id.is_some_and(|id| {
-            id.split(';').any(|one| one.trim().strip_prefix("way/").and_then(|r| r.split('/').next()).is_some_and(|osm| self.osm_ways.contains(osm)))
-        })
-    }
-}
-
 /// Ein Stück, auf dem sich `fuehr` unterscheidet.
 #[derive(Debug, Clone)]
 pub struct Disagreement {
@@ -156,7 +117,6 @@ pub struct Disagreement {
     pub cand_fuehr: String,
     pub ref_tilda_id: Option<String>,
     pub cand_tilda_id: Option<String>,
-    pub manual: bool,
 }
 
 #[derive(Debug, Default, Clone, Serialize)]
@@ -188,7 +148,6 @@ pub struct EvalResult {
     pub dirs_only_reference: usize,
     pub dirs_only_candidate: usize,
     pub disagreement_m: f64,
-    pub disagreement_manual_m: f64,
     #[serde(skip)]
     pub disagreements: Vec<Disagreement>,
 }
@@ -220,7 +179,7 @@ fn same_value(a: Option<&str>, b: Option<&str>) -> bool {
 }
 
 /// Vergleicht Kandidat mit Referenz. `no_infra` ist der fuehr-Wert für "keine Zuordnung".
-pub fn compare(net: &Network, attributes: &[String], reference: &[LinSeg], candidate: &[LinSeg], manual: &ManualLists, no_infra: &str) -> EvalResult {
+pub fn compare(attributes: &[String], reference: &[LinSeg], candidate: &[LinSeg], no_infra: &str) -> EvalResult {
     let fuehr_idx = attributes.iter().position(|a| a == "fuehr");
     let tid_idx = attributes.iter().position(|a| a == "tilda_id");
     let mut groups: FxHashMap<(u32, u8), (Vec<&LinSeg>, Vec<&LinSeg>)> = FxHashMap::default();
@@ -242,7 +201,6 @@ pub fn compare(net: &Network, attributes: &[String], reference: &[LinSeg], candi
     keys.sort_unstable();
     for key in keys {
         let (refs, cands) = &groups[&key];
-        let element_manual = manual.element_nrs.contains(&net.edges[key.0 as usize].element_nr);
         let mut bps: Vec<f64> = refs.iter().chain(cands.iter()).flat_map(|s| [s.from, s.to]).collect();
         bps.sort_by(f64::total_cmp);
         bps.dedup_by(|a, b| (*a - *b).abs() < 1e-6);
@@ -288,12 +246,7 @@ pub fn compare(net: &Network, attributes: &[String], reference: &[LinSeg], candi
                 res.fuehr_agree_m += len;
             } else if r.is_some() {
                 let tid = |s: Option<&&LinSeg>| s.and_then(|s| tid_idx.and_then(|i| s.attrs[i].clone()));
-                let (rt, ct) = (tid(r), tid(c));
-                let is_manual = element_manual || manual.touches(rt.as_deref()) || manual.touches(ct.as_deref());
                 res.disagreement_m += len;
-                if is_manual {
-                    res.disagreement_manual_m += len;
-                }
                 res.disagreements.push(Disagreement {
                     edge: key.0,
                     ri: key.1,
@@ -301,9 +254,8 @@ pub fn compare(net: &Network, attributes: &[String], reference: &[LinSeg], candi
                     to: b,
                     ref_fuehr: rf,
                     cand_fuehr: cf,
-                    ref_tilda_id: rt,
-                    cand_tilda_id: ct,
-                    manual: is_manual,
+                    ref_tilda_id: tid(r),
+                    cand_tilda_id: tid(c),
                 });
             }
         }

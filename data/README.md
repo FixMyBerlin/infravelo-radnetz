@@ -4,18 +4,15 @@
 
 Diese Dateien werden nicht von Skripten generiert und müssen manuell aktualisiert werden:
 
-- `Berlin Radvorrangsnetz.fgb` – Gefilterte Geodaten des Radnetzes Berlin, enthält nur Kanten des Radvorrangsnetzes.
 - `Berlin Bezirke.gpkg` – Bezirksgrenzen von Berlin zur räumlichen Filterung und Analyse. Die führende Tabelle der Bezirke: Neben der Geometrie stehen `gem`, `bezirksnummer` (zweistellig wie `Bezirksnummer` in Datensatz B und C), `namgem` (Name) und die Abgabe des Bezirks, `abgabe_nr` (2 oder 3) und `abgabe` (Name, z. B. „Abgabe 2: Süd und West“). Code liest sie über `processing/helpers/bezirke.py` (Python) bzw. `osm-cleanup/qa-tools/lib/districts.ts`; `bearbeitungsstand/tagesstand/tagesstand.py` liest sie mit `sqlite3`, damit es ohne Abhängigkeiten läuft; `processing/test_bezirke.py` meldet eigene Bezirkslisten im Code. Bezirk einer anderen Abgabe zuordnen: Zeile hier ändern (QGIS), dann `data/build_district_extensions.py` laufen lassen. Abgabe 1 ist das Radvorrangnetz, ein Filter auf `radverkehrsnetz`, keine Bezirke.
-- `Berlin Straßenabschnitte.gpkg` – Straßenabschnitte aus dem Detailnetz Berlin als GeoPackage.
-- `Berlin Straßenabschnitte Detailnetz.fgb` – Straßenabschnitte aus dem Detailnetz Berlin als FlatGeobuf.
+- `Berlin Straßenabschnitte Detailnetz.fgb` – Straßenabschnitte aus dem Detailnetz Berlin. Liegt ein neuerer Stand als `Berlin Straßenabschnitte Detailnetz <Datum>.fgb` daneben (aus S3), nimmt Schritt 1 den jüngsten.
+- `netzquellen/lsa.gpkg`, `netzquellen/osm_ampeln.gpkg` – Ampeln für die Knotenpunkte, geladen mit `knotenpunkte/download_lsa.py`.
+- `netzquellen/osm_bushaltestellen.gpkg` – Bushaltestellen aus OpenStreetMap (Overpass), geladen mit `processing/scripts/prepare_bus_stops.py --neu`.
 - `Berlin_Gebiet_Norden.gpkg` – Gebietsgrenze für die Verarbeitung der nördlichen Bezirke von Berlin.
 - `Berlin_Gebiet_Süden.gpkg` – Gebietsgrenze für die Verarbeitung der südlichen Bezirke von Berlin.
 - `Bezirk Neukölln Grenze.fgb` – Bezirksgrenze von Neukölln für gezielte Testverarbeitung.
 - `Berlin Bezirke Zusatzflächen.gpkg` – erzeugt, siehe [Zusatzflächen der Bezirke](#zusatzflächen-der-bezirke).
-- `Verbindungspunkte im RVN.gpkg` – Verbindungspunkte aus dem Radvorrangnetz/Detailnetz zur Netzwerkanalyse.
-- Die 53 virtuellen Knotenpunkte der Lieferung 2025 (Nummern `0001`–`0053`) liegen nicht mehr hier: Die App Netzanpassungen hat sie einmalig als Einträge übernommen, die Pipeline liest sie aus ihrer KV-Datenbank (`read_registry()` in `virtuelle_knotenpunkte.py`). Die Lieferung ist Archiv in [`netzanpassungen/one_time_import/2025/Virtuelle-Knotenpunkte.gpkg`](../netzanpassungen/one_time_import/2025/Virtuelle-Knotenpunkte.gpkg). Neue virtuelle Knoten entstehen nur in der App; Schritt 3 schreibt alle zusammen nach `netzanpassungen/output/virtuelle_knoten.gpkg`. Regeln: [VIRTUELLE-KNOTENPUNKTE.md](./VIRTUELLE-KNOTENPUNKTE.md). Die Zuordnung der alten `V…`-Kennungen (Spalte `id_rvn_2025`) steht in `virtuelle_knotenpunkte_alt_neu.csv`.
-- `OSM-highway=bus_stop.geojson` – Bushaltestellen aus OpenStreetMap für Konvertierungen von Schutzstreifen.
-- `Stop-Positions-Bus-OSM.fgb` – Bushaltestellen-Positionen aus OpenStreetMap als FlatGeobuf.
+- `virtuelle_knotenpunkte_alt_neu.csv` – Zuordnung der `V…`-Kennungen der Lieferung 2025 zu den Nummern `0001`–`0053`, für Daten mit alten Kennungen. Die virtuellen Knoten selbst stehen in der App Netzanpassungen, Regeln: [VIRTUELLE-KNOTENPUNKTE.md](./VIRTUELLE-KNOTENPUNKTE.md).
 
 ## Zusatzflächen der Bezirke
 
@@ -34,15 +31,6 @@ Neu erzeugen, wenn sich `Berlin Bezirke.gpkg` ändert:
 - `TILDA Routing Berlin.gpkg` – Routingfähiges TILDA-Netz (Tabelle `routing`), Export `https://tilda-geo.de/api/export/infravelo/routing?format=gpkg`. Laden mit `data/download_tilda.sh processing`, zusammen mit `processing/data-raw-tilda/`; die Datenstände stehen in `processing/data-raw-tilda/tilda_export.json`. Details: [Workdoc](../processing/map-matching/docs/tilda-routing.md).
 
 Für Lizenzen, siehe [LIZENZEN.md](./LIZENZEN.md)
-
-# Data Modifiers
-
-Wir verwenden manuell gepflegte Listen von OpenStreetMap-Way-IDs, die das endgültige Datenset verändern.
-
-* `exclude_ways.txt` enthält in jeder Zeile eine OSM-Way-ID, die aus dem finalen Datensatz **entfernt** werden soll.
-* `include_ways.txt` enthält in jeder Zeile eine OSM-Way-ID, die dem finalen Datensatz **hinzugefügt** werden soll.
-- `override_ways.gpkg` – GeoPackage mit räumlichen Override-Geometrien zur gezielten Überschreibung von Attributen nach dem Snapping.
-- `override_ways.txt` – Textdatei mit Text-Overrides im Format `tilda_id|element_nr|ri|attributes_json` für attributbasierte Überschreibungen.
 
 ## Eingangsdaten aus S3
 

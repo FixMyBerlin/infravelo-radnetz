@@ -1,5 +1,7 @@
 # Hidden Markov Model (HMM) basiertes Map-Matching für das Radvorrangsnetz
 
+> Entwurf von 2025, vor der Umsetzung. „Aktuelle Methodik“ meint hier die damalige Python-Pipeline (Tag `rvn-final-state`). Wie das Matching arbeitet, steht in der [README](./README.md).
+
 ## Übersicht
 
 Dieses Dokument beschreibt einen alternativen Ansatz zur aktuellen Matching/Snapping-Methodik basierend auf Hidden Markov Models (HMM). Das Ziel ist, die Notwendigkeit manueller Inklusionen (`include_ways.txt`) und Exklusionen (`exclude_ways.txt`) drastisch zu reduzieren.

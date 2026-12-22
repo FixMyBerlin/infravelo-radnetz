@@ -30,10 +30,6 @@ pub struct PathsConfig {
     pub output_dir: PathBuf,
     pub reference: PathBuf,
     pub reference_secondary: PathBuf,
-    #[serde(default)]
-    pub manual_way_lists: Vec<PathBuf>,
-    #[serde(default)]
-    pub manual_element_lists: Vec<PathBuf>,
     pub tilda: Vec<TildaSourceConfig>,
     #[serde(default)]
     pub clip_regions: BTreeMap<String, PathBuf>,

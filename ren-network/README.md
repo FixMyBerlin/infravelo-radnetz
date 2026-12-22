@@ -28,7 +28,7 @@ python ren-network/test_parallel_edges.py   # Selbsttest parallele Linien und Ka
 | `data/Berlin Verbindungspunkte Detailnetz.fgb` | Knotenpunkte für die Berechnung fehlender `element_nr` |
 | `data/Berlin Bezirke.gpkg` | Bezirksnummer |
 | `data/Berlin Bezirke Zusatzflächen.gpkg` | Bezirksnummer für Kanten außerhalb der Bezirksgrenzen (siehe [data/README.md](../data/README.md#zusatzflächen-der-bezirke)) |
-| KV-Datenbank der App Netzanpassungen (Gebiet `berlin`) | die 53 virtuellen Knoten von 2025 (Einträge `virtual_node` mit `herkunft: rvn_2025`); nur die aktiven teilen das Netz. Die Lieferung selbst (`netzanpassungen/one_time_import/2025/Virtuelle-Knotenpunkte.gpkg`) ist Archiv und wird nicht gelesen. Sind nicht alle 53 in der App, bricht der Schritt mit einem Hinweis ab (Gebiet `berlin` einmal angemeldet in der App öffnen) |
+| KV-Datenbank der App Netzanpassungen (Gebiet `berlin`) | die 53 virtuellen Knoten von 2025 (Einträge `virtual_node` mit `herkunft: rvn_2025`); nur die aktiven teilen das Netz. Sind nicht alle 53 in der App, bricht der Schritt mit einem Hinweis ab (Gebiet `berlin` einmal angemeldet in der App öffnen) |
 | `../tilda-static-data/geojson/region-infravelo/infravelo-datensatz-c-fortlaufend/aggregated_rvn_final.geojson.gz` | Ergebnis der Bearbeitung 2025 (Radvorrangnetz). Lebt nur in `tilda-static-data`, das als Schwesterordner ausgecheckt sein muss |
 
 Die Dateien in `data/netzquellen/` und die Verbindungspunkte sind nicht versioniert. Liegt neben dem versionierten Detailnetz ein neuerer Stand mit Datum im Namen (`Berlin Straßenabschnitte Detailnetz <Datum>.fgb`, ebenfalls nicht versioniert), wird der jüngste verwendet. Beide Detailnetz-Layer kommen aus dem [WFS Detailnetz Berlin](https://daten.berlin.de/datensaetze/detailnetz-berlin-wfs-4f2045ef):
@@ -45,7 +45,7 @@ Das Touristische Radnetz (Radfernwege) hat weder `element_nr` noch Netzknoten un
 
 1. **Laden** der drei Netze in ein gemeinsames Schema (EPSG:25833).
 2. **Autobahnen entfernen**: Kanten des Hauptstraßennetzes, die im Detailnetz als Autobahn geführt sind (`strassenklasse2` = `AUBA` oder `AUTO`, inkl. Zubringer und Anschlussstellen), entfallen. Gehört dieselbe Kante auch zum Radverkehrsnetz oder zu einer Radschnellverbindung, bleibt sie über diese Quelle erhalten und wird im Log aufgelistet.
-3. Einzelne Kanten, die die Autobahn-Regel nicht erfasst (z. B. der Tunnel Tiergarten), bleiben im Rohnetz. Sie werden in der App Netzanpassungen ausgeschlossen, in `ren_netz.gpkg` und `ren_netz_korrigiert.gpkg` sind sie als `ausgeschlossen` markiert, die Kartierung lässt sie weg (bis 2026-11-10 stand dafür die Liste `ausschluss_element_nr.csv`; ihre 19 Kanten wurden in `netzanpassungen/one_time_import/altlisten_korrekturen.json` übertragen; die Liste liegt mit `rvn_korrekturen.csv` und `opposite_edge_overwrite_element_nr.txt` im Archiv `netzanpassungen/one_time_import/2025/`).
+3. Einzelne Kanten, die die Autobahn-Regel nicht erfasst (z. B. der Tunnel Tiergarten), bleiben im Rohnetz. Sie werden in der App Netzanpassungen ausgeschlossen, in `ren_netz.gpkg` und `ren_netz_korrigiert.gpkg` sind sie als `ausgeschlossen` markiert, die Kartierung lässt sie weg.
 4. **Fehlende `element_nr` berechnen** (the functions `assign_element_numbers` and `assign_node_ids_to_points` from `processing/helpers/knoten_ids.py`): Knotenpunkte (Verbindungspunkte mit ID über `assign_node_ids_to_points`) an den Kantenenden suchen, ohne Knotenpunkt entlang verbundener Kanten derselben Quelle weitersuchen. Verbindet das Detailnetz dieselben Knoten, wird dessen `element_nr` übernommen (richtungsunabhängig, bei mehreren die geometrisch nächste), sonst `von_bis.01`. Ohne Knotenpunkt an beiden Enden bleibt die Kante ohne `element_nr`.
 5. **Zusammenführen** zu einer Kante pro `element_nr`. Die Geometrie kommt immer aus der Quelle mit höchster Priorität (Radverkehrsnetz > Radschnellverbindungen > Hauptstraßennetz als Plan B), auch wenn sie kürzer ist. Reicht eine nachrangige Quelle mit derselben Nummer an einem Ende weiter (mehr als 15 m neben der vorrangigen Linie, mindestens 10 m lang, z. B. das Hauptstraßennetz über das Ende des Radverkehrsnetzes hinaus), wird dieses Stück eine eigene Zeile ohne `element_nr` mit den Attributen seiner Quelle; ein Stück in der Mitte, das nur eine Weile neben der Linie liegt (Radschnellverbindung auf der Y-Trasse bis 23 m daneben), bleibt Teil der Kante. Die Klasse `radverkehrsnetz` kommt nur aus dem Datensatz Radverkehrsnetz (Spalte `ist_radvorrangnetz`) und wird in Schritt 7a über die Geometrie gesetzt; Radschnellverbindungen und Hauptstraßennetz tragen keine, eine Kante nur aus ihnen ist „Kein Radverkehrsnetz vorhanden“. Kanten ohne `element_nr` bleiben einzeln.
    - **Kantenenden am Knoten ihrer `element_nr`**: Ein Ende, das weiter als 3 m von jedem Knotenpunkt (und weiter als 2 m von jedem Knoten von 2025) liegt, aber höchstens 15 m vor oder hinter dem Knotenpunkt, den seine `element_nr` nennt, endet auf diesem Knoten: Die Linie wird bis zum Knoten verlängert, ein Überstand abgeschnitten. Enden anderer Linien, die dort auf dieses Ende trafen, gehen mit. Sonst entstünde dort ein Knotenvorschlag, oft mitten auf einer anderen Kante, die dann geteilt würde (z. B. `P372939-5822269`: das Radverkehrsnetz endet 10 m vor 27570001 auf dem Brunsbütteler Damm). Toleranz aus den Daten (Berlin, 2026-11-19): Von den Enden ohne Knotenpunkt liegen 95 bis 10 m vor einem genannten Knoten, 126 bis 15 m, 138 bis 20 m, der Rest weiter (bis mehrere km). Treffen sich dort mindestens drei Linien, die alle denselben Knoten nennen, gilt 20 m (z. B. 57420036, Richterstraße: das Radverkehrsnetz trifft sich 16,1 m nördlich des Knotens, Hauptstraßennetz und Detailnetz auf ihm). 20 m für jedes einzelne Ende würde an verworrenen Stellen (57480005/57480022) Linien falsch verlegen. Ein Ende, an dem Linien enden, die einen anderen Knoten nennen, bleibt liegen (sonst risse die Kreuzung auseinander; dort entsteht ein Vorschlag), ebenso ein Ende, dessen Verlängerung die Linie auf sich selbst zurückfalten würde. 129 Enden werden verschoben (Median 5 m).
@@ -199,21 +199,6 @@ python ren-network/create_mask.py
 ```
 
 Ausgabe: `ren-network/output/ren_netz_maske.geojson` und `ren_netz_kartierung_maske.geojson` (WGS84, je ein MultiPolygon). Läuft nur von Hand, auf Anweisung: einzeln oder mit den anderen Ausgaben für TILDA und die Mapper über `./build_mapper_outputs.sh` (nie über `./1_build_ren_netz.sh`).
-
-## Prüfliste doppelter Kanten
-
-`audit_double_edges.py` sucht Kanten, die denselben Weg doppelt abbilden. Es entfernt nichts; was nach der Prüfung wegfallen soll, wird in der App Netzanpassungen ausgeschlossen (Korrektur „Kante ausschließen“).
-
-```bash
-python ren-network/audit_double_edges.py
-```
-
-| `typ` | Bedeutung |
-|---|---|
-| `ueberlappend` | Zwei Kanten liegen aufeinander: mindestens 50 % der einen im Abstand von 3 m zur anderen |
-| `parallel_zum_radverkehrsnetz` | Eine Kante ohne Radverkehrsnetz verläuft zu mindestens 80 % im Abstand von 20 m neben Kanten des Radverkehrsnetzes |
-
-Ausgabe in `ren-network/output/`: `doppelte_kanten.csv` (eine Zeile je Fund mit Kandidat, Partnerkanten, Anteil, `gleiches_knotenpaar`) und `doppelte_kanten.geojson` (Kandidaten und Partner mit Fundnummer `nr` und `rolle`).
 
 ## Attribute
 

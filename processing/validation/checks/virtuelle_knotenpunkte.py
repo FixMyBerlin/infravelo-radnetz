@@ -2,11 +2,10 @@
 """
 Prüfungen der virtuellen Knotenpunkte (VK).
 
-Übernommen aus validate_virtuelle_knotenpunkte.py. Geprüft wird die Ausgabe von Schritt 3
-(netzanpassungen/output/virtuelle_knoten.gpkg: die 53 von 2025 und alle Knoten der App
-Netzanpassungen), dazu das Archiv der 53 von 2025 (netzanpassungen/one_time_import/2025/).
-Die Regeln selbst stehen in data/virtuelle_knotenpunkte.py (rule_violations,
-check_registry_frozen) und data/VIRTUELLE-KNOTENPUNKTE.md.
+Geprüft wird die Ausgabe von Schritt 3 (netzanpassungen/output/virtuelle_knoten.gpkg: die 53 von
+2025 und alle Knoten der App Netzanpassungen) gegen die Regeln und gegen die Zuordnung der
+Kennungen von 2025 (data/virtuelle_knotenpunkte_alt_neu.csv). Die Regeln selbst stehen in
+data/virtuelle_knotenpunkte.py (rule_violations) und data/VIRTUELLE-KNOTENPUNKTE.md.
 """
 
 import geopandas as gpd
@@ -20,8 +19,9 @@ REN_LAYER = "ren_netz"
 AUF_KANTE_TOLERANZ_M = 3.0  # wie NODE_SEARCH_TOLERANCE in helpers/knoten_ids.py
 
 
-def _archiv(ctx):
-    return vk.read_all(ctx.eingabe("VK_archiv_2025", vk.ARCHIVE_PATH))
+def _knoten_2025(ctx):
+    """Kennung von 2025 -> Nummer der 53 Knoten."""
+    return vk.old_to_new(ctx.eingabe("VK_alt_neu", vk.OLD_TO_NEW_PATH))
 
 
 @pruefung("REGELN", "Knoten folgen den Regeln", datensaetze="VK",
@@ -33,42 +33,29 @@ def regeln(ctx, ds):
     return Ergebnis(geprueft=len(gdf), verstoesse=pd.DataFrame(zeilen, columns=["objekt", "detail"]))
 
 
-@pruefung("ARCHIV-2025", "Archiv der 53 von 2025 unverändert", datensaetze="VK",
-          regel="Das Archiv netzanpassungen/one_time_import/2025/Virtuelle-Knotenpunkte.gpkg folgt den Regeln "
-                f"und enthält genau die {vk.REGISTRY_SIZE} aktiven Knoten 0001-{vk.REGISTRY_SIZE:04d}, jeder mit "
-                "id_rvn_2025. Neue Knoten entstehen nur in der App. Objekt = Archivdatei, Detail = Regel.")
-def archiv_2025(ctx, ds):
-    archiv = _archiv(ctx)
-    fehler = vk.check(archiv) + vk.check_registry_frozen(archiv)
-    zeilen = [(vk.ARCHIVE_PATH.name, f) for f in fehler]
-    return Ergebnis(geprueft=len(archiv), verstoesse=pd.DataFrame(zeilen, columns=["objekt", "detail"]))
-
-
 @pruefung("2025-VORHANDEN", "Knoten von 2025 in der Ausgabe", datensaetze="VK",
-          regel="Jeder der 53 Knoten des Archivs von 2025 steht in der Ausgabe von Schritt 3. "
-                "Objekt = Nummer, Detail = id_rvn_2025.")
+          regel=f"Jeder der {vk.REGISTRY_SIZE} Knoten von 2025 (data/virtuelle_knotenpunkte_alt_neu.csv) steht in der "
+                "Ausgabe von Schritt 3, auch ein gelöschter. Objekt = Nummer, Detail = id_rvn_2025.")
 def vorhanden_2025(ctx, ds):
     gdf = ctx.datensatz(ds)
-    archiv = _archiv(ctx)
-    if ctx.teilnetz.startswith("abgabe"):
-        # Die Knoten von 2025 liegen in allen Bezirken; je Abgabe fehlten die der anderen. Geprüft wird das in den
-        # Läufen über das ganze REN+ und das Radvorrangnetz.
-        archiv = archiv.iloc[0:0]
-    fehlt = archiv[~archiv[vk.ID_COLUMN].isin(gdf[vk.ID_COLUMN])]
-    df = pd.DataFrame({"objekt": fehlt[vk.ID_COLUMN].values, "detail": fehlt["id_rvn_2025"].fillna("").values})
-    return Ergebnis(geprueft=len(archiv), verstoesse=df)
+    # Die Knoten von 2025 liegen in allen Bezirken; je Abgabe fehlten die der anderen. Geprüft wird das in den
+    # Läufen über das ganze REN+ und das Radvorrangnetz.
+    knoten = {} if ctx.teilnetz.startswith("abgabe") else _knoten_2025(ctx)
+    vorhanden = set(gdf[vk.ID_COLUMN])
+    fehlt = [(nummer, alt) for alt, nummer in knoten.items() if nummer not in vorhanden]
+    return Ergebnis(geprueft=len(knoten), verstoesse=pd.DataFrame(fehlt, columns=["objekt", "detail"]))
 
 
-@pruefung("ALT-NEU", "Zuordnung alt → neu passt zum Archiv", datensaetze="VK",
-          regel="Jede Zeile in data/virtuelle_knotenpunkte_alt_neu.csv stimmt mit id_rvn_2025 im Archiv von "
-                "2025 überein. Objekt = id_rvn_2025, Detail = erwartete neue Nummer.")
+@pruefung("ALT-NEU", "Kennung von 2025 passt zur Nummer", datensaetze="VK",
+          regel="Trägt ein Knoten eine id_rvn_2025, hat er die Nummer aus data/virtuelle_knotenpunkte_alt_neu.csv. "
+                "Objekt = id_rvn_2025, Detail = Nummer in der Ausgabe und erwartete Nummer.")
 def alt_neu(ctx, ds):
-    archiv = _archiv(ctx)
-    tabelle = pd.read_csv(ctx.eingabe("VK_alt_neu", vk.OLD_TO_NEW_PATH), dtype=str)
-    im_archiv = dict(zip(archiv["id_rvn_2025"], archiv[vk.ID_COLUMN]))
-    falsch = [(r.id_rvn_2025, f"→ {r.neue_id}, im Archiv {im_archiv.get(r.id_rvn_2025)}")
-              for r in tabelle.itertuples() if im_archiv.get(r.id_rvn_2025) != r.neue_id]
-    return Ergebnis(geprueft=len(tabelle), verstoesse=pd.DataFrame(falsch, columns=["objekt", "detail"]))
+    gdf = ctx.datensatz(ds)
+    knoten = _knoten_2025(ctx)
+    mit_kennung = gdf[gdf["id_rvn_2025"].notna()]
+    falsch = [(alt, f"{nummer}, erwartet {knoten.get(alt)}")
+              for alt, nummer in zip(mit_kennung["id_rvn_2025"], mit_kennung[vk.ID_COLUMN]) if knoten.get(alt) != nummer]
+    return Ergebnis(geprueft=len(mit_kennung), verstoesse=pd.DataFrame(falsch, columns=["objekt", "detail"]))
 
 
 @pruefung("AUF-REN", "Aktive Knoten liegen auf dem REN+", datensaetze="VK", schwere=WARNUNG,

@@ -17,7 +17,7 @@ MATCHING_PG="host=127.0.0.1 port=5433 dbname=postgres user=postgres" PGPASSWORD=
 Berlin dauert etwa 15 Minuten (Graph rund 4, Routing rund 10, Bericht 1). Voraussetzungen:
 
 - Datenbank aus der Graph-Pipeline (`graph.sh`, `radweg_faltung.sh`, `datensatz_c.sh`): `bikegraph.edges`, `osm_ways`,
-  `bl_input`, `bl_faltung`, `dc_input`, `input_edges` und das RVN in `matching.reference_edges` (dasselbe RVN wie für v7).
+  `bl_input`, `bl_faltung`, `dc_input`, `input_edges` und das Zielnetz in `matching.reference_edges` (`../../load.sh`, dasselbe wie für v7).
 - `V7_C`: Datensatz C des v7-Laufs (`aggregated.gpkg`, noch mit den Ebenen `hinrichtung`, `gegenrichtung`) → `bikegraph.c_v7`.
   Wahlweise `BASE_C` (Baseline) → `bikegraph.c_base`.
 - `processing/output/bus_stops_on_ren.fgb` (`processing/scripts/prepare_bus_stops.py`) → `bikegraph.bus_stops`; ohne die
@@ -52,7 +52,7 @@ docker run -d --name routing-qa-martin --network host -e DATABASE_URL=postgresql
 Ebenen im Schema `routing_martin`: `routing_rvn` (Ergebnis je RVN-Kante), `routing_diff_v7`, `routing_urteil_routing`,
 `routing_urteil_v7`, `routing_urteil_grenzfall`, `routing_unbequem`, `routing_crossings`, `routing_luecken`,
 `routing_routen` (Wege als Vereinigung), `routing_radwege` / `routing_wege` / `routing_strassen` (Routing-Graph),
-`routing_haltestellen`, `routing_rvn_diff` (nur nach `rvn_korrektur.sh`). Ändern sich Spalten, schreibt
+`routing_haltestellen`. Ändern sich Spalten, schreibt
 `python3 martin_konfig.py` (mit `MATCHING_PG`, `PGPASSWORD`) die Konfiguration und den Style neu.
 
 ## Verfahren
