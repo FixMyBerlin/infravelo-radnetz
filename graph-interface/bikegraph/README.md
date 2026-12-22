@@ -1,7 +1,7 @@
 # Datensatz C aus dem Radnetz-Graphen (Radweg-Faltung)
 
-Erzeugt Datensatz B und C für das Radvorrangnetz (RVN) aus dem TILDA-Routing-Export: Radwege werden auf die Straßen
-gefaltet, Straßen (mit ihren Radwegen als Kandidaten) und Wege auf das RVN gematcht, danach wie bisher `assemble`,
+Erzeugt Datensatz B und C für das REN+ aus dem TILDA-Routing-Export: Radwege werden auf die Straßen
+gefaltet, Straßen (mit ihren Radwegen als Kandidaten) und Wege auf das REN+ gematcht, danach wie bisher `assemble`,
 Konvertierung und Aggregation. Alle Schritte laufen in derselben PostGIS-Datenbank wie tilda-geo; alle Tabellen liegen
 in den Schemas `bikegraph`, `radweg_faltung` und `datensatz_c`.
 
@@ -12,7 +12,7 @@ in den Schemas `bikegraph`, `radweg_faltung` und `datensatz_c`.
 | `public.routing` | tilda-geo (`routing_infra`), mit `tunnel`, `dual_carriageway`, `roundabout`, `_oneway_flip` | welche Stücke Straßen, Wege, Radwege sind; Richtungen; Straßennetz |
 | `public.bikelanes`, `public.roads`, `public."roadsPathClasses"` | tilda-geo | Attribute je Kandidat (übersetzt wie `translate_tilda_attributes` in `processing/scripts/prepare_tilda_routing.py`) |
 | OSM-Auszug (`PBF`) | Geofabrik, Datenstand wie tilda-geo | nur die Knotenlisten: welche Wege sich berühren |
-| `matching.reference_edges` | `../load.sh` (REN+ aus `processing/`; bis 2026-12 das Radvorrangnetz 2025) | Referenznetz |
+| `matching.reference_edges` | `../load.sh` (REN+ aus `processing/`) | Referenznetz |
 | Baseline | `processing/output/…/aggregated.gpkg` eines früheren Laufs | nur der Vergleich |
 
 Straßen kommen nur aus `public.routing`; die OSM-Topologie verbindet nur die Stücke.

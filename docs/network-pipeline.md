@@ -1,6 +1,6 @@
 # Network pipeline: from the raw network to the customer network and the working network
 
-As of 2026-12-01. Two repos take part: this repo `infravelo-radnetz` (Python, all network files) and [`infravelo-apps`](https://github.com/FixMyBerlin/infravelo-apps) with the **Netzanpassungen app** (`netzanpassungen/` there, all handwork, stored in the app's KV database) and the **Knotenpunkt app** (`knotenpunkte/` there, the ratings of the nodes, stored in its own KV project; see [Knotenpunkte and the Knotenpunkt app](#knotenpunkte-and-the-knotenpunkt-app)). The apps are described in their READMEs ([Netzanpassungen](https://github.com/FixMyBerlin/infravelo-apps/blob/main/netzanpassungen/README.md), [Knotenpunkte](https://github.com/FixMyBerlin/infravelo-apps/blob/main/knotenpunkte/README.md)). The state before this pipeline is tagged `old-pipeline-2026-11`.
+As of 2026-12-01. Two repos take part: this repo `infravelo-radnetz` (Python, all network files) and [`infravelo-apps`](https://github.com/FixMyBerlin/infravelo-apps) with the **Netzanpassungen app** (`netzanpassungen/` there, all handwork, stored in the app's KV database) and the **Knotenpunkt app** (`knotenpunkte/` there, the ratings of the nodes, stored in its own KV project; see [Knotenpunkte and the Knotenpunkt app](#knotenpunkte-and-the-knotenpunkt-app)). The apps are described in their READMEs ([Netzanpassungen](https://github.com/FixMyBerlin/infravelo-apps/blob/main/netzanpassungen/README.md), [Knotenpunkte](https://github.com/FixMyBerlin/infravelo-apps/blob/main/knotenpunkte/README.md)). The tags with the state of 2025 and the state before this pipeline are in the [README](../README.md#archiv-pipeline-2025-radvorrangnetz).
 
 **Language rule for both repos:** code, comments, file names, commit messages and our documents are in English. The app UI and the customer's data fields (`element_nr`, `verkehrsrichtung`, `routen_fernradweg`, `fahrbahn_typ`, …) stay German.
 
@@ -19,29 +19,36 @@ flowchart TD
   IN["<b>Input data</b> (data/)<br/>Detailnetz, cycle network sources, Radfernwege"]
   S1["<b>Step 1</b> merge the network<br/><i>one edge where source networks overlap;<br/>split at the 2025 nodes (from the app) and at node proposals</i>"]
   S2["<b>Step 2</b> assign Radfernwege automatically"]
+  REG["Check regression spots<br/><i>stops the build on a failure</i>"]
   AE["Write the app input"]
   APP["<b>Netzanpassungen app</b><br/>all handwork, incl. every new virtual node<br/><i>KV database</i>"]
   S3["<b>Step 3</b> apply the app result<br/><i>reads the KV database itself</i>"]
   NET["<b>REN+ network and virtual nodes</b><br/>column <i>aenderung</i> on every changed edge"]
   CHK["Check parallel edges<br/><i>warning only, parallele_kanten.csv</i>"]
+  KN["Build the node list"]
+  GATE["Compare with the released state<br/><i>release to S3 after a question</i>"]
   OUT["Customer and matching<br/><i>see Outputs</i>"]
   MM["Matching (Rust)"]
   MAP["<b>build_mapper_outputs.sh</b><br/>mask, Zuteilung, Kartierung tracks<br/><i>only by hand, on request</i>"]
   UP["Upload to tilda-static-data and TILDA<br/><i>own scripts, only by hand</i>"]
-  IN --> S1 --> S2 --> AE --> APP
+  IN --> S1 --> REG --> S2 --> AE --> APP
   S1 -. "node proposals" .-> AE
   APP == "automatic, no export" ==> S3
   S2 --> S3
   S3 --> NET --> OUT
   NET --> CHK
+  NET --> KN --> GATE
   NET --> MM --> OUT
   NET -. "by hand" .-> MAP -. "by hand" .-> UP
   subgraph RP["./1_build_ren_netz.sh"]
     S1
+    REG
     S2
     AE
     S3
     CHK
+    KN
+    GATE
   end
 ```
 
@@ -131,7 +138,7 @@ flowchart TD
 - Both also come as the filtered mapping version (`…_kartierung…`, `.gpkg` and `.geojson`).
 - **Datensatz B and C** are computed on the corrected network and then mapped back onto `ren_netz.gpkg` (below). What is delivered and published (`snapping_converted_bikelanes_ren.*`, `aggregated_rvn_final_ren.*`, the RVN-Teilnetz and the GeoJSON) is on the original geometry; the versions on the corrected lines stay next to them as `*_ren_korrigiert*`.
 - **For the Mapper** (mask, Zuteilung, Kartierung tracks): only `./build_mapper_outputs.sh` builds them, by hand and on request, from `ren_netz_korrigiert.gpkg` / `ren_netz_kartierung_korrigiert.gpkg`. Uploading them to tilda-static-data and TILDA is another step by hand.
-- **Befahrungsbedarf:** step 8 of `processing/2_process_tilda.sh`, after dataset B: only ways that B uses on the mapping network get a need for photos, measured against the Mapillary photo state from S3. The TILDA review list „Foto-Befahrung“ keeps its entries; `befahrungsbedarf/build.py` compares all ways with need against the list and writes the lines it lacks to `bedarfslinien_nicht_in_pruefliste.geojson` for upload (befahrungsbedarf/README.md, „Abgleich mit der Prüfliste“). The TILDA dataset `infravelo-ren-netz-kartierung` is a symlink in tilda-static-data; it has to point to `ren_netz_kartierung_korrigiert.geojson`.
+- **Befahrungsbedarf:** step 8 of `processing/2_process_tilda.sh`, after dataset B: only ways that B uses on the mapping network get a need for photos, measured against the Mapillary photo state from S3. The TILDA review list „Foto-Befahrung“ keeps its entries; `befahrungsbedarf/build.py` compares all ways with need against the list and writes the lines it lacks to `strecken_fehlen_in_foto_befahrung.geojson` for upload (befahrungsbedarf/README.md, „Abgleich mit der Prüfliste“). The TILDA dataset `infravelo-ren-netz-kartierung` is a symlink in tilda-static-data; it has to point to `ren_netz_kartierung_korrigiert.geojson`.
 - **Grünanlagen flag:** after the back-mapping, step 5 writes into `in_gruenanlage` of every row of B and C that runs at least half through a public green space its name, key and dedication status (Grünanlagenbestand of the Geoportal Berlin, built by hand with `gruenanlagen/build_gruenanlagen.py`, see [gruenanlagen/README.md](../gruenanlagen/README.md)). The RVN-Teilnetz carries the column. It is a flag only: no check, no change to `fuehr`.
 - **Knotenpunkte** are built on `ren_netz.gpkg` (customer position) and rated in the Knotenpunkt app (next section). The processing reads them for the Kreuzungswege of Datensatz B.
 
@@ -183,27 +190,15 @@ Checks (the step stops and writes no B or C if one fails): the same rows before 
 
 ## The steps
 
-Script and file names (renamed with this rebuild):
-
-| before                                                             | now                                     |
-| ------------------------------------------------------------------ | --------------------------------------- |
-| `ren-network/unify_networks.py`, `netz_zusammenfuehren.py`         | `ren-network/merge_networks.py`         |
-| `ren-network/output/ren_netz_gesamt.gpkg`                          | `ren-network/output/ren_netz_roh.gpkg`  |
-| `netzanpassungen/radfernwege_zuordnen.py`                          | `netzanpassungen/match_cycle_routes.py` |
-| `netzanpassungen/export_app_daten.py`, `app_eingabe_schreiben.py`  | `netzanpassungen/write_app_input.py`    |
-| `netzanpassungen/import_app_export.py`, `app_ergebnis_anwenden.py` | `netzanpassungen/apply_app_result.py`   |
-| `ren-network/zurueck_aufs_original.py`                             | `ren-network/map_back_to_original.py`   |
-| `netzanpassungen/einmalige_uebernahme/`                            | `netzanpassungen/one_time_import/`      |
-
 **Step 1: merge the network** (`ren-network/merge_networks.py`). Radverkehrsnetz, Radschnellverbindungen and Hauptstraßennetz become one raw network; `element_nr` through the node pairs of the Detailnetz. The REN+ edges are split at the active ones of the 53 nodes of 2025 (read from the app's KV database) and at the node proposals, and every edge gets a unique `element_nr` from its end nodes (`<von>_<bis>.<nn>`; split pieces keep the old number in `ursprung_element_nr`). Where source networks cover the same street, step 1 makes one edge of them on every run, with all their sources in `netz_quellen`: lines between the same two nodes, and a line that runs over several edges of another source network (e.g. one Radverkehrsnetz line over two Hauptstraßennetz edges), which is split at their nodes first ([rules](../ren-network/README.md#ablauf)). The REN+ maps the Radverkehrsnetz of the customer exactly: an edge with the Radverkehrsnetz is cut where the class of the WFS lines on it changes (the cut becomes a node proposal), and class and Radschnellverbindung of every edge come from the lines on it (`ren-network/source_cover.py`); `ren-network/output/radverkehrsnetz_abgleich.csv` lists what still does not fit. After step 3, `netzanpassungen/check_parallel_edges.py` warns about edges that still lie on each other; the queue „Parallele Kanten“ of the app lists them for a decision by hand. A decision „Zusammenlegen“ of two REN+ edges there is applied by step 1 on every run. Result `ren_netz_roh.gpkg` and `ren-network/output/virtuelle_knoten_vorschlaege.gpkg`.
 
 **Step 2: assign Radfernwege automatically** (`netzanpassungen/match_cycle_routes.py`). Every Radfernweg is laid onto REN+ and the Detailnetz (rule below). Clearly matching REN+ edges get `routen_fernradweg`; clearly matching Detailnetz edges not in REN+ yet are taken in (`grund_aufnahme = radfernweg`). What is left becomes a **gap** with a fixed id.
 
-**Write the app input** (`netzanpassungen/write_app_input.py`). `netzanpassungen_<gebiet>.json` with the Detailnetz, `ren_netz_auto.gpkg` as REN+, the Radfernwege, their sections, and as `knoten` the Detailnetz nodes and the proposals of step 1 (`vorschlag = true`); no virtual nodes otherwise, the app has the 53 of 2025 as entries. Uploaded in the app, also repeatedly.
+**Write the app input** (`netzanpassungen/write_app_input.py`). `netzanpassungen_<gebiet>.json` with the Detailnetz, `ren_netz_auto.gpkg` as REN+, the Radfernwege, their sections, and as `knoten` the Detailnetz nodes and the proposals of step 1 (`vorschlag = true`); no virtual nodes otherwise, the app has the 53 of 2025 as entries. The app imports the released copy (see Release), also repeatedly.
 
 **Step 3: apply the app result** (`netzanpassungen/apply_app_result.py`). Reads the app's entries of the area from the KV database (`netzanpassungen/kv_entries.py`), or with `--export` a file „Alle Einträge“. Applies new edges, virtual nodes (they split their host edge), accepted proposals (their `P…` id becomes the number), gap assignments, corrections, direction, network class, carriageway and exclusion, and writes `ren_netz.gpkg`, `ren_netz_korrigiert.gpkg`, their Kartierung, `netzanpassungen/output/virtuelle_knoten.gpkg`, `touristische_kanten.gpkg` and `korrekturen_konflikte.csv`. A virtual node without a number (an app entry that has not been numbered yet) is a conflict and splits nothing. Section assignments may name a part of an edge, `<edge key>@<von>-<bis>` (whole metres from the start of the edge): `detailnetz:<ref>@a-b` takes in only that piece of the Detailnetz line as a new row (its `element_nr` built from the nodes at its ends, never giving the route to REN+ rows with the same number), `ren:<ref>@a-b` and `neu:<id>@a-b` give the route to the parts inside a-b after the split at the virtual nodes and at the T-junctions (a REN+ edge that ends within 1.5 m of the interior of another REN+ edge, more than 2 m from its ends, splits that edge at its existing node, as the app cuts it into parts); for the relaying a part names its whole edge, so an automatic route of that edge stays.
 
-Where a person moved a Detailnetz node with its edges or laid an edge end onto where the others meet (Lage bearbeiten), the edges meet at that place; step 3 lists that as a note (`knoten_von_hand`), not as a conflict. The check „Brücken und Tunnel“ (`bridge_check`, tag `bauwerk`) was removed on 2026-12-10: the network stays as delivered and is not split at bridges and tunnels. Old `bridge_check` entries stay in the KV database and are ignored. Details: `netzanpassungen/README.md`.
+Where a person moved a Detailnetz node with its edges or laid an edge end onto where the others meet (Lage bearbeiten), the edges meet at that place; step 3 lists that as a note (`knoten_von_hand`), not as a conflict. The network stays as delivered and is not split at bridges and tunnels; `bridge_check` entries in the KV database are ignored. Details: `netzanpassungen/README.md`.
 
 **Regression spots of step 1** (`ren-network/check_regression_spots.py`, right after step 1). `ren-network/regression_spots.json` lists the places where a change of step 1 broke hand work before, with what must hold there: the line on which a person corrected an edge must still fit (Zehlendorf node 0396 / P382051-5813293, `43540012_43540019.02`, `29430006_28430050.01`, Zeppelinpark, the dead ends connected by hand), Alt-Buch has no hook, the end of `58550029_58550028.01` lies on the merged edge in Hellersdorf, and step 1 makes at most 3 kinks that no source has. A failure stops `1_build_ren_netz.sh`. After a person changed one of these corrections on purpose: `check_regression_spots.py --aktualisieren` takes their lines from the KV database. A new trouble spot belongs in the file.
 

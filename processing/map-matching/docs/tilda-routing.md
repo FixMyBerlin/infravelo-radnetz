@@ -64,7 +64,7 @@ Außerhalb liegen fast nur Fußwege (822 km `footway`, dazu Treppen, Feldwege, Z
 
 **`--alle-komponenten`** schaltet diesen Schritt ab: Alle Kanten bleiben, jede Komponente zählt als Hauptnetz, und die 95-%-Prüfung greift damit nie. Das ist für Eingänge gedacht, die vorher auf einen schmalen Korridor um ein Netz zugeschnitten wurden (etwa 100 m beiderseits jeder Netzkante). Dort zerfällt das Routing an jeder Stelle, an der eine Straße den Korridor verlässt, in viele Teile, die alle zum Netz gehören. Die größte Komponente wäre nur ein Bruchteil davon, und der Rest würde verworfen. Für Berlin (ganze Stadt, ohne die Option) ändert sich nichts.
 
-Danach: Übersetzung in RVN-Attribute mit `translate_tilda_attributes` (in `prepare_tilda_routing.py`). Den Zuschnitt auf einen 33-m-Puffer um das Radvorrangnetz 2025 gibt es seit 2026-12 nicht mehr.
+Danach: Übersetzung in RVN-Attribute mit `translate_tilda_attributes` (in `prepare_tilda_routing.py`).
 
 ## 4. Reproduzieren
 
@@ -97,7 +97,7 @@ So wird verglichen (`map-matching run --eval`, Code: `src/eval/mod.rs`):
 
 Ergebnis (15.10.2026, Routing-Netz mit Topologie-Traces):
 
-**Aktueller Stand nach Anpassungen:** `fuehr` **92,2 %** (ohne manuell beeinflusste Stellen 93,2 %, Abdeckung 100 %). Geändert:
+**Aktueller Stand nach Anpassungen:** `fuehr` **92,2 %** (Abdeckung 100 %). Geändert:
 - `hmm.candidate_radius_m` 25 → 30 m (allein ohne Wirkung: die zusätzlichen Kandidaten fielen in den Null-Zustand)
 - `hmm.sigma_distance_m` 7 → 10 m (91,3 → 92,1 %; getestet auch `null_log_emission` −8: 92,0 %)
 - Regel „Geschützter Radfahrstreifen vor Bussonderfahrstreifen“ (92,1 → 92,2 %). Grund: Radstreifen aus dem Routing-Netz liegen auf der Fahrbahn-Mittellinie und gewinnen sonst über die Güte gegen eigenständig kartierte Radwege (Beispiel `43520039_42520034.01`). Allgemeinere, noch offene Lösung: Radstreifen um `offset` verschieben.
@@ -107,7 +107,6 @@ Erster Stand vor den Anpassungen:
 | Kennzahl | Wert |
 |---|---|
 | **`fuehr`-Übereinstimmung** | **91,3 %** von 1.699,6 km |
-| ohne Stellen mit manuellen Eingriffen | 92,4 % |
 | Abdeckung der Referenz | 99,9 % |
 | `verkehrsri` / `pflicht` / `ofm` / `farbe` | 95,6 / 96,1 / 94,0 / 96,2 % |
 | `protek` / `trennstreifen` / `nutz_beschr` | 97,7 / 97,0 / 97,7 % |

@@ -6,7 +6,7 @@ Dieses Projekt hat zum Ziel, bereits verarbeitete Fahrrad-Geodaten aus [TILDA](h
 
 Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 
-- [`processing/`](./processing/README.md) – Pipeline TILDA → Radvorrangnetz: TILDA- und RVN-Aufbereitung, Map-Matching (Rust), Schutzstreifen-Konvertierung, Overrides, Aggregation, Validierung. Mit eigenen Outputs.
+- [`processing/`](./processing/README.md) – Pipeline TILDA → REN+: Map-Matching (Rust), Schutzstreifen-Konvertierung, Aggregation zu Datensatz B und C, RVN-Teilnetz, Validierung. Mit eigenen Outputs.
 - [`ren-network/`](./ren-network/README.md) – Einheitliches Netz für REN+ aus Radverkehrsnetz, Hauptstraßennetz und Radschnellverbindungen.
 - [`knotenpunkte/`](./knotenpunkte/README.md) – Knotenpunkt-Datensatz für alle REN+-Knoten, Abgleich mit der Lieferung 2025, Übergabe an Knotenpunkt-App und ML.
 - [`netzanpassungen/`](./netzanpassungen/README.md) – Eingabedatei für die App „Netzanpassungen“ (neue Kanten entlang der Radfernwege, virtuelle Knoten, Korrekturen am REN+) und Anwenden ihrer Einträge (direkt aus ihrer KV-Datenbank).
@@ -16,16 +16,19 @@ Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 - [`ren-kartierung-tracks/`](./ren-kartierung-tracks/README.md) – Liste der Radwege, die in OSM nur an der Straßen-Mittellinie erfasst sind (TILDA-Datensatz „Radwege an der Mittellinie“ und Editor).
 - [`mapping-zuteilung/`](./mapping-zuteilung/README.md) – Aufteilung des REN+-Netzes auf die Mapping-Accounts; die Zuteilung steht in `assignment.csv`, regelmäßig läuft nur das Update.
 - [`tilda-pseudo-tags/`](./tilda-pseudo-tags/README.md) – CSV für den TILDA-Pseudo-Tag `infravelo_netz` (welche OSM-Wege zum Radnetz gehören), eingecheckt und von TILDA aus dem Repo geladen.
-- [`bearbeitungsstand/`](./bearbeitungsstand/README.md) – Liest aus dem Mapping-Editor, welche Linien erledigt sind; genutzt von den beiden Ordnern darüber.
+- [`bearbeitungsstand/`](./bearbeitungsstand/README.md) – Liest aus dem Mapping-Editor, welche Linien erledigt sind; genutzt von `mapping-zuteilung/` und `ren-kartierung-tracks/`.
 - [`tilda-qa/`](./tilda-qa/README.md) – QA-Ansichten in TILDA je Lieferung: Bereiche je Netzkante und Referenzwerte zum Stand der Lieferung (SQL-Dateien für tilda-geo `data-schema/`).
-- [`osm-cleanup/`](./osm-cleanup/README.md) – Bereinigungen in OSM, je Bereinigung ein Ordner mit README, Regeln und Skripten; zuerst [`oneway-2026-11/`](./osm-cleanup/oneway-2026-11/README.md) (falsche `cycleway:*:oneway=yes`), dann [`sidepath-direction-2026-11/`](./osm-cleanup/sidepath-direction-2026-11/README.md) (separate Radwege mit `-1` oder gegen den Verkehr daneben, Maid-Aufgabenlisten).
+- [`osm-cleanup/`](./osm-cleanup/README.md) – Bereinigungen in OSM, je Bereinigung ein Ordner mit README, Regeln und Skripten.
+- [`graph-interface/`](./graph-interface/README.md) – PostGIS-Weg zu Datensatz B und C und Routing-Matcher zur Qualitätssicherung; experimentell, kein Teil der Lieferung.
+- [`netzstaende/`](./netzstaende/README.md) – Netzstände des Senats und Historie der Kantennummern.
+- [`radverkehrsnetz-aenderungen/`](./radverkehrsnetz-aenderungen/2026-11/README.md) – Einmaliger Vergleich der Netzstände des Senats 09/2026 und 12/2026.
 - [`data/`](./data/README.md) – Gemeinsame Eingangsdaten (Detailnetz, Netzquellen, Bezirke, Ampeln, Bushaltestellen).
 
 **Virtuelle Knotenpunkte:** Nummern, Anlegen, Löschen und `element_nr` regelt [`data/VIRTUELLE-KNOTENPUNKTE.md`](./data/VIRTUELLE-KNOTENPUNKTE.md). Gilt für alle Repos des Projekts.
 
 ## REN+-Netz in einem Befehl
 
-`1_build_ren_netz.sh` baut das REN+-Netz von den Netzquellen bis Schritt 3 und bricht beim ersten Fehler ab (Gesamtbild: [`docs/network-pipeline.md`](./docs/network-pipeline.md)):
+`1_build_ren_netz.sh` baut das REN+-Netz aus den Netzquellen und den Einträgen der App, prüft es, vergleicht es mit dem freigegebenen Stand und gibt es nach Rückfrage frei. Es bricht beim ersten Fehler ab (Gesamtbild: [`docs/network-pipeline.md`](./docs/network-pipeline.md)):
 
 ```sh
 ./1_build_ren_netz.sh                       # Einträge der App Netzanpassungen aus der KV-Datenbank, Gebiet berlin
@@ -36,11 +39,18 @@ Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 
 | Schritt | Skript | Ergebnis |
 |---|---|---|
+| – | `netzanpassungen/compare_app_input.py --vorab` | Vorprüfung: Code beider Repos committet, S3 erreichbar (entfällt mit `--ohne-freigabe`) |
 | 1 | `ren-network/merge_networks.py` | `ren_netz_roh.gpkg`, Knotenvorschläge `virtuelle_knoten_vorschlaege.gpkg` |
+| – | `ren-network/check_regression_spots.py` | Prüfung bekannter Stellen (`regression_spots.json`), bricht bei Fehler ab |
 | 2 | `netzanpassungen/match_cycle_routes.py` | `ren_netz_auto.gpkg`, `radfernweg_abschnitte.gpkg` |
 | – | `netzanpassungen/write_app_input.py` | `netzanpassungen_<gebiet>.json` für die App |
-| 3 | `netzanpassungen/apply_app_result.py` | `ren_netz.gpkg` (Kunde), `ren_netz_korrigiert.gpkg` (Matching, Mapping), Kartierung, `virtuelle_knoten.gpkg` |
+| 3 | `netzanpassungen/apply_app_result.py` | `ren_netz.gpkg` (Kunde), `ren_netz_korrigiert.gpkg` (Matching, Mapping), Kartierung, `virtuelle_knoten.gpkg`, `korrekturen_konflikte.csv` |
 | – | `data/virtuelle_knotenpunkte.py pruefen` | Prüfung der virtuellen Knoten |
+| – | `netzanpassungen/check_parallel_edges.py` | `parallele_kanten.csv`, nur Warnung |
+| – | `knotenpunkte/build_knotenpunkte.py` | Knotenliste und Datei der Knotenpunkt-App |
+| – | `netzanpassungen/compare_app_input.py --freigeben` | Vergleich mit dem freigegebenen Stand; nach Rückfrage Upload der Dateien für die Apps nach S3 |
+
+**Entscheidungen stehen in der App.** Was an einer einzelnen Stelle vom Senatsnetz abweicht (Lage, Fahrtrichtung, Netzklasse, Ausschluss, virtuelle Knoten, Radfernweg-Abschnitte), ist ein Eintrag der App Netzanpassungen, bei der Netzklasse immer mit Begründung. Schritt 1 (Teilung an den virtuellen Knoten von 2025, Zusammenlegungen) und Schritt 3 (alles andere) wenden die Einträge an. Im Repo gibt es dafür keine Listen; die von 2025 sind Archiv ([`netzanpassungen/one_time_import/`](./netzanpassungen/one_time_import/README.md)).
 
 Voraussetzungen: `.env` mit dem Zugang zum S3-Bucket, siehe `.env.example`; `tilda-static-data` als Schwesterordner (Lieferung 2025); für die Freigabe außerdem `infravelo-apps` als Schwesterordner und `bun`.
 
@@ -101,21 +111,26 @@ python netzanpassungen/shared_release.py
 # REN+-Netz: Schritt 1 Rohnetz, Schritt 2 Radfernwege zuordnen, App-Eingabe, Schritt 3 App-Ergebnis (docs/network-pipeline.md)
 python ren-network/merge_networks.py
 python netzanpassungen/match_cycle_routes.py
-python netzanpassungen/write_app_input.py   # Datei für die App Netzanpassungen hochladen
+python netzanpassungen/write_app_input.py   # Datei für die App; in die App kommt nur die freigegebene aus netzanpassungen/output/released/
 
 # Bearbeitungsstand der Mapper nach TILDA (Zuteilung und Mittellinien-Radwege, Upload nach production)
 bearbeitungsstand/4_publish_bearbeitungsstand.sh
 
-# Export der App Netzanpassungen einlesen: ren_netz.gpkg (Kunde), ren_netz_korrigiert.gpkg (Matching, Mapping) und die virtuellen Knoten (netzanpassungen/output/virtuelle_knoten.gpkg); vor processing/ und knotenpunkte/
-python netzanpassungen/apply_app_result.py <export-alle-eintraege>.json   # oder --ohne-export
+# Einträge der App Netzanpassungen anwenden (aus der KV-Datenbank): ren_netz.gpkg (Kunde), ren_netz_korrigiert.gpkg (Matching, Mapping) und die virtuellen Knoten (netzanpassungen/output/virtuelle_knoten.gpkg); vor processing/ und knotenpunkte/
+python netzanpassungen/apply_app_result.py   # oder --export <datei>.json, --ohne-export
 
 # Knotenpunkte erzeugen
 python knotenpunkte/download_lsa.py && python knotenpunkte/build_knotenpunkte.py
 ```
 
-## Stand 2025 (Radvorrangnetz)
+## Archiv: Pipeline 2025 (Radvorrangnetz)
 
-Die Verarbeitung von 2025 mit dem Python-Matching und -Snapping ist im Tag `rvn-final-state` archiviert:
+Zwei Tags halten den alten Stand:
+
+| Tag | Inhalt |
+|---|---|
+| `rvn-final-state` (Januar 2026) | Pipeline der Lieferung 2025: Python-Matching und -Snapping, ihre manuellen Listen und Eingangsdaten. Das ist der Stand zum Nachschlagen |
+| `old-pipeline-2026-11` (November 2026) | Letzter Stand vor der heutigen Netz-Pipeline |
 
 ```sh
 git worktree add ../radnetz-rvn-2025 rvn-final-state

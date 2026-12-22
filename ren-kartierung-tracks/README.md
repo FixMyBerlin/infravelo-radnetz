@@ -6,7 +6,7 @@
 python ren-kartierung-tracks/build_kartierung_tracks.py
 ```
 
-Optionen: `--buffer` (Puffer um das Netz, Standard 25 m), `--min-share` (Mindestanteil der Weglänge im Puffer, Standard 0.5), `--simplify` (Toleranz der Vereinfachung, Standard 1 m). Im Ablauf von `./build_mapper_outputs.sh` ist es Schritt 4.
+Optionen: `--buffer` (Puffer um das Netz, Standard 25 m), `--min-share` (Mindestanteil der Weglänge im Puffer, Standard 0.5), `--simplify` (Toleranz der Vereinfachung, Standard 1 m). Im Ablauf von `./build_mapper_outputs.sh` ist es Schritt 3.
 
 ## Eingangsdaten
 

@@ -6,7 +6,7 @@ Ein virtueller Knotenpunkt ist ein Knoten, den es im Detailnetz nicht gibt. Er t
 
 ## 1. Wo virtuelle Knoten entstehen und stehen
 
-- **Die App Netzanpassungen ist der einzige Ort, an dem virtuelle Knoten angelegt, verschoben und gelöscht werden, und sie vergibt ihre Nummern** (seit 2026-11-19). Kein Bearbeiten in QGIS, kein `virtuelle_knotenpunkte.py nummerieren` oder `uebernehmen` mehr.
+- **Die App Netzanpassungen ist der einzige Ort, an dem virtuelle Knoten angelegt, verschoben und gelöscht werden, und sie vergibt ihre Nummern**. In QGIS oder mit einem Skript werden sie nicht bearbeitet.
 - **Die 53 Knoten von 2025** (`0001`–`0053`) sind Einträge der App (KV-Datenbank, `virtual_node` mit `herkunft: rvn_2025`, `nummer`, `id_rvn_2025`, feste Eintrags-Ids `rvn2025-0001` …). Es zählen nur die Daten der App; die Datei der Lieferung liegt im Archiv [`netzanpassungen/one_time_import/`](../netzanpassungen/one_time_import/README.md) und wird von nichts gelesen.
 - **Die Pipeline liest die 53 aus der KV-Datenbank:** `read_registry()` in [`virtuelle_knotenpunkte.py`](virtuelle_knotenpunkte.py) liest sie und bricht mit einem Hinweis ab, wenn nicht alle 53 da sind (dann das Gebiet `berlin` einmal angemeldet in der App öffnen). Schritt 1 teilt das REN+ an den aktiven; die Eingabedatei der App enthält sie nicht als `knoten` (die App hat sie als Einträge).
 - **Alle Knoten zusammen** schreibt Schritt 3 (`netzanpassungen/apply_app_result.py`) bei jedem Lauf nach `netzanpassungen/output/virtuelle_knoten.gpkg`: die 53 und jeden nummerierten Knoten der App, aktiv und gelöscht (die Zeilen der 53 aus ihren Einträgen).
@@ -39,7 +39,7 @@ Nummern als Text: In GeoPackage und FlatGeobuf als Textspalte, in GeoJSON und CS
 | `status` | `aktiv` oder `geloescht` |
 | `angelegt_am` | Datum `JJJJ-MM-TT`; `2025` bei den 53 von 2025 |
 | `geloescht_am`, `grund` | bei `geloescht` (aus der App; fehlt der Grund, „in der App gelöscht“) |
-| `id_rvn_2025` | Kennung in der Lieferung 2025 (`V1112`, `V44530016-44530064` …), nur bei den 53; bis 2026-11-19 hieß die Spalte `alte_id` |
+| `id_rvn_2025` | Kennung in der Lieferung 2025 (`V1112`, `V44530016-44530064` …), nur bei den 53 |
 | `quelle` | `RVN 2025` bei den 53, `Netzanpassungen-App` sonst |
 | `kommentar` | frei |
 
@@ -79,7 +79,6 @@ Die 53 von 2025 sind nach der Übernahme gewöhnliche Einträge der App: Verschi
 ## 6. Umnummerierung 2026-11 und alte Daten
 
 - **Was passiert ist:** Bis 2026-11 hatten die 53 virtuellen Knoten uneinheitliche Kennungen (`V1112`, `V44530016-44530064`, `V44530064-2`, `V47500003-V47500008`). Am 2026-11-12 wurden sie einmalig auf `0001`–`0053` umgestellt, sortiert nach der alten Kennung.
-- **Erledigt und entfernt (2026-11-19):** die Befehle `nummerieren`, `uebernehmen`, `loeschen` und `umnummerieren` von `virtuelle_knotenpunkte.py` (Nummern gibt nur noch die App) sowie die Spalte `alte_id` (heißt jetzt `id_rvn_2025`). Die Fassung mit den Befehlen liegt in git (`git log -- data/virtuelle_knotenpunkte.py`).
 - **Zuordnung:** [`virtuelle_knotenpunkte_alt_neu.csv`](virtuelle_knotenpunkte_alt_neu.csv) (Spalten `id_rvn_2025`, `neue_id`). Die Zuordnung ändert sich nie; dieselbe steht in `id_rvn_2025`.
 - **Alte Datei:** Die Datei vor der Umnummerierung liegt in git (`git show e47bd61:data/Virtuelle-Knotenpunkte.gpkg`).
 - **Lieferung 2025:** Datensatz C und der Knotendatensatz 2025 tragen weiter die alten Kennungen (48 Knoten, 210 `element_nr`). Sie werden nicht nachträglich geändert. Zum Vergleich übersetzt `translate_element_nr()` aus dem Modul eine alte `element_nr` (`V6475_V4789.01` → `0039_0022.01`). `knotenpunkt_id_2025` im Knotendatensatz behält die alte Kennung.

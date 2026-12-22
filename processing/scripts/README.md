@@ -35,17 +35,18 @@ An virtuellen Knotenpunkten wird hier **nicht geteilt**: Das macht allein `netza
 - **Output**: `output/ren/ren_netz_details_combined.fgb`
 
 ### RVN
-Das Radvorrangnetz wird nicht separat vorbereitet: Es ist ein Teilnetz des REN+-Ergebnisses, das [`export_rvn_teilnetz.py`](./export_rvn_teilnetz.py) am Ende von `execute_processing.sh` filtert (`radverkehrsnetz = Radvorrangnetz`). Eine eigene Vorbereitung des Radvorrangnetzes 2025 (Zweig `--netz rvn` mit `assign_node_ids.py`, `split_rvn_at_virtual_nodes.py`, `assign_element_nr_to_rvn.py`, `enrich_rvn_with_detailnetz.py`) gibt es seit 2026-12 nicht mehr. Die Funktionen `assign_node_ids_to_points` und `assign_element_numbers`, die `ren-network/merge_networks.py` und `knotenpunkte/build_knotenpunkte.py` brauchen, liegen in [`helpers/knoten_ids.py`](../helpers/knoten_ids.py).
+Das Radvorrangnetz wird nicht separat vorbereitet: Es ist ein Teilnetz des REN+-Ergebnisses, das [`export_rvn_teilnetz.py`](./export_rvn_teilnetz.py) am Ende von `execute_processing.sh` filtert (`radverkehrsnetz = Radvorrangnetz`). Die Funktionen `assign_node_ids_to_points` und `assign_element_numbers`, die `ren-network/merge_networks.py` und `knotenpunkte/build_knotenpunkte.py` brauchen, liegen in [`helpers/knoten_ids.py`](../helpers/knoten_ids.py).
 
 ## 🚍 OSM-Daten Integration
 
 ### Bushaltestellen am Zielnetz
-[`flag_gruenanlagen.py`](./flag_gruenanlagen.py) ergänzt in Schritt 5 von `execute_processing.sh`, nach dem Rückmatching, die Spalte `in_gruenanlage` („NAME (ID) (WIDMUNG)“ der Grünanlage, sonst leer) an Datensatz B und C des REN+; das RVN-Teilnetz übernimmt sie. Regel in [`helpers/gruenanlagen.py`](../helpers/gruenanlagen.py), Flächen aus `gruenanlagen/build_gruenanlagen.py` (siehe [../README.md](../README.md#grünanlagen-flag-scriptsflag_gruenanlagenpy-in-schritt-5)).
-
 Das [`prepare_bus_stops.py`](./prepare_bus_stops.py) holt alle `highway=bus_stop`-Knoten in Berlin über die Overpass-API und schneidet sie auf das Zielnetz zu (Abstand höchstens 15 m, `--puffer` ändert das). Beim REN+ ist das Zielnetz `ren_netz.gpkg` aus Schritt 3, also alle Netzquellen gemeinsam. Kommt eine Quelle dazu, genügt ein neuer Lauf von `./1_build_ren_netz.sh`; `execute_processing.sh` ruft das Skript vor der Schutzstreifen-Konvertierung selbst auf.
 
 - **Input**: Overpass-API, danach Cache `data/netzquellen/osm_bushaltestellen.gpkg` (`--neu` lädt erneut), Zielnetz aus `helpers/netz.py`
 - **Output**: `output/bus_stops_on_ren.fgb`
+
+## 🌳 Grünanlagen-Flag
+[`flag_gruenanlagen.py`](./flag_gruenanlagen.py) ergänzt in Schritt 5 von `execute_processing.sh`, nach dem Rückmatching, die Spalte `in_gruenanlage` („NAME (ID) (WIDMUNG)“ der Grünanlage, sonst leer) an Datensatz B und C des REN+; das RVN-Teilnetz übernimmt sie. Regel in [`helpers/gruenanlagen.py`](../helpers/gruenanlagen.py), Flächen aus `gruenanlagen/build_gruenanlagen.py` (siehe [../README.md](../README.md#grünanlagen-flag-scriptsflag_gruenanlagenpy-in-schritt-5)).
 
 ## 📤 Export-Scripts
 
@@ -64,9 +65,25 @@ Für die vollständige Verarbeitung sollten die Scripts in dieser Reihenfolge au
 # 2. Netz vorbereiten (REN+, ein Schritt)
 ./process_radnetz.sh
 
-# 3. Hauptverarbeitung
+# 3. Bewertungen der Knotenpunkt-App übernehmen
+../.venv/bin/python ../knotenpunkte/merge_bewertungen.py
+
+# 4. Hauptverarbeitung
 ./execute_processing.sh
 
-# 4. Export (REN+ und RVN-Teilnetz)
+# 5. Export (REN+ und RVN-Teilnetz)
 ../.venv/bin/python scripts/convert_to_geojson.py
+
+# 6. Validierung
+./run_validation.sh
+
+# 7. Befahrungsbedarf
+../.venv/bin/python ../befahrungsbedarf/download_pruefliste.py
+../.venv/bin/python ../befahrungsbedarf/build.py
 ```
+
+`2_process_tilda.sh` führt alles in dieser Reihenfolge aus.
+
+## Lieferungen vergleichen
+
+[`diff_deliveries.py`](./diff_deliveries.py) vergleicht zwei GeoJSON-Stände eines Datensatzes geometrisch, ohne Datenbank, und schreibt die Unterschiede als GeoJSON. Läuft nur von Hand, Aufruf im Kopf des Skripts.

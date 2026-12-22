@@ -1,6 +1,6 @@
-# Processing: TILDA → Radvorrangnetz
+# Processing: TILDA → REN+
 
-Die Pipeline überträgt die TILDA-Radinfrastruktur auf das Radvorrangnetz (RVN) und erzeugt daraus die Datensätze A–C.
+Die Pipeline überträgt die TILDA-Radinfrastruktur auf das REN+-Netz und erzeugt daraus die Datensätze A–C. Das Radvorrangnetz (RVN) ist ein Teilnetz des Ergebnisses.
 
 Alle Pfade in diesem Ordner sind relativ zu `processing/`. Die Shell-Skripte wechseln selbst hierher und können von überall aufgerufen werden. Gemeinsame Eingangsdaten liegen im Projekt-Root unter `data/`. `processing/data` ist ein Symlink darauf.
 
@@ -22,14 +22,14 @@ pip install -r requirements.txt
 ## Ordner
 
 - `data-raw-tilda/` – Rohdaten aus den TILDA-Exporten (bikelanes, roads, roadsPathClasses), geladen mit `../data/download_tilda.sh processing`
-- `scripts/` – Aufbereitung von TILDA und RVN, Exporte (siehe [scripts/README.md](./scripts/README.md))
+- `scripts/` – Aufbereitung von TILDA und REN+, Exporte (siehe [scripts/README.md](./scripts/README.md))
 - `map-matching/` – HMM-/Viterbi-Map-Matching in Rust (siehe [map-matching/README.md](./map-matching/README.md))
 - `helpers/` – gemeinsame Python-Module der Verarbeitungsschritte
 - `validation/` – Validierung der Ergebnisse
 - `analysis/` – Auswertungen der Ergebnisse, keine Prüfungen (siehe [analysis/README.md](./analysis/README.md))
 - `output/` – alle erzeugten Dateien
 - `output-last-run/` – Backup der Ausgaben vom letzten Lauf
-- `QGIS QA Processing.qgz`, `QGIS Aggregated Visualization.qgz` – QGIS-Projekte zur Kontrolle
+- `QGIS QA Processing.qgz`, `QGIS Aggregated Visualization.qgz` – QGIS-Projekte zur Kontrolle, Stand 2025: Ein großer Teil der Layer zeigt auf Dateien, die es nicht mehr gibt
 
 ## Verarbeitungskette
 
@@ -66,11 +66,9 @@ Von Hand danach: `./3_publish_ergebnisse_tilda.sh` bringt Datensatz B und C (Kat
 
 ### Zielnetz und RVN-Teilnetz
 
-Die Prozessierung läuft auf dem REN+, also allen Netzquellen gemeinsam (`../ren-network/output/ren_netz.gpkg`). Jeder Lauf schreibt das ganze REN+ und daraus gefiltert das RVN-Teilnetz (siehe unten); eine Wahl des Netzes gibt es nicht. Die Pfade stehen in `helpers/netz.py`. `run_validation.sh --teilnetz rvn` prüft nur die Kanten und Knoten des Radvorrangnetzes. Virtuelle Knotenpunkte teilen die Kanten des REN+ nur in `netzanpassungen/apply_app_result.py`; `process_radnetz.sh` teilt nichts, prüft nur, dass jeder aktive Knoten an einem Kantenende liegt, und bricht sonst ab (zum Testen `--knoten-warnung`). Die Knoten leben in der App Netzanpassungen; `netzanpassungen/apply_app_result.py` schreibt sie nach `netzanpassungen/output/virtuelle_knoten.gpkg`, ohne diese Datei brechen `process_radnetz.sh`, die Validierung und `knotenpunkte/build_knotenpunkte.py` mit einem Hinweis ab (Pfad zentral in `helpers/virtuelle_knoten.py`).
+Die Prozessierung läuft auf dem REN+, also allen Netzquellen gemeinsam (`../ren-network/output/ren_netz.gpkg`). Jeder Lauf schreibt das ganze REN+ und daraus gefiltert das RVN-Teilnetz (siehe unten); eine Wahl des Netzes gibt es nicht. Die Pfade stehen in `helpers/netz.py`. `run_validation.sh --teilnetz rvn` prüft nur die Kanten und Knoten des Radvorrangnetzes. Virtuelle Knotenpunkte teilen die Kanten des REN+ nur in `netzanpassungen/apply_app_result.py`; `process_radnetz.sh` teilt nichts, prüft nur, dass jeder aktive Knoten an einem Kantenende liegt, und bricht sonst ab (zum Testen `--knoten-warnung`). Die Knoten leben in der App Netzanpassungen; `netzanpassungen/apply_app_result.py` schreibt sie nach `netzanpassungen/output/virtuelle_knoten.gpkg`, ohne diese Datei brechen `process_radnetz.sh`, die Validierung und `knotenpunkte/build_knotenpunkte.py` mit einem Hinweis ab (Pfad zentral in `../data/virtuelle_knotenpunkte.py`).
 
-Korrekturen aus der App Netzanpassungen (`netzanpassungen/apply_app_result.py`): `process_radnetz.sh` nimmt standardmäßig `ren_netz_korrigiert.gpkg` (`--quelle original` erzwingt das Original). Die 18 Korrekturen von `verkehrsrichtung` aus der Liste von 2025 stehen als Einträge in der App. Gelöscht sind außerdem `helpers/override_edges.py`, `validation/analyse_einrichtungsfahrbahnen.py` und `qgis/erzeuge_einrichtungsfahrbahnen_projekt.py`.
-
-**Bis 2026-12 gab es den Zweig `--netz rvn`.** Er hat das Radvorrangnetz 2025 (`data/Berlin Radvorrangsnetz.fgb`) eigenständig vorbereitet (Knotenpunkt-IDs, Teilen an virtuellen Knoten, `element_nr`, Anreicherung mit dem Detailnetz, TILDA-Routing auf einen 33-m-Puffer zugeschnitten) und gematcht. Ein Vergleich am 2026-12-01 auf denselben TILDA-Daten: Matching, Konvertierung und Aggregation sind dieselben, die Unterschiede kamen allein aus dem Netz. Auf den 5080 Kanten mit gleicher `element_nr` stimmte `fuehr` auf 99,4 % der Länge überein; das REN+ hat 21 km RVN-Kanten mehr, ohne die App-Korrekturen fehlen sie im alten Netz. Mit dem Zweig sind der Schalter `--netz` (in allen Skripten und im Rust-Matching) und die vier Skripte `scripts/assign_node_ids.py`, `scripts/split_rvn_at_virtual_nodes.py`, `scripts/assign_element_nr_to_rvn.py` und `scripts/enrich_rvn_with_detailnetz.py` entfallen; die zwei Funktionen, die `ren-network/merge_networks.py` und `knotenpunkte/build_knotenpunkte.py` brauchen, liegen in `helpers/knoten_ids.py`.
+Korrekturen aus der App Netzanpassungen (`netzanpassungen/apply_app_result.py`): `process_radnetz.sh` nimmt standardmäßig `ren_netz_korrigiert.gpkg` (`--quelle original` erzwingt das Original).
 
 Die Befehle stehen oben unter [Verarbeitungskette](#verarbeitungskette).
 
@@ -114,8 +112,6 @@ Für die Netzklasse im Einzelnen:
 - Datensatz A (TILDA-Wege) hat keine `element_nr` und keine Netzattribute.
 - `convert_to_geojson.py` bricht ab, wenn B oder C des REN+ ohne gültige Klasse sind (ebenso ohne gültiges `routen_fernradweg`, `hauptverkehrsstrasse`, `kante_quelle` oder `netz_aenderung`; bei `routen_fernradweg` prüft jeder „; “-Teil). Die Validierung prüft das mit `RADVERKEHRSNETZ` (bzw. `ROUTEN_FERNRADWEG`, `HAUPTVERKEHRSSTRASSE`, `KANTE_QUELLE`, `NETZ_AENDERUNG`) und filtert mit `run_validation.sh --teilnetz rvn` darüber auf das Radvorrangnetz, wie `filterRvn.ts` in tilda-static-data.
 
-Bis 2026-11-30 kam die Klasse erst beim GeoJSON-Export über `element_nr` an B und C. Weil `element_nr` nicht eindeutig ist und Detailnetz-Kanten eigene Nummern behalten, fehlte sie an 324 Features von C und 582 von B (fielen aus dem RVN-Filter), und 141 Nummern mit gemischten Klassen bekamen den höchsten Rang.
-
 ### Ergebnisse 2026 in TILDA
 
 Datensatz B und C kommen in TILDA in die Kategorie „Ergebnisse REN+ 2026“ (`infravelo/ergebnisse_ren_2026`), je einmal fürs gesamte REN+ und einmal nur fürs Radvorrangnetz. Jeder Datensatz hat wie 2025 die Ansichten „Standard“ und „Oberflächenmaterial“.
@@ -136,7 +132,7 @@ processing/3_publish_ergebnisse_tilda.sh --nur-knoten      # nur die Knotenpunkt
 processing/3_publish_ergebnisse_tilda.sh --ohne-csv        # Pseudo-Tag-CSV nicht neu bauen
 ```
 
-Die Knotenpunkte macht das Skript zuerst: `../knotenpunkte/build_knotenpunkte.py` (Netz und virtuelle Knoten aus dem letzten `../1_build_ren_netz.sh`), dann `../knotenpunkte/merge_bewertungen.py` mit den Bewertungen aus der KV-Datenbank der Knotenpunkt-App. Die beiden Knotenpunkt-Ordner in tilda-static-data sind Symlinks auf `knotenpunkte/output/` und zeigen danach den neuen Stand; das Skript prüft die Symlinks vorher und setzt `dataUpdatedNote` in ihren `meta.ts` auf heute. Achtung: `build_knotenpunkte.py` überschreibt auch `knotenpunkte_bewerten.geojson`, die Eingabe der Knotenpunkt-App und von infravelo-ml-knotenpunkte.
+Die Knotenpunkte macht das Skript zuerst: `../knotenpunkte/merge_bewertungen.py` mit den Bewertungen aus der KV-Datenbank der Knotenpunkt-App. Die Knotenliste kommt aus dem letzten `../1_build_ren_netz.sh`; ist sie älter als das Netz, bricht das Skript ab. Die beiden Knotenpunkt-Ordner in tilda-static-data sind Symlinks auf `knotenpunkte/output/` und zeigen danach den neuen Stand; das Skript prüft die Symlinks vorher und setzt `dataUpdatedNote` in ihren `meta.ts` auf heute.
 
 Das Skript bricht ab, wenn `output/snapping_converted_bikelanes_ren.fgb` oder `output/aggregated_rvn_final_ren.gpkg` neuer ist als die GeoJSON (dann fehlt `scripts/convert_to_geojson.py`). `--use-tilda-date` nimmt das Datum des zuletzt geladenen Exports; stammt das Ergebnis aus einem älteren Lauf, das Datum in `buildMeta.ts` von Hand korrigieren. Hochladen in `tilda-geo/app`, erst nur das RVN: `bun run static-datasets-update -- --env=staging --folder-filter=infravelo-rvn-2026-datensatz`, später das REN+ mit `--folder-filter=infravelo-ren-datensatz`, die Knotenpunkte mit `--folder-filter=infravelo-ren-knotenpunkte`.
 
@@ -193,7 +189,7 @@ Dabei bekommen die Werte, die wir in den Datensatz übernehmen, einen Namen mit 
 
 Außerdem setzt der Schritt `fuehr_nr` und `ofm_nr` (Datenstandardnummern, Text; Attribute 13 und 18 der Leistungsbeschreibung) aus den finalen `fuehr`, `verkehrsri` und `ofm` (`helpers/datenstandard.py`, Zuordnung in [REQUIREMENTS.md](REQUIREMENTS.md)).
 
-**Ausgabe**: `output/snapping_converted_bikelanes.fgb`
+**Ausgabe**: `output/snapping_converted_bikelanes_ren_korrigiert.fgb` (Schritt 5 macht daraus `…_ren.fgb` und das RVN-Teilnetz `snapping_converted_bikelanes.fgb`)
 
 #### Schritt 4: Aggregation (`start_aggregation.py`)
 Aggregiert Segmente nach `element_nr` + `ri` (Fahrtrichtung). Regelbasiert: längster Abschnitt für Führungsform/Bezirk/Material, schlechteste Ausprägung für Breite/Trennstreifen/Tempo unter den Werten mit zusammen mindestens 50 m („[TODO] Breite fehlt“, wenn die Breite auf zusammen mindestens 50 m fehlt, oder wenn kein Segment eine Breite hat, sie auf einem fehlt und die Führungsform der Kante eine braucht); Kreuzungswege zählen außer bei Führungsform und Bezirk nicht. Ein einzelnes Segment folgt denselben Regeln wie eine Kante aus mehreren (Ausnahme: die Breite bei Kanten nur aus Kreuzungswegen, siehe REQUIREMENTS.md). Dazu führt C die Spalten `breite_fuehr`, `trennstreifen_fuehr`, `ofm_fuehr`, `zustand_nach_osm_fuehr` und `tempolimit_nach_osm_fuehr`: derselbe Wert nur über die Segmente mit der Führungsform der Kante (ohne `_anteile`; zusätzlich zu den Spalten ohne Endung, die unverändert bleiben).
@@ -204,7 +200,7 @@ Die Datenstandardnummern `fuehr_nr` und `ofm_nr` übernimmt C nicht aus B, sonde
 
 Für Netze mit `schema = "tilda"` in der Rust-Konfiguration (`map-matching/config/default.toml`) hat Datensatz C die Attribute mit Namen und Werten wie in TILDA. `category` ist die Kategorie des TILDA-Routings, das Gegenstück zu `fuehr` (Radwege ihre Kategorie aus bikelanes, Straßen `mixedTrafficMotor`, Wege `mixedTrafficFoot`), und wird wie `fuehr` aggregiert: längster Abschnitt, `crossing` nur, wenn es nichts anderes gibt, Stücke ohne Weg zählen mit wie „Keine Radinfrastruktur vorhanden“. Dazu `road`, `oneway`, `traffic_sign`, `surface`, `surface_color`, `separation_left`, `separation_right` (längster Abschnitt), `width` (kleinster Wert), `smoothness` (wie `zustand_nach_osm`) und `maxspeed` (höchstes Tempo, ohne 50-m-Grenze), je mit `<attr>_anteile`; Kreuzungen zählen bei `width`, `smoothness` und `maxspeed` nicht. In Klammern steht `category`. Die Infravelo-Nachbearbeitung entfällt. `start_aggregation.py` erkennt das Schema an der Eingabe (`--schema auto`: ohne `fuehr`, aber mit `routing_category` tilda, sonst infravelo).
 
-**Ausgabe**: `output/aggregated_rvn_final.gpkg`, ein Layer `aggregated_rvn_final` mit beiden Richtungen (`ri`), wie Datensatz B (`helpers/datensatz_c.py` liest auch Dateien mit den zwei Layern `hinrichtung` und `gegenrichtung`)
+**Ausgabe**: `output/aggregated_rvn_final_ren_korrigiert.gpkg` (Schritt 5 macht daraus `…_ren.gpkg` und das RVN-Teilnetz `aggregated_rvn_final.gpkg`), ein Layer `aggregated_rvn_final` mit beiden Richtungen (`ri`), wie Datensatz B (`helpers/datensatz_c.py` liest auch Dateien mit den zwei Layern `hinrichtung` und `gegenrichtung`)
 
 Die `tilda_*`-Spalten (auch die neuen) fasst die Aggregation je Kante und Richtung als sortierte, mit `;` verbundene Liste der verschiedenen Werte zusammen. `tempolimit_nach_osm` (aus `tilda_maxspeed`) ist ein einzelner Wert ohne Kreuzungswege (außer die Kante besteht nur daraus): höchste Geschwindigkeit unter den Werten mit zusammen mindestens 50 m, ganze km/h. Ebenso `tempolimit_tagsueber_nach_osm` aus `tilda_maxspeed_day`. `tempolimit_zeitweise_nach_osm` aus `tilda_maxspeed_timed` (z. B. `50 (night_and_weekend)`): unter den Werten mit zusammen mindestens 50 m das höchste Tempo, bei gleichem Tempo der größere Teil der Woche (`night_and_weekend` vor `night` vor `weekend` vor `day`); erreicht keiner 50 m, der längste, wenn er länger ist als die Segmente ohne zweites Tempo. `tilda_maxspeed_day` und `tilda_maxspeed_timed` selbst stehen nicht in C. Ebenso `zustand_nach_osm` (aus `tilda_smoothness`, daher ohne Präfix; Fahrqualität mit dem größten Längenanteil, bei gleicher Länge die schlechtere nach der Reihenfolge der TILDA-Werte `excellent` < `good` < `intermediate` < `bad` < `very_bad`). Dazu `zustand_nach_osm_geschaetzt`: „ja“, wenn dieser gewählte Wert nicht in OSM selbst getaggt, sondern aus Oberfläche oder Straße abgeleitet ist (Herkunft `tilda_smoothness_source`), sonst „nein“; leer ohne Wert. Es zählen nur die Segmente mit dem gewählten Wert, nicht alle Segmente der Kante (Details in REQUIREMENTS.md).
 

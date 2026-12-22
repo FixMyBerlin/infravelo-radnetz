@@ -11,7 +11,7 @@ Lädt Lichtsignalanlagen aus zwei Quellen für build_knotenpunkte.py:
 
 Übernommen aus infravelo-ml-knotenpunkte/vorbefuellung/01_daten_holen.py.
 
-OUTPUT (EPSG:25833, nicht versioniert):
+OUTPUT (EPSG:25833, eingecheckt):
 - data/netzquellen/lsa.gpkg
 - data/netzquellen/osm_ampeln.gpkg
 

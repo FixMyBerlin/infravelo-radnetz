@@ -1,8 +1,8 @@
 # Data
 
-## Eingabedaten (manuell gepflegt/updated)
+## Eingabedaten
 
-Diese Dateien werden nicht von Skripten generiert und müssen manuell aktualisiert werden:
+Diese Dateien sind eingecheckt. Von Hand gepflegt, außer wo ein Skript genannt ist:
 
 - `Berlin Bezirke.gpkg` – Bezirksgrenzen von Berlin zur räumlichen Filterung und Analyse. Die führende Tabelle der Bezirke: Neben der Geometrie stehen `gem`, `bezirksnummer` (zweistellig wie `Bezirksnummer` in Datensatz B und C), `namgem` (Name) und die Abgabe des Bezirks, `abgabe_nr` (2 oder 3) und `abgabe` (Name, z. B. „Abgabe 2: Süd und West“). Code liest sie über `processing/helpers/bezirke.py` (Python) bzw. `osm-cleanup/qa-tools/lib/districts.ts`; `bearbeitungsstand/tagesstand/tagesstand.py` liest sie mit `sqlite3`, damit es ohne Abhängigkeiten läuft; `processing/test_bezirke.py` meldet eigene Bezirkslisten im Code. Bezirk einer anderen Abgabe zuordnen: Zeile hier ändern (QGIS), dann `data/build_district_extensions.py` laufen lassen. Abgabe 1 ist das Radvorrangnetz, ein Filter auf `radverkehrsnetz`, keine Bezirke.
 - `Berlin Straßenabschnitte Detailnetz.fgb` – Straßenabschnitte aus dem Detailnetz Berlin. Liegt ein neuerer Stand als `Berlin Straßenabschnitte Detailnetz <Datum>.fgb` daneben (aus S3), nimmt Schritt 1 den jüngsten.
