@@ -24,14 +24,17 @@ class TestRule(unittest.TestCase):
         fuehr = pd.Series([
             "Radweg", "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)", "[TODO] Klärung notwendig",
             "Kreuzungsweg", "Kreuzungsweg (Konvertiert)", "Mischverkehr mit motorisiertem Verkehr",
-            "Keine Radinfrastruktur vorhanden", None,
+            "Keine Radinfrastruktur vorhanden", None, "Radfahrstreifen", "Radfahrstreifen",
         ])
-        self.assertEqual(breite.piece_needs_width(fuehr).tolist(), [True, True, True, False, False, False, False, True])
+        category = pd.Series([None] * 8 + ["cyclewayOnHighway_exclusive", breite.BETWEEN_LANES])
+        self.assertEqual(breite.piece_needs_width(fuehr, category).tolist(),
+                         [True, True, True, False, False, False, False, True, True, False])
 
     def test_width_missing(self):
-        fuehr = pd.Series(["Radweg", "Radweg", "Kreuzungsweg", "Mischverkehr mit motorisiertem Verkehr"])
-        width = pd.Series([1.5, None, None, None])
-        self.assertEqual(breite.width_missing(fuehr, width).tolist(), [False, True, False, False])
+        fuehr = pd.Series(["Radweg", "Radweg", "Kreuzungsweg", "Mischverkehr mit motorisiertem Verkehr", "Radfahrstreifen"])
+        width = pd.Series([1.5, None, None, None, None])
+        category = pd.Series(["cycleway_adjoining", "cycleway_adjoining", "crossing", None, breite.BETWEEN_LANES])
+        self.assertEqual(breite.width_missing(fuehr, width, category).tolist(), [False, True, False, False, False])
 
 
 class TestUsers(unittest.TestCase):

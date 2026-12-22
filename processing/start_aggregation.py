@@ -23,6 +23,9 @@ Aggregationsregeln (Schema infravelo):
   Attribut, außer die Kante besteht nur aus ihnen (segments_without_crossings); bei `fuehr` aggregate_fuehr_by_longest_section.
   Ausnahme `breite`: Eine Kante nur aus Kreuzungswegen hat keine Breite (Kommentar „Breite nicht ermittelbar“); nur ein
   einzelnes Segment „Kreuzungsweg (Konvertiert)“ behält seine.
+- Radfahrstreifen in Mittellage (`tilda_category` cyclewayOnHighwayBetweenLanes, helpers/breite.py) zählen nicht für
+  `breite` und `breite_fuehr`: eine fehlende Breite ist keine Lücke, eine vorhandene zählt nicht. Hat kein anderes Segment
+  eine Breite, bleibt das Feld leer. Vorläufig. Alle anderen Attribute zählen.
 - Regel 2: Ein Wert zählt nur, wenn alle Abschnitte mit diesem Wert zusammen mindestens 50 m (MIN_SIGNIFICANT_LENGTH)
   lang sind; erreicht keiner die Grenze, zählt der mit dem größten Längenanteil (worst_over_min_length).
 - Längster Abschnitt: Bezirk (alle Segmente), Art der Radverkehrsführung, Benutzungspflicht,
@@ -71,13 +74,15 @@ from helpers.globals import DEFAULT_CRS
 from helpers import netzattribut
 from helpers import datenstandard
 # Rule for a missing width, shared with the validation and the MAID width list
-from helpers.breite import MIN_SIGNIFICANT_LENGTH, MISSING_WIDTH, is_kreuzungsweg, needs_width
+from helpers.breite import (
+    MIN_SIGNIFICANT_LENGTH, MISSING_WIDTH, is_between_lanes, is_kreuzungsweg, needs_width, piece_needs_width,
+)
 from helpers.tilda_link_generator import generate_aggregation_tilda_link, generate_tilda_mapillary_link
 
 
 # -------------------------------------------------------------- Konstanten --
 # MIN_SIGNIFICANT_LENGTH (50 m, Regel 2) und MISSING_WIDTH („[TODO] Breite fehlt“, Hilfsspalte MISSING_WIDTH_COLUMN)
-# kommen aus helpers/breite.py, ebenso is_kreuzungsweg und needs_width
+# kommen aus helpers/breite.py, ebenso is_between_lanes, is_kreuzungsweg, needs_width und piece_needs_width
 
 # Minimale Breitenänderung für Signifikanz (in Metern)
 MIN_SIGNIFICANT_WIDTH_CHANGE = 0.3
@@ -112,6 +117,7 @@ SHARE_SUFFIX = "_anteile"
 WITHOUT_CROSSINGS_ATTRIBUTES = [a for a in SHARE_ATTRIBUTES if a != "fuehr"]
 # Name für Kreuzungswege (aus OSM und an Knotenpunkten konvertiert) in <attr>_anteile
 CROSSING_LABEL = "Kreuzungsbereich"
+BETWEEN_LANES_LABEL = "Radfahrstreifen in Mittellage"
 
 # Netzattribute (helpers/netzattribut.py: radverkehrsnetz, routen_fernradweg, hauptverkehrsstrasse, kante_quelle, netz_aenderung), je
 # Segment aus dem Netz durchgereicht. element_nr ist je Netzkante eindeutig (Netzvertrag), eine Kante hat also je
@@ -162,14 +168,16 @@ SMOOTHNESS_ESTIMATED_COLUMN = "zustand_nach_osm_geschaetzt"
 # Hilfsspalten, die vor der Aggregation einmal berechnet und danach gelöscht werden (siehe add_helper_columns)
 LENGTH_COLUMN = "_laenge_segment"
 CROSSING_COLUMN = "_ist_kreuzungsweg"
-WIDTH_COLUMN = "_breite_zahl"  # `breite` als Zahl, NaN ohne Zahl
-MISSING_WIDTH_COLUMN = "_breite_fehlt"  # Segment ohne Kreuzungsweg, Mischverkehr und „Keine Radinfrastruktur“, ohne Breite
+WIDTH_COLUMN = "_breite_zahl"  # `breite` als Zahl, NaN ohne Zahl und bei Radfahrstreifen in Mittellage
+BETWEEN_LANES_COLUMN = "_mittellage"  # Radfahrstreifen in Mittellage, die Breite zählt nicht
+MISSING_WIDTH_COLUMN = "_breite_fehlt"  # Segment, das eine Breite braucht (piece_needs_width), ohne Breite
 # Tempo-Spalten als Zahl (ganze km/h, NaN ohne Zahl oder über 200): Spalte in B -> Hilfsspalte
 SPEED_COLUMNS = {
     "tempolimit_nach_osm": "_tempo_zahl",
     "tilda_maxspeed_day": "_tempo_tagsueber_zahl",
 }
-HELPER_COLUMNS = [LENGTH_COLUMN, CROSSING_COLUMN, WIDTH_COLUMN, MISSING_WIDTH_COLUMN, *SPEED_COLUMNS.values()]
+HELPER_COLUMNS = [LENGTH_COLUMN, CROSSING_COLUMN, WIDTH_COLUMN, BETWEEN_LANES_COLUMN, MISSING_WIDTH_COLUMN,
+                  *SPEED_COLUMNS.values()]
 
 # ---- Schema tilda: Attribute wie in TILDA (routing, bikelanes, roads, roadsPathClasses) --
 SCHEMAS = ("infravelo", "tilda")
@@ -332,7 +340,9 @@ def add_helper_columns(gdf, schema="infravelo"):
     Berechnet Länge und Kreuzungsweg-Kennung je Segment einmal für das ganze Netz (Spalten LENGTH_COLUMN und
     CROSSING_COLUMN), statt sie je Kante und Attribut neu zu berechnen. Im Schema infravelo dazu Breite und Tempo
     als Zahl (WIDTH_COLUMN, SPEED_COLUMNS) und die Kennung „Breite fehlt“ (MISSING_WIDTH_COLUMN). Die Spalten werden
-    nach der Aggregation wieder entfernt (HELPER_COLUMNS). Im Schema tilda ist ein Kreuzungsweg `category` crossing.
+    nach der Aggregation wieder entfernt (HELPER_COLUMNS). Mit `breite` und `fuehr` ist `tilda_category` Pflicht
+    (Radfahrstreifen in Mittellage, BETWEEN_LANES_COLUMN); fehlt sie, bricht der Schritt ab. Im Schema tilda ist ein
+    Kreuzungsweg `category` crossing.
     """
     gdf = gdf.copy()
     gdf[LENGTH_COLUMN] = gdf.geometry.length
@@ -347,8 +357,16 @@ def add_helper_columns(gdf, schema="infravelo"):
             gdf[CROSSING_COLUMN] = gdf['fuehr'].map(is_kreuzungsweg).astype(bool)
         if 'breite' in gdf.columns:
             gdf[WIDTH_COLUMN] = pd.to_numeric(gdf['breite'], errors='coerce').astype(float)
-            with_width = (gdf['fuehr'].map(needs_width).astype(bool) & ~gdf[CROSSING_COLUMN]) if has_fuehr else False
-            gdf[MISSING_WIDTH_COLUMN] = with_width & gdf[WIDTH_COLUMN].isna()
+            if has_fuehr:
+                if 'tilda_category' not in gdf.columns:
+                    raise KeyError("Spalte 'tilda_category' fehlt: ohne sie sind Radfahrstreifen in Mittellage nicht "
+                                   "erkennbar, deren Breite nicht zählt (helpers/breite.py)")
+                gdf[BETWEEN_LANES_COLUMN] = is_between_lanes(gdf['tilda_category'])
+                gdf[WIDTH_COLUMN] = gdf[WIDTH_COLUMN].mask(gdf[BETWEEN_LANES_COLUMN])
+                gdf[MISSING_WIDTH_COLUMN] = (piece_needs_width(gdf['fuehr'], gdf['tilda_category'])
+                                             & gdf[WIDTH_COLUMN].isna())
+            else:
+                gdf[MISSING_WIDTH_COLUMN] = False
         for source, column in SPEED_COLUMNS.items():
             if source in gdf.columns:
                 speed = pd.to_numeric(gdf[source], errors='coerce').astype(float)
@@ -845,7 +863,7 @@ def add_shares(aggregated, edge_group, share_attributes=SHARE_ATTRIBUTES,
     """
     Ergänzt je Attribut aus SHARE_ATTRIBUTES `<attr>_anteile`: je Ausprägung der Anteil an der Länge der Segmente,
     in Klammern die Führungsformen bzw. „nicht gewertet, da Kreuzungsbereich“ bei Kreuzungswegen, wo sie nicht zählen
-    (WITHOUT_CROSSINGS_ATTRIBUTES).
+    (WITHOUT_CROSSINGS_ATTRIBUTES), und bei `breite` „nicht gewertet, da Radfahrstreifen in Mittellage“ (auch ohne Wert).
     Der Wert der Kante steht vorne, danach die übrigen Ausprägungen nach Anteil; Ausprägungen unter MIN_SHARE (1 %)
     entfallen, außer dem Wert der Kante. Z. B. für `breite`:
     „86 % 1,50 m (Radweg); 8 % 0,90 m (Radweg); 6 % 2,00 m (nicht gewertet, da Kreuzungsbereich)“.
@@ -858,6 +876,8 @@ def add_shares(aggregated, edge_group, share_attributes=SHARE_ATTRIBUTES,
     segment_is_crossing = (crossing_mask(edge_group) if has_fuehr
                            else np.zeros(len(edge_group), dtype=bool)).tolist()
     no_crossing = [False] * len(edge_group)
+    segment_between_lanes = (edge_group[BETWEEN_LANES_COLUMN].astype(bool).tolist()
+                             if BETWEEN_LANES_COLUMN in edge_group.columns else no_crossing)
     context_values = edge_group[context_column] if has_fuehr else [None] * len(edge_group)
     for attr in share_attributes:
         if attr not in edge_group.columns:
@@ -871,11 +891,18 @@ def add_shares(aggregated, edge_group, share_attributes=SHARE_ATTRIBUTES,
         crossing = segment_is_crossing if attr in without_crossings_attributes else no_crossing
         if all(crossing):
             crossing = no_crossing
+        between_lanes = segment_between_lanes if attr == "breite" else no_crossing
         entries = {}
-        for length, value, fuehr, fuehr_is_crossing, is_crossing in zip(
-            lengths, edge_group[attr], context_values, segment_is_crossing, crossing,
+        for length, value, fuehr, fuehr_is_crossing, is_crossing, is_between in zip(
+            lengths, edge_group[attr], context_values, segment_is_crossing, crossing, between_lanes,
         ):
-            excluded = bool(pd.notna(value) and is_crossing)
+            # Grund, aus dem der Wert nicht zählt, sonst None. Ohne Wert steht nur die Mittellage da: Dort ist die
+            # fehlende Breite keine Lücke.
+            excluded = None
+            if is_crossing:
+                excluded = CROSSING_LABEL if pd.notna(value) else None
+            elif is_between:
+                excluded = BETWEEN_LANES_LABEL
             entry = entries.setdefault((_share_label(attr, value), excluded), {"length": 0.0, "fuehr": []})
             entry["length"] += length
             fuehr_label = context_crossing_label if fuehr_is_crossing and context_crossing_label else fuehr
@@ -884,13 +911,13 @@ def add_shares(aggregated, edge_group, share_attributes=SHARE_ATTRIBUTES,
         parts = []
         chosen_label = _share_label(attr, chosen) if pd.notna(chosen) else None
         for (label, excluded), entry in sorted(
-            entries.items(), key=lambda item: (item[0] != (chosen_label, False), -item[1]["length"])
+            entries.items(), key=lambda item: (item[0] != (chosen_label, None), -item[1]["length"])
         ):
-            if entry["length"] / total < MIN_SHARE and (label, excluded) != (chosen_label, False):
+            if entry["length"] / total < MIN_SHARE and (label, excluded) != (chosen_label, None):
                 continue
             details = [" / ".join(entry["fuehr"])] if entry["fuehr"] and not excluded else []
             if excluded:
-                details.append(f"nicht gewertet, da {CROSSING_LABEL}")
+                details.append(f"nicht gewertet, da {excluded}")
             text = f"{_share_percent(entry['length'] / total)} {label}"
             parts.append(f"{text} ({', '.join(details)})" if details else text)
         aggregated[attr + SHARE_SUFFIX] = "; ".join(parts)
@@ -998,9 +1025,9 @@ def aggregate_edge_group(edge_group):
         aggregated.update(fuehr_values(counted, aggregated.get('fuehr'), evaluated))
     if only_crossings and 'breite' in edge_group.columns:
         # Eine Kante nur aus Kreuzungswegen hat keine ermittelbare Breite, der Kommentar sagt es. Ausnahme: ein einzelnes
-        # Segment „Kreuzungsweg (Konvertiert)“ behält seine Breite.
+        # Segment „Kreuzungsweg (Konvertiert)“ behält seine Breite (nicht in Mittellage, dort zählt sie nie).
         if len(edge_group) == 1 and raw_fuehr != 'Kreuzungsweg':
-            aggregated['breite'] = raw_breite
+            aggregated['breite'] = None if bool(edge_group[BETWEEN_LANES_COLUMN].any()) else raw_breite
         else:
             aggregated['Kommentar'] = append_comment(
                 aggregated.get('Kommentar', None), "Breite nicht ermittelbar (nur Kreuzungswege vorhanden)")

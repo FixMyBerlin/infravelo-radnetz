@@ -18,6 +18,7 @@ A piece of Datensatz B on an edge direction of the Radvorrangnetz needs a width,
 
 - crossings: pieces with `fuehr` `Kreuzungsweg` (Datensatz B classifies footway crossings of paths as such);
 - mixed traffic on the carriageway (`Mischverkehr mit motorisiertem Verkehr`);
+- cycle lanes between car lanes (Radfahrstreifen in Mittellage, `tilda_category` `cyclewayOnHighwayBetweenLanes`): provisional;
 - "Keine Radinfrastruktur vorhanden" (no OSM way).
 
 Ways in [`skipped_ways.csv`](skipped_ways.csv) get no task. Each other OSM way of a piece without `width` in TILDA is one task (`task_id` `way-<id>`, or `way-<id>-cycleway-<side>` for a cycleway mapped on the road line, tag `cycleway:<side>:width`).

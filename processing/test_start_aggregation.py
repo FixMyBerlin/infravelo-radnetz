@@ -132,8 +132,11 @@ def aggregate_infravelo(rows):
     return agg.aggregate_edge_group(agg.add_helper_columns(segments(rows), "infravelo"))
 
 
-RADWEG = {"fuehr": "Radweg", "verkehrsri": "Einrichtungsverkehr", "trennstreifen": "entfällt", "ofm": "Asphalt"}
-KREUZUNG = {"fuehr": "Kreuzungsweg", "verkehrsri": "Zweirichtungsverkehr", "trennstreifen": "nein", "ofm": "Pflaster"}
+RADWEG = {"fuehr": "Radweg", "verkehrsri": "Einrichtungsverkehr", "trennstreifen": "entfällt", "ofm": "Asphalt",
+          "tilda_category": "cycleway_adjoining"}
+KREUZUNG = {"fuehr": "Kreuzungsweg", "verkehrsri": "Zweirichtungsverkehr", "trennstreifen": "nein", "ofm": "Pflaster",
+            "tilda_category": "crossing"}
+MITTELLAGE = {**RADWEG, "fuehr": "Radfahrstreifen", "tilda_category": "cyclewayOnHighwayBetweenLanes"}
 
 
 class EinheitlicheRegelnTest(unittest.TestCase):
@@ -336,6 +339,49 @@ class MissingWidthTest(unittest.TestCase):
         self.assertIsNone(aggregate_infravelo([(60, mischverkehr)])["breite"])
 
 
+class MittellageTest(unittest.TestCase):
+    """Radfahrstreifen in Mittellage zählen nicht für `breite` und `breite_fuehr`, sonst wie jeder Abschnitt."""
+
+    STREIFEN = {**MITTELLAGE, "tilda_category": "cyclewayOnHighway_exclusive"}
+
+    def test_width_does_not_count(self):
+        edge = aggregate_infravelo([(80, {**MITTELLAGE, "breite": 1.5}), (100, {**self.STREIFEN, "breite": 1.9})])
+        self.assertEqual(edge["fuehr"], "Radfahrstreifen")
+        self.assertEqual(edge["breite"], 1.9)
+        self.assertEqual(edge["breite_fuehr"], 1.9)
+        self.assertEqual(edge["breite_anteile"], "56 % 1,90 m (Radfahrstreifen); "
+                                                 "44 % 1,50 m (nicht gewertet, da Radfahrstreifen in Mittellage)")
+
+    def test_missing_width_is_no_gap(self):
+        edge = aggregate_infravelo([(80, {**MITTELLAGE, "breite": None}), (100, {**self.STREIFEN, "breite": 1.9})])
+        self.assertEqual(edge["breite"], 1.9)
+        self.assertEqual(edge["breite_anteile"], "56 % 1,90 m (Radfahrstreifen); "
+                                                 "44 % ohne Wert (nicht gewertet, da Radfahrstreifen in Mittellage)")
+
+    def test_missing_width_of_other_pieces_still_marks_todo(self):
+        edge = aggregate_infravelo([(80, {**MITTELLAGE, "breite": 1.5}), (60, {**self.STREIFEN, "breite": None})])
+        self.assertEqual(edge["breite"], agg.MISSING_WIDTH)
+
+    def test_edge_without_other_width_stays_empty(self):
+        for width in (1.5, None):
+            for rows in ([(80, {**MITTELLAGE, "breite": width})],
+                         [(80, {**MITTELLAGE, "breite": width}), (10, {**KREUZUNG, "breite": 1.7})]):
+                edge = aggregate_infravelo(rows)
+                self.assertIsNone(edge["breite"])
+                self.assertIsNone(edge["breite_fuehr"])
+        single = {**MITTELLAGE, "fuehr": "Kreuzungsweg (Konvertiert)", "breite": 1.5}
+        self.assertIsNone(aggregate_infravelo([(30, single)])["breite"])
+
+    def test_other_attributes_count(self):
+        edge = aggregate_infravelo([(80, {**MITTELLAGE, "breite": 1.5, "ofm": "Pflaster"}), (20, {**self.STREIFEN, "breite": 1.9})])
+        self.assertEqual(edge["ofm"], "Pflaster")
+
+    def test_missing_category_column_fails(self):
+        row = {k: v for k, v in RADWEG.items() if k != "tilda_category"}
+        with self.assertRaisesRegex(KeyError, "tilda_category"):
+            aggregate_infravelo([(60, {**row, "breite": 2.0})])
+
+
 class SignificantChangesTest(unittest.TestCase):
     """Das Log der signifikanten Änderungen zählt einen Wert nach Regel 2: alle Abschnitte mit dem Wert zusammen."""
 
@@ -359,7 +405,7 @@ class SignificantChangesTest(unittest.TestCase):
 class HelperColumnsTest(unittest.TestCase):
     def test_width_and_speed_as_numbers(self):
         gdf = agg.add_helper_columns(segments([
-            (10, {"fuehr": "Radweg", "breite": "1.5", "tempolimit_nach_osm": "30"}),
+            (10, {"tilda_category": "cycleway_adjoining", "fuehr": "Radweg", "breite": "1.5", "tempolimit_nach_osm": "30"}),
             (10, {"fuehr": "Radweg", "breite": None, "tempolimit_nach_osm": "300"}),
             (10, {"fuehr": "Mischverkehr mit motorisiertem Verkehr", "breite": None, "tempolimit_nach_osm": "abc"}),
         ]))

@@ -86,7 +86,7 @@ def road_de(road: str, key: str) -> str:
 
 def pieces_needing_width(segments: pd.DataFrame) -> pd.Series:
     """Pieces that need a width (processing/helpers/breite.py) and have an OSM way."""
-    return piece_needs_width(segments["fuehr"]) & segments["tilda_id"].notna()
+    return piece_needs_width(segments["fuehr"], segments["tilda_category"]) & segments["tilda_id"].notna()
 
 
 def skipped_tilda_ids() -> set[str]:

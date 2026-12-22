@@ -63,7 +63,7 @@ def attribute_vorhanden(ctx, ds):
 @pruefung("NULL", "Keine NULL-Werte in Pflichtattributen", datensaetze=["B", "C"],
           regel="Pflichtattribute sind gefüllt. Ausnahmen: Kanten ohne Radinfrastruktur; "
                 "breite nach helpers/breite.py: in B nur bei Stücken, die eine Breite brauchen (nicht Kreuzungsweg, "
-                "nicht Mischverkehr), in C nie (Lücken stehen dort als „[TODO] Breite fehlt“ und meldet TODO); "
+                "nicht Mischverkehr, nicht Radfahrstreifen in Mittellage), in C nie (Lücken stehen dort als „[TODO] Breite fehlt“ und meldet TODO); "
                 "ofm in C nie (meldet OFM); strassenname nie (kommt von der Kante; Kanten ohne Namen im Senatsnetz und gezeichnete Kanten haben "
                 "keinen). Detail = Attribut.")
 def null_werte(ctx, ds):
@@ -77,7 +77,7 @@ def null_werte(ctx, ds):
         if attr == "breite":
             if ds == "C":
                 continue  # an empty breite in C is intended; its gaps are "[TODO] Breite fehlt" (C-TODO)
-            maske = breite_regel.width_missing(gdf["fuehr"], gdf[attr]) if "fuehr" in gdf else gdf[attr].isna()
+            maske = breite_regel.width_missing(gdf["fuehr"], gdf[attr], gdf["tilda_category"]) if "fuehr" in gdf else gdf[attr].isna()
         else:
             maske = gdf[attr].isna()
         teile.append(verstoesse(gdf, maske, attr))
