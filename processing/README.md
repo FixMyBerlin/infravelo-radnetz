@@ -29,7 +29,8 @@ pip install -r requirements.txt
 - `analysis/` – Auswertungen der Ergebnisse, keine Prüfungen (siehe [analysis/README.md](./analysis/README.md))
 - `output/` – alle erzeugten Dateien
 - `output-last-run/` – Backup der Ausgaben vom letzten Lauf
-- `QGIS QA Processing.qgz`, `QGIS Aggregated Visualization.qgz` – QGIS-Projekte zur Kontrolle, Stand 2025: Ein großer Teil der Layer zeigt auf Dateien, die es nicht mehr gibt
+- `QGIS QA Processing.qgz` – QGIS-Projekt zur Kontrolle des letzten Laufs: Auffälligkeiten in Datensatz B und C (Breite, Oberfläche oder Führungsform fehlt, sehr breite Fahrradstraßen, kurze Schutzstreifen), umgewandelte Abschnitte, Befahrungsbedarf, Netz REN+ und Eingang des Map-Matchings
+- `QGIS Aggregated Visualization.qgz` – QGIS-Projekt für Datensatz B und C nach Führungsform und Richtung: letzter Lauf, Lauf davor und RVN-Teilnetz. Beide Projekte lesen die Ausgaben mit relativen Pfaden; nach `1_build_ren_netz.sh` und `2_process_tilda.sh` zeigen sie den neuen Stand
 
 ## Verarbeitungskette
 
