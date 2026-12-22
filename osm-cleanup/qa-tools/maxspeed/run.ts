@@ -27,6 +27,7 @@ import {
 } from '../lib/sql.ts'
 import { classifyDeviation } from './classify.ts'
 import { comparePoint, type PointInput } from './compare.ts'
+import { currentFiles, currentOsm } from './current.ts'
 import { addEvidence } from './evidence.ts'
 import {
   checkStatuses,
@@ -425,8 +426,14 @@ export async function run() {
     'dann_t',
   ])
   await loadLines(db, 'detailnetz', inputs.detailnetz.path, ['element_nr'])
-  await loadRoadWays(db, inputs.routing.path, inputs.roads.path)
-  await loadParts(db)
+  const current = await currentOsm()
+  log('maxspeed', current ? `OSM data until ${current.timestamp}` : 'OSM data of the TILDA exports')
+  await loadRoadWays(
+    db,
+    current ? currentFiles.routing : inputs.routing.path,
+    current ? currentFiles.roads : inputs.roads.path,
+  )
+  await loadParts(db, current?.pieces)
   await samplePoints(db)
   await matchDetailnetzAndSenat(db)
 
@@ -511,7 +518,10 @@ export async function run() {
     log('maxspeed', `mapillary_schilder.geojson: ${signs} signs`)
   }
 
-  const statistik = await statistics(db, inputs, useMapillary)
+  const statistik = {
+    osm_stand: current?.timestamp ?? null,
+    ...(await statistics(db, inputs, useMapillary)),
+  }
   await writeJson(statistik, join(outputDir, 'statistik.json'))
   log('maxspeed', 'done')
 }

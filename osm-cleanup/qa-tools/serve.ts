@@ -58,7 +58,7 @@ export const lists: { name: string; file: string; view: (asOf: string) => MaidVi
         overlays: 'none',
         filters: streetOnlyFilters,
         data: networkLayers,
-        comment: 'Höchstgeschwindigkeit mit Mapillary-Bildern geprüft #fmc-vorrangnetz',
+        comment: 'Höchstgeschwindigkeit mit Mapillary-Bildern geprüft #fmc-nebennetz',
         source: 'mapillary',
       }),
     })),

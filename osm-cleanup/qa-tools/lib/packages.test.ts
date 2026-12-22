@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test'
-import { combinations, cutRing, districtRing, packageCount } from './packages.ts'
+import { combinations, cutRing, districtRing, packageCount, startWith } from './packages.ts'
 
 test('the ring holds every district once', () => {
   expect(new Set(districtRing).size).toBe(12)
@@ -37,4 +37,10 @@ test('cut the ring into runs of neighbouring districts with balanced hours', () 
 test('one package holds the whole ring', () => {
   const packages = cutRing(new Map([['01', 3]]), 1)
   expect(packages).toEqual([{ districts: districtRing, hours: 3 }])
+})
+
+test('the numbering starts with the package of a district', () => {
+  const packages = [['01'], ['02', '09'], ['03']].map((districts) => ({ districts, hours: 1 }))
+  expect(startWith(packages, '09').map((p) => p.districts[0])).toEqual(['02', '03', '01'])
+  expect(startWith(packages, '01')).toEqual(packages)
 })

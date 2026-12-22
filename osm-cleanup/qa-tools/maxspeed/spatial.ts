@@ -1,7 +1,7 @@
 import { log } from '../lib/cli.ts'
 import { query, sqlString, type Db } from '../lib/db.ts'
-import { waysInDatensatzB } from '../lib/network.ts'
-import { geometryInWorkingCrs, km } from '../lib/sql.ts'
+import { datensatzBIds, waysInDatensatzB } from '../lib/network.ts'
+import { createTableFromRows, geometryInWorkingCrs, km } from '../lib/sql.ts'
 import type { SenatLine } from './compare.ts'
 import { bicycleRoadPrefix, params, roadExcludePrefixes } from './params.ts'
 
@@ -96,8 +96,21 @@ export async function loadRoadWays(db: Db, routingPath: string, roadsPath: strin
 }
 
 /** Ways of the network (named in Datensatz B), split into line pieces (`parts`) with the network attributes. */
-export async function loadParts(db: Db) {
-  await waysInDatensatzB(db, 'ways', 'along')
+export async function loadParts(db: Db, pieces: Map<number, number> = new Map()) {
+  // A piece cut off a way since the delivery is not named in Datensatz B: it takes the network of that way
+  const known = await datensatzBIds(db)
+  await createTableFromRows(
+    db,
+    'pieces',
+    [...pieces]
+      .filter(([id]) => !known.has(`way/${id}`))
+      .map(([id, from]) => ({ id: `way/${id}`, from_id: `way/${from}` })),
+    { id: 'VARCHAR', from_id: 'VARCHAR' },
+  )
+  await db.run(`
+    CREATE OR REPLACE TEMP TABLE _named AS
+    SELECT w.*, coalesce(p.from_id, w.id) AS network_id FROM ways w LEFT JOIN pieces p USING (id)`)
+  await waysInDatensatzB(db, '_named', 'along', 'network_id')
   await db.run(`
     CREATE OR REPLACE TABLE parts AS
     SELECT row_number() OVER (ORDER BY way_id) AS part, * EXCLUDE (d), d.geom AS geom, ST_Length(d.geom) AS len

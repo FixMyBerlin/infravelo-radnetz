@@ -2,16 +2,18 @@
 
 A MAID task list: streets of the Radvorrangnetz where cycling rides in mixed traffic and OSM differs from the speed limit the Senate ordered: the permanent `maxspeed` (or OSM has no value), or the timed `maxspeed:conditional`. A human looks at the Mapillary images and picks the value that is right.
 
-Two packages of neighbouring districts, one list each: 896 tasks (48.5 km), 620 for the speed and 276 for timed values only.
+Four packages of neighbouring districts, one list each: 862 tasks (46 km), 607 for the speed and 255 for timed values only (OSM data of 2026-12-22). The first version of 2026-12-13 had 896 tasks in two packages.
 
 | List (`list_id` = file name) | Districts | Tasks | Estimate |
 | --- | --- | ---: | ---: |
-| `maid/rvn-maxspeed-2026-12-1.json` | Treptow-Köpenick, Marzahn-Hellersdorf, Lichtenberg, Friedrichshain-Kreuzberg, Mitte | 451 (25.0 km): 344 speed, 107 timed | ~9.6 h |
-| `maid/rvn-maxspeed-2026-12-2.json` | Pankow, Reinickendorf, Spandau, Charlottenburg-Wilmersdorf, Steglitz-Zehlendorf, Tempelhof-Schöneberg, Neukölln | 445 (23.4 km): 276 speed, 169 timed | ~9.7 h |
+| `maid/rvn-maxspeed-2026-12-1.json` | Treptow-Köpenick, Marzahn-Hellersdorf, Lichtenberg | 210 (14.8 km): 148 speed, 62 timed | ~9.6 h |
+| `maid/rvn-maxspeed-2026-12-2.json` | Friedrichshain-Kreuzberg, Mitte | 206 (7.7 km): 183 speed, 23 timed | ~8.2 h |
+| `maid/rvn-maxspeed-2026-12-3.json` | Pankow, Reinickendorf, Spandau | 241 (15.1 km): 124 speed, 117 timed | ~10.6 h |
+| `maid/rvn-maxspeed-2026-12-4.json` | Charlottenburg-Wilmersdorf, Steglitz-Zehlendorf, Tempelhof-Schöneberg, Neukölln | 205 (8.4 km): 152 speed, 53 timed | ~8.7 h |
 
 ## Work packages
 
-All tasks take about 19.3 hours (45 s with a sign image, 90 s for looking through images without a sign, 60 s for a living street, 180 s without images). Packages are about 12 hours (3 workdays of 4 hours), so there are two; the ring of districts is cut where both packages get about the same time (`lib/packages.ts`, as for the smoothness list). Each task has its district in the property `bezirk`: the Bezirksnummer of Datensatz B over the most length of the way. These times are assumptions: measure the first 50 tasks. Maid's "Next" goes to the nearest open task, so the work runs area by area anyway.
+All tasks take about 37 hours (90 s with a sign image, 180 s for looking through images without a sign, 120 s for a living street, 360 s without images). Measured: the first 25 tasks took a little over an hour, about 2.6 minutes each and twice the first assumption. A package is about 10 hours, so there are four: two people do one a week each in about half of 20 hours, one person alone would need two a week. The ring of districts is cut where the packages get about the same time (`lib/packages.ts`, as for the smoothness list). Each task has its district in the property `bezirk`: the Bezirksnummer of Datensatz B over the most length of the way. List 1 holds Treptow-Köpenick, where the mapping began: Maid keeps the progress by `list_id` and `task_id`. Maid's "Next" goes to the nearest open task, so the work runs area by area anyway.
 
 ## Selection
 
@@ -23,6 +25,10 @@ All tasks take about 19.3 hours (45 s with a sign image, 90 s for looking throug
 - Left out: ways whose points lie far (median over 10 m) from the Detailnetz edge they were matched to, when the Senate side is only the default 50; these are mostly the second carriageway of a dual road.
 - One task per OSM way (`task_id` `way-<id>`). Where a way has sections with different value pairs, the pair with the most length counts and the description says so.
 - Order: speed tasks first; among them ways where Mapillary signs back the Senate first, then signs for both values, another value, signs backing OSM, no signs; ways with images before ways without, then longest first.
+
+## Checked ways
+
+`geprueft.csv` holds the ways a mapper has checked and that still differ from the Senate. `osm_stimmt`: a sign backs OSM, so there is no task any more. `nochmal`: something is still open; the way stays a task with the note in front and the id `way-<id>-nochmal`, because Maid would show the old id as done. Add a line after each check, then run `maxspeed-tasks` again.
 
 ## Options and tags
 
@@ -48,10 +54,11 @@ Each task has up to 20 Mapillary images (`mapillary`): images of the speed signs
 
 ## How it was made
 
-Generated on 2026-12-13 with [`qa-tools/maxspeed`](../qa-tools/maxspeed/README.md) (method, inputs and numbers there), from the TILDA exports of 2026-12-02 (OSM), the Senate speed limits, Datensatz B of 2026-12-13 and Mapillary (signs and images up to 2026-11-18, window of 24 months before 2026-12-02). Per point every 50 m along a way, the OSM value is compared with the Senate line on the same Detailnetz edge. Speed signs come from the Mapillary map features (via [vizsim/mapillary_trafficsigns](https://github.com/vizsim/mapillary_trafficsigns) and the Mapillary Graph API).
+First generated on 2026-12-13, again on 2026-12-22 with the OSM data of that day, with [`qa-tools/maxspeed`](../qa-tools/maxspeed/README.md) (method, inputs and numbers there), from the TILDA exports of 2026-12-02 (streets), a minute-updated OSM extract of 2026-12-22 (speed tags, geometry, cut ways), the Senate speed limits, Datensatz B of 2026-12-17 and Mapillary (signs and images up to 2026-11-18, window of 24 months before 2026-12-02). Per point every 50 m along a way, the OSM value is compared with the Senate line on the same Detailnetz edge. Speed signs come from the Mapillary map features (via [vizsim/mapillary_trafficsigns](https://github.com/vizsim/mapillary_trafficsigns) and the Mapillary Graph API).
 
 ```bash
 cd osm-cleanup/qa-tools
+bun run maxspeed-osm                        # OSM state of the local extract berlin-latest.osm.pbf
 bun run maxspeed --as-of=2026-12-02
 bun run maxspeed-tasks --as-of=2026-12-02   # writes maid/rvn-maxspeed-2026-12-<n>.json
 ```

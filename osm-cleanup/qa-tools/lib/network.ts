@@ -46,6 +46,18 @@ export async function waysInDatensatzB(
   log('network', `${row?.n} ways named in Datensatz B`)
 }
 
+/** All TILDA ids Datensatz B names. */
+export async function datensatzBIds(db: Db, datensatzB = radnetzPath(radnetzFiles.datensatzBRen)) {
+  const rows = await query<{ id: string }>(
+    db,
+    `SELECT DISTINCT trim(id) AS id FROM (
+       SELECT unnest(list_concat([tilda_id], string_split(coalesce(tilda_ids, ''), ';'))) AS id
+       FROM ST_Read(${sqlString(datensatzB)}))
+     WHERE id IS NOT NULL`,
+  )
+  return new Set(rows.map((row) => row.id))
+}
+
 /** Column of Datensatz B per network attribute. */
 const bColumn: Record<(typeof networkColumns)[number], string> = {
   element_nr: 'element_nr',

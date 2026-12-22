@@ -15,7 +15,7 @@ import {
   type MaidTask,
 } from '../lib/maid.ts'
 import { featureImages, type ImageRef } from '../lib/mapillary-images.ts'
-import { cutRing, districtRing, packageCount, packageName } from '../lib/packages.ts'
+import { cutRing, districtRing, packageCount, packageName, startWith } from '../lib/packages.ts'
 import { radnetzFiles, radnetzPath, toolsRoot } from '../lib/paths.ts'
 import { writeJson } from '../lib/sql.ts'
 import {
@@ -26,7 +26,9 @@ import {
   type WayQuery,
 } from '../lib/way-images.ts'
 import { isOsmCondition } from './conditions.ts'
+import { currentFiles, currentOsm } from './current.ts'
 import { params } from './params.ts'
+import { readReviews, type Review } from './reviews.ts'
 
 // Maid task list "Tempo prüfen" for the Radvorrangnetz: ways where OSM and the Senate differ in
 // maxspeed or maxspeed:conditional on carriageways in mixed traffic. README: osm-cleanup/maxspeed-2026-12/README.md
@@ -34,7 +36,16 @@ import { params } from './params.ts'
 const dataDir = join(import.meta.dir, 'data')
 const outputDir = join(dataDir, 'output')
 export const listId = 'rvn-maxspeed-2026-12'
-/** The lists are committed next to their README, one per package of about 12 hours. */
+/**
+ * Hours of one package. One person who works 20 hours a week does two in a week, two people one each in half of
+ * their time.
+ */
+const hoursPerPackage = 10
+/**
+ * Treptow-Köpenick, where the mapping began: it stays in list 1, because Maid keeps the progress by list id.
+ */
+const firstDistrict = '09'
+/** The lists are committed next to their README, one per package. */
 export const listDir = join(toolsRoot, '..', 'maxspeed-2026-12', 'maid')
 export function packageListId(number: number) {
   return `${listId}-${number}`
@@ -139,11 +150,13 @@ export function wayCondition(
 
 // --- Time per task ---
 
+// Measured in December 2026: the first 25 tasks took a little over an hour, about 2.6 minutes each. That is
+// twice the first assumption (45, 90, 180, 60 s), so all kinds are doubled.
 export const estimateKinds: EstimateKind[] = [
-  { key: 'sign', label: 'Schild auf den Bildern', seconds: 45 },
-  { key: 'search', label: 'Bilder ohne Schild durchsehen', seconds: 90 },
-  { key: 'infra3d', label: 'ohne Bilder, infra3D', seconds: 180 },
-  { key: 'living_street', label: 'Spielstraße prüfen', seconds: 60 },
+  { key: 'sign', label: 'Schild auf den Bildern', seconds: 90 },
+  { key: 'search', label: 'Bilder ohne Schild durchsehen', seconds: 180 },
+  { key: 'infra3d', label: 'ohne Bilder, infra3D', seconds: 360 },
+  { key: 'living_street', label: 'Spielstraße prüfen', seconds: 120 },
 ]
 
 /** Kind of work of a task for the time estimate. */
@@ -739,6 +752,17 @@ export function titleOf(way: Way) {
     : `Tempo prüfen: OSM ${speedText(way.osmSpeed)}, Senat ${speedText(way.senatSpeed)}${name}`
 }
 
+/** Id, title and text of a task. A way to check again gets a new id: Maid keeps the old one as done. */
+export function reviewedTask(way: Way, review: Review | undefined, description: string) {
+  const id = `way-${way.osmId}`
+  if (review?.ergebnis !== 'nochmal') return { task_id: id, title: titleOf(way), description }
+  return {
+    task_id: `${id}-nochmal`,
+    title: `Noch einmal: ${titleOf(way)}`,
+    description: `**Noch einmal ansehen:** ${review.hinweis}\n\n${description}`,
+  }
+}
+
 // --- Run ---
 
 type Props = Record<string, unknown>
@@ -846,6 +870,15 @@ async function main() {
   )
   const mixed = mixedTrafficWays(segments)
   const districtOf = wayDistricts(segments)
+  // A piece cut off a way since the delivery is not named in Datensatz B: it counts like that way
+  const current = await currentOsm()
+  for (const [id, from] of current?.pieces ?? []) {
+    const district = districtOf.get(from)
+    if (districtOf.has(id) || !district) continue
+    districtOf.set(id, district)
+    if (mixed.has(from)) mixed.add(id)
+  }
+  const reviews = await readReviews()
   const names = districtNames(await loadDistricts(db))
   log(
     'tasks',
@@ -906,7 +939,7 @@ async function main() {
     db,
     `SELECT id, mapillary, mapillary_forward, mapillary_backward, osm_maxspeed_forward,
             osm_maxspeed_backward, ST_AsGeoJSON(geom) AS geometry
-     FROM ST_Read(${sqlString(join(dataDir, 'tilda-roads.fgb'))}) WHERE id IN (${wayIds})`,
+     FROM ST_Read(${sqlString(current ? currentFiles.roads : join(dataDir, 'tilda-roads.fgb'))}) WHERE id IN (${wayIds})`,
   )
   const roadById = new Map(roads.map((road) => [road.id, road]))
   const directional = (way: Way): Way => {
@@ -918,7 +951,7 @@ async function main() {
     }
   }
 
-  const candidates: Way[] = []
+  let candidates: Way[] = []
   let withoutRoad = 0
   let farFromEdge = 0
   for (const sections of sectionsByWay.values()) {
@@ -941,6 +974,10 @@ async function main() {
     if (!roadById.has(`way/${osmId}`)) withoutRoad++
     candidates.push(directional(conditionOnlyWay(pointsByWay.get(osmId)!, conditionOf(osmId))))
   }
+  // Checked by a mapper: OSM is right although the Senate says something else
+  const settled = candidates.filter((way) => reviews.get(way.osmId)?.ergebnis === 'osm_stimmt')
+  candidates = candidates.filter((way) => !settled.includes(way))
+  log('tasks', `${settled.length} ways left out, checked with OSM right`)
   log(
     'tasks',
     `${candidates.length} ways (${conditionOnly.length} only timed values), ${farFromEdge} ways left out (median distance to the Detailnetz edge over ${params.farFromEdgeM} m, Senate side implicit 50)`,
@@ -1034,9 +1071,7 @@ async function main() {
       type: 'Feature',
       geometry: { type: geometry.type, coordinates: roundCoordinates(geometry.coordinates) },
       properties: {
-        task_id: `way-${way.osmId}`,
-        title: titleOf(way),
-        description: describeTask(way, images, way.lengthM),
+        ...reviewedTask(way, reviews.get(way.osmId), describeTask(way, images, way.lengthM)),
         osm: [`way/${way.osmId}`],
         ...(images.ids.length > 0 ? { mapillary: images.ids } : {}),
         options: buildOptions(way, images),
@@ -1059,7 +1094,7 @@ async function main() {
     counts.metres += way.lengthM
   }
 
-  // Packages of about 12 hours, each a run of neighbouring districts
+  // Packages, each a run of neighbouring districts
   const unknownDistricts = placed.filter((item) => !districtRing.includes(item.district))
   if (unknownDistricts.length) {
     throw new Error(`${unknownDistricts.length} tasks without a known district`)
@@ -1077,7 +1112,10 @@ async function main() {
       timeOf(placed.filter((item) => item.district === district)).stunden_nach_aufgaben,
     ]),
   )
-  const packages = cutRing(hoursByDistrict, packageCount(timeOf(placed).stunden_nach_aufgaben))
+  const packages = startWith(
+    cutRing(hoursByDistrict, packageCount(timeOf(placed).stunden_nach_aufgaben, hoursPerPackage)),
+    firstDistrict,
+  )
   for (const name of await readdir(listDir)) {
     if (name.startsWith(listId) && name.endsWith('.json')) await unlink(join(listDir, name))
   }
@@ -1124,6 +1162,7 @@ async function main() {
     {
       liste: listId,
       lauf: day,
+      osm_stand: current?.timestamp ?? null,
       aufgaben: tasks.length,
       km: Math.round(counts.metres / 100) / 10,
       nach_art: counts.byKind,
@@ -1135,6 +1174,7 @@ async function main() {
         abschnitte_nicht_mischverkehr: notMixed,
         weit_vom_detailnetz_implizit_50: farFromEdge,
         ohne_tilda_geometrie: withoutRoad,
+        geprueft_osm_stimmt: settled.length,
       },
       zeit: time,
       pakete: packageStatistics,

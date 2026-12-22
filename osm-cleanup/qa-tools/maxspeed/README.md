@@ -1,14 +1,16 @@
 # maxspeed against the Senate speed limits
 
-Compares OSM `maxspeed` and `maxspeed:conditional` (via TILDA) on carriageways and bicycle roads along the REN+ network with the speed limits ordered by the Senate, looks for speed signs on Mapillary, and builds the MAID task lists `osm-cleanup/maxspeed-2026-12/maid/rvn-maxspeed-2026-12-<n>.json`, one per package of about 12 hours (README of the list: `osm-cleanup/maxspeed-2026-12/README.md`). Output columns, values and the MAID texts are German: they are read by mappers in Berlin.
+Compares OSM `maxspeed` and `maxspeed:conditional` (via TILDA) on carriageways and bicycle roads along the REN+ network with the speed limits ordered by the Senate, looks for speed signs on Mapillary, and builds the MAID task lists `osm-cleanup/maxspeed-2026-12/maid/rvn-maxspeed-2026-12-<n>.json`, one per package of about 10 hours (README of the list: `osm-cleanup/maxspeed-2026-12/README.md`). Output columns, values and the MAID texts are German: they are read by mappers in Berlin.
 
 ```bash
 cd osm-cleanup/qa-tools
+bun run maxspeed-osm                  # speed tags, geometry and cut ways from ~/Development/_osm-pbfs/berlin-latest.osm.pbf
 bun run maxspeed                      # comparison; inputs are reused when they are already there
 bun run maxspeed --refresh            # load routing, roads, Senate data, Detailnetz, vizsim and the Mapillary cache again
 bun run maxspeed --no-mapillary-api   # vizsim file only, no direction check through the API
 bun run maxspeed --no-mapillary       # skip Mapillary
 bun run maxspeed --no-classify        # plain comparison without `richtungsbezogen` and `zeitlich_begrenzt`
+bun run maxspeed --base               # the state of the TILDA exports, without the extract
 bun run maxspeed --as-of=2026-12-02   # date for the 24-month window of the signs (default: today)
 bun run maxspeed-tasks --as-of=2026-12-02   # task list from the comparison
 # check the list in the Maid repository (absolute path)
@@ -32,6 +34,14 @@ All inputs end up in `maxspeed/data/` (not versioned). A file that is already th
 The task list also reads Datensatz B (`processing/output/snapping_converted_bikelanes.geojson.gz`) in place.
 
 `tilda-roads.fgb` must be an export from before 2026-12-07. Since tilda-geo 614addd72 the export's `maxspeed` is the day speed on workdays (timed values included) and the raw `osm_maxspeed_*` columns are gone; comparing that with the Senate's permanent limit gives false deviations. `run.ts` refuses such an export. Before loading a new one, switch the comparison to the raw tags (from OSM or a new TILDA column).
+
+### Newer OSM data (`update-osm.ts`)
+
+`maxspeed-osm` brings the two TILDA exports to the state of a local OSM extract (`--pbf=`, by default `berlin-latest.osm.pbf` in the shared PBF folder; update it to the minute first). It writes `tilda-roads-current.fgb`, `routing-current.fgb` and `osm-current.json` to `data/`; `run.ts` and `tasks.ts` read them when they are there.
+
+- `osm-speed.ts` derives the permanent speed from the raw tags as TILDA did before 2026-12-07. Checked with the extract of 2026-12-01 against the export of 2026-12-02 (108,257 streets): the only difference is 567 pedestrian zones, which are not compared.
+- A way that mappers cut off an older one is found by its nodes (`--old-pbf=`, the extract closest to the exports). Datensatz B does not name it, so it takes the network, district and type of cycle route of the older way.
+- Streets that were deleted or are now under construction, service roads or pedestrian zones leave the comparison.
 
 ## Comparison (`run.ts`)
 
@@ -82,7 +92,11 @@ No option writes an image id: the mapper picks the best image in Maid and takes 
 
 Images (`mapillary`, at most 20): `mapillary_ids` in the comparison output are Mapillary map feature ids (signs), not image ids. The images that saw a sign come from the Graph API (`/<feature id>?fields=images{id,captured_at}`), cached per feature in `data/mapillary-images/` (fetched again after 90 days). Per way up to 6 sign features (one for the Senate value, one for the OSM value, then the newest) with their 3 newest images each, newest first. The slots that are left are filled with images along the way (Graph API `GET /images` with `bbox`, within 15 m of the way, in pieces of about 30 m, the last 24 months first, photos before panoramas; cache in `data/mapillary-coverage/`), then with the image ids that TILDA has for the way.
 
-Time estimate (`estimateKinds`, in `data/output/rvn-maxspeed-2026-12.statistik.json`): 45 s for a task with a sign image, 90 s for looking through images without a sign (also every task for timed values only), 180 s without images (infra3D), 60 s for a living street. These are assumptions; measure the first 50 tasks and change them.
+Time estimate (`estimateKinds`, in `data/output/rvn-maxspeed-2026-12.statistik.json`): 90 s for a task with a sign image, 180 s for looking through images without a sign (also every task for timed values only), 360 s without images (infra3D), 120 s for a living street. The first assumption was half of that; the first 25 tasks took about 2.6 minutes each.
+
+## Run of 2026-12-22, new OSM data
+
+OSM data until 2026-12-22 09:25 UTC, Datensatz B of 2026-12-17, the other inputs as before. **862 tasks** (46 km) instead of 896: 36 ways left the list, 2 are new. 20 of the 36 are in `geprueft.csv` as `osm_stimmt`, 15 agree with the Senate after an edit, one short piece of Landsberger Allee no longer reaches a Detailnetz edge. New are a piece cut off Bruno-Bürgel-Weg and, through the new Datensatz B, a piece of Kladower Damm. 3 ways are to be checked again. Time: about 37 hours in four packages (9.6, 8.2, 10.6 and 8.7).
 
 ## Run of 2026-12-13, ways from Datensatz B
 
@@ -116,13 +130,12 @@ So no carriageway without a speed value is missing from the list.
 
 ## Maid view
 
-A task file cannot switch layers, photos or the background. Maid's URL parameters can, so `bun run serve` prints a link with this view: lens `maxspeed`, background `Berlin-2026` without overlays, everything but the streets hidden or read-only (`filters`), the Radvorrangnetz as a data layer (`data`), Mapillary on the map with the sign dots (`photo_overlay=mapillary,mapillary-signs`), photos of the last 24 months, photos and panoramas, changeset `comment=Höchstgeschwindigkeit mit Mapillary-Bildern geprüft #fmc-vorrangnetz` and `source=mapillary`. Maid's "Next" goes to the nearest open task, so the order of the file does not decide the route on the map.
+A task file cannot switch layers, photos or the background. Maid's URL parameters can, so `bun run serve` prints a link with this view: lens `maxspeed`, background `Berlin-2026` without overlays, everything but the streets hidden or read-only (`filters`), the Radvorrangnetz as a data layer (`data`), Mapillary on the map with the sign dots (`photo_overlay=mapillary,mapillary-signs`), photos of the last 24 months, photos and panoramas, changeset `comment=Höchstgeschwindigkeit mit Mapillary-Bildern geprüft #fmc-nebennetz` and `source=mapillary`. Maid's "Next" goes to the nearest open task, so the order of the file does not decide the route on the map.
 
 ## Open questions
 
 - Service roads and pedestrian zones are not compared (`roadExcludePrefixes`): the Senate rarely orders a limit there, and checking the few signs would cost much for little.
 - The Mapillary caches are from 2026-11-18; deleting `data/mapillary-coverage/` loads newer images again (hours of API requests).
-- Hashtag for the changesets: not set.
 
 ## Code
 
@@ -135,5 +148,7 @@ A task file cannot switch layers, photos or the background. Maid's URL parameter
 | `evidence.ts`, `mapillary.ts`                            | signs: vizsim file, API with cache, verdict                         |
 | `tasks.ts`                                               | MAID task list                                                      |
 | `params.ts`                                              | parameters                                                          |
+| `update-osm.ts`, `osm-speed.ts`, `current.ts`            | newer OSM data from a local extract                                 |
+| `reviews.ts`                                             | checked ways (`maxspeed-2026-12/geprueft.csv`)                      |
 
 Mapillary: CC BY-SA 4.0, "© Mapillary". Senate data: dl-de/zero-2.0. OSM/TILDA: ODbL.

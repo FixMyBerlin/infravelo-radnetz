@@ -10,6 +10,7 @@
     "lint": "oxlint --fix --fix-dangerously --deny-warnings -c oxlint.config.mjs .",
     "lint-check": "oxlint --deny-warnings -c oxlint.config.mjs .",
     "maxspeed": "bun maxspeed/run.ts",
+    "maxspeed-osm": "bun maxspeed/update-osm.ts",
     "maxspeed-tasks": "bun maxspeed/tasks.ts",
     "serve": "bun serve.ts",
     "smoothness": "bun smoothness/run.ts",

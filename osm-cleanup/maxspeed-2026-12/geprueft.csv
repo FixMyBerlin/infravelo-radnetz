@@ -1,0 +1,24 @@
+way_id;ergebnis;hinweis
+1218519089;osm_stimmt;Freiheit: Schild Zone 20 auf Bild 4130749393900841
+1431011649;osm_stimmt;Freiheit: in der Zone 20
+1431011915;osm_stimmt;Freiheit: in der Zone 20
+1433215704;osm_stimmt;Freiheit: in der Zone 20
+1431012546;osm_stimmt;Freiheit: in der Zone 20
+1431012547;osm_stimmt;Freiheit: in der Zone 20
+1431012548;osm_stimmt;Freiheit: in der Zone 20
+10699605;osm_stimmt;Freiheit: in der Zone 20
+129519181;osm_stimmt;Sterndamm: Schild 30 auf Bild 1581591910237347
+1086613213;osm_stimmt;Sterndamm: Schild 30 auf Bild 1005318932232714
+11279822;osm_stimmt;Sterndamm: Schild 30 (Straßenschäden) auf Bild 1469756557665897
+1420134797;osm_stimmt;Sterndamm: Schild 30 auf Bild 28446602388263639
+1329477515;osm_stimmt;Sterndamm: Schild 30 auf Bild 2517706935281129
+1447177115;osm_stimmt;Sterndamm: Schild 30 auf Bild 1322933289964390
+1447177119;osm_stimmt;Sterndamm: Schild 30 auf Bild 2988923484642736
+132688411;osm_stimmt;Sterndamm: zwischen den Schildern 30, ohne eigenes Bild
+1445621106;osm_stimmt;Sterndamm: Schild 30 ohne Zeiten auf Bild 4362373590691363
+1117304782;osm_stimmt;Dönhoffstraße: Schild Zone 30 auf Bild 2177012156078587
+1457137310;osm_stimmt;Treskowallee: Schild 30 ohne Zeiten auf Bild 1892241268160365
+1229499000;osm_stimmt;Schnellerstraße: Schild 30 ohne Zeiten auf Bild 1675940446963902
+1452710815;nochmal;Auf Bild 1039143662120569 hat das Schild 30 das Zusatzzeichen „Mo-Fr 6-18 h“. Dann gilt außerhalb dieser Zeit 50: `maxspeed=50` und `maxspeed:conditional=30 @ (Mo-Fr 06:00-18:00)`. In OSM steht aber `maxspeed=30` zusammen mit dem zeitlichen Wert. Prüfe das für die Straße bis zum nächsten Schild und stelle die Werte von Hand ein.
+1246308991;nochmal;Auf Bild 1901750350828915 (Dezember 2026) ist das Zusatzzeichen unter dem Schild 30 schwarz abgeklebt, daneben steht ein Baustellenschild. Das dauerhafte 30 gilt also vermutlich nur für die Bauzeit. Vorher standen in OSM `maxspeed=50` und `maxspeed:conditional=30 @ (Mo-Fr 06:00-18:00)`. Schau auf Bildern von vor der Baustelle nach dem Zusatzzeichen und stelle die Werte wieder her, wenn es passt.
+11279895;nochmal;Das eingetragene Bild 1036316298741169 zeigt nur das Schild 50. Offen ist noch der zeitliche Wert: Suche das Schild 30 mit Zeiten und prüfe, ob dort „Mo-Fr“ steht.

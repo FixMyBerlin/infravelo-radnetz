@@ -41,9 +41,15 @@ export function cutRing(hoursByDistrict: Map<string, number>, count: number): Pa
   return best!
 }
 
-/** Number of packages for a total: about `packageHours` each. */
-export function packageCount(totalHours: number) {
-  return Math.max(1, Math.round(totalHours / packageHours))
+/** The same packages, numbered from the one that holds `district`. */
+export function startWith(packages: Package[], district: string) {
+  const at = packages.findIndex((pack) => pack.districts.includes(district))
+  return at < 1 ? packages : [...packages.slice(at), ...packages.slice(0, at)]
+}
+
+/** Number of packages for a total: about `hours` each. */
+export function packageCount(totalHours: number, hours = packageHours) {
+  return Math.max(1, Math.round(totalHours / hours))
 }
 
 /** All sorted choices of `k` numbers from 0 to `n - 1`. */
