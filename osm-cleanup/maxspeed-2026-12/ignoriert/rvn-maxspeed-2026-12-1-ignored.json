@@ -1,0 +1,237 @@
+{
+  "list_id": "rvn-maxspeed-2026-12-1",
+  "title": "Tempo prüfen im Radvorrangnetz, Paket 1 von 4",
+  "ignored": [
+    {
+      "task_id": "way-202459291",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Landsberger Allee",
+      "osm": [
+        "way/202459291"
+      ]
+    },
+    {
+      "task_id": "way-1156852913",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Eisenacher Straße",
+      "osm": [
+        "way/1156852913"
+      ]
+    },
+    {
+      "task_id": "way-1144045517",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Landsberger Allee",
+      "osm": [
+        "way/1144045517"
+      ]
+    },
+    {
+      "task_id": "way-886496563",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Spreestraße",
+      "osm": [
+        "way/886496563"
+      ]
+    },
+    {
+      "task_id": "way-343944107",
+      "title": "Tempo prüfen: OSM 30, Senat 60, Märkische Allee",
+      "osm": [
+        "way/343944107"
+      ]
+    },
+    {
+      "task_id": "way-1528459719",
+      "title": "Tempo prüfen: OSM 30, Senat 50",
+      "osm": [
+        "way/1528459719"
+      ]
+    },
+    {
+      "task_id": "way-1528459720",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Märkische Allee",
+      "osm": [
+        "way/1528459720"
+      ]
+    },
+    {
+      "task_id": "way-1134193869",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Landsberger Allee",
+      "osm": [
+        "way/1134193869"
+      ]
+    },
+    {
+      "task_id": "way-1138055350",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Lindenstraße",
+      "osm": [
+        "way/1138055350"
+      ]
+    },
+    {
+      "task_id": "way-1451577443",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Südostallee",
+      "osm": [
+        "way/1451577443"
+      ]
+    },
+    {
+      "task_id": "way-6060944",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Wuhletalstraße",
+      "osm": [
+        "way/6060944"
+      ]
+    },
+    {
+      "task_id": "way-532092280",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Landsberger Allee",
+      "osm": [
+        "way/532092280"
+      ]
+    },
+    {
+      "task_id": "way-382269754",
+      "title": "Tempo prüfen: OSM 10, Senat 50, Lindenstraße",
+      "osm": [
+        "way/382269754"
+      ]
+    },
+    {
+      "task_id": "way-367216337",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Landsberger Allee",
+      "osm": [
+        "way/367216337"
+      ]
+    },
+    {
+      "task_id": "way-955519192",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Landsberger Allee",
+      "osm": [
+        "way/955519192"
+      ]
+    },
+    {
+      "task_id": "way-9858958",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/9858958"
+      ]
+    },
+    {
+      "task_id": "way-907494339",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/907494339"
+      ]
+    },
+    {
+      "task_id": "way-1087232220",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/1087232220"
+      ]
+    },
+    {
+      "task_id": "way-192028820",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/192028820"
+      ]
+    },
+    {
+      "task_id": "way-878962393",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/878962393"
+      ]
+    },
+    {
+      "task_id": "way-907494338",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/907494338"
+      ]
+    },
+    {
+      "task_id": "way-1087232221",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/1087232221"
+      ]
+    },
+    {
+      "task_id": "way-1087232235",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/1087232235"
+      ]
+    },
+    {
+      "task_id": "way-1300200648",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/1300200648"
+      ]
+    },
+    {
+      "task_id": "way-1413024681",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/1413024681"
+      ]
+    },
+    {
+      "task_id": "way-1413024682",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/1413024682"
+      ]
+    },
+    {
+      "task_id": "way-1413024683",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/1413024683"
+      ]
+    },
+    {
+      "task_id": "way-1413024684",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/1413024684"
+      ]
+    },
+    {
+      "task_id": "way-1413024685",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/1413024685"
+      ]
+    },
+    {
+      "task_id": "way-1413024686",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/1413024686"
+      ]
+    },
+    {
+      "task_id": "way-1413051144",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/1413051144"
+      ]
+    },
+    {
+      "task_id": "way-1462820562",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/1462820562"
+      ]
+    },
+    {
+      "task_id": "way-1462820563",
+      "title": "Zeitliches Tempo prüfen: OSM 30 @ (Mo-Fr 06:00-18:00), Senat fehlt, Mehrower Allee",
+      "osm": [
+        "way/1462820563"
+      ]
+    }
+  ]
+}

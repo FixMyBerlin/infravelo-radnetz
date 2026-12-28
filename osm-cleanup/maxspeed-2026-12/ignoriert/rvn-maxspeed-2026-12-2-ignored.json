@@ -1,0 +1,216 @@
+{
+  "list_id": "rvn-maxspeed-2026-12-2",
+  "title": "Tempo prüfen im Radvorrangnetz, Paket 2 von 4",
+  "ignored": [
+    {
+      "task_id": "way-1459036658",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/1459036658"
+      ]
+    },
+    {
+      "task_id": "way-1179786306",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/1179786306"
+      ]
+    },
+    {
+      "task_id": "way-1093431685",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/1093431685"
+      ]
+    },
+    {
+      "task_id": "way-1093431684",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/1093431684"
+      ]
+    },
+    {
+      "task_id": "way-182600854",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Falckensteinstraße",
+      "osm": [
+        "way/182600854"
+      ]
+    },
+    {
+      "task_id": "way-292429062",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Neustädtische Kirchstraße",
+      "osm": [
+        "way/292429062"
+      ]
+    },
+    {
+      "task_id": "way-4606801",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Allée du Stade",
+      "osm": [
+        "way/4606801"
+      ]
+    },
+    {
+      "task_id": "way-4637771",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/4637771"
+      ]
+    },
+    {
+      "task_id": "way-1151524801",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Allée du Stade",
+      "osm": [
+        "way/1151524801"
+      ]
+    },
+    {
+      "task_id": "way-28110441",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Virchowstraße",
+      "osm": [
+        "way/28110441"
+      ]
+    },
+    {
+      "task_id": "way-1465123637",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Allée du Stade",
+      "osm": [
+        "way/1465123637"
+      ]
+    },
+    {
+      "task_id": "way-1092645064",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Virchowstraße",
+      "osm": [
+        "way/1092645064"
+      ]
+    },
+    {
+      "task_id": "way-1459036654",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/1459036654"
+      ]
+    },
+    {
+      "task_id": "way-93628041",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Virchowstraße",
+      "osm": [
+        "way/93628041"
+      ]
+    },
+    {
+      "task_id": "way-1459036648",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/1459036648"
+      ]
+    },
+    {
+      "task_id": "way-1555048786",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Falckensteinstraße",
+      "osm": [
+        "way/1555048786"
+      ]
+    },
+    {
+      "task_id": "way-1459036647",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/1459036647"
+      ]
+    },
+    {
+      "task_id": "way-1459036657",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/1459036657"
+      ]
+    },
+    {
+      "task_id": "way-148631925",
+      "title": "Tempo fehlt in OSM: Senat 30, Allée du Stade",
+      "osm": [
+        "way/148631925"
+      ]
+    },
+    {
+      "task_id": "way-1459036650",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/1459036650"
+      ]
+    },
+    {
+      "task_id": "way-1459036651",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/1459036651"
+      ]
+    },
+    {
+      "task_id": "way-1092645062",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Virchowstraße",
+      "osm": [
+        "way/1092645062"
+      ]
+    },
+    {
+      "task_id": "way-1459036649",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/1459036649"
+      ]
+    },
+    {
+      "task_id": "way-1459036653",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/1459036653"
+      ]
+    },
+    {
+      "task_id": "way-1082303474",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Falckensteinstraße",
+      "osm": [
+        "way/1082303474"
+      ]
+    },
+    {
+      "task_id": "way-1092645063",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Virchowstraße",
+      "osm": [
+        "way/1092645063"
+      ]
+    },
+    {
+      "task_id": "way-1459036652",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Kühnemannstraße",
+      "osm": [
+        "way/1459036652"
+      ]
+    },
+    {
+      "task_id": "way-1225580343",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Falckensteinstraße",
+      "osm": [
+        "way/1225580343"
+      ]
+    },
+    {
+      "task_id": "way-1482060285",
+      "title": "Tempo prüfen: OSM 30, Senat 50, Virchowstraße",
+      "osm": [
+        "way/1482060285"
+      ]
+    },
+    {
+      "task_id": "way-330840125",
+      "title": "Tempo prüfen: OSM 50, Senat 30, Charlottenstraße",
+      "osm": [
+        "way/330840125"
+      ]
+    }
+  ]
+}

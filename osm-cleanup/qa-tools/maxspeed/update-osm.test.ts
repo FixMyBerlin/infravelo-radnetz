@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test'
 import { parseOplWay, unescapeOpl, type OsmWay } from '../lib/opl.ts'
+import { newEvidence } from './check-evidence.ts'
 import { osmSpeed } from './osm-speed.ts'
-import { parseReviews } from './reviews.ts'
+import { mergeReviews, parseIgnored, parseReviews } from './reviews.ts'
 import { cutPieces, isComparedHighway } from './update-osm.ts'
 
 test('an OPL way with escaped tags and node locations; a node without location is left out', () => {
@@ -60,4 +61,31 @@ test('reviews: the note may hold a semicolon; unknown results and double ways st
   expect(reviews.get(2)).toEqual({ wayId: 2, ergebnis: 'nochmal', hinweis: 'b; c' })
   expect(() => parseReviews('h\n1;egal;x')).toThrow()
   expect(() => parseReviews('h\n1;nochmal;x\n1;nochmal;y')).toThrow()
+})
+
+test('ignored tasks are checked on site; a line in geprueft.csv wins', () => {
+  const task = (id: number, osm = [`way/${id}`]) => ({
+    task_id: `way-${id}-nochmal`,
+    title: 't',
+    osm,
+  })
+  const file = (...ignored: object[]) => JSON.stringify({ list_id: 'l', ignored })
+  const ignored = parseIgnored(file(task(1), task(2)))
+  expect(ignored[0]).toEqual({ wayId: 1, ergebnis: 'vor_ort', hinweis: 't' })
+  const reviews = mergeReviews(parseReviews('h\n2;osm_stimmt;x'), ignored)
+  expect(reviews.get(1)?.ergebnis).toBe('vor_ort')
+  expect(reviews.get(2)?.ergebnis).toBe('osm_stimmt')
+  expect(() => parseIgnored(file(task(3, ['node/3'])))).toThrow()
+})
+
+test('evidence counts only when it is new', () => {
+  const image = { 'source:traffic_sign:mapillary': '1' }
+  expect(newEvidence(image, undefined)).toBe('mapillary')
+  expect(newEvidence(image, image)).toBeNull()
+  expect(newEvidence({ 'source:maxspeed': 'infra3D 2025-08' }, {})).toBe('infra3d')
+  expect(newEvidence({ 'source:maxspeed': 'DE:zone30' }, {})).toBeNull()
+  expect(newEvidence({ 'source:maxspeed': 'infra3D YYYY-MM' }, {})).toBeNull()
+  expect(newEvidence({ 'check_date:maxspeed': 'YYYY-MM' }, {})).toBeNull()
+  expect(newEvidence({ 'check_date:maxspeed': '2025-08' }, {})).toBe('check_date')
+  expect(newEvidence({ 'source:cycleway:right:traffic_sign:mapillary': '1' }, {})).toBeNull()
 })

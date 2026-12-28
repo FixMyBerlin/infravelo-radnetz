@@ -4,7 +4,9 @@ import { flagValue, log } from '../lib/cli.ts'
 import { openDb, query, sqlString } from '../lib/db.ts'
 import { extractTimestamp, readStreets, type OsmWay } from '../lib/opl.ts'
 import { createTableFromRows, writeJson } from '../lib/sql.ts'
+import { newEvidence, type Evidence } from './check-evidence.ts'
 import { currentFiles } from './current.ts'
+import { limitTags, type LimitTags } from './limit-kind.ts'
 import { osmSpeed } from './osm-speed.ts'
 import { roadExcludePrefixes } from './params.ts'
 
@@ -83,6 +85,8 @@ async function main() {
     ),
   )
   const rows: Record<string, unknown>[] = []
+  const evidence: Record<string, Evidence> = {}
+  const limits: Record<string, LimitTags> = {}
   let dropped = 0
   for (const [id, from] of [...[...compared].map((id) => [id, id] as const), ...pieces]) {
     const way = newWays.get(id)
@@ -94,6 +98,10 @@ async function main() {
       rows.push({ osm_id: id, from_id: from, gone: true })
       continue
     }
+    const found = newEvidence(way.tags, old?.tags)
+    if (found) evidence[id] = found
+    const limit = limitTags(way.tags)
+    if (limit) limits[id] = limit
     rows.push({
       osm_id: id,
       from_id: from,
@@ -141,7 +149,11 @@ async function main() {
       FROM routing t LEFT JOIN osm o ON o.from_id = t.osm_id AND t.source_table = 'roads'
       WHERE NOT coalesce(o.gone, false)
     ) TO ${sqlString(currentFiles.routing)} WITH (FORMAT GDAL, DRIVER 'FlatGeobuf', SRS 'EPSG:4326')`)
-  await writeJson({ timestamp, pieces: Object.fromEntries(pieces) }, currentFiles.info)
+  await writeJson(
+    { timestamp, pieces: Object.fromEntries(pieces), evidence, limits },
+    currentFiles.info,
+  )
+  log('osm', `${Object.keys(evidence).length} streets with new evidence of a check`)
   log('osm', `${rows.length} streets updated, ${pieces.size} new pieces, ${dropped} left out`)
 }
 

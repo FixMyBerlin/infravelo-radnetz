@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test'
+import { districtRing } from '../lib/packages.ts'
 import {
   backingOf,
   buildOptions,
@@ -7,7 +8,13 @@ import {
   conditionOnlyWay,
   conditionText,
   describeTask,
+  evidenceText,
   listHeader,
+  packageDistricts,
+  packageOf,
+  publishedPackages,
+  returnedWays,
+  reviewedTask,
   wayDistricts,
   estimateKindOf,
   mergeSections,
@@ -235,7 +242,7 @@ test('options: tags of a value that a sign image backs', () => {
   expect(options.map((option) => option.id)).toEqual(['senat-stimmt'])
   expect(options[0]!.set).toEqual({
     maxspeed: '50',
-    'source:maxspeed': 'sign',
+    'maxspeed:type': 'sign',
   })
   // No check_date anywhere: Maid has no placeholder for the day of the answer
   expect(JSON.stringify(options)).not.toContain('check_date')
@@ -265,12 +272,12 @@ test('options: without a sign image no sign tags, no image, and the text says to
   expect(other[0]!.set).toEqual({ maxspeed: '50' })
 })
 
-test('options: source:maxspeed by what backs the value', () => {
+test('options: maxspeed:type by what backs the value', () => {
   // Implicit 50: the Senate ordered nothing
   const implicit = { ...way, senatOrdered: false, senatReason: null }
   expect(buildOptions(implicit, noSigns)[0]!.set).toEqual({
     maxspeed: '50',
-    'source:maxspeed': 'DE:urban',
+    'maxspeed:type': 'DE:urban',
   })
   // A 50 sign beats the default
   expect(backingOf(implicit, images, 50)).toEqual({ kind: 'sign', image: '222' })
@@ -281,7 +288,7 @@ test('options: source:maxspeed by what backs the value', () => {
   const zoneImages = { ...images, bySpeed: new Map([[30, '333']]), zoneSpeeds: new Set([30]) }
   expect(buildOptions(zone, zoneImages)[0]!.set).toEqual({
     maxspeed: '30',
-    'source:maxspeed': 'DE:zone30',
+    'maxspeed:type': 'DE:zone30',
   })
 })
 
@@ -305,7 +312,6 @@ test('options: a way with only a directional value gets the directional tag', ()
   const options = buildOptions(forward, images)
   expect(options[0]!.set).toEqual({
     'maxspeed:forward': '50',
-    'source:maxspeed:forward': 'sign',
   })
   expect(options[0]!.set).not.toHaveProperty('maxspeed')
   const backward = { ...way, osmSource: 'maxspeed:backward_tag' }
@@ -499,4 +505,50 @@ test('listHeader names the package and its districts', () => {
   expect(header.list_id).toBe('rvn-maxspeed-2026-12-2')
   expect(header.title).toBe('Tempo prüfen im Radvorrangnetz, Paket 2 von 3')
   expect(header.description).toContain('Bezirke: Mitte, Pankow.')
+})
+
+test('a published way keeps its package, a new way goes to the one of its district', () => {
+  const published = publishedPackages([{ number: 3, osm: ['way/7'] }])
+  // Even when Datensatz B moves the way to another district
+  expect(packageOf(7, '09', published)).toBe(3)
+  expect(packageOf(8, '04', published)).toBe(4)
+  expect(packageOf(8, '05', published)).toBe(3)
+  expect(() => packageOf(8, '?', published)).toThrow()
+  expect(packageDistricts.flat().toSorted()).toEqual(districtRing.toSorted())
+})
+
+test('what a finished package leaves open goes to the recheck package', () => {
+  const lists = [
+    { number: 1, osm: ['way/7'] },
+    { number: 3, osm: ['way/8'] },
+  ]
+  expect(packageOf(7, '09', publishedPackages(lists))).toBe(5)
+  expect(packageOf(9, '01', publishedPackages(lists))).toBe(5)
+  expect([...returnedWays(lists)]).toEqual([7])
+})
+
+test('a task in the recheck package says why it is there', () => {
+  const way = mergeSections([section({ osmSpeed: 50, senatSpeed: 30, verdict: 'stuetzt_senat' })])
+  const returned = reviewedTask(way, undefined, 'x', 'returned')
+  expect(returned.task_id).toBe(`way-${way.osmId}`)
+  expect(returned.title).toStartWith('Noch einmal: ')
+  expect(returned.description).toContain('kein Beleg zu finden')
+  expect(returned.description).toContain('Mapillary ein Schild mit dem Wert des Senats')
+  expect(reviewedTask(way, undefined, 'x', 'new').description).toContain('Neu in der Liste')
+  expect(reviewedTask(way, undefined, 'x').description).toBe('x')
+})
+
+test('the kind of limit moves from source:maxspeed to maxspeed:type', () => {
+  const way = mergeSections([section({ osmSpeed: 30, senatSpeed: 50, senatOrdered: false })])
+  const images = { ids: [], bySpeed: new Map(), newestSign: null, signImageCount: 0 }
+  expect(buildOptions(way, images)[0]!.remove).toBeUndefined()
+  way.limit = { maxspeed: '30', 'source:maxspeed': 'DE:zone30' }
+  const [option, move] = buildOptions(way, images)
+  expect(option!.set).toEqual({ maxspeed: '50', 'maxspeed:type': 'DE:urban' })
+  expect(option!.remove).toEqual(['source:maxspeed'])
+  expect(move!.set).toEqual({ 'maxspeed:type': 'DE:zone30' })
+  expect(move!.remove).toEqual(['source:maxspeed'])
+  expect(evidenceText(way.limit)).toContain(move!.label)
+  expect(evidenceText({ ...way.limit, maxspeed: '50' })).toContain('widersprechen sich')
+  expect(evidenceText(undefined)).toContain('source:maxspeed=infra3D YYYY-MM')
 })

@@ -1,4 +1,4 @@
-import { readdir, readFile, unlink } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { flagValue, log, today } from '../lib/cli.ts'
 import { openDb, query, sqlString } from '../lib/db.ts'
@@ -15,7 +15,7 @@ import {
   type MaidTask,
 } from '../lib/maid.ts'
 import { featureImages, type ImageRef } from '../lib/mapillary-images.ts'
-import { cutRing, districtRing, packageCount, packageName, startWith } from '../lib/packages.ts'
+import { districtRing, packageName } from '../lib/packages.ts'
 import { radnetzFiles, radnetzPath, toolsRoot } from '../lib/paths.ts'
 import { writeJson } from '../lib/sql.ts'
 import {
@@ -27,6 +27,13 @@ import {
 } from '../lib/way-images.ts'
 import { isOsmCondition } from './conditions.ts'
 import { currentFiles, currentOsm } from './current.ts'
+import {
+  limitConflict,
+  limitForSpeed,
+  limitKeys,
+  moveLimitKind,
+  type LimitTags,
+} from './limit-kind.ts'
 import { params } from './params.ts'
 import { readReviews, type Review } from './reviews.ts'
 
@@ -37,18 +44,64 @@ const dataDir = join(import.meta.dir, 'data')
 const outputDir = join(dataDir, 'output')
 export const listId = 'rvn-maxspeed-2026-12'
 /**
- * Hours of one package. One person who works 20 hours a week does two in a week, two people one each in half of
- * their time.
+ * Districts of packages 1 to 4, cut on 2026-12-22 into about 10 hours each. Fixed since then: Maid keeps the progress
+ * in the browser by list id and task id, so a task that changes its list would be open again.
  */
-const hoursPerPackage = 10
-/**
- * Treptow-Köpenick, where the mapping began: it stays in list 1, because Maid keeps the progress by list id.
- */
-const firstDistrict = '09'
+export const packageDistricts = [
+  ['09', '10', '11'],
+  ['02', '01'],
+  ['03', '12', '05'],
+  ['04', '06', '07', '08'],
+]
 /** The lists are committed next to their README, one per package. */
 export const listDir = join(toolsRoot, '..', 'maxspeed-2026-12', 'maid')
 export function packageListId(number: number) {
   return `${listId}-${number}`
+}
+
+/** Packages the mapper has finished: their files stay as they were published. */
+export const closedPackages = [1, 2]
+/** Collects what a finished package leaves open, run after run: ways without evidence and new ways. */
+export const recheckPackage = packageDistricts.length + 1
+
+/** Way id to package number, from the lists as they are published. */
+export function publishedPackages(lists: { number: number; osm: string[] }[]) {
+  return new Map(
+    lists.flatMap(({ number, osm }) => osm.map((id) => [Number(id.replace('way/', '')), number])),
+  )
+}
+
+/** Ways that were a task in a finished package. */
+export function returnedWays(lists: { number: number; osm: string[] }[]) {
+  const closed = lists.filter(({ number }) => closedPackages.includes(number))
+  return new Set(closed.flatMap(({ osm }) => osm.map((id) => Number(id.replace('way/', '')))))
+}
+
+/**
+ * A published way stays in its list, also when its district changes; a new way goes to the list of its district. What
+ * belongs to a finished package goes to the recheck package.
+ */
+export function packageOf(wayId: number, district: string, published: Map<number, number>) {
+  const number =
+    published.get(wayId) ?? packageDistricts.findIndex((pack) => pack.includes(district)) + 1
+  if (number < 1) throw new Error(`way ${wayId}: no package for district "${district}"`)
+  return closedPackages.includes(number) ? recheckPackage : number
+}
+
+async function readPublishedPackages() {
+  const names = await readdir(listDir)
+  const lists = await Promise.all(
+    [...packageDistricts.keys(), packageDistricts.length].map(async (index) => {
+      const number = index + 1
+      const name = `${packageListId(number)}.json`
+      if (!names.includes(name)) return { number, osm: [] }
+      const file = JSON.parse(await readFile(join(listDir, name), 'utf8')) as {
+        features: { properties: { osm: string[] } }[]
+      }
+      return { number, osm: file.features.flatMap(({ properties }) => properties.osm) }
+    }),
+  )
+  return { published: publishedPackages(lists), returned: returnedWays(lists) }
 }
 const statisticsFile = join(outputDir, `${listId}.statistik.json`)
 
@@ -232,6 +285,8 @@ export type Way = {
   speedDiffers?: boolean
   /** Timed values of OSM and the Senate */
   condition?: WayCondition
+  /** Speed tags in OSM, when there are more than `maxspeed` */
+  limit?: LimitTags
 }
 
 /** Merges sections of signs lists: "30 ×1; 50 ×2" and "30 ×2" give "30 ×3; 50 ×2". */
@@ -382,7 +437,7 @@ export function collectImages(
     }
   }
   sign.sort((a, b) => b.capturedAt - a.capturedAt)
-  // An image of an ordinary sign backs `source:maxspeed=sign`; one of a Zone 30 sign only where there is no other
+  // An image of an ordinary sign backs `maxspeed:type=sign`; one of a Zone 30 sign only where there is no other
   const bySpeed = new Map<number, string>()
   for (const image of sign) {
     if (image.tempo !== null && !image.zone && !bySpeed.has(image.tempo)) {
@@ -447,7 +502,9 @@ export function osmValueKind(way: Pick<Way, 'osmSpeed' | 'osmSource'>): OsmValue
 /** Keys the options write: a way with only a directional value gets the directional tag, not a plain `maxspeed`. */
 export function speedKeys(kind: OsmValueKind) {
   const suffix = kind === 'forward' ? ':forward' : kind === 'backward' ? ':backward' : ''
-  return { maxspeed: `maxspeed${suffix}`, source: `source:maxspeed${suffix}` }
+  return {
+    maxspeed: `maxspeed${suffix}`,
+  }
 }
 
 /** The sentence that says what OSM has and where the value comes from. */
@@ -491,18 +548,44 @@ const verdictText: Record<Verdict, (way: Way) => string> = {
 }
 
 /**
- * How the mapper records the image of a sign: they pick it in Maid's photo panel and take its id over. The list names no
- * image, because the one it would name is often not the best.
+ * How a mapper shows that OSM is right, on every way: Maid keeps "Erledigt" in the browser, so only a tag tells us
+ * (`check-evidence.ts`). TILDA reads the image from `source:traffic_sign:mapillary`. `source:maxspeed` holds what was
+ * looked at and when, like `source:width` ("Luftbild 2026"); the kind of limit (`sign`, `DE:zone30`) goes to
+ * `maxspeed:type`. `YYYY-MM` is a placeholder: only the mapper sees the date of the image. The list names no image,
+ * because the one it would name is often not the best.
  */
+export function evidenceText(limit: LimitTags | undefined) {
+  const lines = [
+    '**Beleg:** Jeder geprüfte Weg braucht einen, auch mitten in einer Zone. Einer davon reicht. Ersetze `YYYY-MM` durch Jahr und Monat des Bildes, nicht der Bearbeitung:',
+    '- Schild auf Mapillary: das beste Bild in der App als `source:traffic_sign:mapillary` übernehmen',
+    '- Schild in infra3D: [copyable "source:maxspeed=infra3D YYYY-MM"]',
+    '- An diesem Weg steht kein eigenes Schild: [copyable "check_date:maxspeed=YYYY-MM"]',
+  ]
+  if (limit && limitConflict(limit)) {
+    const tags = limitKeys.flatMap((key) => (limit[key] ? [`\`${key}=${limit[key]}\``] : []))
+    lines.push(
+      '',
+      `**Achtung, die Tags widersprechen sich:** ${tags.join(', ')}. Stelle sie von Hand richtig, wenn du den OSM-Wert behältst: \`maxspeed:type\` nennt die Regel auf dem Weg (\`sign\`, \`DE:zone30\` oder \`DE:urban\`), \`source:maxspeed\` nur die Quelle. \`zone:maxspeed\` braucht es nur, wenn mitten in einer Zone ein eigenes Schild mit anderem Tempo steht.`,
+    )
+  } else if (limit && moveLimitKind(limit)) {
+    lines.push(
+      '',
+      `In \`source:maxspeed\` steht hier noch die Art des Limits (\`${limit['source:maxspeed']}\`). Stimmt OSM, wähle zuerst „${moveLabel}“ und trage danach den Beleg ein.`,
+    )
+  }
+  return lines.join('\n')
+}
+const moveLabel = 'OSM stimmt: Art des Limits verschieben'
+const addEvidence = 'trage einen Beleg ein (siehe unten)'
 const addImageText =
   'übernimm in der App das Bild, auf dem das Schild am besten zu sehen ist, als `source:traffic_sign:mapillary`'
 
 /** What to do. */
 function todoText(way: Way) {
   if (osmValueKind(way) === 'living_street') {
-    return 'Dieser Weg ist in OSM als Spielstraße (`highway=living_street`) eingetragen, deshalb gilt dort Schritttempo. Prüfe, ob der Straßentyp stimmt: Steht dort das Zeichen „Verkehrsberuhigter Bereich“? Wenn nicht, ändere `highway` von Hand. Diese Aufgabe hat keine Antwort, die `maxspeed` setzt. Ist der Straßentyp richtig, wähle „Erledigt“.'
+    return 'Dieser Weg ist in OSM als Spielstraße (`highway=living_street`) eingetragen, deshalb gilt dort Schritttempo. Prüfe, ob der Straßentyp stimmt: Steht dort das Zeichen „Verkehrsberuhigter Bereich“? Wenn nicht, ändere `highway` von Hand. Diese Aufgabe hat keine Antwort, die `maxspeed` setzt. Ist der Straßentyp richtig, trage einen Beleg ein (siehe unten) und wähle „Erledigt“.'
   }
-  const keep = `lass den Wert stehen, ${addImageText} und wähle „Erledigt“`
+  const keep = `lass den Wert stehen, ${addEvidence} und wähle „Erledigt“`
   switch (way.verdict) {
     case 'stuetzt_senat':
       return 'Schau dir das Schild auf den Bildern an. Prüfe, ob es zu diesem Weg gehört und in Fahrtrichtung steht. Wenn ja, wähle „Senat stimmt“.'
@@ -589,12 +672,13 @@ export function describeTask(way: Way, images: WayImages, pairLengthM: number) {
     way.verdict !== 'stuetzt_osm'
   ) {
     lines.push(
-      `Stimmt der OSM-Wert, lass ihn stehen, ${addImageText} und wähle „Erledigt“. Ist es unklar, wähle „Ignorieren“.`,
+      `Stimmt der OSM-Wert, lass ihn stehen, ${addEvidence} und wähle „Erledigt“. Ist es unklar, wähle „Ignorieren“.`,
     )
   }
   if (images.ids.length === 0) {
     lines.push('Zu diesem Weg gibt es keine Mapillary-Bilder in der Liste. Nutze infra3D.')
   }
+  lines.push('', evidenceText(osmValueKind(way) === 'living_street' ? undefined : way.limit))
   return lines.join('\n')
 }
 
@@ -610,7 +694,9 @@ function timedTodo(condition: WayCondition | undefined, options: MaidOption[]) {
     )
   if (ids.has('zeitlich-entfernen'))
     parts.push('Steht dort kein Zusatzzeichen mit Zeiten, wähle „Kein zeitlicher Wert“.')
-  parts.push('Stimmt OSM, wähle „Erledigt“; ist es unklar, „Ignorieren“.')
+  parts.push(
+    'Stimmt OSM, trage einen Beleg ein (siehe unten) und wähle „Erledigt“; ist es unklar, „Ignorieren“.',
+  )
   return parts.join(' ')
 }
 
@@ -622,7 +708,7 @@ type Backing =
   | { kind: 'none' }
 
 /**
- * `source:maxspeed` and image for a value, only as far as something backs it: an image of a sign with that
+ * `maxspeed:type` and image for a value, only as far as something backs it: an image of a sign with that
  * value (`sign`, or `DE:zone30` when only a Zone 30 sign shows it); the implicit 50 where the Senate ordered
  * nothing (`DE:urban`). Otherwise nothing: the mapper has to check the sign in infra3D or on site.
  */
@@ -642,7 +728,7 @@ const checkSignText =
 /**
  * Options of a task. There is no `check_date`: Maid has no placeholder for the day the mapper answers, and the
  * day the list was made would be wrong. No option writes an image id: the mapper picks the image in Maid (see
- * `addImageText`). So there is no "OSM stimmt" either, it would write nothing: the mapper marks the task done.
+ * `evidenceText`). So there is no "OSM stimmt" either, it would write nothing: the mapper marks the task done.
  */
 export function buildOptions(way: Way, images: WayImages): MaidOption[] {
   const kind = osmValueKind(way)
@@ -650,6 +736,20 @@ export function buildOptions(way: Way, images: WayImages): MaidOption[] {
   if (kind === 'living_street') return []
   const options = way.speedDiffers === false ? [] : speedOptions(way, images, kind)
   options.push(...timedOptions(way.condition))
+  const move = way.limit && moveLimitKind(way.limit)
+  if (move) {
+    const source = way.limit!['source:maxspeed']
+    const type = move.set['maxspeed:type']
+    options.push({
+      id: 'art-verschieben',
+      label: moveLabel,
+      description: type
+        ? `Verschiebt die Art des Limits: \`source:maxspeed=${source}\` wird zu \`maxspeed:type=${type}\`. Das Tempo bleibt. Trage den Beleg danach noch ein, auch wenn die Aufgabe dann schon „Erledigt“ ist.`
+        : `Entfernt \`source:maxspeed=${source}\`, die Art steht schon in \`maxspeed:type\`. Das Tempo bleibt. Trage den Beleg danach noch ein, auch wenn die Aufgabe dann schon „Erledigt“ ist.`,
+      ...(type ? { set: { 'maxspeed:type': type } } : {}),
+      remove: move.remove,
+    })
+  }
   return options
 }
 
@@ -684,19 +784,34 @@ function speedOptions(way: Way, images: WayImages, kind: OsmValueKind): MaidOpti
   const options: MaidOption[] = []
 
   const senat = backingOf(way, images, way.senatSpeed)
-  const senatTags: Record<string, string> = { [keys.maxspeed]: speedTag(way.senatSpeed) }
-  let senatText = `Setzt \`${keys.maxspeed}=${speedTag(way.senatSpeed)}\``
+  const speed = speedTag(way.senatSpeed)
+  const backed = { sign: 'sign', zone: `DE:zone${speed}`, urban: 'DE:urban', none: undefined }[
+    senat.kind
+  ]
+  // The other keys speak for the whole way, so a value of one direction leaves them alone
+  const oneWay = kind === 'forward' || kind === 'backward'
+  const limit = oneWay ? null : limitForSpeed(way.limit ?? {}, speed, backed)
+  const senatTags: Record<string, string> = { [keys.maxspeed]: speed, ...limit?.set }
+  const type = limit?.set['maxspeed:type']
+  let senatText = `Setzt \`${keys.maxspeed}=${speed}\`${type ? ` und \`maxspeed:type=${type}\`` : ''}.`
   if (senat.kind === 'sign') {
-    senatTags[keys.source] = 'sign'
-    senatText += ` und \`${keys.source}=sign\`. Das Bild ${senat.image} zeigt das Schild; ${addImageText}.`
+    senatText += ` Das Bild ${senat.image} zeigt das Schild; ${addImageText}.`
   } else if (senat.kind === 'zone') {
-    senatTags[keys.source] = 'DE:zone30'
-    senatText += ` und \`${keys.source}=DE:zone30\`. Auf dem Bild ${senat.image} ist das Schild der Zone 30 zu sehen; ${addImageText}.`
+    senatText += ` Auf dem Bild ${senat.image} ist das Schild der Zone ${speed} zu sehen; ${addImageText}.`
   } else if (senat.kind === 'urban') {
-    senatTags[keys.source] = 'DE:urban'
-    senatText += ` und \`${keys.source}=DE:urban\`. Der Senat hat nichts angeordnet, es gilt die Regelgeschwindigkeit innerorts.`
+    senatText += ' Der Senat hat nichts angeordnet, es gilt die Regelgeschwindigkeit innerorts.'
   } else {
-    senatText += `. ${checkSignText}`
+    senatText += ` ${checkSignText}`
+  }
+  for (const key of limit?.remove ?? []) {
+    const reason =
+      key === 'source:maxspeed'
+        ? 'die Art des Limits gehört in `maxspeed:type`'
+        : 'das passt nicht zum neuen Tempo'
+    senatText += ` Entfernt \`${key}=${way.limit![key]}\`: ${reason}.`
+  }
+  if (limit?.exception) {
+    senatText += ` \`zone:maxspeed=${way.limit!['zone:maxspeed']}\` bleibt stehen: Das ist nur richtig, wenn hier mitten in der Zone ein eigenes Schild steht. Sonst entferne es von Hand.`
   }
   const condition = way.condition
   if (condition?.status && condition.status !== 'nur_osm' && isOsmCondition(condition.senat)) {
@@ -708,6 +823,7 @@ function speedOptions(way: Way, images: WayImages, kind: OsmValueKind): MaidOpti
     label: `Senat stimmt: ${speedText(way.senatSpeed)}`,
     description: senatText,
     set: senatTags,
+    ...(limit?.remove.length ? { remove: limit.remove } : {}),
   })
 
   return options
@@ -719,10 +835,13 @@ function speedOptions(way: Way, images: WayImages, kind: OsmValueKind): MaidOpti
 export function listHeader(number: number, count: number, districts: string) {
   return {
     list_id: packageListId(number),
-    title: `Tempo prüfen im Radvorrangnetz, Paket ${number} von ${count}`,
+    title:
+      number === recheckPackage
+        ? `Tempo prüfen im Radvorrangnetz, Paket ${number}: Nachprüfung`
+        : `Tempo prüfen im Radvorrangnetz, Paket ${number} von ${count}`,
     description:
       `Straßen im Radvorrangnetz, auf denen der Radverkehr im Mischverkehr mit dem Autoverkehr fährt und bei denen OSM und die Tempolimits des Senats voneinander abweichen: beim dauerhaften Tempo (\`maxspeed\`) oder beim zeitlichen (\`maxspeed:conditional\`). Bezirke: ${districts}. ` +
-      'Schau dir die Mapillary-Bilder an und wähle, welcher Wert stimmt. Ist es unklar, wähle „Ignorieren“: diese Stellen prüfen wir vor Ort. ' +
+      'Schau dir die Mapillary-Bilder an und wähle, welcher Wert stimmt. Ist es unklar, wähle „Ignorieren“: diese Stellen prüfen wir vor Ort. Stimmt OSM, trage einen Beleg ein, wie in der Aufgabe beschrieben. ' +
       'Mapillary-Bilder: CC BY-SA 4.0, © Mapillary. Senatsdaten: dl-de/zero-2.0. OSM-Daten: ODbL.',
   }
 }
@@ -752,14 +871,43 @@ export function titleOf(way: Way) {
     : `Tempo prüfen: OSM ${speedText(way.osmSpeed)}, Senat ${speedText(way.senatSpeed)}${name}`
 }
 
-/** Id, title and text of a task. A way to check again gets a new id: Maid keeps the old one as done. */
-export function reviewedTask(way: Way, review: Review | undefined, description: string) {
+/** Why a task is in the recheck package: it comes back from a finished package, or it is new there. */
+export type RecheckReason = 'returned' | 'new'
+
+function recheckText(way: Way, reason: RecheckReason) {
+  if (reason === 'new') {
+    return '**Neu in der Liste:** Dieser Weg war noch in keinem Paket. Er liegt in einem Bezirk, dessen Paket schon fertig ist, und weicht erst seit einer Änderung in OSM oder in den Vergleichsdaten ab.'
+  }
+  const sign =
+    way.speedDiffers !== false && way.verdict === 'stuetzt_senat'
+      ? ' Dazu zeigt Mapillary ein Schild mit dem Wert des Senats, OSM könnte hier also falsch sein.'
+      : ''
+  return `**Noch einmal ansehen:** Diese Aufgabe war in einem fertigen Paket schon „Erledigt“, aber OSM weicht weiter vom Senat ab und es ist kein Beleg zu finden, weder an diesem Weg noch in der Straße.${sign} Stimmt der Wert in OSM, trage einen Beleg ein.`
+}
+
+/**
+ * Id, title and text of a task. A line `nochmal` gives a new id: Maid keeps the old one as done. A way in the recheck
+ * package says why it is there; it is in another list than before, so its id can stay.
+ */
+export function reviewedTask(
+  way: Way,
+  review: Review | undefined,
+  description: string,
+  recheck?: RecheckReason,
+) {
   const id = `way-${way.osmId}`
-  if (review?.ergebnis !== 'nochmal') return { task_id: id, title: titleOf(way), description }
+  const title = `Noch einmal: ${titleOf(way)}`
+  if (review?.ergebnis === 'nochmal') {
+    return {
+      task_id: `${id}-nochmal`,
+      title,
+      description: `**Noch einmal ansehen:** ${review.hinweis}\n\n${description}`,
+    }
+  }
   return {
-    task_id: `${id}-nochmal`,
-    title: `Noch einmal: ${titleOf(way)}`,
-    description: `**Noch einmal ansehen:** ${review.hinweis}\n\n${description}`,
+    task_id: id,
+    title: recheck === 'returned' ? title : titleOf(way),
+    description: recheck ? `${recheckText(way, recheck)}\n\n${description}` : description,
   }
 }
 
@@ -974,10 +1122,25 @@ async function main() {
     if (!roadById.has(`way/${osmId}`)) withoutRoad++
     candidates.push(directional(conditionOnlyWay(pointsByWay.get(osmId)!, conditionOf(osmId))))
   }
-  // Checked by a mapper: OSM is right although the Senate says something else
-  const settled = candidates.filter((way) => reviews.get(way.osmId)?.ergebnis === 'osm_stimmt')
-  candidates = candidates.filter((way) => !settled.includes(way))
+  for (const way of candidates) {
+    const limit = current?.limits.get(way.osmId)
+    if (limit) way.limit = limit
+  }
+  // Checked by a mapper: OSM is right although the Senate says something else. A line in geprueft.csv counts first,
+  // then evidence in OSM, then an ignored task (images do not settle it, so it is checked on site).
+  const resultOf = ({ osmId }: Way) => {
+    const result = reviews.get(osmId)?.ergebnis
+    if (result === 'osm_stimmt' || result === 'nochmal') return result
+    return current?.evidence.has(osmId) ? 'beleg' : result
+  }
+  const settled = candidates.filter((way) => resultOf(way) === 'osm_stimmt')
+  const proven = candidates.filter((way) => resultOf(way) === 'beleg')
+  const onSite = candidates.filter((way) => resultOf(way) === 'vor_ort')
+  const reviewed = new Set([...settled, ...proven, ...onSite])
+  candidates = candidates.filter((way) => !reviewed.has(way))
   log('tasks', `${settled.length} ways left out, checked with OSM right`)
+  log('tasks', `${proven.length} ways left out, new evidence in OSM that the value was checked`)
+  log('tasks', `${onSite.length} ways left out, ignored by the mapper, to be checked on site`)
   log(
     'tasks',
     `${candidates.length} ways (${conditionOnly.length} only timed values), ${farFromEdge} ways left out (median distance to the Detailnetz edge over ${params.farFromEdgeM} m, Senate side implicit 50)`,
@@ -1060,6 +1223,11 @@ async function main() {
     withSignImages: 0,
     metres: 0,
   }
+  const { published, returned } = await readPublishedPackages()
+  const recheckReason = (osmId: number, district: string): RecheckReason | undefined => {
+    if (returned.has(osmId)) return 'returned'
+    return packageOf(osmId, district, published) === recheckPackage ? 'new' : undefined
+  }
   for (const way of candidates) {
     const road = roadById.get(`way/${way.osmId}`)
     // Without a TILDA geometry we cannot place the task
@@ -1071,7 +1239,12 @@ async function main() {
       type: 'Feature',
       geometry: { type: geometry.type, coordinates: roundCoordinates(geometry.coordinates) },
       properties: {
-        ...reviewedTask(way, reviews.get(way.osmId), describeTask(way, images, way.lengthM)),
+        ...reviewedTask(
+          way,
+          reviews.get(way.osmId),
+          describeTask(way, images, way.lengthM),
+          recheckReason(way.osmId, district),
+        ),
         osm: [`way/${way.osmId}`],
         ...(images.ids.length > 0 ? { mapillary: images.ids } : {}),
         options: buildOptions(way, images),
@@ -1094,7 +1267,6 @@ async function main() {
     counts.metres += way.lengthM
   }
 
-  // Packages, each a run of neighbouring districts
   const unknownDistricts = placed.filter((item) => !districtRing.includes(item.district))
   if (unknownDistricts.length) {
     throw new Error(`${unknownDistricts.length} tasks without a known district`)
@@ -1106,26 +1278,17 @@ async function main() {
       ({ way, images }) => estimateKindOf(way, images),
       ({ way }) => way.lengthM,
     )
-  const hoursByDistrict = new Map(
-    districtRing.map((district) => [
-      district,
-      timeOf(placed.filter((item) => item.district === district)).stunden_nach_aufgaben,
-    ]),
-  )
-  const packages = startWith(
-    cutRing(hoursByDistrict, packageCount(timeOf(placed).stunden_nach_aufgaben, hoursPerPackage)),
-    firstDistrict,
-  )
-  for (const name of await readdir(listDir)) {
-    if (name.startsWith(listId) && name.endsWith('.json')) await unlink(join(listDir, name))
-  }
   const packageStatistics = []
-  for (const [index, pack] of packages.entries()) {
+  const allDistricts = [...packageDistricts, packageDistricts.flat()]
+  for (const [index, pack] of allDistricts.entries()) {
     const number = index + 1
-    const items = placed.filter((item) => pack.districts.includes(item.district))
-    const districts = packageName(pack.districts, names)
+    if (closedPackages.includes(number)) continue
+    const items = placed.filter(
+      (item) => packageOf(item.way.osmId, item.district, published) === number,
+    )
+    const districts = packageName(pack, names)
     const file = maidFile(
-      listHeader(number, packages.length, districts),
+      listHeader(number, packageDistricts.length, districts),
       items.map((item) => item.task),
     )
     assertPublic(file)
@@ -1135,7 +1298,7 @@ async function main() {
     log('tasks', `package ${number} (${districts}): ${estimateLine(time)} -> ${path}`)
     packageStatistics.push({
       liste: packageListId(number),
-      bezirke: pack.districts.map((district) => `${district} ${names[district]}`),
+      bezirke: pack.map((district) => `${district} ${names[district]}`),
       aufgaben: items.length,
       nach_art: {
         tempo: items.filter((item) => item.way.speedDiffers !== false).length,
@@ -1144,7 +1307,7 @@ async function main() {
       zeit: time,
     })
   }
-  log('tasks', `${tasks.length} tasks in ${packages.length} packages`)
+  log('tasks', `${tasks.length} tasks in ${packageStatistics.length} open packages`)
   log('tasks', `by verdict ${JSON.stringify(counts.byVerdict)}`)
   log(
     'tasks',
@@ -1175,6 +1338,8 @@ async function main() {
         weit_vom_detailnetz_implizit_50: farFromEdge,
         ohne_tilda_geometrie: withoutRoad,
         geprueft_osm_stimmt: settled.length,
+        beleg_in_osm: proven.length,
+        ignoriert_vor_ort: onSite.length,
       },
       zeit: time,
       pakete: packageStatistics,

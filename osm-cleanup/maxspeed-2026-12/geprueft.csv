@@ -19,6 +19,169 @@ way_id;ergebnis;hinweis
 1117304782;osm_stimmt;Dönhoffstraße: Schild Zone 30 auf Bild 2177012156078587
 1457137310;osm_stimmt;Treskowallee: Schild 30 ohne Zeiten auf Bild 1892241268160365
 1229499000;osm_stimmt;Schnellerstraße: Schild 30 ohne Zeiten auf Bild 1675940446963902
-1452710815;nochmal;Auf Bild 1039143662120569 hat das Schild 30 das Zusatzzeichen „Mo-Fr 6-18 h“. Dann gilt außerhalb dieser Zeit 50: `maxspeed=50` und `maxspeed:conditional=30 @ (Mo-Fr 06:00-18:00)`. In OSM steht aber `maxspeed=30` zusammen mit dem zeitlichen Wert. Prüfe das für die Straße bis zum nächsten Schild und stelle die Werte von Hand ein.
-1246308991;nochmal;Auf Bild 1901750350828915 (Dezember 2026) ist das Zusatzzeichen unter dem Schild 30 schwarz abgeklebt, daneben steht ein Baustellenschild. Das dauerhafte 30 gilt also vermutlich nur für die Bauzeit. Vorher standen in OSM `maxspeed=50` und `maxspeed:conditional=30 @ (Mo-Fr 06:00-18:00)`. Schau auf Bildern von vor der Baustelle nach dem Zusatzzeichen und stelle die Werte wieder her, wenn es passt.
-11279895;nochmal;Das eingetragene Bild 1036316298741169 zeigt nur das Schild 50. Offen ist noch der zeitliche Wert: Suche das Schild 30 mit Zeiten und prüfe, ob dort „Mo-Fr“ steht.
+1452710815;osm_stimmt;Bruno-Bürgel-Weg: nach „Noch einmal“ bearbeitet
+1246308991;osm_stimmt;Kiefholzstraße: nach „Noch einmal“ bearbeitet
+11279895;osm_stimmt;Sterndamm: nach „Noch einmal“ bearbeitet
+9483278;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+30824263;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+46886232;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+416556688;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+432205747;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+432205751;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+440671051;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1087702437;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1093161113;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1101185861;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1101186010;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1101186017;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1145125567;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1145125568;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1419434591;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1419434592;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1420336712;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1420336713;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1420339967;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1420819690;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1442836992;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1442836994;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+1442836995;osm_stimmt;Allee der Kosmonauten: Paket 1 erledigt, gleiche Straße bearbeitet
+424496100;osm_stimmt;Alt-Biesdorf: Paket 1 erledigt, gleiche Straße bearbeitet
+440392307;osm_stimmt;Alt-Friedrichsfelde: Paket 1 erledigt, gleiche Straße bearbeitet
+1218983331;osm_stimmt;Alt-Köpenick: Paket 1 erledigt, gleiche Straße bearbeitet
+1452710802;osm_stimmt;Bruno-Bürgel-Weg: Paket 1 erledigt, am Weg bearbeitet
+1452710803;osm_stimmt;Bruno-Bürgel-Weg: Paket 1 erledigt, am Weg bearbeitet
+1452710804;osm_stimmt;Bruno-Bürgel-Weg: Paket 1 erledigt, am Weg bearbeitet
+1452710805;osm_stimmt;Bruno-Bürgel-Weg: Paket 1 erledigt, am Weg bearbeitet
+1452710806;osm_stimmt;Bruno-Bürgel-Weg: Paket 1 erledigt, am Weg bearbeitet
+1452710808;osm_stimmt;Bruno-Bürgel-Weg: Paket 1 erledigt, am Weg bearbeitet
+1452710811;osm_stimmt;Bruno-Bürgel-Weg: Paket 1 erledigt, am Weg bearbeitet
+1452710812;osm_stimmt;Bruno-Bürgel-Weg: Paket 1 erledigt, am Weg bearbeitet
+1452710813;osm_stimmt;Bruno-Bürgel-Weg: Paket 1 erledigt, am Weg bearbeitet
+1452710814;osm_stimmt;Bruno-Bürgel-Weg: Paket 1 erledigt, am Weg bearbeitet
+1047408162;osm_stimmt;Dönhoffstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1050731147;osm_stimmt;Dönhoffstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1252349931;osm_stimmt;Dönhoffstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1252353205;osm_stimmt;Dönhoffstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1252353206;osm_stimmt;Dönhoffstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1456956638;osm_stimmt;Dönhoffstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1456956639;osm_stimmt;Dönhoffstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1456956640;osm_stimmt;Dönhoffstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1456956642;osm_stimmt;Dönhoffstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+9483275;osm_stimmt;Eitelstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1088330745;osm_stimmt;Eitelstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1088331560;osm_stimmt;Eitelstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1101185741;osm_stimmt;Eitelstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+44639038;osm_stimmt;Fischerstraße: Paket 1 erledigt, am Weg bearbeitet
+385402821;osm_stimmt;Irenenstraße: Paket 1 erledigt, am Weg bearbeitet
+313867761;osm_stimmt;Marktstraße: Paket 1 erledigt, am Weg bearbeitet
+1426083916;osm_stimmt;Menzelstraße: Paket 1 erledigt, am Weg bearbeitet
+1426083917;osm_stimmt;Menzelstraße: Paket 1 erledigt, am Weg bearbeitet
+1426083918;osm_stimmt;Menzelstraße: Paket 1 erledigt, am Weg bearbeitet
+860787064;osm_stimmt;Märkische Allee: Paket 1 erledigt, am Weg bearbeitet
+1457611131;osm_stimmt;Möllendorffstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+25463298;osm_stimmt;Rosenfelder Straße: Paket 1 erledigt, am Weg bearbeitet
+1454430709;osm_stimmt;Rosenfelder Straße: Paket 1 erledigt, am Weg bearbeitet
+1454430710;osm_stimmt;Rosenfelder Straße: Paket 1 erledigt, am Weg bearbeitet
+1454430711;osm_stimmt;Rosenfelder Straße: Paket 1 erledigt, am Weg bearbeitet
+140648437;osm_stimmt;Rudolf-Rühl-Allee: Paket 1 erledigt, Schildbild war schon da
+25331322;osm_stimmt;Siegfriedstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+25331371;osm_stimmt;Siegfriedstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1457109441;osm_stimmt;Siegfriedstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1457109442;osm_stimmt;Siegfriedstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1457109443;osm_stimmt;Siegfriedstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1457109444;osm_stimmt;Siegfriedstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1457109445;osm_stimmt;Siegfriedstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+1457109448;osm_stimmt;Siegfriedstraße: Paket 1 erledigt, gleiche Straße bearbeitet
+11279774;osm_stimmt;Sterndamm: Paket 1 erledigt, gleiche Straße bearbeitet
+11279858;osm_stimmt;Sterndamm: Paket 1 erledigt, gleiche Straße bearbeitet
+206579065;osm_stimmt;Sterndamm: Paket 1 erledigt, gleiche Straße bearbeitet
+206579066;osm_stimmt;Sterndamm: Paket 1 erledigt, gleiche Straße bearbeitet
+1162770163;osm_stimmt;Sterndamm: Paket 1 erledigt, gleiche Straße bearbeitet
+1445621107;osm_stimmt;Sterndamm: Paket 1 erledigt, gleiche Straße bearbeitet
+1445621108;osm_stimmt;Sterndamm: Paket 1 erledigt, gleiche Straße bearbeitet
+1445621110;osm_stimmt;Sterndamm: Paket 1 erledigt, gleiche Straße bearbeitet
+1445621111;osm_stimmt;Sterndamm: Paket 1 erledigt, gleiche Straße bearbeitet
+1447124615;osm_stimmt;Sterndamm: Paket 1 erledigt, gleiche Straße bearbeitet
+1447124619;osm_stimmt;Sterndamm: Paket 1 erledigt, gleiche Straße bearbeitet
+1092817261;osm_stimmt;Treskowallee: Paket 1 erledigt, gleiche Straße bearbeitet
+1507544698;osm_stimmt;Treskowallee: Paket 1 erledigt, gleiche Straße bearbeitet
+183571972;osm_stimmt;Afrikanische Straße: Paket 2 erledigt, Nachbarstück bearbeitet
+103844056;osm_stimmt;Altonaer Straße: Paket 2 erledigt, Nachbarstück bearbeitet
+317871674;osm_stimmt;Badstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+31395259;osm_stimmt;Behmstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+460206979;osm_stimmt;Behmstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+1135640209;osm_stimmt;Behmstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+1311172567;osm_stimmt;Behmstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+957237073;osm_stimmt;Bergmannstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+490912372;osm_stimmt;Boxhagener Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1145213672;osm_stimmt;Boxhagener Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+649732252;osm_stimmt;Bänschstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+30183748;osm_stimmt;Dieffenbachstraße: Paket 2 erledigt, am Weg bearbeitet
+8004001;osm_stimmt;Exerzierstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+19047484;osm_stimmt;Friedenstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+511653651;osm_stimmt;Friedenstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+511653653;osm_stimmt;Friedenstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+511653655;osm_stimmt;Friedenstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+1144528556;osm_stimmt;Friedenstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+1331517562;osm_stimmt;Gleimstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+12678107;osm_stimmt;Großbeerenstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+29320024;osm_stimmt;Hallesche Straße: Paket 2 erledigt, am Weg bearbeitet
+182621458;osm_stimmt;Koppenstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+1167186398;osm_stimmt;Lehrter Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1167186935;osm_stimmt;Lehrter Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1167187202;osm_stimmt;Lehrter Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1167187209;osm_stimmt;Lehrter Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1167187308;osm_stimmt;Lehrter Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1167187438;osm_stimmt;Lehrter Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1167187776;osm_stimmt;Lehrter Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1167187786;osm_stimmt;Lehrter Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1167187853;osm_stimmt;Lehrter Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1167188876;osm_stimmt;Lehrter Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1167188929;osm_stimmt;Lehrter Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1190927444;osm_stimmt;Lehrter Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+645183212;osm_stimmt;Lichtburgring: Paket 2 erledigt, gleiche Straße bearbeitet
+1160851434;osm_stimmt;Lichtburgring: Paket 2 erledigt, gleiche Straße bearbeitet
+1396029363;osm_stimmt;Liesenstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+1056892105;osm_stimmt;Luckenwalder Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1116876533;osm_stimmt;Luckenwalder Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1116876537;osm_stimmt;Luckenwalder Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1116876539;osm_stimmt;Luckenwalder Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1116876546;osm_stimmt;Luckenwalder Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1116876547;osm_stimmt;Luckenwalder Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1116876550;osm_stimmt;Luckenwalder Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+437325048;osm_stimmt;Oranienburger Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+560370523;osm_stimmt;Oranienburger Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+194962375;osm_stimmt;Rathausstraße: Paket 2 erledigt, am Weg bearbeitet
+751595929;osm_stimmt;Rathausstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+1395760818;osm_stimmt;Rathausstraße: Paket 2 erledigt, am Weg bearbeitet
+1395760819;osm_stimmt;Rathausstraße: Paket 2 erledigt, am Weg bearbeitet
+1395760820;osm_stimmt;Rathausstraße: Paket 2 erledigt, am Weg bearbeitet
+1107026258;osm_stimmt;Residenzstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+1459075343;osm_stimmt;Residenzstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+127538497;osm_stimmt;Revaler Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1101908062;osm_stimmt;Revaler Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1141850092;osm_stimmt;Revaler Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+46138138;osm_stimmt;Rosenthaler Straße: Paket 2 erledigt, am Weg bearbeitet
+46140382;osm_stimmt;Rosenthaler Straße: Paket 2 erledigt, Nachbarstück bearbeitet
+1101404963;osm_stimmt;Rosenthaler Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1102635733;osm_stimmt;Schwedenstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+1056892104;osm_stimmt;Schöneberger Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1116876557;osm_stimmt;Schöneberger Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1116876558;osm_stimmt;Schöneberger Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1116876561;osm_stimmt;Schöneberger Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1116876562;osm_stimmt;Schöneberger Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+1116876564;osm_stimmt;Schöneberger Straße: Paket 2 erledigt, gleiche Straße bearbeitet
+450985220;osm_stimmt;Siemensstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+1212122493;osm_stimmt;Siemensstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+1212122494;osm_stimmt;Siemensstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+1315600029;osm_stimmt;Stallschreiberstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+191806106;osm_stimmt;Straße 442: Paket 2 erledigt, gleiche Straße bearbeitet
+37776027;osm_stimmt;Thielenbrücke: Paket 2 erledigt, gleiche Straße bearbeitet
+1450877856;osm_stimmt;Thielenbrücke: Paket 2 erledigt, gleiche Straße bearbeitet
+1450877857;osm_stimmt;Thielenbrücke: Paket 2 erledigt, gleiche Straße bearbeitet
+30805074;osm_stimmt;Unter den Linden: Paket 2 erledigt, gleiche Straße bearbeitet
+424323348;osm_stimmt;Unter den Linden: Paket 2 erledigt, gleiche Straße bearbeitet
+424323349;osm_stimmt;Unter den Linden: Paket 2 erledigt, gleiche Straße bearbeitet
+1476805843;osm_stimmt;Unter den Linden: Paket 2 erledigt, gleiche Straße bearbeitet
+168940071;osm_stimmt;Ziegelstraße: Paket 2 erledigt, gleiche Straße bearbeitet
+1462645223;osm_stimmt;Ziegelstraße: Paket 2 erledigt, gleiche Straße bearbeitet
