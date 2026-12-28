@@ -204,20 +204,36 @@ Where a person moved a Detailnetz node with its edges or laid an edge end onto w
 
 **Release** (`netzanpassungen/compare_app_input.py --freigeben`, last step of `1_build_ren_netz.sh`). Everybody who builds shares one released state per area, in the S3 bucket under `generiert/<gebiet>/` (`netzanpassungen/shared_release.py`): the input file of the Netzanpassungen app, the node file of the Knotenpunkt app (`knotenpunkte_bewerten.geojson`, area `berlin`), the conflict list of step 3 and `manifest.json`, which names the version of each file that counts, who released it when and from which commits, and what was open. Builds that are not released stay on the own machine. `netzanpassungen/output/released/` is the local copy; `.venv/bin/python netzanpassungen/shared_release.py` fetches it without a build.
 
+The bucket is private, so the app cannot look there. The release therefore also writes its dates to the branch `freigabe-stand` of this repo (`netzanpassungen/release_notice.py`; only the dates, one file per area). The app reads the file from GitHub and reports a newer release. This push happens by itself and carries nothing of `main`. If it fails, the release still counts and the log says how to make up for it.
+
 The app works on its own copy of the input file in every browser, and the hand work in KV is laid on top again on every load. So a new file may change what that hand work means. The gate fetches the released state, runs the queue logic of the app itself (`infravelo-apps/netzanpassungen/scripts/queue-report.ts`, needs `bun` and infravelo-apps next to this repo) on the new file and on the released one, both with the current KV entries, and writes `netzanpassungen/output/vergleich_eingabedatei.md`: per queue what is open, new and gone, with ids; REN+ edges that appeared or vanished; edges with a correction whose number of points changed; new conflicts of step 3.
 
-Routine: run `./1_build_ren_netz.sh`, answer the question about open points, then import the files from `netzanpassungen/output/released/` into the apps. Never hand out `netzanpassungen/output/nicht_freigegeben/netzanpassungen_berlin.json`; it has its own folder so `released/` holds the only file of that name. `--ohne-freigabe` builds and compares only, also with uncommitted code. To release a finished build later, run only the gate: `.venv/bin/python netzanpassungen/compare_app_input.py --freigeben`.
+**Who builds and releases.** Whoever fixes something in the network finishes it: commit, run `./1_build_ren_netz.sh`, check the reported spot in the released file, tell the person what to import. A fix that is not released does not exist for the person who reported it; they keep seeing the old error in the app. So:
 
-### Open points before a release
+- Do not hand the build or the release to another session, and do not ask whether to release. The person decides about a release only when the gate stops with a doubt (below).
+- Only one build at a time in a checkout, all builds write the same files: look first with `pgrep -fl 1_build_ren_netz.sh` and wait for a running one. The gate needs committed code in both repos. If uncommitted work of another session blocks it, tell that session or the person; do not commit or stash it.
+- A release needs no push of `main` (when several people release, push soon after: the next person needs your commit). Pushing, uploading to TILDA and the processing are separate questions to the person. Never tie the release to them.
+- Never ask a person to work through something in the app before the release, when the app shows it only after the import.
+- End the report with one line: „In der App sichtbar: ja“, or „nein, dafür diese Datei importieren: `<path>`“. The block ERGEBNIS at the end of the log has the text for it.
 
-Decisions about the network are made in the app. The gate does not take them; it lists what is open and asks „Trotzdem freigeben? [j/N]“. Without a terminal (a Claude session) it stops instead: show the list to the person, and after their yes run the gate with `--trotz-offener-punkte`. The manifest keeps the list.
+Then the person imports the files from `netzanpassungen/output/released/` into the apps. Never hand out `netzanpassungen/output/nicht_freigegeben/netzanpassungen_berlin.json`; it has its own folder so `released/` holds the only file of that name. `--ohne-freigabe` builds and compares only, also with uncommitted code. To release a finished build later, run only the gate: `.venv/bin/python netzanpassungen/compare_app_input.py --freigeben`.
+
+### Open points and the release
+
+Decisions about the network are made in the app, and the app shows new items only after the release and the import. So open points never stop a release and are no question. The gate lists them in the log and in the manifest, and the log ends with a block for the agent that runs the build: `ERGEBNIS` (released or not), whether it is visible in the app, what was decided, and the next steps, each with who does it.
 
 | The gate says | Where it is dealt with |
 |---|---|
-| In der App schon offen | In the [app](https://radnetz-apps.netlify.app/netzanpassungen/): the left column, tab **Aufgaben**, shows every queue with its count („12 offen“). Work through them until nothing is open, then build again |
-| Neu durch diesen Build | The app shows these only after the release and the import. Either release, import and work through them in the tab **Aufgaben**, or fix the cause in the pipeline and build again. Many new ones at once usually mean a mistake in the pipeline |
-| Neu in der Konfliktliste von Schritt 3 | Hand work that did not fit the new network. The app shows most of it: a correction under „Korrekturen mit Problemen“, a virtual node without its edge in the „Prüfliste“, a section cut anew as an open „Lücke“. Not shown: edges that all meet beside their node (kind `knoten`). Check it in `ren-network/output/korrekturen_konflikte.csv` |
-| Dieser Checkout enthält den Commit … nicht | Pipeline: `git pull` and build again, else the release takes back what the other person changed. After a squash or rebase the commit is gone for good; then it is fine |
+| In der App schon offen | In the [app](https://radnetz-apps.netlify.app/netzanpassungen/): the left column, tab **Aufgaben**, shows every queue with its count („12 offen“). What is saved there takes effect with the next build |
+| Neu durch diesen Build | The same, after the import of the new file |
+| Neu in der Konfliktliste von Schritt 3 | Hand work that did not fit the new network. The app shows most of it: a correction under „Korrekturen mit Problemen“, a virtual node without its edge in the „Prüfliste“, a section cut anew as an open „Lücke“. Not shown: edges that all meet beside their node (kind `knoten`), and an assignment that names a part of an edge which is an edge of its own by now. The agent checks these in `ren-network/output/korrekturen_konflikte.csv` and tells the person what to change, with a link to the spot |
+
+Two findings mean that the build itself may be wrong. They stop the release. Look for the cause first; only when the change is wanted, name the reason to the person and release after their yes with `--trotz-offener-punkte`:
+
+| The gate says | What to do |
+|---|---|
+| … Einträge aus der App passen nicht mehr auf das neue Netz | More than 5 (`MAX_LOST_ENTRIES`) new items in „Prüfliste“ and „Korrekturen mit Problemen“ together, usually a mistake in the pipeline. Sections of the Radfernwege do not count: they are cut anew with every change of the network |
+| Dieser Checkout enthält den Commit … nicht | Another person released with it: `git pull` and build again, else the release takes back what they changed. If the commit is still missing, ask that person to push it. Override only when it is certain that a squash or rebase removed it. When the same person released, the gate only mentions it |
 
 These errors nobody can decide in the app, so they always stop the release:
 

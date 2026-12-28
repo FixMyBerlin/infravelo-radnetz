@@ -75,35 +75,78 @@ class OpenPointsTest(unittest.TestCase):
     def points(self, new, old, **kwargs):
         return "\n".join(gate.open_points(gate.compare(new, old, {}, {}, {}), **kwargs))
 
-    def test_nothing_open_needs_no_question(self):
+    def test_nothing_open(self):
         self.assertEqual(gate.open_points(gate.compare(report(), report(), {}, {}, {})), [])
-        self.assertTrue(gate.confirmed([], ask=None))
 
-    def test_the_text_says_where_to_work(self):
+    def test_the_text_says_what_the_app_shows(self):
         both = report(sackgassen=[dead_end("k:1")])
         already = self.points(both, both)
         self.assertIn("In der App schon offen", already)
-        self.assertIn("linke Spalte, Tab „Aufgaben“", already)
         self.assertNotIn("Neu durch diesen Build", already)
         new = self.points(both, report())
-        self.assertIn("erst zu sehen, wenn die Datei freigegeben und importiert ist", new)
+        self.assertIn("erst nach Freigabe und Import zu sehen", new)
         self.assertIn("Sackgasse k:1", new)
 
     def test_long_lists_are_cut(self):
         text = self.points(report(sackgassen=[dead_end(f"k:{i}") for i in range(gate.MAX_LISTED + 5)]), report())
         self.assertIn("und 5 weitere", text)
 
-    def test_conflicts_and_the_code_hint_are_points(self):
-        text = self.points(report(), report(), conflicts=["knoten 1: 6 m"], code_hint="Commit fehlt")
-        self.assertIn("knoten 1: 6 m", text)
-        self.assertIn("Commit fehlt", text)
+    def test_conflicts_are_points(self):
+        self.assertIn("knoten 1: 6 m", self.points(report(), report(), conflicts=["knoten 1: 6 m"]))
 
-    def test_the_question(self):
-        for answer, expected in (("j", True), (" Ja ", True), ("", False), ("n", False)):
-            self.assertEqual(gate.confirmed(["x"], ask=lambda _: answer, interactive=True), expected)
-        # No terminal: no release without the option
-        self.assertFalse(gate.confirmed(["x"], ask=lambda _: "j", interactive=False))
-        self.assertTrue(gate.confirmed(["x"], yes=True, interactive=False))
+
+def lost_node(number):
+    return {"id": f"v:{number}", "message": f"{number}: Trägerkante fehlt"}
+
+
+class DoubtsTest(unittest.TestCase):
+    def doubts(self, new, old, **kwargs):
+        return "\n".join(gate.release_doubts(gate.compare(new, old, {}, {}, {}), **kwargs))
+
+    def test_open_items_are_no_doubt(self):
+        many = [dead_end(f"k:{i}") for i in range(50)]
+        lost = [lost_node(i) for i in range(gate.MAX_LOST_ENTRIES)]
+        self.assertEqual(self.doubts(report(sackgassen=many, luecken=many, pruefliste=lost), report()), "")
+
+    def test_many_lost_entries_stop_the_release(self):
+        lost = [lost_node(i) for i in range(gate.MAX_LOST_ENTRIES)]
+        broken = {"id": "a", "ref": "a_b.01", "reason": "Ende 31 m weiter weg"}
+        text = self.doubts(report(pruefliste=lost, korrekturen=[broken]), report())
+        self.assertIn(f"{gate.MAX_LOST_ENTRIES + 1} Einträge", text)
+        self.assertIn("a_b.01", text)
+        # The same ones were lost before, or nothing is released yet to compare with
+        self.assertEqual(self.doubts(report(pruefliste=lost * 2), report(pruefliste=lost * 2)), "")
+        self.assertEqual(self.doubts(report(pruefliste=[lost_node(i) for i in range(20)]), None), "")
+
+    def test_the_commit_of_another_person_stops_the_release(self):
+        self.assertEqual(self.doubts(report(), report(), foreign_commit="Commit fehlt"), "Commit fehlt")
+
+    def test_the_stop_says_what_to_do(self):
+        text = gate.stopped_text(["12 Einträge"], "mitte", Path("a b.json"))
+        for part in ("NICHT FREIGEGEBEN", "12 Einträge", "Ursache",
+                     "--freigeben --gebiet mitte --export 'a b.json' --trotz-offener-punkte"):
+            self.assertIn(part, text)
+
+
+class OutcomeTest(unittest.TestCase):
+    def text(self, new, **kwargs):
+        return gate.outcome_text("berlin", "2026-12-22", "released/x.json", gate.compare(new, report(), {}, {}, {}), **kwargs)
+
+    def test_the_log_names_the_decision_and_the_next_steps(self):
+        text = self.text(report(sackgassen=[dead_end("k:1")]), nodes_changed=True,
+                         conflicts=["edge_correction a_b.01: 31 m", "section_assignment weg@0-23: keine Teilkante"])
+        for part in ("ERGEBNIS: FREIGEGEBEN", "IN DER APP SICHTBAR: NEIN", "obwohl im Netz noch etwas offen ist",
+                     "released/x.json", "Sackgassen 1", "weg@0-23", "knotenpunkte_bewerten_stand.json", "Frag nicht"):
+            self.assertIn(part, text)
+        self.assertNotIn("a_b.01", text)  # the app shows it in its own queue
+        self.assertNotIn("release_notice.py", text)
+
+    def test_nothing_open(self):
+        text = self.text(report(), notice=False, copied=False)
+        self.assertLess(text.index("shared_release.py --gebiet berlin"), text.index("Mensch, in der App"))
+        self.assertIn("nichts offen", text)
+        self.assertNotIn("Tab „Aufgaben“", text)
+        self.assertIn("release_notice.py", text)
 
 
 class EntriesAndConflictsTest(unittest.TestCase):
@@ -163,13 +206,18 @@ class ReleaseBlockersTest(unittest.TestCase):
             self.assertIn("älter als die Eingabedatei",
                           gate.release_blockers("2999-01-01T00:00:00+00:00", checkouts, outputs=[nodes])[0])
 
-    def test_a_checkout_without_the_released_commit_gets_a_hint(self):
+    def test_a_checkout_without_the_released_commit(self):
         with tempfile.TemporaryDirectory() as tmp:
             committed_repo(tmp)
-            self.assertIsNone(gate.missing_commit_hint(None, tmp))
-            self.assertIsNone(gate.missing_commit_hint({"infravelo_radnetz": gate.git_head(tmp)}, tmp))
-            hint = gate.missing_commit_hint({"infravelo_radnetz": "1234567", "freigegeben_von": "B"}, tmp)
-            self.assertIn("git pull", hint)
+            self.assertEqual(gate.missing_commit(None, tmp), (None, False))
+            self.assertEqual(gate.missing_commit({"infravelo_radnetz": gate.git_head(tmp)}, tmp), (None, False))
+            released = {"infravelo_radnetz": "1234567", "freigegeben_von": "B"}
+            text, foreign = gate.missing_commit(released, tmp, user="A")
+            self.assertTrue(foreign)
+            self.assertIn("git pull", text)
+            text, foreign = gate.missing_commit(released, tmp, user="B")
+            self.assertFalse(foreign)
+            self.assertIn("hält nichts auf", text)
 
     def test_the_release_writes_the_state_of_the_nodes(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -182,6 +230,7 @@ class ReleaseBlockersTest(unittest.TestCase):
 
     def run_release(self, tmp, publish, fetch=lambda *_: None):
         """release() for berlin with a stubbed shared state; returns what publish got and whether the state file exists"""
+        self.notices = []
         new, conflicts = Path(tmp, "netzanpassungen_berlin.json"), Path(tmp, "korrekturen_konflikte.csv")
         nodes, state = Path(tmp, "knotenpunkte_bewerten.geojson"), Path(tmp, "stand.json")
         new.write_text(json.dumps({"erzeugt_am": "t"}))
@@ -190,9 +239,10 @@ class ReleaseBlockersTest(unittest.TestCase):
         with mock.patch.multiple(gate, CONFLICTS_PATH=conflicts, NODES_PATH=nodes, NODES_STATE_PATH=state, ROOT=Path(tmp),
                                  APPS_DIR=Path(tmp)), \
                 mock.patch.object(gate, "write_nodes_state", lambda: state.write_text("{}") and False), \
-                mock.patch.multiple(gate.shared_release, publish=publish, fetch=fetch):
+                mock.patch.multiple(gate.shared_release, publish=publish, fetch=fetch), \
+                mock.patch.object(gate.release_notice, "publish", lambda *args: self.notices.append(args) or True):
             try:
-                gate.release(new, "berlin", report(), ["offen"], {}, {"alt": 1}, "etag", None)
+                self.released = gate.release(new, "berlin", report(), ["offen"], {}, {"alt": 1}, "etag", None)
             finally:
                 self.state_written = state.exists()
 
@@ -209,6 +259,8 @@ class ReleaseBlockersTest(unittest.TestCase):
         self.assertEqual((gebiet, details["trotz_offener_punkte"], previous, etag),
                          ("berlin", ["offen"], {"alt": 1}, "etag"))
         self.assertTrue(self.state_written)
+        self.assertEqual(self.released[1:], (False, True, False))
+        self.assertEqual(self.notices, [("berlin", "t", details["freigegeben_am"])])
 
     def test_a_lost_race_leaves_the_state_of_the_nodes(self):
         def lost(*_):
