@@ -46,8 +46,11 @@ Einträge des Exports (Einträge mit geloescht = true werden übersprungen):
   den Vorschlag nicht mehr gibt, ein Kantenende nicht auf ihm liegt oder eine Kante ihn an beiden Enden hätte.
   Eine Korrektur, die auf dem Original steht (coordinates = original_coordinates, attribute leer, z. B. nach
   „zurückgesetzt“), ändert nichts und wird übersprungen.
-- bridge_check (Prüfung „Brücken und Tunnel“, Tag `bauwerk`): entfernt am 2026-12-10, das Netz wird nicht mehr an Brücken und
-  Tunneln getrennt. Alte Einträge dieser Art bleiben in der KV-Datenbank und werden ignoriert.
+- bridge_check mit `ergebnis = getrennt` („Kanten trennen“ an einem Knoten, Tag `bauwerk`): Ein Weg liegt über, einer unter
+  einer Brücke, beide sind an dem Knoten nicht verbunden. Die Enden der Kanten in `unten` bekommen den Knoten aus `unten_knoten`: ein
+  virtueller Knoten der App an derselben Stelle (herkunft = trennung), der keine Kante teilt (separate_levels, als letzter
+  Schritt vor dem Einrasten auf Knoten). `ergebnis = ok` (aus einer früheren
+  Prüfung aller Brücken und Tunnel) ändert nichts.
 - dead_end_check: Prüfung „Sackgassen“ der App (Tag `sackgasse`): ein Kantenende, das als einziges an seinem Knoten endet
   und höchstens 3 m neben einer anderen Kante liegt, ist als Sackgasse bestätigt (`ergebnis = sackgasse`). Zusammen mit
   den anderen Quellen (mark_dead_ends) bekommt jede Kante mit einem Ende an einer Sackgasse `sackgasse = ja` und
@@ -780,6 +783,7 @@ class AppNodes:
         taken = set(registry[vk.ID_COLUMN])
         self.by_entry, self.by_short, self.accepted, self.rows, self.conflicts = {}, {}, {}, [], []
         self.accepted_entry_ids = set()
+        self.level_entry_ids = set()  # lower levels of separated nodes (separate_levels)
         self.replaced, self.replaced_by_entry = {}, {}
         for entry in sorted(active_entries(entries, "virtual_node"), key=lambda item: item.get("created_at") or ""):
             data = entry["data"]
@@ -832,6 +836,8 @@ class AppNodes:
                 continue
             self.by_entry[entry["id"]] = number
             self.by_short[short_id(entry["id"])] = number
+            if herkunft == vk.HERKUNFT_LEVEL:
+                self.level_entry_ids.add(entry["id"])
             if proposal:
                 self.accepted[proposal] = number
                 self.accepted_entry_ids.add(entry["id"])
@@ -881,7 +887,7 @@ class AppNodes:
         adopted = []
         for node in self.rows:
             entry_id = node["app_eintrag"]
-            if node["status"] != vk.STATUS_ACTIVE or node["vorschlag_id"] or entry_id in self.accepted_entry_ids:
+            if node["status"] != vk.STATUS_ACTIVE or node["vorschlag_id"] or entry_id in self.accepted_entry_ids | self.level_entry_ids:
                 continue
             near = tree.query_nearest(node["geometry"], max_distance=tolerance, all_matches=False)
             if not len(near):
@@ -903,8 +909,8 @@ class AppNodes:
     @property
     def splitting_ids(self):
         """Entries whose node splits its host edge: all active numbered nodes except accepted proposals (the input
-        is already split there)."""
-        return set(self.by_entry) - self.accepted_entry_ids
+        is already split there) and lower levels of separated nodes (they lie at a node that is there already)."""
+        return set(self.by_entry) - self.accepted_entry_ids - self.level_entry_ids
 
     def node_of_key(self, key, known_ids):
         """Node id of an edge end in the app (`k:<id>` input node, `v:<entry id>` app node), or None.
@@ -1216,6 +1222,8 @@ def detail_cuts(ref, line, end_nodes, network, entries, app_nodes):
         host = data.get("traeger") or {}
         if data.get("geloescht") or host.get("art") != "detailnetz" or host.get("ref") != ref:
             continue
+        if data.get("herkunft") == vk.HERKUNFT_LEVEL:
+            continue  # lies at a node that cuts here already; separate_levels names it
         number = app_nodes.by_entry.get(entry["id"]) if app_nodes is not None else vk.pad_id(data.get("nummer"))
         if not number:
             continue
@@ -1632,6 +1640,140 @@ def add_drawn_edges(network, original_geometry, new_edges, entries, extra_routes
     return network, original_geometry, labels
 
 
+def separate_levels(network, entries, parts, labels_of_ref, app_nodes, known_ids):
+    """„Kanten trennen“ (bridge_check with `getrennt`): the ends of the edges in `unten` get a node of their own.
+
+    Every edge named in `unten` (`ren:<ref>`, `neu:<entry>`, `detailnetz:<ref>`) that ends at the node gets the virtual node
+    `unten_knoten` of the app there, in knoten_anfang/knoten_ende (the node where the edge really ends); von_knoten,
+    bis_knoten and element_nr stay, and so does the position. Edges drawn in the app may name that node themselves. Runs on the network with all splits and accepted proposals: the pieces of a
+    split edge are found by `ursprung_element_nr` or its entry. Excluded edges do not count.
+
+    A level needs two edge ends, the only edge there would become a dead end: then nothing is separated, a conflict. So
+    are a separation without its lower node, an edge or an input node that is gone, and a second entry for the same node (the newest counts). An edge at the node the entry does not know (it came later) stays above,
+    a conflict too. A node of the app that was deleted since makes the separation obsolete without a conflict.
+    Returns (network, {lower node: node above}, conflicts, counts)."""
+    network = network.copy()
+    lower_nodes, conflicts, counts = {}, [], Counter()
+    checks = [entry for entry in active_entries(entries, "bridge_check")
+              if entry["data"].get("ergebnis") == "getrennt" and not entry["data"].get("geloescht")]
+    if not checks:
+        return network, lower_nodes, conflicts, counts
+    sides = (("knoten_anfang", "von_knoten"), ("knoten_ende", "bis_knoten"))
+    ends = defaultdict(lambda: defaultdict(list))  # node -> label -> columns of the ends there
+    for label, row in network[network["ausgeschlossen"] != "ja"].iterrows():
+        for actual, named in sides:
+            node = node_text(row[actual]) if has_text(node_text(row[actual])) else node_text(row[named])
+            if has_text(node):
+                ends[node][label].append(actual)
+
+    def labels_of(key, at_node):
+        """The rows at the node the key names: the edge itself or its pieces there."""
+        kind, _, ref = key.partition(":")
+        if kind == "neu":  # the pieces of a split drawn edge keep its entry id
+            return [label for label in at_node if network.at[label, "quelle"] == "neu_gezeichnet"
+                    and ref in {short_id(item) for item in str(network.at[label, "eintrag_ids"]).split("; ")}]
+        if kind == "ren":
+            item = parts.by_ref.get(ref)
+            label = labels_of_ref.get(ref)
+            if item is None or label in network.index:
+                return [label] if label in at_node else []
+            return [other for other in at_node if network.at[other, "ursprung_element_nr"] == item["element_nr"]]
+        element_nr = ref.split("@")[0].split("#")[0]
+        return [label for label in at_node if network.at[label, "quelle"] == "detailnetz_manuell"
+                and element_nr in (network.at[label, "element_nr"], network.at[label, "ursprung_element_nr"])]
+
+    done = set()
+    for entry in sorted(checks, key=lambda item: item.get("updated_at") or item.get("created_at") or "", reverse=True):
+        data = entry["data"]
+        found = []
+
+        def report(reason, ref=None):
+            found.append({"grund": f"Kanten trennen: {reason}", "art": "bridge_check", "eintrag_id": entry.get("id"), "ref": ref,
+                          "element_nr": None, "abweichung_m": None, "bearbeitet_von": entry.get("updated_by"),
+                          "bearbeitet_am": entry.get("updated_at")})
+
+        key = data.get("knoten") or ""
+        node = app_nodes.node_of_key(key, known_ids)
+        node = app_nodes.accepted.get(node, node)
+        if node is None:
+            if key.startswith("v:"):
+                counts["knoten_geloescht"] += 1
+            else:
+                report(f"Knoten {key} gibt es nicht mehr, dort ist nichts getrennt", key)
+                conflicts += found
+            continue
+        if node in done:
+            report(f"am Knoten {node} gibt es eine neuere Trennung, diese gilt nicht", node)
+            conflicts += found
+            continue
+        done.add(node)
+        lower_node = app_nodes.node_of_key(data.get("unten_knoten") or "", known_ids)
+        if lower_node is None:
+            report(f"am Knoten {node} haben die Kanten unten keinen eigenen Knoten: nicht getrennt, bitte in der App "
+                   "„Knoten für unten anlegen“", node)
+            conflicts += found
+            counts["nicht_getrennt"] += 1
+            continue
+        at_node = ends.get(node, {})
+        below = {label for edge in data.get("unten") or [] for label in labels_of(edge, at_node)}
+        known = below | {label for edge in data.get("kanten") or [] for label in labels_of(edge, at_node)}
+        for edge in data.get("unten") or []:
+            if not labels_of(edge, at_node):
+                report(f"Kante {edge} endet nicht mehr am Knoten {node}", edge)
+        added = [label for label in at_node if label not in known]
+        if added:
+            numbers = ", ".join(sorted(str(network.at[label, "element_nr"]) for label in added))
+            report(f"am Knoten {node} kam nach der Trennung dazu: {numbers}; zählt als oben, bitte in der App prüfen", node)
+        ends_below = sum(len(at_node[label]) for label in below) + sum(map(len, ends.get(lower_node, {}).values()))
+        ends_above = sum(len(columns) for label, columns in at_node.items() if label not in below)
+        if ends_below < 2 or ends_above < 2:
+            report(f"am Knoten {node} bliebe auf einer Ebene höchstens eine Kante (unten {ends_below}, oben {ends_above} "
+                   "Enden): nicht getrennt, bitte in der App prüfen", node)
+            conflicts += found
+            counts["nicht_getrennt"] += 1
+            continue
+        conflicts += found
+        lower_nodes[lower_node] = node
+        for label in below:
+            for column in at_node[label]:
+                network.at[label, column] = lower_node
+            add_entry_id(network, label, entry["id"])
+            add_change(network, label, f"Am Knoten {node} von den Kanten darüber getrennt (untere Ebene, Knoten {lower_node})")
+        counts["getrennt"] += 1
+        counts["kantenenden"] += ends_below
+    return network, lower_nodes, conflicts, counts
+
+
+def level_node_point(node, network, point):
+    """Where the edges at the lower node of a separated node meet in the snapped `network`: at `point` (the node above), or
+    where a person moved the node with its edges (Lage bearbeiten)."""
+    ends = []
+    for _, row in network.iterrows():
+        if node in _end_nodes(row, row.geometry):
+            parts = _line_parts(row.geometry)
+            ends.append(min((Point(parts[0].coords[0]), Point(parts[-1].coords[-1])), key=point.distance))
+    if not ends or min(end.distance(point) for end in ends) <= NODE_END_SNAP_M:
+        return point
+    centre = shapely.centroid(shapely.MultiPoint(ends))
+    return centre if max(end.distance(centre) for end in ends) <= NODE_MEETING_SPREAD_M else point
+
+
+def place_level_nodes(nodes, lower_nodes, node_points, network):
+    """The rows of the lower nodes (`lower_nodes` of separate_levels) at the place where their edges meet. An active lower
+    node at which no edge ends, because its separation does not hold, is no node of the network: its row is left out."""
+    nodes = nodes.copy()
+    level = nodes["herkunft"].isin([vk.HERKUNFT_LEVEL])  # not ==: nodes without herkunft would be neither True nor False
+    for index in nodes.index[level]:
+        point = node_points.get(nodes.at[index, vk.ID_COLUMN])
+        if nodes.at[index, vk.ID_COLUMN] in lower_nodes and point is not None:
+            nodes.at[index, "geometry"] = level_node_point(nodes.at[index, vk.ID_COLUMN], network, point)
+    counted = network[network["ausgeschlossen"] != "ja"]
+    used = {node_text(value) for column in NODE_COLUMNS if column in counted.columns
+            for value in counted[column]}
+    unused = level & (nodes["status"] == vk.STATUS_ACTIVE) & ~nodes[vk.ID_COLUMN].isin(used)
+    return nodes[~unused].reset_index(drop=True)
+
+
 def detail_node_degrees(detail_path):
     """Number of Detailnetz edge ends per node id (beginnt_bei_vp, endet_bei_vp); empty without the file."""
     if detail_path is None or not Path(detail_path).exists():
@@ -2018,12 +2160,13 @@ def _moved_by_hand(original, end, node_point):
     return before.distance(end) > CONFLICT_TOLERANCE_M
 
 
-def snap_ends_to_virtual_nodes(network, original_geometry, node_points):
+def snap_ends_to_virtual_nodes(network, original_geometry, node_points, lower_nodes=None):
     """Every edge end that names a virtual node (`node_points`: id -> Point) and lies at most NODE_END_SNAP_M from it is
     moved exactly onto it, in the corrected and in the original geometry. Where all edge ends naming a node lie farther
     away but together (within NODE_MEETING_SPREAD_M), the node may be in the wrong place: nothing moves, a conflict.
     Official nodes in `node_points` count the same, except where a correction moved one of those ends there: then a
-    person chose the meeting point on purpose, and the row is a note (`art = knoten_von_hand`), no conflict. Returns (network, original_geometry, number of ends moved,
+    person chose the meeting point on purpose, and the row is a note (`art = knoten_von_hand`), no conflict. The lower
+    level of a separated node (`lower_nodes`: lower -> node above) counts like the node above. Returns (network, original_geometry, number of ends moved,
     conflicts)."""
     network = network.copy()
     original_geometry = original_geometry.copy()
@@ -2072,8 +2215,9 @@ def snap_ends_to_virtual_nodes(network, original_geometry, node_points):
             continue
         distance = centre.distance(node_points[node])
         element_nrs = "; ".join(sorted(str(network.at[label, "element_nr"]) for label, _ in items))
-        kind = "virtuellen Knoten" if vk.ID_PATTERN.match(node) else "Knoten"
-        if not vk.ID_PATTERN.match(node) and any(_moved_by_hand(original_geometry.loc[label], point, node_points[node])
+        virtual = vk.ID_PATTERN.match((lower_nodes or {}).get(node, node))
+        kind = "virtuellen Knoten" if virtual else "Knoten"
+        if not virtual and any(_moved_by_hand(original_geometry.loc[label], point, node_points[node])
                                                  for label, point in items):
             # A person put the meeting point of the edges at this node of the Detailnetz: moved the node with all its
             # edges (Lage bearbeiten, „Knoten verschoben“, Bäkebrücke 40450005), or laid an end onto the others
@@ -2086,7 +2230,7 @@ def snap_ends_to_virtual_nodes(network, original_geometry, node_points):
         conflicts.append({"grund": f"Alle {len(items)} Kanten am {kind} {node} treffen sich {distance:.1f} m "
                                    "neben dem Knoten: nicht verschoben, bitte prüfen (Knoten verschieben oder Kanten "
                                    "anpassen)",
-                          "art": "virtual_node" if vk.ID_PATTERN.match(node) else "knoten", "eintrag_id": None,
+                          "art": "virtual_node" if virtual else "knoten", "eintrag_id": None,
                           "ref": node, "element_nr": element_nrs,
                           "abweichung_m": round(distance, 2), "bearbeitet_von": None, "bearbeitet_am": None})
     return network, original_geometry, moved, conflicts
@@ -2304,8 +2448,19 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
     node_points.update(zip(active_nodes[vk.ID_COLUMN].astype(str), active_nodes.geometry))
     node_positions = dict(node_points)
     node_positions.update(zip(proposals["id"].astype(str), proposals.geometry))
+    # Last change of which node an edge ends at: splits, drawn edges and accepted proposals are in. The lower node lies where
+    # the node above lies, so the snapping keeps both levels at the same place
+    corrected, lower_nodes, level_conflicts, level_counts = separate_levels(
+        corrected, entries, parts, {item["ref"]: labels[item["row"]] for item in parts.items}, app_nodes,
+        known_ids | set(node_positions))
+    conflicts += level_conflicts
+    stats.update({f"ebenen_{key}": value for key, value in level_counts.items()})
+    node_points.update({lower: node_points[node] for lower, node in lower_nodes.items() if node in node_points})
+    logging.info(f"Separated nodes (Kanten trennen): {sorted(lower_nodes.values())}, {level_counts['kantenenden']} edge ends on "
+                 f"the lower level, {level_counts['nicht_getrennt']} not separated, {len(level_conflicts)} conflicts")
     corrected, original_geometry, stats["enden_auf_knoten_gelegt"], node_conflicts = snap_ends_to_virtual_nodes(
-        corrected, original_geometry, node_points)
+        corrected, original_geometry, node_points, lower_nodes)
+    all_nodes = place_level_nodes(all_nodes, lower_nodes, node_points, corrected)
     conflicts += replaced_node_conflicts(corrected, original_geometry, app_nodes, replaced_ends, node_points)
     corrected, dead_end_counts = mark_dead_ends(corrected, entries, app_nodes, known_ids | set(node_positions),
                                                 detail_node_degrees(detail_path))

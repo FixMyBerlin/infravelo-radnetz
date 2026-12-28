@@ -291,16 +291,24 @@ def ren_nodes(network, detail):
 
 
 def virtual_nodes(network):
-    """Aktive virtuelle Knoten aus dem Verzeichnis; anliegende Kanten über den Abstand.
+    """Aktive virtuelle Knoten aus dem Verzeichnis; anliegende Kanten über den Abstand. Wo zwei Knoten übereinander liegen
+    (in der App getrennte Kanten), nennt das Kantenende, welche Kanten zu welchem gehören.
     Die ID ist 4-stellig mit führenden Nullen und bleibt Text (data/VIRTUELLE-KNOTENPUNKTE.md)."""
-    virtual = vk.read_active().to_crs(CRS)[[vk.ID_COLUMN, "geometry"]]
+    virtual = vk.read_active().to_crs(CRS)[[vk.ID_COLUMN, "herkunft", "geometry"]]
     # Das Verzeichnis schreibt die ID mit normalem Bindestrich
     virtual = virtual.rename(columns={vk.ID_COLUMN: NODE_ID}).reset_index(drop=True)
 
     buffers = gpd.GeoDataFrame({NODE_ID: virtual[NODE_ID]}, geometry=virtual.buffer(VIRTUAL_EDGE_TOLERANCE_M), crs=CRS)
     hits = gpd.sjoin(buffers, network[["radverkehrsnetz", "hauptverkehrsstrasse", "netz_quellen", "geometry"]],
                      predicate="intersects")
-    attributes = network_attributes(hits.rename(columns={NODE_ID: "node_id"}))
+    hits = hits.rename(columns={NODE_ID: "node_id"})
+    level = virtual["herkunft"].isin([vk.HERKUNFT_LEVEL])
+    if level.any():
+        places = virtual[level].union_all()
+        shared = virtual.loc[virtual.distance(places) <= VIRTUAL_EDGE_TOLERANCE_M, NODE_ID]
+        ends = edges_by_node(network)
+        hits = pd.concat([hits[~hits["node_id"].isin(shared)], ends[ends["node_id"].isin(shared)]])
+    attributes = network_attributes(hits)
     virtual = virtual.join(attributes, on=NODE_ID)
 
     off_network = virtual["anzahl_kanten"].isna()
@@ -383,7 +391,8 @@ def match_2025(nodes, nodes_2025):
     index_by_id = index_by_id[~index_by_id.index.duplicated()]
     match = nodes[NODE_ID].map(index_by_id)
 
-    open_nodes = nodes[match.isna()]
+    # Der Knoten der unteren Ebene liegt auf dem oberen: Die Bewertung von 2025 gehört dem oberen
+    open_nodes = nodes[match.isna() & ~nodes["herkunft"].isin([vk.HERKUNFT_LEVEL])]
     open_2025 = nodes_2025.drop(index=match.dropna().astype(int))
     hits = gpd.sjoin_nearest(open_nodes[["geometry"]], open_2025[["geometry"]],
                              max_distance=MATCH_2025_TOLERANCE_M, distance_col="distance")

@@ -21,8 +21,8 @@ one read by area returns all kinds, the checks of the app included: `route_check
 `parallel_check` are ignored by steps 1 and 3, `dead_end_check` by step 1 and applied by step 3. `auto_check` (tag
 `automatik`: a person checked a change the pipeline made by itself, ren-network/automatik.py) and
 `direction_check` (tag `fahrtrichtung`: a direction of travel confirmed against OSM) are ignored by steps 1 and 3.
-Old entries of the removed check „Brücken und Tunnel“ (`bridge_check`, tag `bauwerk`, removed 2026-12-10) stay in the KV
-database; they are read like all others and ignored by every step.
+`bridge_check` (tag `bauwerk`) with `ergebnis = getrennt` separates the edges of a node into two levels (step 3); those with
+`ok` come from an earlier check of all bridges and tunnels and change nothing.
 
 Result: the same shape as the app export „Alle Einträge“ (`{gebiet, exported_at, entries}`), so step 3
 treats both alike.

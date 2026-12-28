@@ -37,6 +37,7 @@ import pandas as pd
 DATA_DIR = Path(__file__).resolve().parent
 ROOT = DATA_DIR.parent
 HERKUNFT_2025 = "rvn_2025"
+HERKUNFT_LEVEL = "trennung"  # lower level of a node whose edges a person separated, at the same place as that node
 AREA_2025 = "berlin"
 OUTPUT_PATH = ROOT / "netzanpassungen" / "output" / "virtuelle_knoten.gpkg"  # step 3: the 53 + app nodes
 LAYER = "Virtuelle-Knotenpunkte"

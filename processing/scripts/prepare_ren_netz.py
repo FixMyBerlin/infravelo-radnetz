@@ -78,8 +78,8 @@ def drehe_gegenrichtung(gdf):
 def pruefe_virtuelle_knoten(netz, knoten, modus="fehler", pfad="Eingangsnetz"):
     """Prüft, dass kein aktiver Knoten mitten auf einer Kante liegt, die dort nicht endet.
 
-    Verstoß: Knoten mit Abstand <= ABSTAND_KANTE_M zur Kante, dessen ID weder von_knoten noch bis_knoten der Kante
-    ist und dessen Projektion auf den nächsten Kantenteil mehr als ABSTAND_ENDE_M von beiden Enden des Teils
+    Verstoß: Knoten mit Abstand <= ABSTAND_KANTE_M zur Kante, dessen ID keiner der Knoten der Kante ist (von_knoten,
+    bis_knoten und die tatsächlichen Enden knoten_anfang, knoten_ende) und dessen Projektion auf den nächsten Kantenteil mehr als ABSTAND_ENDE_M von beiden Enden des Teils
     entfernt liegt. Knoten, die an keiner Kante liegen, werden nur als Warnung gemeldet.
 
     Rückgabe: DataFrame Knotenpunkt-ID, element_nr, abstand_m, station_m (station_m auf dem nächsten Teil).
@@ -96,7 +96,7 @@ def pruefe_virtuelle_knoten(netz, knoten, modus="fehler", pfad="Eingangsnetz"):
     zeilen = []
     for i, k in zip(pkt_idx, kanten_idx):
         zeile = netz.iloc[k]
-        if ids[i] in (str(zeile["von_knoten"]), str(zeile["bis_knoten"])):
+        if ids[i] in {str(zeile.get(spalte)) for spalte in ("von_knoten", "bis_knoten", "knoten_anfang", "knoten_ende")}:
             continue
         geom = kanten[k]
         teile = list(geom.geoms) if isinstance(geom, MultiLineString) else [geom]

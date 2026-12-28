@@ -265,12 +265,14 @@ class TwoArmJoinTest(unittest.TestCase):
         entries = [
             {"data": {"kind": "edge_correction", "kante": {"ref": "1_P392150-5815000.01"}}},
             {"data": {"kind": "new_edge", "von": "k:P392999-5815999", "geloescht": True}},  # deleted: does not count
-            # an OK of the route check and the check of a bridge or tunnel do not count either
+            # an OK of the route check or of a bridge does not count either
             {"data": {"kind": "route_check", "kanten": ["ren:P392888-5815888_3.01"]}},
-            {"data": {"kind": "bridge_check", "kanten": ["ren:P392777-5815777_3.01"], "unten": ["ren:P392777-5815777_3.01"]}},
+            {"data": {"kind": "bridge_check", "ergebnis": "ok", "kanten": ["ren:P392777-5815777_3.01"], "unten": ["ren:P392777-5815777_3.01"]}},
         ]
         used = an.app_references(entries)
         self.assertEqual(used, {"P392150-5815000", "1_P392150-5815000.01"})
+        separated = {"kind": "bridge_check", "ergebnis": "getrennt", "kanten": ["ren:P392777-5815777_3.01"]}
+        self.assertEqual(an.app_references([{"data": separated}]), {"P392777-5815777", "P392777-5815777_3.01"})
         official = gpd.GeoDataFrame({ID: list(self.OFFICIAL)}, geometry=list(self.OFFICIAL.values()), crs=CRS)
         result, proposals, report = an.snap_and_number(
             frame(rows), official, gpd.GeoDataFrame({ID: []}, geometry=[], crs=CRS), [], ID, app_refs=used)

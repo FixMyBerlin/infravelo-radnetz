@@ -35,6 +35,44 @@ SELECT edge_id, side, geom,
        ST_ClusterDBSCAN(geom, eps := :node_tolerance_m, minpoints := 1) OVER () AS cluster
 FROM ref_ends;
 
+-- Knoten an derselben Stelle mit verschiedenen Knoten-IDs (in der App Netzanpassungen getrennte Kanten: Weg über und unter
+-- einer Brücke) bleiben getrennt, wie separate_levels im Rust-Matching. Eine Knoten-ID liegt an dem Punkt, an dem die meisten
+-- ihrer Kanten zusammentreffen (die Lage entscheidet, gedrehte Kanten behalten ihre VP-Spalten). Bei Gleichstand mehrerer Kanten
+-- scheiden die Punkte aus, an denen ein Nachbar liegt; bleibt mehr als einer, ist die Lage offen und die ID trennt nichts. Die ID mit den meisten Kanten behält den Punkt, jede weitere bekommt einen eigenen.
+CREATE TEMP TABLE ref_named ON COMMIT DROP AS
+SELECT DISTINCT p.id AS edge_id, v.vp
+FROM ref_parts p CROSS JOIN LATERAL (VALUES (p.beginnt_bei_vp), (p.endet_bei_vp)) v(vp)
+WHERE v.vp IS NOT NULL;
+
+CREATE TEMP TABLE ref_moved ON COMMIT DROP AS
+WITH counted AS (
+    SELECT n.vp, c.cluster, count(DISTINCT n.edge_id) AS edges
+    FROM ref_named n JOIN ref_clustered c USING (edge_id)
+    GROUP BY n.vp, c.cluster
+), ranked AS (
+    SELECT *, rank() OVER (PARTITION BY vp ORDER BY edges DESC) AS place FROM counted
+), clear AS (
+    SELECT vp, min(cluster) AS cluster, min(edges) AS edges FROM ranked WHERE place = 1 GROUP BY vp HAVING count(*) = 1
+), settled AS (
+    SELECT r.vp, min(r.cluster) AS cluster, min(r.edges) AS edges
+    FROM ranked r
+    WHERE r.place = 1 AND r.edges > 1 AND NOT EXISTS (SELECT 1 FROM clear WHERE clear.vp = r.vp)
+      AND NOT EXISTS (
+        SELECT 1 FROM ref_named own JOIN ref_named other USING (edge_id) JOIN clear ON clear.vp = other.vp
+        WHERE own.vp = r.vp AND other.vp <> r.vp AND clear.cluster = r.cluster)
+    GROUP BY r.vp HAVING count(*) = 1
+), located AS (
+    SELECT * FROM clear UNION ALL SELECT * FROM settled
+), numbered AS (
+    SELECT *, row_number() OVER (PARTITION BY cluster ORDER BY edges DESC, vp COLLATE "C" DESC) AS at_place FROM located
+)
+SELECT vp, cluster, (SELECT max(cluster) FROM ref_clustered) + row_number() OVER (ORDER BY cluster, at_place) AS new_cluster
+FROM numbered WHERE at_place > 1;
+
+UPDATE ref_clustered c SET cluster = m.new_cluster
+FROM ref_moved m JOIN ref_named n USING (vp)
+WHERE c.edge_id = n.edge_id AND c.cluster = m.cluster;
+
 -- Knoten-IDs stabil nach der kleinsten Kante im Cluster vergeben; Lage = erster Punkt (wie im Matching)
 CREATE TABLE matching.reference_vertices AS
 SELECT row_number() OVER (ORDER BY min_edge, min_side) AS id, cluster, geom

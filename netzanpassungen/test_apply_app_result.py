@@ -1610,33 +1610,164 @@ class NodeNetworkTestCase(unittest.TestCase):
         return stats, conflicts, networks
 
 
-class RemovedBridgeCheckTest(NodeNetworkTestCase):
-    """The check „Brücken und Tunnel“ is gone (2026-12-10): its old entries stay in the KV database and are ignored."""
+class SeparateLevelsTest(NodeNetworkTestCase):
+    """„Kanten trennen“ (bridge_check with `getrennt`): the edges below get a virtual node of their own where they end."""
 
-    OLD_NODES = {f"2000000{n}" for n in (1, 2, 3, 4, 5)} | {"20000009", "20000010"}
+    LOWER = "0098"
+    BELOW = ["ren:20000004_20000002.01", "ren:20000002_20000005.01"]
+    ABOVE = ["ren:20000001_20000002.01", "ren:20000002_20000003.01"]
 
-    def old_bridge_check(self, suffix, node="k:" + CENTER_NODE, result="getrennt", **fields):
-        data = {"kind": "bridge_check", "knoten": node, "bauwerk": {"name": "Teststeg", "art": "BR"}, "ergebnis": result,
-                "kanten": ["ren:20000001_20000002.01", "ren:20000002_20000003.01"],
-                "unten": ["ren:20000004_20000002.01", "ren:20000002_20000005.01"], **fields}
-        return stored(f"test:bauwerk:bw-{node.removeprefix('k:')}-{suffix}", data)
+    def separation(self, node="k:" + CENTER_NODE, unten=None, **fields):
+        unten = self.BELOW if unten is None else unten
+        data = {"kind": "bridge_check", "knoten": node, "ergebnis": "getrennt", "unten": unten,
+                "unten_knoten": "v:lower", "kanten": sorted({*self.ABOVE, *self.BELOW, *unten}), **fields}
+        return stored(f"test:bauwerk:bw-{node.removeprefix('k:')}", data)
 
-    def test_old_entries_change_nothing_and_make_no_conflict(self):
-        _, reference_conflicts, reference = self.run_import([])
-        entries = [self.old_bridge_check("a"), self.old_bridge_check("b", result="ok"),
-                   self.old_bridge_check("c", node="k:99999999"),  # a node that does not exist: was a conflict before
-                   self.old_bridge_check("d", geloescht=True)]
-        stats, conflicts, networks = self.run_import(entries)
-        self.assertEqual([c for c in conflicts if c["art"] == "bridge_check"], [])
-        self.assertEqual(conflicts, reference_conflicts)
-        self.assertEqual([key for key in stats if key.startswith("bauwerk")], [])
+    def lower_node(self, **fields):
+        """The virtual node of the lower level, stored 2 m beside the place it belongs to."""
+        return stored("lower", {"kind": "virtual_node", "name": self.LOWER, "nummer": self.LOWER, "herkunft": "trennung", "lngLat": lnglat(102, 3000),
+                                "traeger": {"art": "ren", "ref": "20000004_20000002.01", "station_m": 100}, **fields})
+
+    def run_import(self, entries):
+        """With the lower node, unless the entries hold a node of their own."""
+        has_node = any(entry["data"]["kind"] == "virtual_node" for entry in entries)
+        return super().run_import(entries if has_node else [*entries, self.lower_node()])
+
+    def node_rows(self):
+        nodes = gpd.read_file(self.dir / "app-output" / "virtuelle_knoten.gpkg")
+        return nodes[nodes["herkunft"] == "trennung"]
+
+    @staticmethod
+    def ends(network, element_nr):
+        """The nodes the edge really ends at."""
+        row = network.loc[element_nr]
+        return tuple(row[actual] if isinstance(row[actual], str) else str(row[named]) for actual, named in (("knoten_anfang", "von_knoten"), ("knoten_ende", "bis_knoten")))
+
+    def level_conflicts(self, conflicts):
+        return [c["grund"] for c in conflicts if c["art"] == "bridge_check"]
+
+    def test_edges_below_get_their_own_node_at_the_same_place(self):
+        _, _, before = self.run_import([])
+        stats, conflicts, networks = self.run_import([self.separation()])
+        self.assertEqual(self.level_conflicts(conflicts), [])
+        self.assertEqual((stats["ebenen_getrennt"], stats["ebenen_kantenenden"]), (1, 2))
         for name, network in networks.items():
-            self.assertEqual(set(network["von_knoten"]) | set(network["bis_knoten"]), self.OLD_NODES, name)
-            self.assertNotIn("bauwerk", network.columns)
-            self.assertNotIn("bauwerk_lage", network.columns)
-            self.assertFalse(network["eintrag_ids"].fillna("").str.contains("bauwerk").any(), name)
-            self.assertEqual(list(network.columns), list(reference[name].columns), name)
-        self.assertFalse((self.dir / "app-output" / "bauwerk_knoten.gpkg").exists())
+            self.assertEqual(self.ends(network, "20000004_20000002.01"), ("20000004", self.LOWER), name)
+            self.assertEqual(self.ends(network, "20000002_20000005.01"), (self.LOWER, "20000005"), name)
+            self.assertEqual(self.ends(network, "20000001_20000002.01"), ("20000001", CENTER_NODE), name)
+            self.assertEqual(self.ends(network, "20000002_20000003.01"), (CENTER_NODE, "20000003"), name)
+            self.assertEqual(network.loc["20000004_20000002.01", "bis_knoten"], CENTER_NODE)  # the node of its number
+            self.assertIn("getrennt", network.loc["20000004_20000002.01", "aenderung"])
+            self.assertIn("bauwerk", network.loc["20000004_20000002.01", "eintrag_ids"])
+            self.assertTrue(network.geometry.geom_equals_exact(before[name].loc[network.index].geometry, 1e-9).all(), name)
+
+    def test_the_lower_node_is_a_normal_virtual_node(self):
+        _, conflicts, networks = self.run_import([self.separation()])
+        row = self.node_rows().iloc[0]
+        self.assertEqual((row["Knotenpunkt-ID"], row["status"]), (self.LOWER, "aktiv"))
+        self.assertLess(row.geometry.distance(self.official.geometry.iloc[0]), 1e-6)  # where the node above lies
+        self.assertEqual([c for c in conflicts if c["eintrag_id"] == "lower"], [])
+        self.assertFalse(networks["ren_netz.gpkg"]["ursprung_element_nr"].notna().any())  # it cuts no edge
+
+    def test_without_its_node_nothing_is_separated(self):
+        _, reference_conflicts, _ = self.run_import([])
+        self.assertTrue(self.node_rows().empty)  # no edge ends at it
+        for entries in ([self.separation(unten_knoten=None)], [self.separation(), self.lower_node(geloescht=True)]):
+            stats, conflicts, networks = self.run_import(entries)
+            self.assertIn("keinen eigenen Knoten", " ".join(self.level_conflicts(conflicts)))
+            self.assertEqual(stats["ebenen_nicht_getrennt"], 1)
+            self.assertFalse(any(self.LOWER in self.ends(network, nr) for network in networks.values() for nr in network.index))
+
+    def test_a_node_moved_by_hand_takes_its_lower_node_along(self):
+        entries = [self.separation()]
+        for i, (nr, a, b, end) in enumerate([("20000001_20000002.01", (0, 3000), (100, 3000), 1),
+                                             ("20000002_20000003.01", (100, 3000), (200, 3000), 0),
+                                             ("20000004_20000002.01", (100, 2900), (100, 3000), 1),
+                                             ("20000002_20000005.01", (100, 3000), (100, 3100), 0)]):
+            now = [a, b]
+            now[end] = (100, 3010)
+            before, after = coords(a, b), coords(*now)
+            entries.append(stored(f"c{i}", correction(nr, nr, before, after, {}, [
+                change("verschoben", index=end, von=before[end], nach=after[end], knoten=True)])))
+        _, conflicts, networks = self.run_import(entries)
+        point = self.node_rows().geometry.iloc[0]
+        self.assertLess(point.distance(Point(X0 + 100, Y0 + 3010)), 0.1)
+        for element_nr in [key.removeprefix("ren:") for key in self.BELOW]:
+            self.assertLess(networks["ren_netz_korrigiert.gpkg"].geometry[element_nr].boundary.distance(point), 0.1)
+        self.assertEqual({c["ref"] for c in conflicts if c["art"] == "knoten_von_hand"}, {CENTER_NODE, self.LOWER})
+        self.assertEqual([c for c in conflicts if c["art"] == "virtual_node"], [])
+
+    def test_the_lower_node_does_not_cut_a_detailnetz_edge(self):
+        detail = gpd.read_file(self.dir / "detailnetz.gpkg")
+        row = detail.iloc[:1].copy()
+        row["element_nr"], row["beginnt_bei_vp"], row["endet_bei_vp"] = "20000006_20000007.01", "20000006", "20000007"
+        row = row.set_geometry([MultiLineString([line((50, 2950), (150, 3050))])], crs=imp.CRS)
+        pd.concat([detail, row], ignore_index=True).to_file(self.dir / "detailnetz.gpkg", driver="GPKG")
+        ref = "20000006_20000007.01"
+        host = {"art": "detailnetz", "ref": ref, "station_m": 70.6}
+        entry = assignment("a1", "route-t@0-100", "Route T", "zugeordnet", [f"detailnetz:{ref}@0-71", f"detailnetz:{ref}@71-141"])
+        _, conflicts, networks = self.run_import([entry, self.separation(unten=[f"detailnetz:{ref}"]), self.lower_node(traeger=host)])
+        self.assertEqual(self.level_conflicts(conflicts), [])
+        taken = networks["ren_netz.gpkg"].query("quelle == 'detailnetz_manuell'")
+        self.assertEqual(sorted(taken.index), ["20000002_20000007.01", "20000006_20000002.01"])
+        self.assertTrue(all(self.LOWER in self.ends(taken, nr) for nr in taken.index))
+
+    def test_an_edge_drawn_to_the_lower_node_counts_below(self):
+        drawn = stored("drawn", {"kind": "new_edge", "von": "v:lower", "bis": "k:20000003", "quelle": "gezeichnet",
+                                 "coordinates": [lnglat(100, 3000), lnglat(150, 3050), lnglat(200, 3000)]})
+        stats, conflicts, networks = self.run_import([self.separation(unten=self.BELOW[:1], kanten=self.BELOW + self.ABOVE), drawn, self.lower_node()])
+        self.assertEqual((self.level_conflicts(conflicts), stats["ebenen_kantenenden"]), ([], 2))
+        self.assertEqual(self.ends(networks["ren_netz.gpkg"], f"{self.LOWER}_20000003.01"), (self.LOWER, "20000003"))
+
+    def test_ends_beside_the_node_snap_onto_it_on_both_levels(self):
+        official = self.official.geometry.iloc[0]
+        self.official = self.official.set_geometry([Point(official.x + 0.5, official.y)], crs=imp.CRS)
+        _, _, networks = self.run_import([self.separation()])
+        for element_nr in [key.removeprefix("ren:") for key in self.ABOVE + self.BELOW]:
+            line_now = networks["ren_netz_korrigiert.gpkg"].geometry[element_nr]
+            self.assertLess(line_now.boundary.distance(self.official.geometry.iloc[0]), 1e-6, element_nr)
+
+    def test_without_effect(self):
+        """`ok` of the earlier check, a withdrawn separation and one at a node of the app that was deleted."""
+        _, reference_conflicts, reference = self.run_import([])
+        for entry in (self.separation(ergebnis="ok", unten=[], bauwerk={"name": "Teststeg", "art": "BR"}),
+                      self.separation(geloescht=True), self.separation(node="v:gone")):
+            _, conflicts, networks = self.run_import([entry])
+            self.assertEqual(conflicts, reference_conflicts)
+            for name, network in networks.items():
+                pd.testing.assert_frame_equal(pd.DataFrame(network.drop(columns="geometry")),
+                                              pd.DataFrame(reference[name].drop(columns="geometry")))
+
+    def test_conflicts(self):
+        def run(entry):
+            stats, conflicts, networks = self.run_import([entry])
+            network = networks["ren_netz.gpkg"]
+            lower = {nr for nr in network.index if self.LOWER in self.ends(network, nr)}
+            return " | ".join(self.level_conflicts(conflicts)), lower
+
+        text, lower = run(self.separation(node="k:99999999"))
+        self.assertIn("gibt es nicht mehr", text)
+        self.assertEqual(lower, set())
+        # One edge alone on a level would be a dead end
+        for unten in (self.BELOW[:1], self.BELOW + self.ABOVE[:1]):
+            text, lower = run(self.separation(unten=unten))
+            self.assertIn("nicht getrennt", text)
+            self.assertEqual(lower, set())
+        # An edge that does not end there, and one that came later: both reported, the rest is separated
+        text, lower = run(self.separation(unten=self.BELOW + ["ren:20000009_20000010.01"]))
+        self.assertIn("endet nicht mehr", text)
+        self.assertEqual(lower, {key.removeprefix("ren:") for key in self.BELOW})
+        # A second entry for the node: the newest counts, both levels never share one node
+        old = {**self.separation(unten=self.ABOVE), "id": "test:bauwerk:bw-old", "updated_at": "2026-01-01T00:00:00Z"}
+        new = {**self.separation(), "updated_at": "2026-02-01T00:00:00Z"}
+        stats, conflicts, networks = self.run_import([old, new])
+        self.assertEqual(stats["ebenen_getrennt"], 1)
+        self.assertEqual([c["eintrag_id"] for c in conflicts if c["art"] == "bridge_check"], ["test:bauwerk:bw-old"])
+        self.assertEqual({nr for nr in networks["ren_netz.gpkg"].index if self.LOWER in self.ends(networks["ren_netz.gpkg"], nr)},
+                         {key.removeprefix("ren:") for key in self.BELOW})
+        text, lower = run(self.separation(kanten=self.BELOW + self.ABOVE[:1]))
+        self.assertIn("20000002_20000003.01; zählt als oben", text)
+        self.assertEqual(lower, {key.removeprefix("ren:") for key in self.BELOW})
 
 
 def dead_end_check(node, result="sackgasse", **fields):

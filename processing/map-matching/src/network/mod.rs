@@ -206,10 +206,11 @@ impl Network {
     }
 
     /// Baut den Graphen aus bereits geladenen Kanten (auch für Tests).
-    /// Knoten: Endpunkte innerhalb `tolerance` (transitiv).
+    /// Knoten: Endpunkte innerhalb `tolerance` (transitiv), an einer Stelle mit mehreren Knoten-IDs je ID einer (`separate_levels`).
     pub fn build(mut edges: Vec<Edge>, tolerance: f64, gap_report_m: f64, multipart: usize) -> Network {
         let endpoints: Vec<Coord<f64>> = edges.iter().flat_map(|e| [e.line.start(), e.line.end()]).collect();
-        let (node_of, nodes) = cluster_points(&endpoints, tolerance);
+        let (mut node_of, mut nodes) = cluster_points(&endpoints, tolerance);
+        separate_levels(&edges, &mut node_of, &mut nodes);
         for (i, e) in edges.iter_mut().enumerate() {
             e.from = node_of[2 * i];
             e.to = node_of[2 * i + 1];
@@ -286,6 +287,80 @@ impl Network {
     /// Anzahl Kanten, die an einem Knoten enden oder beginnen.
     pub fn degree(&self, node: u32) -> usize {
         self.out[node as usize].len()
+    }
+}
+
+/// Trennt Knoten, die an derselben Stelle liegen, aber verschiedene Knoten-IDs haben (`beginnt_bei_vp`/`endet_bei_vp`): In der
+/// App Netzanpassungen bekommen die Kanten unter einer Brücke einen eigenen virtuellen Knoten dort, wo der obere liegt.
+///
+/// Welches Ende einer Kante an ihrem Knoten liegt, sagt die Lage, nicht die Spalte: Eine gedrehte Kante (Richtung G) behält
+/// ihre VP-Spalten. Eine Knoten-ID liegt an dem Punkt, an dem die meisten ihrer Kanten zusammentreffen. Bei Gleichstand mehrerer
+/// Kanten (beide Fahrbahnen führen zum selben Nachbarn) scheiden die Punkte aus, an denen ein Nachbar liegt; bleibt mehr als
+/// einer, ist die Lage offen und die ID trennt nichts, ebenso bei nur einer Kante (Sackgasse). Liegen mehrere IDs am selben Punkt,
+/// behält die mit den meisten Kanten den Knoten, jede weitere bekommt einen eigenen.
+fn separate_levels(edges: &[Edge], node_of: &mut [u32], nodes: &mut Vec<Coord<f64>>) {
+    let mut edges_of: FxHashMap<&str, Vec<usize>> = FxHashMap::default();
+    for (i, e) in edges.iter().enumerate() {
+        let (a, b) = (e.beginnt_bei_vp.as_deref(), e.endet_bei_vp.as_deref());
+        for vp in [a, b.filter(|_| a != b)].into_iter().flatten() {
+            edges_of.entry(vp).or_default().push(i);
+        }
+    }
+    let mut place_of: FxHashMap<&str, (u32, usize)> = FxHashMap::default();
+    let mut tied: Vec<(&str, usize, Vec<u32>)> = Vec::new();
+    for (&vp, list) in &edges_of {
+        let mut count: FxHashMap<u32, usize> = FxHashMap::default();
+        for &i in list {
+            let (a, b) = (node_of[2 * i], node_of[2 * i + 1]);
+            for n in [Some(a), (a != b).then_some(b)].into_iter().flatten() {
+                *count.entry(n).or_default() += 1;
+            }
+        }
+        let best = count.values().copied().max().unwrap_or_default();
+        let at: Vec<u32> = count.iter().filter(|(_, c)| **c == best).map(|(n, _)| *n).collect();
+        if let [n] = at[..] {
+            place_of.insert(vp, (n, best));
+        } else if best > 1 {
+            tied.push((vp, best, at));
+        }
+    }
+    let mut settled = Vec::new();
+    for (vp, best, mut at) in tied {
+        for &i in &edges_of[vp] {
+            for other in [&edges[i].beginnt_bei_vp, &edges[i].endet_bei_vp].into_iter().flatten().filter(|o| *o != vp) {
+                if let Some((n, _)) = place_of.get(other.as_str()) {
+                    at.retain(|a| a != n);
+                }
+            }
+        }
+        if let [n] = at[..] {
+            settled.push((vp, (n, best)));
+        } else {
+            warn!("Knoten {vp}: Lage nach seinen {best} Kanten offen, wird nicht von anderen Knoten getrennt");
+        }
+    }
+    place_of.extend(settled);
+    let mut at_node: FxHashMap<u32, Vec<(usize, &str)>> = FxHashMap::default();
+    for (vp, (n, best)) in place_of {
+        at_node.entry(n).or_default().push((best, vp));
+    }
+    let mut shared: Vec<_> = at_node.into_iter().filter(|(_, vps)| vps.len() > 1).collect();
+    shared.sort_unstable();
+    for (at, mut vps) in shared {
+        vps.sort_unstable_by(|a, b| b.cmp(a));
+        let above = vps[0].1;
+        for &(_, vp) in &vps[1..] {
+            nodes.push(nodes[at as usize]);
+            let new = (nodes.len() - 1) as u32;
+            for &i in &edges_of[vp] {
+                for n in &mut node_of[2 * i..2 * i + 2] {
+                    if *n == at {
+                        *n = new;
+                    }
+                }
+            }
+            info!("Knoten {vp} und {above} liegen an derselben Stelle und sind nicht verbunden");
+        }
     }
 }
 
@@ -383,6 +458,50 @@ mod tests {
         let joined = Network::build_with_nodes(apart.edges.clone(), &[(1, 2), (2, 3)], 0.01, 10.0);
         assert_eq!(joined.edges[0].to, joined.edges[1].from);
         assert_eq!(joined.topology.components, 1);
+    }
+
+    #[test]
+    fn two_node_ids_at_one_place_are_two_nodes() {
+        use super::Network;
+        // Vier Kanten an (0, 0): West-Ost unten, Süd-Nord oben. Die Ost-Kante ist gedreht (VP-Spalten bleiben).
+        let named = |vps: [(&str, &str); 4]| {
+            let mut edges =
+                network(&[&[(-9.0, 0.0), (0.0, 0.0)], &[(9.0, 0.0), (0.0, 0.0)], &[(0.0, -9.0), (0.0, 0.0)], &[(0.0, 0.0), (0.0, 9.0)]]).edges;
+            for (e, (a, b)) in edges.iter_mut().zip(vps) {
+                (e.beginnt_bei_vp, e.endet_bei_vp) = (Some(a.into()), Some(b.into()));
+            }
+            Network::build(edges, 0.01, 10.0, 0)
+        };
+        let joined = named([("1", "5"), ("5", "2"), ("3", "5"), ("5", "4")]);
+        assert_eq!((joined.nodes.len(), joined.topology.components), (5, 1));
+        let net = named([("1", "0098"), ("0098", "2"), ("3", "5"), ("5", "4")]);
+        assert_eq!((net.nodes.len(), net.topology.components), (6, 2));
+        assert_eq!(net.edges[0].to, net.edges[1].to);
+        assert_eq!(net.edges[2].to, net.edges[3].from);
+        assert_ne!(net.edges[0].to, net.edges[2].to);
+        assert_eq!(net.nodes[net.edges[0].to as usize], net.nodes[net.edges[2].to as usize]);
+        assert_eq!(net.degree(net.edges[0].to), 2);
+    }
+
+    #[test]
+    fn two_carriageways_below_to_one_neighbour_are_separated() {
+        use super::Network;
+        // Unten führen beide Kanten von 0098 nach 2; dort geht es weiter. Oben 3-5-4.
+        let mut edges = network(&[
+            &[(0.0, 0.0), (4.0, 1.0), (9.0, 0.0)],
+            &[(9.0, 0.0), (4.0, -1.0), (0.0, 0.0)],
+            &[(9.0, 0.0), (20.0, 0.0)],
+            &[(0.0, -9.0), (0.0, 0.0)],
+            &[(0.0, 0.0), (0.0, 9.0)],
+        ])
+        .edges;
+        for (e, (a, b)) in edges.iter_mut().zip([("0098", "2"), ("2", "0098"), ("2", "6"), ("3", "5"), ("5", "4")]) {
+            (e.beginnt_bei_vp, e.endet_bei_vp) = (Some(a.into()), Some(b.into()));
+        }
+        let net = Network::build(edges, 0.01, 10.0, 0);
+        assert_eq!(net.topology.components, 2);
+        assert_eq!(net.edges[0].from, net.edges[1].to);
+        assert_ne!(net.edges[0].from, net.edges[3].to);
     }
 
     #[test]

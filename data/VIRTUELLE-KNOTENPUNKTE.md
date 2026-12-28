@@ -43,7 +43,7 @@ Nummern als Text: In GeoPackage und FlatGeobuf als Textspalte, in GeoJSON und CS
 | `quelle` | `RVN 2025` bei den 53, `Netzanpassungen-App` sonst |
 | `kommentar` | frei |
 
-Nur in `virtuelle_knoten.gpkg`: `herkunft` (`2025` bei den 53; aus der App `gezeichnet`, `luecke`, `teilung` oder `vorschlag`), `app_eintrag` (KV-Id des Eintrags), `vorschlag_id` (bei `herkunft = vorschlag`), `traeger_netz`, `traeger_element_nr`, `station_m` (Kante, auf der der Knoten liegt). `Bezirksnummer` und `Bezirksnummer_hinweis` wie in den Knotenpunkten (außerhalb der Bezirksgrenze mit Abstand, siehe [data/README.md](./README.md#zusatzflächen-der-bezirke)).
+Nur in `virtuelle_knoten.gpkg`: `herkunft` (`2025` bei den 53; aus der App `gezeichnet`, `luecke`, `teilung`, `trennung` oder `vorschlag`), `app_eintrag` (KV-Id des Eintrags), `vorschlag_id` (bei `herkunft = vorschlag`), `traeger_netz`, `traeger_element_nr`, `station_m` (Kante, auf der der Knoten liegt). `Bezirksnummer` und `Bezirksnummer_hinweis` wie in den Knotenpunkten (außerhalb der Bezirksgrenze mit Abstand, siehe [data/README.md](./README.md#zusatzflächen-der-bezirke)).
 
 `ist_virtuell` (1/0) steht außerdem in jedem Knotendatensatz (`knotenpunkte_gesamt`, `knotenpunkte_bewerten`, Abgabe, Eingabedatei der Netzanpassungen-App).
 
@@ -51,12 +51,13 @@ Nur in `virtuelle_knoten.gpkg`: `herkunft` (`2025` bei den 53; aus der App `geze
 
 Virtuelle Knoten werden immer neu angelegt. Ein amtlicher Knoten wird nie zu einem virtuellen umgewandelt.
 
-Jeder neue Knoten bekommt sofort seine Nummer. Es gibt vier Fälle:
+Jeder neue Knoten bekommt sofort seine Nummer. Es gibt fünf Fälle:
 
 1. **Neue Kante zeichnen:** Ein Ende auf einer Kante oder ein freies Ende (Sackgasse) setzt einen Knoten (`herkunft = gezeichnet`).
 2. **Lücke im Netz schließen:** Das offene Ende einer Kante auf eine Kante ziehen (`luecke`).
 3. **Kante auf Wunsch teilen**, ohne zu zeichnen: Kante wählen, „Knoten auf Kante setzen“ (`teilung`).
 4. **Knotenvorschlag übernehmen** (`vorschlag`): Schritt 1 (`ren-network/merge_networks.py`) findet Stellen, an denen REN+-Kanten ohne Knoten aufeinandertreffen: ein Kantenende auf dem Inneren einer anderen Kante (`on_edge`), Kantenenden, die sich ohne Knoten treffen (`junction`), offene Enden (`dead_end`). Er teilt das Netz dort schon und nennt die Stelle nach ihrer Lage `P<x>-<y>` (Koordinaten in EPSG:25833 auf ganze Meter, z. B. `P391234-5818765`; gleich, solange sich das Netz dort nicht ändert). Die App zeigt sie in „Knotenvorschläge Netz“; „Übernehmen“ gibt eine Nummer, der Eintrag hält die Vorschlags-Id in `vorschlag_id`. Schritt 3 ersetzt die Vorschlags-Id durch die Nummer. Offene Vorschläge bleiben mit ihrer `P…`-Id als Kantenende stehen und stehen in `korrekturen_konflikte.csv` als „Knotenvorschlag noch nicht übernommen“; Knotenpunkte sind sie erst nach der Übernahme.
+5. **Kanten trennen** (`trennung`): Wo ein Weg über und einer unter einer Brücke an einem Knoten liegen, trennt eine Person die Kanten. Die unteren bekommen einen eigenen virtuellen Knoten an derselben Stelle. Er teilt keine Kante, liegt immer dort, wo der obere Knoten liegt, und wird mit der Trennung wieder gelöscht.
 
 **Verschieben:** in der App. Die Nummer bleibt.
 
