@@ -28,7 +28,7 @@ Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 
 ## REN+-Netz in einem Befehl
 
-`1_build_ren_netz.sh` baut das REN+-Netz aus den Netzquellen und den Einträgen der App, prüft es, vergleicht es mit dem freigegebenen Stand und gibt es nach Rückfrage frei. Es bricht beim ersten Fehler ab (Gesamtbild: [`docs/network-pipeline.md`](./docs/network-pipeline.md)):
+`1_build_ren_netz.sh` baut das REN+-Netz aus den Netzquellen und den Einträgen der App, prüft es, vergleicht es mit dem freigegebenen Stand und gibt es frei. Es bricht beim ersten Fehler ab (Gesamtbild: [`docs/network-pipeline.md`](./docs/network-pipeline.md)):
 
 ```sh
 ./1_build_ren_netz.sh                       # Einträge der App Netzanpassungen aus der KV-Datenbank, Gebiet berlin
@@ -48,7 +48,7 @@ Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 | – | `data/virtuelle_knotenpunkte.py pruefen` | Prüfung der virtuellen Knoten |
 | – | `netzanpassungen/check_parallel_edges.py` | `parallele_kanten.csv`, nur Warnung |
 | – | `knotenpunkte/build_knotenpunkte.py` | Knotenliste und Datei der Knotenpunkt-App |
-| – | `netzanpassungen/compare_app_input.py --freigeben` | Vergleich mit dem freigegebenen Stand; nach Rückfrage Upload der Dateien für die Apps nach S3 |
+| – | `netzanpassungen/compare_app_input.py --freigeben` | Vergleich mit dem freigegebenen Stand, Upload der Dateien für die Apps nach S3; am Ende des Logs steht, was entschieden wurde und was als Nächstes zu tun ist |
 
 **Entscheidungen stehen in der App.** Was an einer einzelnen Stelle vom Senatsnetz abweicht (Lage, Fahrtrichtung, Netzklasse, Ausschluss, virtuelle Knoten, Radfernweg-Abschnitte), ist ein Eintrag der App Netzanpassungen, bei der Netzklasse immer mit Begründung. Schritt 1 (Teilung an den virtuellen Knoten von 2025, Zusammenlegungen) und Schritt 3 (alles andere) wenden die Einträge an. Im Repo gibt es dafür keine Listen; die von 2025 sind Archiv ([`netzanpassungen/one_time_import/`](./netzanpassungen/one_time_import/README.md)).
 
@@ -63,7 +63,7 @@ Was mehrere brauchen und nicht ins Repo gehört, liegt in einem privaten, versio
 | `statisch/` | Eingangsdaten ([data/README.md](./data/README.md#eingangsdaten-aus-s3)) | `data/inputs.json` in Git | `data/download_inputs.py --upload` |
 | `generiert/<gebiet>/` | freigegebener Stand: Eingabedatei der App Netzanpassungen, Knotendatei der Knotenpunkt-App, Konfliktliste | `manifest.json` daneben | nur die Freigabe am Ende von `1_build_ren_netz.sh` |
 
-In `generiert/` liegt immer genau ein vollständiger, freigegebener Stand. Zwischenstände bleiben auf dem eigenen Rechner. Frühere Stände hebt die Versionierung des Buckets auf. Vor der Freigabe nennt das Skript, was noch offen ist, und fragt nach ([docs/network-pipeline.md](./docs/network-pipeline.md#open-points-before-a-release)).
+In `generiert/` liegt immer genau ein vollständiger, freigegebener Stand. Zwischenstände bleiben auf dem eigenen Rechner. Frühere Stände hebt die Versionierung des Buckets auf. Offene Aufgaben halten die Freigabe nicht auf, denn die App zeigt sie erst danach. Sie stoppt nur, wenn der Bau selbst falsch sein könnte ([docs/network-pipeline.md](./docs/network-pipeline.md#open-points-and-the-release)).
 
 ### Ausgaben für TILDA und die Mapper: nur von Hand
 

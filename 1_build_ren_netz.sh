@@ -21,10 +21,12 @@ set -euo pipefail
 #                                            in data/netzquellen/ (LSA, OSM signals, nodes 2025) only change by hand.
 #                                            The ratings of the Knotenpunkt app come later (processing/2_process_tilda.sh)
 #   8. netzanpassungen/compare_app_input.py --freigeben  release gate: compares the new app input file with the
-#                                            released one (queues of the app against the KV entries), says what is
-#                                            open and asks „Trotzdem freigeben?“. Only then it uploads the files for
-#                                            the apps to S3 (generiert/<gebiet>/, netzanpassungen/shared_release.py)
+#                                            released one (queues of the app against the KV entries) and uploads the files
+#                                            for the apps to S3 (generiert/<gebiet>/, netzanpassungen/shared_release.py)
 #                                            and to netzanpassungen/output/released/; the apps import only those.
+#                                            What is open in the network does not stop it. It stops only when the
+#                                            build itself may be wrong. The log ends with a block ERGEBNIS: what was
+#                                            decided and who does what next.
 #                                            Report: netzanpassungen/output/vergleich_eingabedatei.md
 #                                            With --ohne-freigabe it only compares; nothing leaves this machine.
 # The outputs for TILDA and the Mapper (mask, Zuteilung, Kartierung tracks) are not part of it: they run only
@@ -37,7 +39,7 @@ set -euo pipefail
 #   ./1_build_ren_netz.sh                       # steps 1 to 3, app entries of area berlin from the KV database
 #   ./1_build_ren_netz.sh --gebiet neukoelln    # another area of the app
 #   ./1_build_ren_netz.sh --export <file>.json  # app export „Alle Einträge“ instead of the KV database
-#   ./1_build_ren_netz.sh --trotz-offener-punkte  # release without the question, whatever is open
+#   ./1_build_ren_netz.sh --trotz-offener-punkte  # release although the gate doubts the build, only after a person said yes
 #   ./1_build_ren_netz.sh --ohne-freigabe       # build with uncommitted code: no pre-check, nothing released
 #
 # Needs .env with the access to S3 (input data, released state), see .env.example. Uploading to TILDA stays a
@@ -70,7 +72,7 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         -h|--help)
-            sed -n '4,45p' "$0"
+            sed -n '4,48p' "$0"
             exit 0
             ;;
         *)

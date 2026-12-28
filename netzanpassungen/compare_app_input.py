@@ -17,11 +17,16 @@ Sackgassen, Automatische Änderungen, Prüfliste, Korrekturen mit Problemen): wh
 Also the REN+ edges (element_nr) that appeared or vanished, and the edges with a correction whose number of points
 changed.
 
-Decisions about the network are made in the app, not here. So what is open does not stop a release, but the gate lists
-it and asks „Trotzdem freigeben?“ (open_points): open items of the queues, new conflicts of step 3
-(ren-network/output/korrekturen_konflikte.csv) and a checkout without the commit of the last release. Without a
-terminal to ask in, --trotz-offener-punkte is the yes. Which point is dealt with where: docs/network-pipeline.md,
-"Open points before a release".
+Decisions about the network are made in the app, not here, and the app shows new items only after the release and the
+import. So what is open (open_points: items of the queues, new conflicts of step 3 in
+ren-network/output/korrekturen_konflikte.csv) never stops a release and is never a question. The log ends with a block
+that says what was decided and who does what next (outcome_text); it is written for the agent that runs the build.
+
+Two findings mean that the build itself may be wrong (release_doubts). They stop the release until a person looked at
+them, --trotz-offener-punkte is their yes:
+- more than MAX_LOST_ENTRIES entries of the app fit no longer, compared with the released file;
+- the checkout lacks the commit another person released with.
+Both, and where every point is dealt with: docs/network-pipeline.md, "Open points and the release".
 
 Errors nobody can decide in the app always stop the release:
 - no entries read, clearly fewer than at the last release (MIN_ENTRY_SHARE), or entries the app cannot read;
@@ -30,14 +35,15 @@ Errors nobody can decide in the app always stop the release:
 - somebody else released while the gate ran.
 
     .venv/bin/python netzanpassungen/compare_app_input.py                 # compare, write the report, no release
-    .venv/bin/python netzanpassungen/compare_app_input.py --freigeben     # release, asks when something is open
+    .venv/bin/python netzanpassungen/compare_app_input.py --freigeben     # release
     .venv/bin/python netzanpassungen/compare_app_input.py --vorab         # before a build: could it be released?
 
 Output: netzanpassungen/output/vergleich_eingabedatei.md (the report) and, on release, the new state in S3, its copy in
-netzanpassungen/output/released/ and knotenpunkte/knotenpunkte_bewerten_stand.json (checked in).
+netzanpassungen/output/released/, knotenpunkte/knotenpunkte_bewerten_stand.json (checked in) and the date of the
+release on GitHub, from which the app knows that there is a newer file (release_notice.py).
 --vorab checks only what has to hold before a build (both checkouts clean, queue-report.ts and bun there, S3 access):
 1_build_ren_netz.sh runs it first, so it stops at once instead of after the whole build.
-Exit code 0: compared, or released with --freigeben; 1: --freigeben or --vorab and not possible, or not confirmed.
+Exit code 0: compared, or released with --freigeben; 1: --freigeben or --vorab and not possible, or stopped by a doubt.
 """
 
 import argparse
@@ -45,6 +51,7 @@ import csv
 import json
 import logging
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -56,6 +63,7 @@ sys.path.append(str(Path(__file__).resolve().parent))
 sys.path.append(str(Path(__file__).resolve().parent.parent / "netzstaende"))
 import kanten_historie  # noqa: E402
 import kv_entries  # noqa: E402
+import release_notice  # noqa: E402
 import shared_release  # noqa: E402
 from shared_release import RELEASED_DIR, s3_store  # noqa: E402
 
@@ -70,7 +78,11 @@ RELEASED_CONFLICTS_NAME = "korrekturen_konflikte.csv"
 HAND_WORK_CONFLICT_KINDS = ("section_assignment", "virtual_node", "knoten", "edge_correction")
 # Fewer entries than this share of the last release stop the release (a wrong area, an empty KV read or export)
 MIN_ENTRY_SHARE = 0.9
-# So many items per queue are listed before the question; the report has all
+# More app entries than this that fit no longer (new items of LOST_ENTRY_QUEUES) usually mean a mistake in the pipeline.
+# Sections of the Radfernwege do not count: they are cut anew with every change of the network and show up as Lücken.
+MAX_LOST_ENTRIES = 5
+LOST_ENTRY_QUEUES = ("pruefliste", "korrekturen")
+# So many items per queue are listed in the log; the report has all
 MAX_LISTED = 10
 APPS_DIR = Path(os.environ.get("INFRAVELO_APPS_DIR", ROOT.parent / "infravelo-apps"))
 QUEUE_SCRIPT = Path("netzanpassungen") / "scripts" / "queue-report.ts"
@@ -81,7 +93,7 @@ NODES_PATH = ROOT / "knotenpunkte" / "output" / "knotenpunkte_bewerten.geojson"
 NODES_STATE_PATH = ROOT / "knotenpunkte" / "knotenpunkte_bewerten_stand.json"
 NODES_GEBIET = "berlin"
 APP_URL = "https://radnetz-apps.netlify.app/netzanpassungen/"
-DOCS = "docs/network-pipeline.md, „Open points before a release“"
+DOCS = "docs/network-pipeline.md, „Open points and the release“"
 
 # The queues of the Aufgaben tab that are compared; others in the report of the app are ignored
 QUEUES = {
@@ -229,9 +241,8 @@ def describe(queue, item):
     return json.dumps(item, ensure_ascii=False)
 
 
-def open_points(result, conflicts=(), code_hint=None):
-    """What a person should know before a release, as lines of text: [] when nothing is open. Every block says where
-    its points are dealt with."""
+def open_points(result, conflicts=()):
+    """What is still to do in the network, as lines of text: [] when nothing is open. None of it stops a release."""
     def block(title, key):
         queues = [(label, result["queues"][queue][key], queue) for queue, label in QUEUES.items()]
         if not any(items for _, items, _ in queues):
@@ -245,38 +256,105 @@ def open_points(result, conflicts=(), code_hint=None):
                     lines.append(f"    - … und {len(items) - MAX_LISTED} weitere (siehe Bericht)")
         return lines
 
-    lines = block(f"In der App schon offen. Dort abarbeiten: {APP_URL}, linke Spalte, Tab „Aufgaben“, jede Liste bis "
-                  "„0 offen“, dann neu bauen (./1_build_ren_netz.sh):", "schon_offen")
-    lines += block("Neu durch diesen Build. In der App erst zu sehen, wenn die Datei freigegeben und importiert ist. "
-                   "Entweder freigeben, importieren und dort im Tab „Aufgaben“ abarbeiten, oder die Ursache in der "
-                   "Pipeline beheben und neu bauen:", "neu")
+    lines = block("In der App schon offen (auch mit der bisher freigegebenen Datei zu sehen):", "schon_offen")
+    lines += block("Neu durch diesen Build (in der App erst nach Freigabe und Import zu sehen):", "neu")
     if conflicts:
-        lines.append("Neu in der Konfliktliste von Schritt 3 (Handarbeit aus der App, die nicht auf das neue Netz passt). "
-                     "Nicht alles davon zeigt die App als Aufgabe, also hier prüfen "
-                     "(ren-network/output/korrekturen_konflikte.csv):")
+        lines.append("Neu in der Konfliktliste von Schritt 3 (Einträge aus der App, die nicht auf das neue Netz passen; "
+                     "ren-network/output/korrekturen_konflikte.csv):")
         lines += [f"    - {text}" for text in conflicts]
-    if code_hint:
-        lines.append(code_hint)
     return lines
 
 
-def confirmed(points, yes=False, ask=input, interactive=None):
-    """Whether to release although `points` are open: no points, --trotz-offener-punkte (`yes`) or a yes in the
-    terminal."""
-    if not points:
-        return True
-    logging.warning("Vor der Freigabe ist noch etwas offen. Was wohin gehört: " + DOCS + "\n" + "\n".join(points))
-    if yes:
-        logging.warning("Wird trotzdem freigegeben (--trotz-offener-punkte)")
-        return True
-    if not (sys.stdin.isatty() if interactive is None else interactive):
-        logging.error("Kein Terminal für die Rückfrage. Trotzdem freigeben, ohne neu zu bauen: .venv/bin/python "
-                      "netzanpassungen/compare_app_input.py --freigeben --trotz-offener-punkte")
-        return False
-    try:
-        return ask("Trotzdem freigeben? [j/N] ").strip().lower() in ("j", "ja", "y", "yes")
-    except EOFError:
-        return False
+def release_doubts(result, foreign_commit=None):
+    """Findings that mean the build itself may be wrong, as lines of text: [] when there are none. A person has to look
+    at them before the release. `foreign_commit`: the line of missing_commit(), if another person released."""
+    doubts = []
+    lost = [(queue, item) for queue in LOST_ENTRY_QUEUES for item in result["queues"][queue]["neu"]
+            if result["queues"][queue]["vorher"] is not None]
+    if len(lost) > MAX_LOST_ENTRIES:
+        doubts.append(f"{len(lost)} Einträge aus der App passen nicht mehr auf das neue Netz (erlaubt: {MAX_LOST_ENTRIES}). "
+                      "So viele auf einmal sind meist ein Fehler in der Pipeline, nicht Arbeit für die App. Zuerst die "
+                      "Ursache suchen:")
+        doubts += [f"    - {describe(queue, item)}" for queue, item in lost[:MAX_LISTED]]
+        if len(lost) > MAX_LISTED:
+            doubts.append(f"    - … und {len(lost) - MAX_LISTED} weitere (siehe Bericht)")
+    if foreign_commit:
+        doubts.append(foreign_commit)
+    return doubts
+
+
+def gate_command(gebiet, export=None, override=False):
+    """The command that releases exactly this build without building again."""
+    return " ".join([".venv/bin/python netzanpassungen/compare_app_input.py --freigeben", f"--gebiet {gebiet}",
+                     *([f"--export {shlex.quote(str(export))}"] if export else []),
+                     *(["--trotz-offener-punkte"] if override else [])])
+
+
+def failed_text(errors):
+    """The end of the log when errors made the release impossible."""
+    return "\n".join([
+        "ERGEBNIS: NICHT FREIGEGEBEN. Der Build liegt nur lokal, der gemeinsame Stand in S3 und die App sind unverändert.",
+        "GRUND: Fehler, die niemand in der App entscheiden kann:", *(f"    - {text}" for text in errors),
+        f"NÄCHSTER SCHRITT: Agent: den Fehler beheben und neu bauen. Was wohin gehört: {DOCS}"])
+
+
+def stopped_text(doubts, gebiet, export=None):
+    """The end of the log when a doubt stopped the release."""
+    return "\n".join([
+        "ERGEBNIS: NICHT FREIGEGEBEN. Der Build liegt nur lokal, der gemeinsame Stand in S3 und die App sind unverändert.",
+        "GRUND: Der Build selbst ist vielleicht falsch.",
+        *doubts,
+        "NÄCHSTE SCHRITTE:",
+        "  1. Agent: die Ursache klären, im Code beheben, committen und neu bauen (./1_build_ren_netz.sh).",
+        "  2. Nur wenn die Änderung gewollt ist (zum Beispiel ein neues Netz des Senats): dem Menschen den Grund nennen und "
+        f"nach seinem Ja freigeben, ohne neu zu bauen: {gate_command(gebiet, export, override=True)}",
+        f"Mehr dazu: {DOCS}"])
+
+
+def outcome_text(gebiet, erzeugt_am, target, result, conflicts=(), notice=True, nodes_changed=False,
+                 copied=True):
+    """The end of the log after a release: what was decided, and who does what next. Mostly agents read it, so it says
+    outright what is done, what is not, and what to tell the person."""
+    counts = {label: result["queues"][queue]["offen"] for queue, label in QUEUES.items()}
+    counts = {label: count for label, count in counts.items() if count}
+    # A correction that fits no longer has a queue of its own; of the other kinds the app does not show every one
+    unseen = [text for text in conflicts if not text.startswith("edge_correction ")]
+    lines = [f"ERGEBNIS: FREIGEGEBEN. Gebiet {gebiet}, Netz erzeugt {erzeugt_am}. Der gemeinsame Stand in S3 ist neu.",
+             "IN DER APP SICHTBAR: NEIN, noch nicht. Jeder Browser arbeitet mit seiner eigenen Kopie der Datei, bis ein "
+             "Mensch dort die neue importiert."]
+    if counts or unseen:
+        lines.append("ENTSCHEIDUNG: Freigegeben, obwohl im Netz noch etwas offen ist. Das ist so gewollt und braucht keine "
+                     "Rückfrage: Die App zeigt neue Punkte erst nach Freigabe und Import, erst dann kann ein Mensch sie "
+                     "abarbeiten.")
+    else:
+        lines.append("ENTSCHEIDUNG: Freigegeben. In den verglichenen Listen ist nichts offen. Nicht verglichen: "
+                     "„Fahrtrichtung prüfen“ und andere Listen der App, die nur dort stehen.")
+    steps = []
+    if not copied:
+        steps.append(f"Agent, zuerst: {target} ist noch die ALTE Datei, das Laden aus S3 ist gescheitert (Warnung oben). "
+                     f"Nachholen: .venv/bin/python netzanpassungen/shared_release.py --gebiet {gebiet}")
+    steps += [f"Mensch, in der App: neue Datei importieren. {APP_URL} öffnen, am Gebiet „Bearbeiten“, „Datei wählen“, "
+             f"{target}, „Datei ersetzen“."]
+    if counts:
+        steps.append("Mensch, in der App, nach dem Import: Tab „Aufgaben“ abarbeiten. Offen: "
+                     + ", ".join(f"{label} {count}" for label, count in counts.items())
+                     + ". Was dort gespeichert wird, wirkt im Netz erst mit dem nächsten Bau.")
+    if unseen:
+        steps.append("Agent: Diese Einträge wendet die Pipeline nicht an, und die App zeigt vielleicht nicht jeden als "
+                     "Aufgabe. Jeden prüfen und dem Menschen sagen, was er in der App ändern muss, mit Link auf die "
+                     "Stelle:\n" + "\n".join(f"       - {text}" for text in unseen))
+    if nodes_changed:
+        steps.append(f"Agent: {NODES_STATE_PATH.relative_to(ROOT)} committen. Die Knotenpunkt-App liest die Datei von GitHub "
+                     "und meldet die neuen Knoten erst nach dem Push; für den Push den Menschen fragen. Danach importiert ein "
+                     f"Mensch dort {RELEASED_DIR / NODES_PATH.name}.")
+    if not notice:
+        steps.append("Agent: Die App erfährt nicht von selbst von diesem Netz, weil das Datum der Freigabe nicht auf GitHub "
+                     "ankam (Warnung oben). Nachholen: .venv/bin/python netzanpassungen/release_notice.py "
+                     f"--gebiet {gebiet}")
+    lines += ["NÄCHSTE SCHRITTE:"] + [f"  {number}. {step}" for number, step in enumerate(steps, 1)]
+    lines.append("AN DEN AGENTEN: Nenne dem Menschen am Ende deiner Antwort die Schritte für den Menschen, mit dem Pfad der "
+                 "Datei. Frag nicht, ob freigegeben werden soll; das ist erledigt.")
+    return "\n".join(lines)
 
 
 def report_markdown(result, new_meta, old_meta, errors=(), conflicts=()):
@@ -383,17 +461,25 @@ def release_blockers(erzeugt_am, checkouts=CHECKOUTS, released=None, outputs=())
     return problems
 
 
-def missing_commit_hint(released, path=ROOT):
-    """A line when the checkout does not hold the commit the released state was built with, else None."""
+def missing_commit(released, path=ROOT, user=None):
+    """Whether the checkout lacks the commit the released state was built with: (text, foreign), (None, False) when it
+    has it. `foreign`: another person released, so an old checkout would take back their changes. A commit of the same
+    person is gone after a squash or rebase, which is harmless."""
     commit = (released or {}).get("infravelo_radnetz")
     if not commit:
-        return None
+        return None, False
     result = subprocess.run(["git", "merge-base", "--is-ancestor", commit, "HEAD"], cwd=path, capture_output=True)
     if result.returncode == 0:
-        return None
-    return (f"Dieser Checkout enthält den Commit {commit} nicht, mit dem {released['freigegeben_von']} zuletzt freigegeben "
-            "hat. Mit älterem Code würde die Freigabe dessen Änderungen zurücknehmen: erst git pull, dann neu bauen. (Nach "
-            "einem Squash oder Rebase gibt es den Commit nicht mehr, dann ist das in Ordnung.)")
+        return None, False
+    by = released["freigegeben_von"]
+    if by == (user or git_user(path)):
+        return (f"Hinweis, hält nichts auf: Der Commit {commit} der letzten Freigabe ist nicht in diesem Checkout. {by} hat "
+                "sie selbst gemacht, also gibt es ihn vermutlich nach einem Squash oder Rebase nicht mehr. Kam sie von einem "
+                "anderen Branch oder Rechner, fehlt hier dessen Code."), False
+    return (f"Dieser Checkout enthält den Commit {commit} nicht, mit dem {by} zuletzt freigegeben hat. Mit älterem Code "
+            f"würde die Freigabe dessen Änderungen zurücknehmen: erst git pull, dann neu bauen. Fehlt er danach noch, {by} "
+            "bitten, den Commit zu pushen. Trotzdem freigeben nur, wenn feststeht, dass es ihn nach einem Squash oder Rebase "
+            "nicht mehr gibt."), True
 
 
 def built_with(gebiet):
@@ -402,7 +488,9 @@ def built_with(gebiet):
 
 
 def release(new_path, gebiet, new_report, points, entries_meta, previous, etag, store):
-    """Make the built files the released state. Returns the path of the local copy of the input file."""
+    """Make the built files the released state. Returns the path of the local copy of the input file, whether that
+    copy is the new one, whether the app can see on GitHub that there is a new release, and whether the state of the nodes
+    changed."""
     files = {path.name: path for path in (new_path, *built_with(gebiet))}
     details = {
         "erzeugt_am": json.loads(new_path.read_text(encoding="utf-8")).get("erzeugt_am"),
@@ -415,15 +503,16 @@ def release(new_path, gebiet, new_report, points, entries_meta, previous, etag, 
         "trotz_offener_punkte": points,
     }
     shared_release.publish(gebiet, files, details, previous, etag, store)
-    if gebiet == NODES_GEBIET and write_nodes_state():
-        logging.info(f"Neuer Stand der Knoten: {NODES_STATE_PATH.relative_to(ROOT)} committen und pushen, die "
-                     "Knotenpunkt-App liest ihn von GitHub")
+    nodes_changed = gebiet == NODES_GEBIET and write_nodes_state()
+    notice = release_notice.publish(gebiet, details["erzeugt_am"], details["freigegeben_am"])
+    copied = True
     try:
         shared_release.fetch(gebiet, store)
     except SystemExit as error:
+        copied = False
         logging.warning(f"Die Freigabe gilt, nur die lokale Kopie fehlt noch (netzanpassungen/shared_release.py "
                         f"--gebiet {gebiet}): {error}")
-    return RELEASED_DIR / new_path.name
+    return RELEASED_DIR / new_path.name, copied, notice, nodes_changed
 
 
 def write_nodes_state(nodes_path=NODES_PATH, state_path=NODES_STATE_PATH):
@@ -455,7 +544,7 @@ def main(argv=None):
     parser.add_argument("--export", type=Path, help="entries from an export „Alle Einträge“ instead of the KV database")
     parser.add_argument("--freigeben", action="store_true", help="make the new file the released state when OK")
     parser.add_argument("--trotz-offener-punkte", action="store_true",
-                        help="release without asking although something is open")
+                        help="release although a finding says that the build may be wrong")
     parser.add_argument("--vorab", action="store_true",
                         help="only check before a build that a release is possible (code committed, app, bun and S3 there)")
     args = parser.parse_args(argv)
@@ -525,28 +614,42 @@ def main(argv=None):
             logging.info(f"Die zuletzt in die App importierte Datei (erzeugt {imported}) ist nicht die freigegebene "
                          f"({previous['erzeugt_am']}): in der App importieren, {old_path}")
 
-    points = open_points(result, conflicts, missing_commit_hint(previous))
+    points = open_points(result, conflicts)
+    commit_text, foreign = missing_commit(previous)
+    if commit_text and not foreign:
+        logging.info(commit_text)
+    doubts = release_doubts(result, commit_text if foreign else None)
+    blockers = release_blockers(new_data.get("erzeugt_am"), released=previous, outputs=built_with(args.gebiet))
+    if points:
+        logging.info("Im Netz noch offen, hält die Freigabe nicht auf:\n" + "\n".join(points))
     if not args.freigeben:
-        for text in errors + points:
+        for text in errors + doubts + blockers:
             logging.warning(text)
-        logging.info("Nur verglichen, nichts freigegeben (freigeben mit --freigeben)")
+        how = ("Für eine Freigabe erst die Warnungen oben beheben, dann ./1_build_ren_netz.sh" if errors + doubts + blockers
+               else f"Freigeben, ohne neu zu bauen: {gate_command(args.gebiet, args.export)}")
+        logging.info("ERGEBNIS: NICHT FREIGEGEBEN, nur gebaut und verglichen. Der Build liegt nur lokal, die App bekommt ihn "
+                     f"so nicht. {how}")
         return 0
-    errors += release_blockers(new_data.get("erzeugt_am"), released=previous,
-                               outputs=built_with(args.gebiet))
-    if log_problems(errors, "NICHT freigegeben. Diese Fehler lassen sich nicht in der App entscheiden, siehe " + DOCS):
+    errors += blockers
+    if errors:
+        logging.error(failed_text(errors))
         return 1
-    if not confirmed(points, args.trotz_offener_punkte):
-        logging.error("NICHT freigegeben. Der Build liegt nur lokal, der gemeinsame Stand in S3 ist unverändert.")
+    if doubts and not args.trotz_offener_punkte:
+        logging.error(stopped_text(doubts, args.gebiet, args.export))
         return 1
+    if doubts:
+        logging.warning("Wird trotzdem freigegeben (--trotz-offener-punkte):\n" + "\n".join(doubts))
     entries_meta = {"quelle": args.export.name if args.export else "KV", "anzahl": len(export["entries"]),
                     "gelesen_am": export.get("exported_at")}
     try:
-        target = release(new_path, args.gebiet, new_report, points, entries_meta, previous, etag, store)
+        target, copied, notice, nodes_changed = release(new_path, args.gebiet, new_report, points + doubts, entries_meta,
+                                                        previous, etag, store)
     except s3_store.ChangedMeanwhile:
-        logging.error("NICHT freigegeben: Jemand anderes hat gerade freigegeben. Neu bauen, dann wird mit dessen Stand "
-                      "verglichen.")
+        logging.error(failed_text(["Jemand anderes hat gerade freigegeben. Neu bauen, dann wird mit dessen Stand "
+                                   "verglichen"]))
         return 1
-    logging.info(f"Freigegeben und in S3: {target} (jetzt in der App importieren: {APP_URL}, „Bearbeiten“ am Gebiet)")
+    logging.info(outcome_text(args.gebiet, new_data.get("erzeugt_am"), target, result, conflicts, notice, nodes_changed,
+                              copied))
     return 0
 
 
