@@ -1011,6 +1011,59 @@ class ImportTest(unittest.TestCase):
         self.assertEqual(network.loc["10000003_10000004.01", "radverkehrsnetz"], "Radvorrangnetz")
         self.assertEqual(network.loc["10000003_10000004.01", "radverkehrsnetz_korrigiert"], "nein")
 
+    def main_road_entry(self, entry_id, ref, value, begruendung="Ersetzt die ausgeschlossene Mittellinie"):
+        """An attribute-only correction of `hauptverkehrsstrasse` of an edge of build_network() (nein in the input)."""
+        original = coords(*line_points(ref))
+        row = {"art": "attribut", "feld": "hauptverkehrsstrasse", "von_wert": "nein", "nach_wert": value,
+               "begruendung": begruendung}
+        return stored(entry_id, correction(ref, ref, original, original, {"hauptverkehrsstrasse": value}, [change(**row)]))
+
+    def test_main_road_correction(self):
+        """The same path as the network class: value in all result files, original and reason kept, nothing else changed."""
+        ref = "10000009_10000010.01"  # the virtual node n1 splits it, both pieces carry the value
+        entries = build_entries() + [self.main_road_entry("h1", ref, "ja")]
+        self.export.write_text(json.dumps({"gebiet": "test", "exported_at": "x", "entries": entries}), encoding="utf-8")
+        _, conflicts = self.run_import()
+        self.assertNotIn("h1", {c["eintrag_id"] for c in conflicts})
+        for name in ("ren_netz.gpkg", "ren_netz_korrigiert.gpkg"):
+            network = self.read(name)
+            pieces = network[network["eintrag_ids"].fillna("").str.contains("h1")]
+            self.assertEqual(len(pieces), 2, name)
+            self.assertEqual(set(pieces["hauptverkehrsstrasse"]), {"ja"}, name)
+            self.assertEqual(set(pieces["hauptverkehrsstrasse_original"]), {"nein"}, name)
+            self.assertEqual(set(pieces["hauptverkehrsstrasse_korrigiert"]), {"ja"}, name)
+            self.assertEqual(set(pieces["radverkehrsnetz_korrigiert"]), {"nein"}, name)
+            for text in pieces["aenderung"]:
+                self.assertIn("Hauptverkehrsstraße: ja (vorher: nein), Begründung: Ersetzt die ausgeschlossene Mittellinie",
+                              text, name)
+            others = network.loc[~network.index.isin(pieces.index)]
+            self.assertEqual(set(others["hauptverkehrsstrasse_korrigiert"]), {"nein"}, name)
+            self.assertNotIn("ja", set(others["hauptverkehrsstrasse"]), name)
+        for name in ("ren_netz_kartierung", "ren_netz_kartierung_korrigiert"):
+            mapping = gpd.read_file(self.dir / "out" / f"{name}.gpkg", layer="ren_netz")
+            self.assertEqual(int((mapping["hauptverkehrsstrasse"] == "ja").sum()), 2, name)
+
+    def test_same_reason_with_semicolon_on_both_fields_stays_whole(self):
+        ref, reason = "10000003_10000004.01", "Mittellinie raus;\nFahrbahnen gelten"
+        entry = self.class_entry("c1", ref, imp.ren.RVN_ERGAENZUNG, begruendung=reason)
+        road = self.main_road_entry("c1", ref, "ja", begruendung=reason)
+        entry["data"]["attribute"].update(road["data"]["attribute"])
+        entry["data"]["aenderungen"] += road["data"]["aenderungen"]
+        self.export.write_text(json.dumps({"gebiet": "test", "exported_at": "x", "entries": [entry]}), encoding="utf-8")
+        self.run_import()
+        text = self.read("ren_netz.gpkg").loc[ref, "aenderung"]
+        self.assertEqual(text.count("Begründung: Mittellinie raus, Fahrbahnen gelten"), 2)
+
+    def test_main_road_without_reason_or_with_unknown_value_is_a_conflict(self):
+        entries = [self.main_road_entry("h1", "10000003_10000004.01", "ja", begruendung="  "),
+                   self.main_road_entry("h2", "10000004_10000005.01", "vielleicht")]
+        self.export.write_text(json.dumps({"gebiet": "test", "exported_at": "x", "entries": entries}), encoding="utf-8")
+        _, conflicts = self.run_import()
+        reasons = {c["eintrag_id"]: c["grund"] for c in conflicts}
+        self.assertIn("Hauptverkehrsstraße ohne Begründung", reasons["h1"])
+        self.assertIn("vielleicht", reasons["h2"])
+        self.assertNotIn("ja", set(self.read("ren_netz.gpkg")["hauptverkehrsstrasse"]))
+
     def test_replay_of_the_network_class(self):
         original = [[13.0, 52.0], [13.1, 52.1]]
         _, attribute = imp.replay(original, [{"art": "attribut", "feld": "radverkehrsnetz", "nach_wert": "Radergänzungsnetz",

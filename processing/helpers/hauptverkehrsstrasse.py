@@ -3,7 +3,8 @@ Netzattribut `hauptverkehrsstrasse` (Leistungsbeschreibung Nr. 11 „Hauptverkeh
 des übergeordneten Straßennetzes, ja/nein): einzige Definition der Werte und der Regel.
 
 Bestimmt wird es in ren-network/merge_networks.py aus data/netzquellen/hauptstrassennetz.gpkg: „ja“, wenn die
-Kante (auch) aus dem Hauptstraßennetz stammt und dort Straßenklasse I bis III hat. Die Prozessierung reicht den
+Kante (auch) aus dem Hauptstraßennetz stammt und dort Straßenklasse I bis III hat. Eine Korrektur der App
+Netzanpassungen ersetzt den Wert je Kante (netzanpassungen/apply_app_result.py). Die Prozessierung reicht den
 Wert je Kante wie die Netzklasse bis in Datensatz B und C durch (helpers/netzattribut.py). Das RVN 2025 hat die
 Spalte nicht, dort bleibt sie leer.
 """
