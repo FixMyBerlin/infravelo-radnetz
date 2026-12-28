@@ -233,8 +233,8 @@ def main():
     logging.info(f"Lade {BIKELANES_PATH.name} und {NETWORK_PATH.name}")
     bikelanes = gpd.read_file(BIKELANES_PATH).to_crs(CRS_METRIC)
     network = gpd.read_file(NETWORK_PATH).to_crs(CRS_METRIC)
-    # Kartierungs-Netz: Kanten, die 2025 schon bearbeitet wurden, entfallen
-    network = network[network['bearbeitet_2025'] != 'ja']
+    # Kartierungs-Netz: Kanten, die 2025 schon bearbeitet wurden oder in der App ausgeschlossen sind, entfallen
+    network = network[(network['bearbeitet_2025'] != 'ja') & (network['ausgeschlossen'] != 'ja')]
 
     tracks = filter_centerline_tracks(bikelanes)
     tracks = filter_along_network(tracks, network, args.buffer, args.min_share)

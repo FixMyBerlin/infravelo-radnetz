@@ -15,7 +15,7 @@ Den TILDA-Export teilt sich das Skript mit der Prozessierung und dem Befahrungsb
 | Datei | Inhalt |
 |---|---|
 | `../processing/data-raw-tilda/bikelanes.fgb` | TILDA-Export `bikelanes` der Region infravelo |
-| `../ren-network/output/ren_netz_korrigiert.gpkg` | REN+-Netz mit den Lagekorrekturen (Layer `ren_netz`, Schritt 3 `netzanpassungen/apply_app_result.py`); verwendet wird nur das Kartierungs-Netz (`bearbeitet_2025` nicht `ja`) |
+| `../ren-network/output/ren_netz_korrigiert.gpkg` | REN+-Netz mit den Lagekorrekturen (Layer `ren_netz`, Schritt 3 `netzanpassungen/apply_app_result.py`); verwendet wird nur das Kartierungs-Netz (`bearbeitet_2025` und `ausgeschlossen` nicht `ja`) |
 
 ## Ablauf
 

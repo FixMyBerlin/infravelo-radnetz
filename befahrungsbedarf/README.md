@@ -29,7 +29,7 @@ Fotos zählen ab dem festen Stichtag der Leistungsbeschreibung (siehe [Fotos](#f
 
 | Datei | Inhalt | Herkunft |
 |---|---|---|
-| `../ren-network/output/ren_netz_korrigiert.gpkg` | REN+-Netz mit den Lagekorrekturen, auf dem die Mapper arbeiten; verwendet wird nur das Kartierungs-Netz (`bearbeitet_2025` nicht `ja`). Wird direkt aus `ren-network/output/` gelesen, nicht aus `data/` | Schritt 3, [`netzanpassungen/apply_app_result.py`](../ren-network/README.md#ergebnisnetze-schritt-3) |
+| `../ren-network/output/ren_netz_korrigiert.gpkg` | REN+-Netz mit den Lagekorrekturen, auf dem die Mapper arbeiten; verwendet wird nur das Kartierungs-Netz (`bearbeitet_2025` und `ausgeschlossen` nicht `ja`). Wird direkt aus `ren-network/output/` gelesen, nicht aus `data/` | Schritt 3, [`netzanpassungen/apply_app_result.py`](../ren-network/README.md#ergebnisnetze-schritt-3) |
 | `../processing/data-raw-tilda/bikelanes.fgb`, `roads.fgb`, `roadsPathClasses.fgb`, `tilda_export.json` | TILDA-Wege der Region infravelo und ihre Datenstände | `data/download_tilda.sh processing`, Schritt 1 der Lieferung |
 | `../processing/output/snapping_converted_bikelanes_ren_korrigiert.fgb` | Datensatz B auf dem korrigierten Netz: `tilda_id`, `tilda_ids` je Netzkante | Schritt 5 der Lieferung |
 | `../mapillary-abdeckung/data/mapillary_sequenzen.fgb` | Mapillary-Fotostand: Sequenzen ab dem Stichtag | S3-Bucket, `build.py` lädt ihn selbst (`data/download_inputs.py --mapillary`), erzeugt von [`mapillary-abdeckung/download_sequences.py`](../mapillary-abdeckung/README.md) |
@@ -213,7 +213,7 @@ Staging hat keine Liste „Foto-Befahrung“; die Nachträge stehen nur auf Prod
 - **Kfz-Befahrung 2025**: Befahren wurden öffentliche Straßen, keine Zufahrten, Wirtschaftswege oder Privatstraßen. Führungen direkt auf der Fahrbahn sind auf den Fotos sichtbar. Im Seitenraum (z. B. Hochbordradweg, gemeinsamer Geh- und Radweg) hängt die Sicht von parkenden Fahrzeugen ab, deshalb `unsicher` und Priorität 2.
 - **Querungen** gelten als sichtbar, weil sie auf der Fahrbahn liegen.
 - **Kaum Filter nach Wegeart**: Auch Gehwege, Pfade und Treppen bleiben enthalten. Dort kann neue Radinfrastruktur entstehen, z. B. ein neuer Radweg im Park.
-- **Nur das Kartierungs-Netz**: Kanten, die 2025 schon bearbeitet wurden (Radvorrangnetz), entfallen. Für sie liegen Fotos und Daten vor.
+- **Nur das Kartierungs-Netz**: Kanten, die 2025 schon bearbeitet wurden (Radvorrangnetz), entfallen. Für sie liegen Fotos und Daten vor. In der App ausgeschlossene Kanten entfallen auch.
 - **Autobahnen gehören nicht zum Netz**: Das Hauptstraßennetz enthält rund 230 km Autobahn und Zubringer. Sie werden schon in `ren-network/merge_networks.py` entfernt, damit alle Auswertungen dasselbe bereinigte Netz nutzen.
 - **Puffer nach Straßenklasse** statt einheitlich 25 m, um Wege zu vermeiden, die nur neben der Straße liegen.
 - **Wege unter 20 m entfallen**: Das war die Hälfte der Wege mit Bedarf, aber nur 9 % der Länge (vor allem kurze Gehwegstücke und Treppen).

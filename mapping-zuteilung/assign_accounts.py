@@ -245,8 +245,8 @@ def main():
     accounts = read_accounts()
     logging.info(f"{len(accounts)} Accounts: {', '.join(accounts)}")
     network = gpd.read_file(NETWORK_PATH).to_crs(CRS_METRIC)
-    # Kartierungs-Netz: Kanten, die 2025 schon bearbeitet wurden, entfallen
-    network = network[network['bearbeitet_2025'] != 'ja'].reset_index(drop=True)
+    # Kartierungs-Netz: Kanten, die 2025 schon bearbeitet wurden oder in der App ausgeschlossen sind, entfallen
+    network = network[(network['bearbeitet_2025'] != 'ja') & (network['ausgeschlossen'] != 'ja')].reset_index(drop=True)
     lor = gpd.read_file(LOR_PATH).to_crs(CRS_METRIC)
 
     network = attach_plr(network, lor)

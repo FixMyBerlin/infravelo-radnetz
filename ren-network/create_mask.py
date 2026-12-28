@@ -52,6 +52,8 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(
 
 def create_mask(output_name, network_name, mask_name, area):
     network = gpd.read_file(OUTPUT_DIR / f"{network_name}.gpkg").to_crs(CRS)
+    # Edges excluded in the app stay in the Gesamtnetz file, but are not part of the network
+    network = network[network["ausgeschlossen"] != "ja"]
     output_path = OUTPUT_DIR / f"{output_name}_maske.geojson"
 
     corridor = network.buffer(BUFFER_M).union_all()
