@@ -146,7 +146,10 @@ def load_network():
     network = gpd.read_file(NETWORK_PATH, layer=ren.OUTPUT_LAYER).to_crs(CRS)
     # Nodes are where the edges really end, not the nodes named by a kept element_nr
     network["von_knoten"], network["bis_knoten"] = tatsaechliche_endknoten(network)
-    logging.info(f"REN+: {len(network)} Kanten")
+    # A node needs an edge that counts: nodes only on edges excluded in the app (Tunnel Tiergarten) are no Knotenpunkte
+    excluded = network["ausgeschlossen"] == "ja"
+    network = network[~excluded].reset_index(drop=True)
+    logging.info(f"REN+: {len(network)} Kanten, {excluded.sum()} ausgeschlossene weggelassen")
     return network
 
 

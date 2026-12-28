@@ -45,7 +45,7 @@ Schritt 4 läuft auch in `processing/2_process_tilda.sh` (Schritt 4 dort, mit R�
 
 ## Ablauf
 
-1. **Knoten**: alle `von_knoten`/`bis_knoten` des REN+. Die Lage kommt vom Verbindungspunkt, sonst vom Kantenende im Detailnetz und zuletzt vom Kantenende im REN+.
+1. **Knoten**: alle `von_knoten`/`bis_knoten` des REN+ ohne die in der App ausgeschlossenen Kanten (`ausgeschlossen = ja`); ein Knoten nur an solchen Kanten ist kein Knotenpunkt. Die Lage kommt vom Verbindungspunkt, sonst vom Kantenende im Detailnetz und zuletzt vom Kantenende im REN+.
 2. **Virtuelle Knoten** aus `netzanpassungen/output/virtuelle_knoten.gpkg` (nur aktive). Anliegende Kanten werden im Umkreis von 3 m gesucht.
 3. **Netzattribute** der anliegenden Kanten: `radverkehrsnetz` nach höchstem Rang (Vorrang > Ergänzung > keins). `KP_HVS` ist 1, wenn eine Kante Hauptverkehrsstraße ist.
 4. **Bezirk** aus den Bezirksgrenzen. Liegt ein Punkt außerhalb, gilt der Bezirk aus `data/Berlin Bezirke Zusatzflächen.gpkg` (Ring von 10 km um Berlin, aufgeteilt nach der nächsten Bezirksgrenze), und `Bezirksnummer_hinweis` nennt den Abstand zur Grenze, z. B. „außerhalb der Bezirksgrenze (120 m)“.
