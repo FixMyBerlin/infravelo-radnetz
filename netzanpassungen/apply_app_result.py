@@ -1582,8 +1582,9 @@ def node_text(value):
 def add_drawn_edges(network, original_geometry, new_edges, entries, extra_routes=None, auto_routes=None):
     """Hängt die in der App gezeichneten Kanten (new_edges aus new_edge_frame) als Zeilen an das Netz.
 
-    quelle = neu_gezeichnet, routen_fernradweg aus dem Eintrag (routen_quelle = manuell), element_nr wie in der
-    App. Dazu kommen Routen aus Zuordnungen in der App (`extra_routes`, siehe apply_assignments) und Routen von
+    quelle = neu_gezeichnet, routen_fernradweg aus dem Eintrag (routen_quelle = manuell), radverkehrsnetz und
+    hauptverkehrsstrasse aus dem Eintrag (ohne Angabe „Kein Radverkehrsnetz vorhanden“ und „nein“), element_nr wie
+    in der App. Dazu kommen Routen aus Zuordnungen in der App (`extra_routes`, siehe apply_assignments) und Routen von
     Lücken-Abschnitten, an deren Mitte die Kante vorbeiführt (`auto_routes`, siehe drawn_section_routes), z. B. eine
     zweite Route auf derselben Kante. Gibt (Netz, Originallage, Indexmarke je entry_id) zurück; die Lage ist die
     gezeichnete, in beiden Netzen."""
@@ -1607,15 +1608,27 @@ def add_drawn_edges(network, original_geometry, new_edges, entries, extra_routes
                 names.append(route)
                 changes.append(f"Radfernweg {route} liegt auch auf dieser Kante (Abschnitt {sid})")
         routes = routes_text(names) if names else None
+        network_class = data.get("radverkehrsnetz") or ren.RVN_KEIN
+        if network_class not in RVN_VALUES:
+            raise ValueError(f"Drawn edge {edge.entry_id}: unknown radverkehrsnetz {network_class!r}")
+        if network_class != ren.RVN_KEIN:
+            changes.append(f"Netzklasse: {network_class} (in der App gesetzt)")
+        main_road = data.get("hauptverkehrsstrasse") or "nein"
+        if main_road not in hvs.WERTE:
+            raise ValueError(f"Drawn edge {edge.entry_id}: unknown hauptverkehrsstrasse {main_road!r}")
+        if main_road == "ja":
+            changes.append("Hauptverkehrsstraße: ja (in der App gesetzt)")
         rows.append({
             "element_nr": edge.element_nr, "element_nr_berechnet": "nein", "von_knoten": edge.von_knoten,
-            "bis_knoten": edge.bis_knoten, "strassenname": edge.strassenname, "radverkehrsnetz": ren.RVN_KEIN,
-            "hauptverkehrsstrasse": "nein", "netz_quellen": "netzanpassungen", "in_detailnetz": "nein",
+            "bis_knoten": edge.bis_knoten, "strassenname": edge.strassenname, "radverkehrsnetz": network_class,
+            "hauptverkehrsstrasse": main_road, "netz_quellen": "netzanpassungen", "in_detailnetz": "nein",
             "bearbeitet_2025": "nein", "anteil_2025": 0.0, "quelle": "neu_gezeichnet",
             "grund_aufnahme": "radfernweg_manuell" if data.get("quelle") == "radfernweg" else None,
             "routen_fernradweg": routes, "routen_quelle": "manuell" if routes else None,
             "verkehrsrichtung": edge.verkehrsrichtung, "verkehrsrichtung_original": edge.verkehrsrichtung,
             "radverkehrsnetz_original": ren.RVN_KEIN, "hauptverkehrsstrasse_original": "nein",
+            "radverkehrsnetz_korrigiert": "nein" if network_class == ren.RVN_KEIN else "ja",
+            "hauptverkehrsstrasse_korrigiert": main_road,
             "eintrag_ids": "; ".join(dict.fromkeys(entry_ids)),
             "aenderung": "; ".join(changes),
             "geometry": MultiLineString([edge.geometry]),
@@ -1623,8 +1636,7 @@ def add_drawn_edges(network, original_geometry, new_edges, entries, extra_routes
     added = gpd.GeoDataFrame(rows, geometry="geometry", crs=CRS)
     added = ren.add_district(added)
     added["laenge_m"] = added.geometry.length.round(1)
-    for column, value in (("verkehrsrichtung_korrigiert", "nein"), ("radverkehrsnetz_korrigiert", "nein"),
-                          ("hauptverkehrsstrasse_korrigiert", "nein"),
+    for column, value in (("verkehrsrichtung_korrigiert", "nein"),
                           ("lage_korrigiert", "nein"), ("ausgeschlossen", "nein"),
                           ("anzahl_vorgaenge", 0)):
         added[column] = value

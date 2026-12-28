@@ -1770,6 +1770,24 @@ class SeparateLevelsTest(NodeNetworkTestCase):
         self.assertEqual(lower, {key.removeprefix("ren:") for key in self.BELOW})
 
 
+class DrawnEdgeClassTest(NodeNetworkTestCase):
+    def test_a_drawn_edge_carries_the_values_set_in_the_app(self):
+        def drawn(entry_id, y, **fields):
+            return stored(entry_id, {"kind": "new_edge", "von": "k:20000001", "bis": "k:20000003", "quelle": "gezeichnet",
+                                     "coordinates": [lnglat(0, 3000), lnglat(100, y), lnglat(200, 3000)], **fields})
+        _, _, networks = self.run_import([drawn("a", 3050, radverkehrsnetz="Radvorrangnetz", hauptverkehrsstrasse="ja"), drawn("b", 3070)])
+        for name, network in networks.items():
+            rows = network[network["quelle"] == "neu_gezeichnet"].set_index("eintrag_ids")
+            columns = ["radverkehrsnetz", "radverkehrsnetz_original", "radverkehrsnetz_korrigiert"]
+            self.assertEqual(list(rows.loc["a", columns]), ["Radvorrangnetz", imp.ren.RVN_KEIN, "ja"], name)
+            self.assertIn("Netzklasse: Radvorrangnetz", rows.loc["a", "aenderung"])
+            self.assertIn("Hauptverkehrsstraße: ja", rows.loc["a", "aenderung"])
+            main_road = ["hauptverkehrsstrasse", "hauptverkehrsstrasse_original", "hauptverkehrsstrasse_korrigiert"]
+            self.assertEqual(list(rows.loc["a", main_road]), ["ja", "nein", "ja"], name)
+            self.assertEqual(list(rows.loc["b", main_road]), ["nein", "nein", "nein"], name)
+            self.assertEqual(list(rows.loc["b", columns]), [imp.ren.RVN_KEIN, imp.ren.RVN_KEIN, "nein"], name)
+
+
 def dead_end_check(node, result="sackgasse", **fields):
     data = {"kind": "dead_end_check", "knoten": node, "kante": "ren:20000009_20000010.01",
             "neben": "ren:20000001_20000002.01", "ergebnis": result, **fields}
