@@ -41,6 +41,9 @@ Einträge des Exports (Einträge mit geloescht = true werden übersprungen):
   P-Id und stehen als „Knotenvorschlag noch nicht übernommen“ in korrekturen_konflikte.csv, außer Sackgassen
   (art dead_end: nie ein Knoten, keine Entscheidung nötig, nur im Log). Ein offener Vorschlag höchstens 0,1 m neben
   einem aktiven Knoten der App ohne vorschlag_id gilt als von diesem Knoten übernommen (keine erneute Teilung).
+  Ein in der App ersetzter Knoten (gelöscht, `ersetzt_durch` = k:<Detailnetzknoten>): statt der Nummer steht dort die
+  Id des Detailnetzknotens; auch gezeichnete Kanten am ersetzten Knoten enden an ihm. Konflikt, wenn es den Knoten oder
+  den Vorschlag nicht mehr gibt, ein Kantenende nicht auf ihm liegt oder eine Kante ihn an beiden Enden hätte.
   Eine Korrektur, die auf dem Original steht (coordinates = original_coordinates, attribute leer, z. B. nach
   „zurückgesetzt“), ändert nichts und wird übersprungen.
 - bridge_check (Prüfung „Brücken und Tunnel“, Tag `bauwerk`): entfernt am 2026-12-10, das Netz wird nicht mehr an Brücken und
@@ -769,13 +772,15 @@ class AppNodes:
     `by_entry`: entry id -> number of the active, numbered nodes; `accepted`: proposal id of step 1 ->
     number (nodes with herkunft = vorschlag); `rows`: every numbered node (active and deleted) for
     virtuelle_knoten.gpkg. A node without number, or with a number that is taken already, is a conflict and
-    does not count."""
+    does not count. `replaced`: proposal id -> {node, number, entry} of a node that was replaced in the app by a node
+    of the Detailnetz (deleted, with `ersetzt_durch`); its proposal is accepted with that node's id."""
 
     def __init__(self, entries, registry, parts):
         self.old_to_number = dict(zip(registry["id_rvn_2025"].dropna(), registry.loc[registry["id_rvn_2025"].notna(), vk.ID_COLUMN]))
         taken = set(registry[vk.ID_COLUMN])
         self.by_entry, self.by_short, self.accepted, self.rows, self.conflicts = {}, {}, {}, [], []
         self.accepted_entry_ids = set()
+        self.replaced, self.replaced_by_entry = {}, {}
         for entry in sorted(active_entries(entries, "virtual_node"), key=lambda item: item.get("created_at") or ""):
             data = entry["data"]
             number = vk.pad_id(data.get("nummer"))
@@ -821,12 +826,37 @@ class AppNodes:
                 "geometry": Point(x, y),
             })
             if deleted:
+                target = data.get("ersetzt_durch")
+                if data.get("vorschlag_id") and isinstance(target, str) and target.startswith("k:"):
+                    self.replaced[data["vorschlag_id"]] = {"node": target[2:], "number": number, "entry": entry}
                 continue
             self.by_entry[entry["id"]] = number
             self.by_short[short_id(entry["id"])] = number
             if proposal:
                 self.accepted[proposal] = number
                 self.accepted_entry_ids.add(entry["id"])
+
+    def take_replaced(self, known_ids):
+        """The proposals of replaced nodes count as accepted with the id of the node that replaced them, and edges drawn
+        to the replaced node end at that node. A node that is not in `known_ids` is a conflict. An active node that took
+        the proposal later wins, a conflict too while the replacing node is still there."""
+        for proposal, item in list(self.replaced.items()):
+            entry_id, known = item["entry"]["id"], item["node"] in known_ids
+            if known:
+                self.replaced_by_entry[entry_id] = self.replaced_by_entry[short_id(entry_id)] = item["node"]
+            if proposal in self.accepted:
+                if known:
+                    self.conflict(item["entry"], f"Virtueller Knoten {item['number']} wurde in der App durch Knoten {item['node']} "
+                                                 f"ersetzt, seinen Vorschlag {proposal} hat aber Knoten {self.accepted[proposal]} "
+                                                 "übernommen: das Ersetzen zählt nicht")
+                del self.replaced[proposal]
+                continue
+            if not known:
+                self.conflict(item["entry"], f"Virtueller Knoten {item['number']} wurde in der App durch Knoten {item['node']} "
+                                             "ersetzt, den es nicht (mehr) gibt: das Ersetzen zählt nicht")
+                del self.replaced[proposal]
+                continue
+            self.accepted[proposal] = item["node"]
 
     def split_where_proposal_gone(self, known):
         """A node of an accepted proposal that step 1 no longer has (a new release of the Radverkehrsnetz changed the
@@ -844,7 +874,7 @@ class AppNodes:
         """An open proposal within `tolerance` of an active node of the app without vorschlag_id counts as accepted
         by that node (its id is replaced by the node's number; the node does not split its host again, step 1 split
         there already). Returns [(proposal id, number)]."""
-        open_rows = [row for row in proposals.itertuples() if row.id not in self.accepted]
+        open_rows = [row for row in proposals.itertuples() if row.id not in self.accepted and row.id not in self.replaced]
         if not open_rows:
             return []
         tree = shapely.STRtree([row.geometry for row in open_rows])
@@ -883,7 +913,7 @@ class AppNodes:
             node = self.old_to_number.get(key[2:], key[2:])
             return node if node in known_ids else None
         if key.startswith("v:"):
-            return self.by_entry.get(key[2:]) or self.by_short.get(key[2:])
+            return self.by_entry.get(key[2:]) or self.by_short.get(key[2:]) or self.replaced_by_entry.get(key[2:])
         return None
 
 
@@ -912,10 +942,56 @@ def proposal_conflicts(proposals, app_nodes):
     known = set(proposals["id"])
     for proposal, number in app_nodes.accepted.items():
         if proposal not in known:
+            replaced = app_nodes.replaced.get(proposal)
+            if replaced:
+                found.append({"grund": f"Virtueller Knoten {replaced['number']} ({proposal}) wurde in der App durch Knoten "
+                                       f"{number} ersetzt, der Vorschlag ist nicht mehr unter denen von Schritt 1: das Netz "
+                                       "hat sich dort geändert, bitte die Stelle prüfen",
+                              "art": "vorschlag", "eintrag_id": replaced["entry"]["id"], "ref": proposal,
+                              "element_nr": None, "abweichung_m": None,
+                              "bearbeitet_von": replaced["entry"].get("updated_by"),
+                              "bearbeitet_am": replaced["entry"].get("updated_at")})
+                continue
             found.append({"grund": f"Übernommener Knotenvorschlag {proposal} (Knoten {number}) ist nicht mehr unter den "
                                    "Vorschlägen von Schritt 1: das Netz hat sich dort geändert",
                           "art": "vorschlag", "eintrag_id": None, "ref": proposal, "element_nr": None,
                           "abweichung_m": None, "bearbeitet_von": None, "bearbeitet_am": None})
+    return found
+
+
+def edges_at_proposals(network, proposals):
+    """Index labels of the edges that name one of `proposals` at an end: [(label, proposal)]. Where the element_nr names
+    another node, the proposal is in knoten_anfang/knoten_ende, not in von_knoten/bis_knoten."""
+    columns = [column for column in ("von_knoten", "bis_knoten", "knoten_anfang", "knoten_ende") if column in network.columns]
+    return sorted({(label, node) for column in columns for label, node in network[column].items()
+                   if isinstance(node, str) and node in proposals})
+
+
+def replaced_node_conflicts(network, original_geometry, app_nodes, ends, node_points):
+    """Edges whose end was meant to go to the node that replaced a virtual node (`ends`: [(label, proposal)] from before
+    the ids were replaced) but does not lie there, or that have that node at both ends now. The end is the one that lay
+    nearer to the virtual node before the corrections (`original_geometry`)."""
+    found = []
+    for label, proposal in ends:
+        item, row = app_nodes.replaced[proposal], network.loc[label]
+        point = node_points.get(item["node"])
+        distance = 0
+        if point is not None:
+            before, after = _end_points(original_geometry.loc[label]), _end_points(row.geometry)
+            old = Point(*_to_utm.transform(*item["entry"]["data"]["lngLat"]))
+            side = 0 if before[0].distance(old) <= before[1].distance(old) else 1
+            distance = after[side].distance(point)
+        start, end = _end_nodes(row, row.geometry)
+        if start == end:
+            problem = "die Kante hat ihn jetzt an beiden Enden"
+        elif distance > NODE_END_SNAP_M:
+            problem = f"die Kante endet {distance:.1f} m daneben"
+        else:
+            continue
+        found.append({"grund": f"Knoten {item['node']} ersetzt den virtuellen Knoten {item['number']}, aber {problem}",
+                      "art": "virtual_node", "eintrag_id": item["entry"]["id"], "ref": item["node"],
+                      "element_nr": row["element_nr"], "abweichung_m": round(distance, 3),
+                      "bearbeitet_von": item["entry"].get("updated_by"), "bearbeitet_am": item["entry"].get("updated_at")})
     return found
 
 
@@ -1862,8 +1938,9 @@ def split_at_virtual_nodes(network, original_geometry, labels_of_ref, drawn_labe
     return network, original_geometry, conflicts, stats, ranges
 
 
-def apply_accepted_proposals(network, accepted, base_element_nrs):
-    """Replaces the proposal ids of step 1 that the app accepted by their numbers in von_knoten, bis_knoten,
+def apply_accepted_proposals(network, accepted, base_element_nrs, replaced=()):
+    """Replaces the proposal ids of step 1 that the app accepted by their numbers (or, for the proposals in `replaced`, by
+    the node of the Detailnetz that replaced the virtual node) in von_knoten, bis_knoten,
     knoten_anfang, knoten_ende and element_nr. Where the element_nr changes, the one of the input stays in
     element_nr_eingabe. A renamed element_nr that is taken already gets the next free nn of its node pair."""
     network = network.copy()
@@ -1884,7 +1961,9 @@ def apply_accepted_proposals(network, accepted, base_element_nrs):
             continue
         von, bis = accepted.get(match.group(1), match.group(1)), accepted.get(match.group(2), match.group(2))
         new = f"{von}_{bis}.{match.group(3)}"
-        if new in used:
+        # A node of the Detailnetz can have edges to the other node already, also named the other way round
+        swapped = match.group(1) in replaced or match.group(2) in replaced
+        if new in used or (swapped and f"{bis}_{von}.{match.group(3)}" in used):
             key = pair_key(von, bis)
             counts[key] = counts.get(key, 0) + 1
             new = f"{von}_{bis}.{counts[key]:02d}"
@@ -1895,15 +1974,22 @@ def apply_accepted_proposals(network, accepted, base_element_nrs):
         network.at[label, "element_nr_eingabe"] = element_nr
         network.at[label, "element_nr"] = new
         if "aenderung" in network.columns:
-            renamed = [f"{proposal} als {accepted[proposal]}" for proposal in (match.group(1), match.group(2)) if proposal in accepted]
-            add_change(network, label, f"Knotenvorschlag {' und '.join(renamed)} in der App übernommen "
-                                       f"(element_nr bisher {element_nr})")
+            ends = [proposal for proposal in (match.group(1), match.group(2)) if proposal in accepted]
+            taken = [f"{proposal} als {accepted[proposal]}" for proposal in ends if proposal not in replaced]
+            swapped = [f"{proposal} durch Knoten {accepted[proposal]}" for proposal in ends if proposal in replaced]
+            texts = [f"{' und '.join(items)} in der App {verb}" for items, verb in ((taken, "übernommen"), (swapped, "ersetzt")) if items]
+            add_change(network, label, f"Knotenvorschlag {', '.join(texts)} (element_nr bisher {element_nr})")
         changed += 1
     return network, changed
 
 
 def _line_parts(geometry):
     return list(geometry.geoms) if geometry.geom_type == "MultiLineString" else [geometry]
+
+
+def _end_points(geometry):
+    parts = _line_parts(geometry)
+    return Point(parts[0].coords[0]), Point(parts[-1].coords[-1])
 
 
 def _end_nodes(row, geometry):
@@ -2159,6 +2245,10 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
         match = ELEMENT_NR_PATTERN.match(element_nr) if isinstance(element_nr, str) else None
         if match:
             known_ids |= {match.group(1), match.group(2)}
+    official_ids = set() if official_nodes is None else set(official_nodes[ren.NODE_ID_COLUMN].astype(str))
+    app_nodes.take_replaced((known_ids | official_ids) - set(proposals["id"]) - set(app_nodes.by_entry.values()))
+    logging.info(f"Virtual nodes replaced by a node of the Detailnetz: {len(app_nodes.replaced)} "
+                 f"{[(item['number'], item['node']) for item in app_nodes.replaced.values()]}")
     new_edges, edge_conflicts = new_edge_frame(entries, base_element_nrs, app_nodes, known_ids)
     conflicts += app_nodes.conflicts + edge_conflicts + proposal_conflicts(proposals, app_nodes)
     stats["virtuelle_knoten_app"] = len(app_nodes.by_entry)
@@ -2192,7 +2282,9 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
     stats["konflikte_teile"] = len(part_conflicts)
     corrected["von_knoten"] = corrected["von_knoten"].map(node_text)
     corrected["bis_knoten"] = corrected["bis_knoten"].map(node_text)
-    corrected, stats["element_nr_umbenannt"] = apply_accepted_proposals(corrected, app_nodes.accepted, base_element_nrs)
+    replaced_ends = edges_at_proposals(corrected, app_nodes.replaced)
+    corrected, stats["element_nr_umbenannt"] = apply_accepted_proposals(corrected, app_nodes.accepted, base_element_nrs,
+                                                                        app_nodes.replaced)
     if app_nodes.accepted and len(new_edges):
         rename = lambda value: app_nodes.accepted.get(value, value)
         new_edges["von_knoten"] = new_edges["von_knoten"].map(rename)
@@ -2214,6 +2306,7 @@ def run(export_path, ren_path=AUTO_PATH, output_dir=OUTPUT_DIR, virtual_nodes_pa
     node_positions.update(zip(proposals["id"].astype(str), proposals.geometry))
     corrected, original_geometry, stats["enden_auf_knoten_gelegt"], node_conflicts = snap_ends_to_virtual_nodes(
         corrected, original_geometry, node_points)
+    conflicts += replaced_node_conflicts(corrected, original_geometry, app_nodes, replaced_ends, node_points)
     corrected, dead_end_counts = mark_dead_ends(corrected, entries, app_nodes, known_ids | set(node_positions),
                                                 detail_node_degrees(detail_path))
     stats.update({f"sackgasse_{key}": value for key, value in dead_end_counts.items()})

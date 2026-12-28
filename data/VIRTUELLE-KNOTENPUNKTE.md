@@ -62,6 +62,8 @@ Jeder neue Knoten bekommt sofort seine Nummer. Es gibt vier Fälle:
 
 **Löschen:** in der App. Der Eintrag bleibt mit `geloescht = true` (`geloescht_am`, `grund`), die Nummer bleibt gesperrt; in `virtuelle_knoten.gpkg` steht er mit `status = geloescht`.
 
+**Ersetzen:** Liegt neben einem übernommenen Knotenvorschlag ein Knoten des Detailnetzes, der stattdessen gelten soll: in der App den virtuellen Knoten wählen, „Durch anderen Knoten ersetzen“. Alle Kanten enden dann am Detailnetzknoten. Der virtuelle Knoten ist gelöscht wie oben, mit `ersetzt_durch` im Eintrag und dem neuen Knoten im `grund`.
+
 Die 53 von 2025 sind nach der Übernahme gewöhnliche Einträge der App: Verschieben und Löschen wie bei jedem Knoten. Ein gelöschter behält seine Nummer (`status = geloescht`).
 
 **Ältere Einträge ohne Nummer** (vorläufige Namen `neu-<n>`, alte `V…`-Namen) nummeriert die App einmalig, älteste zuerst, wenn ein Admin das Gebiet öffnet. Bis dahin zählen sie in Schritt 3 nicht (Hinweis in `korrekturen_konflikte.csv`).

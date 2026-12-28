@@ -20,6 +20,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 import geopandas as gpd
 import pandas as pd
@@ -706,6 +707,110 @@ class ImportTest(unittest.TestCase):
         self.assertEqual(stats["vorschlaege_uebernommen"], 1)
         nodes = gpd.read_file(self.dir / "app-output" / "virtuelle_knoten.gpkg").set_index("Knotenpunkt-ID")
         self.assertEqual((nodes.loc["0070", "herkunft"], nodes.loc["0070", "vorschlag_id"]), ("vorschlag", DEAD_END))
+
+    def replaced_node_run(self, target="10000005", official=None, more=()):
+        """10000004_<DEAD_END>.01 ends at the proposal that the app took as 0070 and then replaced by `target`."""
+        network = build_network()
+        row = network.index[network["element_nr"] == "10000004_10000005.01"][0]
+        network["von_knoten"] = network["von_knoten"].astype(str)
+        network["bis_knoten"] = network["bis_knoten"].astype(str)
+        network.loc[row, "element_nr"] = f"10000004_{DEAD_END}.01"
+        network.loc[row, "bis_knoten"] = DEAD_END
+        network.to_file(self.dir / "ren_netz_auto.gpkg", layer="ren_netz", driver="GPKG")
+        entries = [stored("np", {"kind": "virtual_node", "name": "0070", "nummer": "0070", "herkunft": "vorschlag",
+                                 "vorschlag_id": DEAD_END, "lngLat": lnglat(100, 60),
+                                 "traeger": {"art": "ren", "ref": f"10000004_{DEAD_END}.01", "station_m": 100.0},
+                                 "geloescht": True, "geloescht_am": "2026-12-28", "grund": f"ersetzt durch Knoten {target}",
+                                 "ersetzt_durch": f"k:{target}"}),
+                   stored("kv", {"kind": "new_edge", "von": "v:np", "bis": "k:V2025-1",
+                                 "coordinates": coords((100, 60), (50, 120)), "quelle": "gezeichnet"})]
+        export = {"gebiet": "test", "exported_at": "x", "entries": entries + list(more)}
+        return imp.run(export, ren_path=self.dir / "ren_netz_auto.gpkg", output_dir=self.dir / "out",
+                       virtual_nodes_path=self.dir / "app-output" / "virtuelle_knoten.gpkg",
+                       new_edges_path=self.dir / "app-output" / "touristische_kanten.gpkg",
+                       detail_path=self.dir / "detailnetz.gpkg", sections_path=self.dir / "radfernweg_abschnitte.gpkg",
+                       registry_path=self.dir / "registry.gpkg", proposals_path=self.dir / "proposals.gpkg",
+                       official_nodes=official)
+
+    def test_a_node_replaced_by_a_detailnetz_node(self):
+        """The virtual node 0070 of a proposal was replaced by 10000005: the REN+ edge and the edge drawn to 0070 name
+        that node, 0070 stays as a deleted node, the proposal is not open."""
+        stats, conflicts = self.replaced_node_run()
+        for name in ("ren_netz.gpkg", "ren_netz_korrigiert.gpkg"):
+            out = self.read(name)
+            edge = out.loc["10000004_10000005.01"]
+            self.assertEqual((edge["von_knoten"], edge["bis_knoten"]), ("10000004", "10000005"), name)
+            self.assertIn(f"Knotenvorschlag {DEAD_END} durch Knoten 10000005 in der App ersetzt", edge["aenderung"])
+            drawn = out[out["eintrag_ids"] == "kv"].iloc[0]
+            self.assertEqual((drawn["von_knoten"], drawn["bis_knoten"]), ("10000005", "0001"), name)
+        self.assertEqual([c for c in conflicts if c["ref"] == DEAD_END or c["eintrag_id"] in ("np", "kv")], [])
+        self.assertEqual(stats["vorschlaege_uebernommen"], 1)
+        nodes = gpd.read_file(self.dir / "app-output" / "virtuelle_knoten.gpkg").set_index("Knotenpunkt-ID")
+        self.assertEqual((nodes.loc["0070", "status"], nodes.loc["0070", "grund"]),
+                         ("geloescht", "ersetzt durch Knoten 10000005"))
+
+    def test_a_replaced_node_whose_edge_does_not_reach_the_new_node(self):
+        """The correction that moves the end is missing: the edge still ends 10 m beside the node, a conflict."""
+        official = gpd.GeoDataFrame({imp.ren.NODE_ID_COLUMN: ["10000005"]}, geometry=[Point(X0 + 110, Y0 + 60)], crs=imp.CRS)
+        _, conflicts = self.replaced_node_run(official=official)
+        found = [c for c in conflicts if c["eintrag_id"] == "np"]
+        self.assertEqual([(c["ref"], c["element_nr"], c["abweichung_m"]) for c in found],
+                         [("10000005", "10000004_10000005.01", 10.0)])
+        self.assertIn("die Kante endet 10.0 m daneben", found[0]["grund"])
+
+    def test_replaced_node_named_only_by_the_geometric_end(self):
+        """The element_nr names 1 and 2, the start lies at the proposal (knoten_anfang): checked like von_knoten."""
+        network = gpd.GeoDataFrame(
+            {"element_nr": ["1_2.01"], "von_knoten": ["1"], "bis_knoten": ["2"], "knoten_anfang": ["P1-1"], "knoten_ende": ["2"]},
+            geometry=[MultiLineString([line((0, 0), (100, 0))])], crs=imp.CRS)
+        nodes = SimpleNamespace(replaced={"P1-1": {"node": "1", "number": "0070", "entry": stored("np", {"lngLat": lnglat(0, 0)})}})
+        ends = imp.edges_at_proposals(network, nodes.replaced)
+        self.assertEqual(ends, [(0, "P1-1")])
+        out, _ = imp.apply_accepted_proposals(network, {"P1-1": "1"}, [], nodes.replaced)
+        self.assertEqual(out.at[0, "knoten_anfang"], "1")
+        found = imp.replaced_node_conflicts(out, network.geometry, nodes, ends, {"1": Point(X0 - 17, Y0)})
+        self.assertEqual([c["abweichung_m"] for c in found], [17.0])
+        self.assertEqual(imp.replaced_node_conflicts(out, network.geometry, nodes, ends, {"1": Point(X0, Y0)}), [])
+        # The other end near the node does not count
+        found = imp.replaced_node_conflicts(out, network.geometry, nodes, ends, {"1": Point(X0 + 101, Y0)})
+        self.assertEqual([c["abweichung_m"] for c in found], [101.0])
+        out["knoten_ende"] = "1"
+        self.assertIn("an beiden Enden", imp.replaced_node_conflicts(out, network.geometry, nodes, ends, {"1": Point(X0, Y0)})[0]["grund"])
+
+    def test_a_node_replaced_by_a_node_that_is_gone(self):
+        _, conflicts = self.replaced_node_run(target="99999999")
+        self.assertTrue(any(c["eintrag_id"] == "np" and "den es nicht (mehr) gibt" in c["grund"] for c in conflicts))
+        self.assertIn(f"10000004_{DEAD_END}.01", self.read("ren_netz.gpkg").index)
+
+    def test_an_app_node_on_a_replaced_proposal_does_not_take_it(self):
+        """An active node without vorschlag_id on the proposal point: the replacement holds."""
+        other = stored("nq", {"kind": "virtual_node", "name": "0071", "nummer": "0071", "lngLat": lnglat(100, 60.05),
+                              "traeger": {"art": "ren", "ref": "10000009_10000010.01", "station_m": 100.0}})
+        self.replaced_node_run(more=[other])
+        self.assertIn("10000004_10000005.01", self.read("ren_netz.gpkg").index)
+
+    def test_a_replaced_proposal_taken_by_another_node_is_a_conflict(self):
+        other = stored("nq", {"kind": "virtual_node", "name": "0071", "nummer": "0071", "herkunft": "vorschlag",
+                              "vorschlag_id": DEAD_END, "lngLat": lnglat(100, 60),
+                              "traeger": {"art": "ren", "ref": f"10000004_{DEAD_END}.01", "station_m": 100.0}})
+        _, conflicts = self.replaced_node_run(more=[other])
+        self.assertIn("10000004_0071.01", self.read("ren_netz.gpkg").index)
+        self.assertTrue(any(c["eintrag_id"] == "np" and "das Ersetzen zählt nicht" in c["grund"] for c in conflicts))
+
+    def test_replaced_node_counts_on_after_an_edge_named_the_other_way_round(self):
+        network = gpd.GeoDataFrame({"element_nr": ["3_9.01", "P1-1_3.01"], "von_knoten": ["3", "P1-1"], "bis_knoten": ["9", "3"]},
+                                   geometry=[line((0, 0), (10, 0)), line((0, 5), (10, 5))], crs=imp.CRS)
+        out, _ = imp.apply_accepted_proposals(network, {"P1-1": "9"}, [], {"P1-1": {}})
+        self.assertEqual(list(out["element_nr"]), ["3_9.01", "9_3.02"])
+
+    def test_a_node_replaced_whose_proposal_is_gone(self):
+        entry = stored("np", {})
+        nodes = SimpleNamespace(accepted={"P1-1": "10000005"},
+                                replaced={"P1-1": {"node": "10000005", "number": "0070", "entry": entry}})
+        proposals = gpd.GeoDataFrame({"id": [], "art": [], "traeger_element_nr": []}, geometry=[], crs=imp.CRS)
+        found = imp.proposal_conflicts(proposals, nodes)
+        self.assertEqual([(c["ref"], c["eintrag_id"]) for c in found], [("P1-1", "np")])
+        self.assertIn("durch Knoten 10000005 ersetzt", found[0]["grund"])
 
     def test_an_app_node_on_an_open_proposal_takes_it(self):
         """A node set in the app without vorschlag_id within 0.1 m of an open proposal counts as accepting it: the
