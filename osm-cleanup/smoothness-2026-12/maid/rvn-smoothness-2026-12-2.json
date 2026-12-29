@@ -51109,6 +51109,388 @@
         "type": "LineString",
         "coordinates": [
           [
+            13.5201512,
+            52.4948458
+          ],
+          [
+            13.520341,
+            52.494891
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1044263336-cycleway-right",
+        "title": "Oberfläche bewerten: Beton, Hochbordradweg, Sewanstraße",
+        "osm": [
+          "way/1044263336"
+        ],
+        "links": [
+          "https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/"
+        ],
+        "mapillary": [
+          "1375335760913876",
+          "1556376645709862",
+          "1548550103621961",
+          "1429881575675497",
+          "1829399071564691",
+          "1590898312572933",
+          "1711337839431281",
+          "640442565271953"
+        ],
+        "options": [
+          {
+            "id": "good",
+            "label": "Gut (good)",
+            "description": "Glatt und eben, man fährt entspannt auch mit dem Rennrad.",
+            "set": {
+              "cycleway:right:smoothness": "good"
+            }
+          },
+          {
+            "id": "intermediate",
+            "label": "Mittel (intermediate)",
+            "description": "Leichte Unebenheiten, zum Beispiel Fugen oder kleine Risse. Mit dem Rad gut zu fahren, aber spürbar.",
+            "set": {
+              "cycleway:right:smoothness": "intermediate"
+            }
+          },
+          {
+            "id": "bad",
+            "label": "Schlecht (bad)",
+            "description": "Deutliche Unebenheiten wie Wurzelaufbrüche, Schlaglöcher oder grobes Pflaster. Unbequem und langsam mit dem Rad.",
+            "set": {
+              "cycleway:right:smoothness": "bad"
+            }
+          },
+          {
+            "id": "very_bad",
+            "label": "Sehr schlecht (very_bad)",
+            "description": "Sehr rau oder kaputt. Mit dem Rad nur mit Mühe und sehr langsam zu fahren.",
+            "set": {
+              "cycleway:right:smoothness": "very_bad"
+            }
+          }
+        ],
+        "gruppe": "prone",
+        "bezirk": "11",
+        "description": "Dieser Weg ist ein **Hochbordradweg** im Radvorrangnetz. In OSM fehlt eine Angabe zum Zustand der Oberfläche (`smoothness`); bisher ist er höchstens aus der Oberfläche geschätzt.\n**Oberfläche:** `surface=concrete` (Beton).\n**Bisheriger Schätzwert:** `smoothness=intermediate`, aus der Oberfläche abgeleitet. Er ist nicht im Weg selbst eingetragen.\nDer Radweg ist an der Straße way/1044263336 als Radweg auf der rechten Seite eingetragen, also auf der **Südseite** der Straße (in Richtung des OSM-Wegs gesehen rechts). Die Antwort schreibt deshalb `cycleway:right:smoothness` an diese Straße.\nDie Bilder sind auf dieser Seite der Straße aufgenommen (Südseite). Der andere Radweg der Straße hat eine eigene Aufgabe.\n\n**Was zu tun ist:** Schau dir die Oberfläche auf den Bildern an und wähle, wie gut man dort Rad fährt. Bilder und Beispiele zu jeder Stufe findest du in der [Bildübersicht surface/smoothness](https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/). Ist es nicht zu erkennen, überspringe die Aufgabe."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.3677882,
+            52.597297
+          ],
+          [
+            13.3676694,
+            52.5972907
+          ],
+          [
+            13.3673714,
+            52.5972749
+          ],
+          [
+            13.3672293,
+            52.5972668
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-33228714-cycleway-left",
+        "title": "Oberfläche bewerten: Pflaster, Hochbordradweg, Wilhelmsruher Damm",
+        "osm": [
+          "way/33228714"
+        ],
+        "links": [
+          "https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/"
+        ],
+        "mapillary": [
+          "4212540955671113",
+          "596569443523399",
+          "3950530501924001",
+          "1038758985127053",
+          "1174273981135034",
+          "1947315959389041",
+          "753497437194679"
+        ],
+        "options": [
+          {
+            "id": "good",
+            "label": "Gut (good)",
+            "description": "Glatt und eben, man fährt entspannt auch mit dem Rennrad.",
+            "set": {
+              "cycleway:left:smoothness": "good"
+            }
+          },
+          {
+            "id": "intermediate",
+            "label": "Mittel (intermediate)",
+            "description": "Leichte Unebenheiten, zum Beispiel Fugen oder kleine Risse. Mit dem Rad gut zu fahren, aber spürbar.",
+            "set": {
+              "cycleway:left:smoothness": "intermediate"
+            }
+          },
+          {
+            "id": "bad",
+            "label": "Schlecht (bad)",
+            "description": "Deutliche Unebenheiten wie Wurzelaufbrüche, Schlaglöcher oder grobes Pflaster. Unbequem und langsam mit dem Rad.",
+            "set": {
+              "cycleway:left:smoothness": "bad"
+            }
+          },
+          {
+            "id": "very_bad",
+            "label": "Sehr schlecht (very_bad)",
+            "description": "Sehr rau oder kaputt. Mit dem Rad nur mit Mühe und sehr langsam zu fahren.",
+            "set": {
+              "cycleway:left:smoothness": "very_bad"
+            }
+          }
+        ],
+        "gruppe": "prone",
+        "bezirk": "12",
+        "description": "Dieser Weg ist ein **Hochbordradweg** im Radvorrangnetz. In OSM fehlt eine Angabe zum Zustand der Oberfläche (`smoothness`); bisher ist er höchstens aus der Oberfläche geschätzt.\n**Oberfläche:** `surface=paving_stones` (Pflaster).\n**Bisheriger Schätzwert:** `smoothness=intermediate`, aus der Oberfläche abgeleitet. Er ist nicht im Weg selbst eingetragen.\nDer Radweg ist an der Straße way/33228714 als Radweg auf der linken Seite eingetragen, also auf der **Südseite** der Straße (in Richtung des OSM-Wegs gesehen links). Die Antwort schreibt deshalb `cycleway:left:smoothness` an diese Straße.\nDie Bilder sind auf dieser Seite der Straße aufgenommen (Südseite). Der andere Radweg der Straße hat eine eigene Aufgabe.\n\n**Was zu tun ist:** Schau dir die Oberfläche auf den Bildern an und wähle, wie gut man dort Rad fährt. Bilder und Beispiele zu jeder Stufe findest du in der [Bildübersicht surface/smoothness](https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/). Ist es nicht zu erkennen, überspringe die Aufgabe."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.5503966,
+            52.4289519
+          ],
+          [
+            13.5503757,
+            52.4289388
+          ],
+          [
+            13.5503227,
+            52.4289031
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1324965920",
+        "title": "Oberfläche bewerten: Pflaster, Hochbordradweg",
+        "osm": [
+          "way/1324965920"
+        ],
+        "links": [
+          "https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/"
+        ],
+        "mapillary": [
+          "2540757636417946",
+          "1761060605855973",
+          "1091725096356654",
+          "754274587049698",
+          "521934084308153",
+          "1381907799667006",
+          "1362446791452736",
+          "2784906971708249",
+          "2243744282721129",
+          "4048600295389430",
+          "1060978122680252"
+        ],
+        "options": [
+          {
+            "id": "good",
+            "label": "Gut (good)",
+            "description": "Glatt und eben, man fährt entspannt auch mit dem Rennrad.",
+            "set": {
+              "cycleway:smoothness": "good"
+            }
+          },
+          {
+            "id": "intermediate",
+            "label": "Mittel (intermediate)",
+            "description": "Leichte Unebenheiten, zum Beispiel Fugen oder kleine Risse. Mit dem Rad gut zu fahren, aber spürbar.",
+            "set": {
+              "cycleway:smoothness": "intermediate"
+            }
+          },
+          {
+            "id": "bad",
+            "label": "Schlecht (bad)",
+            "description": "Deutliche Unebenheiten wie Wurzelaufbrüche, Schlaglöcher oder grobes Pflaster. Unbequem und langsam mit dem Rad.",
+            "set": {
+              "cycleway:smoothness": "bad"
+            }
+          },
+          {
+            "id": "very_bad",
+            "label": "Sehr schlecht (very_bad)",
+            "description": "Sehr rau oder kaputt. Mit dem Rad nur mit Mühe und sehr langsam zu fahren.",
+            "set": {
+              "cycleway:smoothness": "very_bad"
+            }
+          }
+        ],
+        "gruppe": "prone",
+        "bezirk": "09",
+        "description": "Dieser Weg ist ein **Hochbordradweg** im Radvorrangnetz. In OSM fehlt eine Angabe zum Zustand der Oberfläche (`smoothness`); bisher ist er höchstens aus der Oberfläche geschätzt.\n**Oberfläche:** `cycleway:surface=paving_stones` (Pflaster).\n**Bisheriger Schätzwert:** `smoothness=intermediate`, aus der Oberfläche abgeleitet. Er ist nicht im Weg selbst eingetragen.\nRad- und Gehweg liegen hier getrennt nebeneinander auf einem OSM-Weg. **Bewerte nur den Radweg.** Die Antwort schreibt deshalb `cycleway:smoothness`.\n\n**Was zu tun ist:** Schau dir die Oberfläche auf den Bildern an und wähle, wie gut man dort Rad fährt. Bilder und Beispiele zu jeder Stufe findest du in der [Bildübersicht surface/smoothness](https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/). Ist es nicht zu erkennen, überspringe die Aufgabe."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.5679674,
+            52.5696609
+          ],
+          [
+            13.5682463,
+            52.5695695
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1408779868-cycleway-right",
+        "title": "Oberfläche bewerten: Pflaster, Hochbordradweg, Havemannstraße",
+        "osm": [
+          "way/1408779868"
+        ],
+        "links": [
+          "https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/"
+        ],
+        "mapillary": [
+          "1103586966178725",
+          "1357165136322128",
+          "815401141504976",
+          "2311978422659107",
+          "966618476083328",
+          "775798262262887",
+          "1702141657825545",
+          "1917063242250225",
+          "1958461928398588"
+        ],
+        "options": [
+          {
+            "id": "good",
+            "label": "Gut (good)",
+            "description": "Glatt und eben, man fährt entspannt auch mit dem Rennrad.",
+            "set": {
+              "cycleway:right:smoothness": "good"
+            }
+          },
+          {
+            "id": "intermediate",
+            "label": "Mittel (intermediate)",
+            "description": "Leichte Unebenheiten, zum Beispiel Fugen oder kleine Risse. Mit dem Rad gut zu fahren, aber spürbar.",
+            "set": {
+              "cycleway:right:smoothness": "intermediate"
+            }
+          },
+          {
+            "id": "bad",
+            "label": "Schlecht (bad)",
+            "description": "Deutliche Unebenheiten wie Wurzelaufbrüche, Schlaglöcher oder grobes Pflaster. Unbequem und langsam mit dem Rad.",
+            "set": {
+              "cycleway:right:smoothness": "bad"
+            }
+          },
+          {
+            "id": "very_bad",
+            "label": "Sehr schlecht (very_bad)",
+            "description": "Sehr rau oder kaputt. Mit dem Rad nur mit Mühe und sehr langsam zu fahren.",
+            "set": {
+              "cycleway:right:smoothness": "very_bad"
+            }
+          }
+        ],
+        "gruppe": "prone",
+        "bezirk": "10",
+        "description": "Dieser Weg ist ein **Hochbordradweg** im Radvorrangnetz. In OSM fehlt eine Angabe zum Zustand der Oberfläche (`smoothness`); bisher ist er höchstens aus der Oberfläche geschätzt.\n**Oberfläche:** `surface=paving_stones` (Pflaster).\n**Bisheriger Schätzwert:** `smoothness=intermediate`, aus der Oberfläche abgeleitet. Er ist nicht im Weg selbst eingetragen.\nDer Radweg ist an der Straße way/1408779868 als Radweg auf der rechten Seite eingetragen, also auf der **Südwestseite** der Straße (in Richtung des OSM-Wegs gesehen rechts). Die Antwort schreibt deshalb `cycleway:right:smoothness` an diese Straße.\nDie Bilder sind auf dieser Seite der Straße aufgenommen (Südwestseite). Der andere Radweg der Straße hat eine eigene Aufgabe.\n\n**Was zu tun ist:** Schau dir die Oberfläche auf den Bildern an und wähle, wie gut man dort Rad fährt. Bilder und Beispiele zu jeder Stufe findest du in der [Bildübersicht surface/smoothness](https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/). Ist es nicht zu erkennen, überspringe die Aufgabe."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            13.5667965,
+            52.5700431
+          ],
+          [
+            13.5671914,
+            52.5699109
+          ]
+        ]
+      },
+      "properties": {
+        "task_id": "way-1408779870-cycleway-right",
+        "title": "Oberfläche bewerten: Pflaster, Hochbordradweg, Havemannstraße",
+        "osm": [
+          "way/1408779870"
+        ],
+        "links": [
+          "https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/"
+        ],
+        "mapillary": [
+          "1493091525322620",
+          "2093983764884519",
+          "1517325746564241",
+          "1483375436445131",
+          "2129412997985145",
+          "981728651306298",
+          "2919910821538664",
+          "1600691857880691",
+          "1250439947153905",
+          "26798475326422376"
+        ],
+        "options": [
+          {
+            "id": "good",
+            "label": "Gut (good)",
+            "description": "Glatt und eben, man fährt entspannt auch mit dem Rennrad.",
+            "set": {
+              "cycleway:right:smoothness": "good"
+            }
+          },
+          {
+            "id": "intermediate",
+            "label": "Mittel (intermediate)",
+            "description": "Leichte Unebenheiten, zum Beispiel Fugen oder kleine Risse. Mit dem Rad gut zu fahren, aber spürbar.",
+            "set": {
+              "cycleway:right:smoothness": "intermediate"
+            }
+          },
+          {
+            "id": "bad",
+            "label": "Schlecht (bad)",
+            "description": "Deutliche Unebenheiten wie Wurzelaufbrüche, Schlaglöcher oder grobes Pflaster. Unbequem und langsam mit dem Rad.",
+            "set": {
+              "cycleway:right:smoothness": "bad"
+            }
+          },
+          {
+            "id": "very_bad",
+            "label": "Sehr schlecht (very_bad)",
+            "description": "Sehr rau oder kaputt. Mit dem Rad nur mit Mühe und sehr langsam zu fahren.",
+            "set": {
+              "cycleway:right:smoothness": "very_bad"
+            }
+          }
+        ],
+        "gruppe": "prone",
+        "bezirk": "10",
+        "description": "Dieser Weg ist ein **Hochbordradweg** im Radvorrangnetz. In OSM fehlt eine Angabe zum Zustand der Oberfläche (`smoothness`); bisher ist er höchstens aus der Oberfläche geschätzt.\n**Oberfläche:** `surface=paving_stones` (Pflaster).\n**Bisheriger Schätzwert:** `smoothness=intermediate`, aus der Oberfläche abgeleitet. Er ist nicht im Weg selbst eingetragen.\nDer Radweg ist an der Straße way/1408779870 als Radweg auf der rechten Seite eingetragen, also auf der **Südwestseite** der Straße (in Richtung des OSM-Wegs gesehen rechts). Die Antwort schreibt deshalb `cycleway:right:smoothness` an diese Straße.\nDie Bilder sind auf dieser Seite der Straße aufgenommen (Südwestseite). Der andere Radweg der Straße hat eine eigene Aufgabe.\n\n**Was zu tun ist:** Schau dir die Oberfläche auf den Bildern an und wähle, wie gut man dort Rad fährt. Bilder und Beispiele zu jeder Stufe findest du in der [Bildübersicht surface/smoothness](https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/). Ist es nicht zu erkennen, überspringe die Aufgabe."
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
             13.4178429,
             52.4990303
           ],
