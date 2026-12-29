@@ -6,6 +6,7 @@
 
 # Rust build
 /map-matching/target/
+/induction-matching/target/
 
 # Dated or changing content: logs, comparisons, archives, validation runs
 /output/logs/
@@ -31,6 +32,8 @@
 /output/map-matching/matched_tilda_ways.fgb
 /output/map-matching/matched_tilda_ways_neukoelln.fgb
 /output/bus_stops_on_ren.fgb
+# Datensätze A/B/C je Induktionslauf (induction-matching/induction.sh alles, Ordner je Schema)
+/output/induction-matching/
 /output/snapping_network_enriched_ren.fgb
 /output/snapping_converted_bikelanes_ren_korrigiert.fgb
 /output/aggregated_rvn_final_ren_korrigiert.gpkg
@@ -80,3 +83,19 @@
 /output/TILDA-routing/TILDA Routing Streets Translated.fgb
 /output/TILDA-routing/ausserhalb_hauptnetz.fgb
 /output/TILDA-routing/report.json
+# Internes README, Versuchsprotokoll, Luftbild-Urteile und Versuchsskripte des Induktions-Matchings, nur lokal
+/induction-matching/EXPERIMENTE.md
+/induction-matching/luftbild_kante.csv
+/induction-matching/luftbild_ursachen.csv
+/induction-matching/luftbild_urteile.csv
+/induction-matching/luftbild_urteile_176.csv
+/induction-matching/luftbild_urteile_185.csv
+/induction-matching/versuche/gewichte/kontrolle_urteile.csv
+/induction-matching/versuche/luftbild_datensatz_c.tsv
+/induction-matching/versuche/luftbild_datensatz_c_109.tsv
+/induction-matching/versuche/gewichte/blatt.py
+/induction-matching/versuche/gewichte/stichprobe.py
+/induction-matching/versuche/netz_routing/netz.py
+/induction-matching/README.intern.md
+/induction-matching/tilda_export_lokal.py
+/induction-matching/knotenpunkte_nachbauen.py
