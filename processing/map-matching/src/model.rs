@@ -60,6 +60,7 @@ pub struct TildaWay {
     pub dual_carriageway: bool,
     pub fuehr: String,
     pub category: String,
+    /// `traffic_sign`, `traffic_sign:forward` und `traffic_sign:backward`, mit `;` verbunden.
     pub traffic_sign: String,
     /// Normalisierter Straßenname (leer, wenn unbekannt).
     pub name_norm: String,

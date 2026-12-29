@@ -15,7 +15,7 @@ use crate::io;
 use crate::model::{AttrSchema, ConditionalMaxspeed, Observation, TildaWay, Trace};
 
 /// Felder, die intern für das Matching benötigt werden (zusätzlich zu `transfer_attributes`).
-const INTERNAL_FIELDS: [&str; 12] = [
+const INTERNAL_FIELDS: [&str; 14] = [
     "tilda_id",
     "fuehr",
     "verkehrsri",
@@ -28,7 +28,20 @@ const INTERNAL_FIELDS: [&str; 12] = [
     "tilda_maxspeed_conditional",
     "tilda_maxspeed_conditional_category",
     "tilda_maxspeed_conditional_direction",
+    "tilda_traffic_sign_forward",
+    "tilda_traffic_sign_backward",
 ];
+
+/// Die Verkehrszeichen eines Wegs aus beiden Richtungen, mit `;` verbunden (`fields` wie `INTERNAL_FIELDS`).
+fn join_signs(fields: &[Option<String>]) -> String {
+    INTERNAL_FIELDS
+        .iter()
+        .zip(fields)
+        .filter(|(name, _)| name.starts_with("tilda_traffic_sign"))
+        .filter_map(|(_, value)| value.as_deref())
+        .collect::<Vec<_>>()
+        .join(";")
+}
 
 /// Lädt alle konfigurierten TILDA-Quellen. `keep` filtert Wege (z. B. `--clip`).
 /// Mit `postgres.enabled` kommen sie aus der pgRouting-Tabelle `postgres.input_edges`.
@@ -65,7 +78,7 @@ pub fn load_ways(cfg: &Config, schema: &AttrSchema, keep: impl Fn(&Polyline) -> 
                     dual_carriageway: internal[3].as_deref() == Some("yes_dual_carriageway"),
                     fuehr: internal[1].clone().unwrap_or_default(),
                     category: internal[4].clone().unwrap_or_default(),
-                    traffic_sign: internal[5].clone().unwrap_or_default(),
+                    traffic_sign: join_signs(internal),
                     name_norm: normalize_name(internal[6].as_deref().unwrap_or("")),
                     from_node: internal[7].as_deref().and_then(|v| v.parse().ok()),
                     to_node: internal[8].as_deref().and_then(|v| v.parse().ok()),
@@ -259,11 +272,28 @@ pub fn normalize_name(name: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::normalize_name;
+    use super::{INTERNAL_FIELDS, join_signs, normalize_name};
 
     #[test]
     fn names_are_normalized() {
         assert_eq!(normalize_name("Karl-Marx-Str."), normalize_name("Karl-Marx-Straße"));
         assert_eq!(normalize_name(" Sonnenallee "), "sonnenallee");
+    }
+
+    #[test]
+    fn signs_of_both_directions_are_joined() {
+        let fields = |sign: Option<&str>, forward: Option<&str>| -> Vec<Option<String>> {
+            INTERNAL_FIELDS
+                .iter()
+                .map(|name| match *name {
+                    "tilda_traffic_sign" => sign.map(String::from),
+                    "tilda_traffic_sign_forward" => forward.map(String::from),
+                    "tilda_traffic_sign_backward" => None,
+                    _ => Some("x".into()),
+                })
+                .collect()
+        };
+        assert_eq!(join_signs(&fields(Some("none"), Some("DE:240"))), "none;DE:240");
+        assert_eq!(join_signs(&fields(None, None)), "");
     }
 }

@@ -25,6 +25,16 @@ Zuordnung der Zusatzzeichen (OSM-Wiki „Key:traffic_sign“; im Paket über die
 die Nummern ab 1000 (`1000-31`, `1022-10`) und unbekannter Text nach `,`. Steht ein Zusatzzeichen am Anfang einer
 `;`-Gruppe (`DE:1022-10;239`), gehört es zu keinem Hauptzeichen. In `DE:239;238,1022-10` gilt `1022-10` für Z238,
 nicht für Z239.
+
+Zeichenfamilien (SIGN_FAMILIES): Varianten, die fachlich dasselbe Zeichen sind, gelten beim Vergleich als gleich. Z241,
+Z241-30 und Z241-31 sagen nur, auf welcher Seite der Radweg liegt. Ende-Zeichen (Z242.2, Z244.2, Z244.4, Z325.2) gehören
+nicht zur Familie.
+
+Jede Stelle, die prüft, ob ein Weg ein Zeichen hat, nutzt die Funktionen aus diesem Modul:
+- processing/scripts/prepare_tilda_routing.py: Führung und Benutzungspflicht
+- befahrungsbedarf/build.py und ren-kartierung-tracks/build_kartierung_tracks.py: Busspur vor unbeschildertem Radweg
+Das Map-Matching (map-matching/src/assemble/rules.rs) hat dieselbe Regel in Rust. Beide Fassungen prüfen ihre Tests gegen
+traffic_sign_cases.tsv; test_traffic_signs.py prüft auch, dass die Stellen oben dieses Modul importieren.
 """
 
 import re
@@ -44,6 +54,20 @@ REDIRECTS = {
     "394": "394-50",
     "no": "none",
 }
+
+# Variante -> Zeichen, zu dem sie gehört
+SIGN_FAMILIES = {
+    "241-30": "241",
+    "241-31": "241",
+    "242.1": "242",
+    "244.1": "244",
+    "244.3": "244",
+    "325.1": "325",
+    "394-50": "394",
+}
+
+# Zeichen, die eine Benutzungspflicht anordnen: Radweg, gemeinsamer und getrennter Geh- und Radweg
+PFLICHT_SIGNS = ("237", "240", "241")
 
 _NUMBER = re.compile(r"^(\d+)")
 
@@ -132,30 +156,36 @@ def parse_traffic_sign(traffic_sign_value) -> list[TrafficSign]:
     return signs
 
 
-def _normalize_id(sign_id: str) -> str:
-    sign_id = sign_id.strip()
-    if sign_id.startswith(f"{COUNTRY_PREFIX}:"):
-        sign_id = sign_id[len(COUNTRY_PREFIX) + 1 :]
-    return REDIRECTS.get(sign_id.lower(), sign_id)
+def sign_family(sign_id: str) -> str:
+    """Das Zeichen, zu dem eine Nummer gehört: `241-31` → `241`. Nummern ohne Familie bleiben, wie sie sind."""
+    sign_id = _remove_country_prefix(sign_id.strip())
+    return SIGN_FAMILIES.get(sign_id, sign_id)
 
 
 def has_traffic_sign(traffic_sign_value, target_sign: str) -> bool:
     """
     True, wenn das Zeichen `target_sign` (z. B. "240", "1022-10") im `traffic_sign`-Wert vorkommt, als Haupt- oder
-    Zusatzzeichen. `target_sign` wird wie der Wert umgeleitet: "242" findet `242.1`, "241" findet `241-30`
-    (nicht `241-31`).
+    Zusatzzeichen. Varianten derselben Familie sind gleich: "241" findet `241-30` und `241-31`, "242" findet
+    `242.1`, aber nicht das Ende-Zeichen `242.2`.
     """
-    target = _normalize_id(target_sign)
-    for sign in parse_traffic_sign(traffic_sign_value):
-        if sign.sign_id == target or any(modifier.sign_id == target for modifier in sign.modifiers):
-            return True
-    return False
+    target = sign_family(target_sign)
+    return any(
+        sign_family(item.sign_id) == target
+        for sign in parse_traffic_sign(traffic_sign_value)
+        for item in (sign, *sign.modifiers)
+    )
+
+
+def has_pflicht_sign(*traffic_sign_values) -> bool:
+    """True, wenn einer der Werte ein Zeichen der Benutzungspflicht enthält. Übergeben werden `traffic_sign`,
+    `traffic_sign:forward` und `traffic_sign:backward` eines Wegs: Ein Schild in einer Richtung reicht."""
+    return any(has_traffic_sign(value, sign) for value in traffic_sign_values for sign in PFLICHT_SIGNS)
 
 
 def has_traffic_sign_with_modifier(traffic_sign_value, main_sign: str, modifier_sign: str) -> bool:
     """True, wenn das Hauptzeichen `main_sign` das Zusatzzeichen `modifier_sign` trägt (z. B. Z239 mit Z1022-10)."""
-    main, modifier = _normalize_id(main_sign), _normalize_id(modifier_sign)
+    main, modifier = sign_family(main_sign), sign_family(modifier_sign)
     return any(
-        sign.sign_id == main and any(item.sign_id == modifier for item in sign.modifiers)
+        sign_family(sign.sign_id) == main and any(sign_family(item.sign_id) == modifier for item in sign.modifiers)
         for sign in parse_traffic_sign(traffic_sign_value)
     )

@@ -154,5 +154,24 @@ class MatchConverted(unittest.TestCase):
         self.assertIsNone(self.match(self.ways('cycleway_adjoining')))
 
 
+class BusLaneTest(unittest.TestCase):
+    """The bus lane rule on the columns load_ways() delivers."""
+
+    def beside(self, **signs):
+        base = dict.fromkeys(build.WAY_COLUMNS) | {'osm_id': 1, 'geometry': LineString([(0, 0), (100, 0)])}
+        rows = [base | {'id': 'way/1/cycleway/right', 'category': 'sharedBusLaneBusWithBike'},
+                base | {'id': 'way/1/sidepath/right', 'category': 'cycleway_adjoining'} | signs]
+        return build.find_ways_beside_bus_lane(frame(rows)[build.WAY_COLUMNS]).tolist()
+
+    def test_cycleway_without_a_sign_loses(self):
+        self.assertEqual(self.beside(), [False, True])
+        self.assertEqual(self.beside(traffic_sign='none'), [False, True])
+
+    def test_signed_cycleway_stays(self):
+        for signs in ({'traffic_sign': 'DE:241-31'}, {'traffic_sign_forward': 'DE:240'},
+                      {'traffic_sign_backward': 'DE:237'}):
+            self.assertEqual(self.beside(**signs), [False, False], signs)
+
+
 if __name__ == '__main__':
     unittest.main()

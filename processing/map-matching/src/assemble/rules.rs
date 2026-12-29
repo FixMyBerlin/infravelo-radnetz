@@ -108,12 +108,28 @@ pub fn matches(p: &Predicate, way: &TildaWay) -> bool {
 }
 
 /// Prüft, ob ein OSM-`traffic_sign`-Wert (z. B. "DE:237,1022-10") ein Zeichen enthält.
-/// "244" passt auch auf "244.1" (Unterzeichen), nicht aber auf "2440".
+/// Varianten derselben Familie sind gleich: "241" passt auf "241-31", nicht aber auf "2410".
+/// Dieselbe Regel wie `has_traffic_sign` in `processing/helpers/traffic_signs.py`; beide Fassungen
+/// werden gegen `processing/helpers/traffic_sign_cases.tsv` getestet.
 pub fn has_traffic_sign(value: &str, sign: &str) -> bool {
-    value
-        .split([',', ';'])
-        .map(|t| t.trim().trim_start_matches("DE:"))
-        .any(|t| t == sign || (t.starts_with(sign) && t[sign.len()..].starts_with(['.', '['])))
+    let target = sign_family(sign);
+    value.split([',', ';']).any(|part| {
+        let part = part.trim().trim_start_matches("DE:").trim_start_matches("de:");
+        sign_family(part.split('[').next().unwrap_or("").trim()) == target
+    })
+}
+
+/// Das Zeichen, zu dem eine Variante gehört (`SIGN_FAMILIES` in `traffic_signs.py`).
+/// Ende-Zeichen (242.2, 244.2, 244.4, 325.2) gehören nicht zur Familie.
+fn sign_family(id: &str) -> &str {
+    match id {
+        "241-30" | "241-31" => "241",
+        "242.1" => "242",
+        "244.1" | "244.3" => "244",
+        "325.1" => "325",
+        "394-50" => "394",
+        _ => id,
+    }
 }
 
 #[cfg(test)]
@@ -212,11 +228,26 @@ mod tests {
     }
 
     #[test]
-    fn traffic_sign_parsing() {
-        assert!(has_traffic_sign("DE:237", "237"));
-        assert!(has_traffic_sign("DE:239,1022-10", "1022-10"));
-        assert!(has_traffic_sign("DE:244.1,1020-30", "244"));
-        assert!(!has_traffic_sign("DE:2370", "237"));
-        assert!(!has_traffic_sign("none", "237"));
+    fn signed_variant_or_direction_keeps_the_cycleway() {
+        let e = engine();
+        for sign in ["DE:241", "DE:241-30", "DE:241-31", "none;DE:240;none"] {
+            let ways = vec![
+                way(0, "bikelanes", "Radweg", sign),
+                way(1, "bikelanes", "Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022‐10)", "DE:245,1022-10"),
+            ];
+            assert_eq!(e.choose(&[(0, 0.0), (1, -2.0)], &ways).unwrap().way, 0, "{sign}");
+        }
+    }
+
+    #[test]
+    fn traffic_sign_shared_cases() {
+        let cases = include_str!("../../../helpers/traffic_sign_cases.tsv");
+        let mut n = 0;
+        for line in cases.lines().filter(|l| !l.starts_with('#')) {
+            let [value, sign, expected] = line.split('\t').collect::<Vec<_>>()[..] else { panic!("{line}") };
+            assert_eq!(has_traffic_sign(value, sign), expected == "yes", "{line}");
+            n += 1;
+        }
+        assert!(n > 40);
     }
 }

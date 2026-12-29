@@ -36,7 +36,6 @@ OUTPUT:
 import argparse
 import json
 import logging
-import re
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -47,7 +46,9 @@ import shapely
 
 BASE_DIR = Path(__file__).resolve().parent
 sys.path.append(str(BASE_DIR.parent / 'bearbeitungsstand'))
+sys.path.append(str(BASE_DIR.parent / 'processing'))
 
+from helpers.traffic_signs import has_pflicht_sign  # noqa: E402
 from load_status import STATUS_DONE, add_status  # noqa: E402
 
 BIKELANES_PATH = BASE_DIR.parent / 'processing' / 'data-raw-tilda' / 'bikelanes.fgb'
@@ -74,7 +75,6 @@ SIDEWALK_CATEGORIES = {
 # hat der Radweg kein Z 237, 240 oder 241, muss er nicht nachgezeichnet werden.
 BUS_LANE_PREFIX = 'sharedBusLane'
 BUS_LANE_LOSER_PREFIXES = ('cycleway_adjoining', 'footAndCyclewayShared', 'footAndCyclewaySegregated')
-BUS_LANE_LOSER_SIGNS = re.compile(r'(^|[,;])\s*(DE:)?(237|240|241)([.\[,;]|$)')
 
 # Attribute der schlanken Fassung (Prüfliste und TILDA-Datensatz)
 REVIEW_PROPERTIES = ['name', 'category', 'side', 'traffic_sign', 'width', 'group',
@@ -114,7 +114,8 @@ def filter_centerline_tracks(bikelanes: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
     bus_lanes = bikelanes[bikelanes['category'].fillna('').str.startswith(BUS_LANE_PREFIX)]
     bus_sides = set(zip(bus_lanes['osm_id'], bus_lanes['id'].str.split('/').str[-1]))
-    unsigned = ~tracks['traffic_sign'].fillna('').str.contains(BUS_LANE_LOSER_SIGNS)
+    signs = zip(tracks['traffic_sign'], tracks['traffic_sign_forward'], tracks['traffic_sign_backward'])
+    unsigned = pd.Series([not has_pflicht_sign(*values) for values in signs], index=tracks.index)
     beside_bus_lane = (
         tracks['category'].str.startswith(BUS_LANE_LOSER_PREFIXES) & unsigned
         & pd.Series(list(zip(tracks['osm_id'], tracks['side'])), index=tracks.index).isin(bus_sides)

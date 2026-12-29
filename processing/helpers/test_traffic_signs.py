@@ -6,17 +6,38 @@ Tests for reading OSM traffic_sign values (traffic_signs.py), with values from t
     cd processing/helpers && ../../.venv/bin/python -m unittest test_traffic_signs
 """
 
+import csv
 import sys
+import tomllib
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from traffic_signs import (  # noqa: E402
+    PFLICHT_SIGNS,
+    SIGN_FAMILIES,
     TrafficSign,
+    has_pflicht_sign,
     has_traffic_sign,
     has_traffic_sign_with_modifier,
     parse_traffic_sign,
 )
+
+REPO = Path(__file__).resolve().parents[2]
+CASES = Path(__file__).resolve().parent / "traffic_sign_cases.tsv"
+
+# Every Python file that checks a way for a sign. A new user goes here and into the docstring of the module.
+USERS = [
+    "processing/scripts/prepare_tilda_routing.py",
+    "befahrungsbedarf/build.py",
+    "ren-kartierung-tracks/build_kartierung_tracks.py",
+]
+
+
+def read_cases():
+    with CASES.open(encoding="utf-8", newline="") as file:
+        lines = (line for line in file if not line.startswith("#"))
+        return [tuple(row) for row in csv.reader(lines, delimiter="\t", quoting=csv.QUOTE_NONE)]
 
 
 class ParseTrafficSignTest(unittest.TestCase):
@@ -79,7 +100,7 @@ class HasTrafficSignTest(unittest.TestCase):
         self.assertTrue(has_traffic_sign("DE:242,1022-10", "242.1"))
         self.assertTrue(has_traffic_sign("DE:242.1,1022-10", "242"))
         self.assertTrue(has_traffic_sign("DE:241", "241-30"))
-        self.assertFalse(has_traffic_sign("DE:241-31", "241-30"))
+        self.assertTrue(has_traffic_sign("DE:241-31", "241-30"))
         self.assertTrue(has_traffic_sign("DE:241-31,1000-31", "241-31"))
 
     def test_free_text_is_no_sign(self):
@@ -102,6 +123,45 @@ class HasTrafficSignWithModifierTest(unittest.TestCase):
         self.assertFalse(has_traffic_sign_with_modifier("DE:239;238,1022-10", "239", "1022-10"))
         self.assertFalse(has_traffic_sign_with_modifier("DE:250,1022-10;240", "240", "1022-10"))
         self.assertFalse(has_traffic_sign_with_modifier("DE:239", "239", "1022-10"))
+
+    def test_end_sign_is_another_sign(self):
+        self.assertFalse(has_traffic_sign_with_modifier("DE:242.2,1022-10", "242", "1022-10"))
+
+
+class SignFamilyTest(unittest.TestCase):
+    def test_shared_cases(self):
+        for value, sign, expected in read_cases():
+            with self.subTest(value=value, sign=sign):
+                self.assertEqual(has_traffic_sign(value, sign), {"yes": True, "no": False}[expected])
+
+    def test_shared_cases_cover_every_family(self):
+        """Rust has its own copy of the families; the shared cases catch a copy that differs."""
+        cases = read_cases()
+        for variant, sign in SIGN_FAMILIES.items():
+            self.assertTrue(any(v.startswith(f"DE:{variant}") and s == sign for v, s, _ in cases), variant)
+
+
+class PflichtSignTest(unittest.TestCase):
+    def test_variants_and_directions(self):
+        for sign in ("DE:237", "DE:240", "DE:241", "DE:241-30", "DE:241-31"):
+            self.assertTrue(has_pflicht_sign(sign, None, None), sign)
+            self.assertTrue(has_pflicht_sign(None, sign, "none"), sign)
+            self.assertTrue(has_pflicht_sign(float("nan"), None, sign), sign)
+        self.assertFalse(has_pflicht_sign("DE:239,1022-10", None, "none"))
+
+    def test_matching_rule_uses_the_same_signs(self):
+        config = tomllib.loads((REPO / "processing/map-matching/config/default.toml").read_text(encoding="utf-8"))
+        lists = [r["loser"]["traffic_sign_none"] for r in config["rules"]["prefer"] if "traffic_sign_none" in r["loser"]]
+        self.assertEqual(lists, [list(PFLICHT_SIGNS)])
+
+
+class UsersTest(unittest.TestCase):
+    def test_users_import_the_module(self):
+        for path in USERS:
+            text = (REPO / path).read_text(encoding="utf-8")
+            with self.subTest(path=path):
+                self.assertIn("from helpers.traffic_signs import", text)
+                self.assertNotRegex(text, r"def has_traffic_sign|237.{1,6}240.{1,6}241.{0,3}[)\]]")
 
 
 if __name__ == "__main__":

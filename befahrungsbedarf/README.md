@@ -93,7 +93,7 @@ Die Breiten sind gemessen: Sie decken je Klasse rund 95 % der TILDA-Radwege im S
 
 Wie im Abgleich 2025 gewinnt eine Busspur mit Radfreigabe (`sharedBusLane*`) gegen einen unbeschilderten Radweg daneben: Die Busspur wird erfasst, der Radweg muss nicht befahren werden (`bedarf = nein`, `grund = Busspur mit Radfreigabe`).
 
-- **Radweg**: `cycleway_adjoining*`, `cycleway_isolated`, `footAndCyclewayShared*`, `footAndCyclewaySegregated*` ohne Z 237, 240 oder 241 in `traffic_sign`.
+- **Radweg**: `cycleway_adjoining*`, `cycleway_isolated`, `footAndCyclewayShared*`, `footAndCyclewaySegregated*` ohne Z 237, 240 oder 241 (auch 241-30 und 241-31) in `traffic_sign`, `traffic_sign:forward` und `traffic_sign:backward`.
 - **An der Mittellinie erfasst**: dieselbe Seite desselben OSM-Wegs wie die Busspur.
 - **Separat erfasst**: mindestens 80 % des Radwegs liegen in Fahrtrichtung rechts der Busspur, höchstens 20 m von der Straßen-Mittellinie entfernt und höchstens 30° dazu gedreht. Der Straßenname wird nicht verglichen, weil separate Wege oft keinen tragen.
 

@@ -52,7 +52,7 @@ from helpers.construction_comments import collect_todo_attributes  # noqa: E402
 from helpers.globals import DEFAULT_CRS  # noqa: E402
 from helpers.netz import TILDA_ROUTING_DIR  # noqa: E402
 from helpers.progressbar import print_progressbar  # noqa: E402
-from helpers.traffic_signs import has_traffic_sign, has_traffic_sign_with_modifier  # noqa: E402
+from helpers.traffic_signs import has_pflicht_sign, has_traffic_sign, has_traffic_sign_with_modifier  # noqa: E402
 from helpers.width_parser import parse_width  # noqa: E402
 
 # source_table im Routing-Datensatz -> (Rohdatei, data_source im Map-Matching)
@@ -130,9 +130,6 @@ MAPPING_PROTEK_SEPARATION = {
 
 # TILDA-Kategorie der Verbindungsstücke (`cycleway=link`)
 LINK_CATEGORY = "cyclewayLink"
-
-# Traffic Signs für Benutzungspflicht (Z241 als 241-30 und 241-31, `241` allein gilt als 241-30)
-TRAFFIC_SIGNS_PFLICHT = ["237", "240", "241-30", "241-31"]
 
 # Traffic Signs für Nutzungsbeschränkungen
 TRAFFIC_SIGNS_NUTZ_BESCHR = ["Gehwegschäden", "Radwegschäden", "Geh- und Radwegschäden"]
@@ -299,21 +296,7 @@ def determine_pflicht(row, data_source: str) -> bool:
     if data_source in ["streets"]:
         return False  # Immer "Nein" für streets und paths
     
-    # Sammle alle relevanten Verkehrszeichen-Attribute
-    traffic_sign_fields = [
-        str(row.get("traffic_sign", "")),
-        str(row.get("traffic_sign_forward", "")),
-        str(row.get("traffic_sign_backward", ""))
-    ]
-    
-    # Prüfe auf Benutzungspflicht-Zeichen (Z237, Z240, Z241) in allen Feldern
-    for traffic_sign in traffic_sign_fields:
-        if traffic_sign and traffic_sign.strip():  # Nur nicht-leere Felder prüfen
-            for sign in TRAFFIC_SIGNS_PFLICHT:
-                if has_traffic_sign(traffic_sign, sign):
-                    return True
-    
-    return False
+    return has_pflicht_sign(row.get("traffic_sign"), row.get("traffic_sign_forward"), row.get("traffic_sign_backward"))
 
 
 def determine_ofm(row) -> str:
@@ -914,7 +897,8 @@ def split_at_shared_vertices(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 # nutzt sie), Nutzungsbeschränkung (gilt je Weg), Tempo, Kommentar und `tilda_category` (zeigt, dass es ein Link ist).
 LINK_INHERITED_ATTRIBUTES = [
     "fuehr", "pflicht", "breite", "ofm", "farbe", "protek", "trennstreifen",
-    "tilda_traffic_sign", "tilda_width_source", "tilda_surface", "tilda_smoothness", "tilda_smoothness_source",
+    "tilda_traffic_sign", "tilda_traffic_sign_forward", "tilda_traffic_sign_backward",
+    "tilda_width_source", "tilda_surface", "tilda_smoothness", "tilda_smoothness_source",
 ]
 # Führungen abseits der Fahrbahn: die Quelle eines Verbindungsstücks
 LINK_SOURCE_FUEHR = {

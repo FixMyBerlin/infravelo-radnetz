@@ -59,6 +59,7 @@ sys.path.append(str(Path(__file__).resolve().parent.parent / 'processing'))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'mapillary-abdeckung'))
 import mapillary_coverage  # noqa: E402
 from helpers import netz_aenderung  # noqa: E402
+from helpers.traffic_signs import has_pflicht_sign  # noqa: E402
 
 logging.basicConfig(stream=sys.stdout, level=logging.INFO,
                     format='%(asctime)s - %(levelname)s - %(message)s')
@@ -92,7 +93,6 @@ MIN_LENGTH_M = 20
 BUS_LANE_PREFIX = 'sharedBusLane'
 BUS_LANE_LOSER_PREFIXES = ('cycleway_adjoining', 'cycleway_isolated', 'footAndCyclewayShared',
                            'footAndCyclewaySegregated')
-BUS_LANE_LOSER_SIGNS = ('237', '240', '241')
 # Die Busspur liegt in TILDA auf der Straßen-Mittellinie; der Radweg liegt in
 # Fahrtrichtung rechts davon, höchstens so weit entfernt
 BUS_LANE_MAX_DISTANCE_M = 20
@@ -158,7 +158,7 @@ BIKELANES_ISOLATED_SUFFIX = '_isolated'
 
 NETWORK_COLUMNS = ['element_nr', 'radverkehrsnetz', 'strassenklasse', 'bezirksnummer', 'strassenname']
 WAY_COLUMNS = ['id', 'osm_id', 'quelle', 'road', 'category', 'name', 'lifecycle', 'operator_type',
-               'traffic_sign', 'offset', 'mapillary_coverage', 'geometry']
+               'traffic_sign', 'traffic_sign_forward', 'traffic_sign_backward', 'offset', 'mapillary_coverage', 'geometry']
 
 
 def load_network() -> gpd.GeoDataFrame:
@@ -305,12 +305,6 @@ def side_of_way(way_id: str) -> str | None:
     return side if side in ('left', 'right') else None
 
 
-def has_traffic_sign(value, signs) -> bool:
-    """Prüft, ob ein OSM-traffic_sign-Wert (z.B. "DE:237,1022-10") eines der Zeichen enthält."""
-    tokens = [token.strip().removeprefix('DE:') for token in str(value or '').replace(';', ',').split(',')]
-    return any(token == sign or token.startswith((f'{sign}.', f'{sign}[')) for token in tokens for sign in signs)
-
-
 def _bearings(line, distances):
     """Richtung der Linie (Grad) an den Positionen distances."""
     ahead = shapely.get_coordinates(shapely.line_interpolate_point(line, np.minimum(distances + 1, line.length)))
@@ -331,7 +325,8 @@ def find_ways_beside_bus_lane(ways: gpd.GeoDataFrame) -> pd.Series:
     bus_tree = shapely.STRtree(bus_lines)
     bus_sides = set(zip(bus['osm_id'], side[bus.index]))
 
-    unsigned = ~ways['traffic_sign'].map(lambda value: has_traffic_sign(value, BUS_LANE_LOSER_SIGNS))
+    signs = zip(ways['traffic_sign'], ways['traffic_sign_forward'], ways['traffic_sign_backward'])
+    unsigned = pd.Series([not has_pflicht_sign(*values) for values in signs], index=ways.index)
     candidates = ways[category.str.startswith(BUS_LANE_LOSER_PREFIXES) & unsigned]
     beside = pd.Series(False, index=ways.index)
     for index, geom in candidates.geometry.items():
