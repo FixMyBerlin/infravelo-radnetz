@@ -2,7 +2,7 @@
 
 MAID task lists: cycleways and paths of the Radvorrangnetz where OSM has no `smoothness`. For these ways the column `zustand_nach_osm` of Datensatz C is only estimated from `surface` (or taken over from the road). A human looks at the Mapillary images and picks how well one can cycle there.
 
-The numbers in the tables are those of the first list of 2026-12-13; since the update of 2026-12-29 package 1 has 698 tasks and package 2 has 712 (see "How it was made").
+The numbers in the tables are those of the first list of 2026-12-13; since the updates of 2026-12-29 package 1 has 655 tasks and package 2 has 648 (see "How it was made").
 
 The list is split into packages of neighbouring districts, each about 9 hours of work (estimate below). One package is one MAID list and one GitHub issue.
 
@@ -73,6 +73,8 @@ On 2026-12-29 the lists were compared with live OSM data and Datensatz B and C o
 | Taken out: the cycleway is now drawn as its own line (`cycleway:<side>=separate`) and the task was still open | 42 | 17 | 59 |
 | New ways of the Radvorrangnetz without a value (4.9 km) | 16 | 39 | 55 |
 | Tasks in the list | 698 | 712 | 1,410 |
+
+Later that day 107 of the open `way-<id>-umtragen` tasks (43 and 64) were taken out again: `smoothness` on the whole way is right as long as cycleway and footway are about equally good, and TILDA reads it. Only the ways where `cycleway:surface` and `footway:surface` differ keep the task (8 open). The lists now have 655 and 648 tasks, 1,303 in all. New ratings on divided ways still write `cycleway:smoothness`.
 
 Check each list with `bun run tasks-check <file>` in the [Maid](https://github.com/osm-editor-kit/maid) repository (format: `packages/tasks/FORMAT.md`). `list_id` and `task_id` stay the same across runs, so Maid keeps the progress when a regenerated list is loaded, as long as the cut of the packages stays the same. The MAID texts are German on purpose: they are read by mappers in Berlin.
 
