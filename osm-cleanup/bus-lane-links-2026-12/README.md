@@ -8,7 +8,7 @@ A MAID task list: places in the Radvorrangnetz and Radergänzungsnetz where a bu
 
 43 tasks are at the start of a bus lane (sidepath → bus lane), 34 at its end (bus lane → sidepath). 51 tasks suggest a line. At 8 minutes per task (look at the spot, draw and connect a short way, set the kerb) the list is about 10.3 hours (`MINUTES_PER_TASK`).
 
-This list is part of the quality assurance and is worked in-house: it is not handed to the mapping team and not split into work packages for it. Otherwise it is treated like the other lists (status, checks, regenerating). `spots.csv` lists every task with its edge (`element_nr`), network, district, end and OSM ways.
+This list is part of the quality assurance and is worked in-house: it is not handed to the mapping team and not split into work packages for it. Otherwise it is treated like the other lists (status, checks, regenerating). `spots.csv` lists every task with its edge (`element_nr`), network, district, end, OSM ways, position and riding direction; it also keeps the task ids (see "Task ids").
 
 ## Why
 
@@ -24,9 +24,20 @@ From the local Berlin extract (`scripts/build_maid.py`, shared PBF cache, never 
 - No rideable way that stays on the right of the riding direction shares a node with the road within 40 m of that node (a `cycleway=link`, a cycleway or a crossing that leads onto the sidepath counts as a connection).
 - A REN+ edge (Datensatz C, REN file) lies within 20 m; the network and district of the nearest edge go into the task. 15 more places away from the Radvorrangnetz and Radergänzungsnetz are left out.
 
-One task per node and side (`task_id` `node-<id>-<side>`). Order: Radvorrangnetz first, then by district and street.
+One task per end of a bus lane. Order: Radvorrangnetz first, then by district and street.
 
 Left out on purpose: bus-lane ends where the road before or after it has no `cycleway:<side>=separate` although a path lies within 25 m (about as many places again, mostly where the bus lane ends at a junction and the road beyond it says `cycleway=no`, or where the road lacks `separate`). Whether cyclists change there is not clear from OSM; they need a look at the tags of the road first.
+
+## Task ids
+
+MAID stores "done" and "ignored" per `list_id` and `task_id`, so an id always means the same place. A new place gets the id `node-<id>-<side>`, but the node changes when the road is split elsewhere, and the side when the way is reversed. The script therefore takes the ids from `spots.csv` (`scripts/task_ids.py`):
+
+- A place found again keeps its id: same street, same kind of end (`ende`), same riding direction (`richtung`, up to 45° off), at most 20 m away (`lon`, `lat`).
+- A place that left the list, because the connection was drawn, keeps its row with `in_liste` False. Its id is never given to another place, and it gets the same id if it comes back.
+- When more than one assignment is possible, the script stops and writes nothing.
+- The output names new ids (`new_ids`), places that left the list (`left_the_list`) and new places within 100 m of a known one (`check`): these may be a known place that moved further than 20 m.
+
+Always run the script on this folder with its `spots.csv`. Tests: `.venv/bin/python osm-cleanup/bus-lane-links-2026-12/scripts/test_task_ids.py`.
 
 ## Geometry
 
@@ -59,7 +70,7 @@ PBF_DIR="${OSM_PBFS_DIR:-$HOME/Development/_osm-pbfs}"
   processing/output/aggregated_rvn_final_ren.gpkg osm-cleanup/bus-lane-links-2026-12
 ```
 
-Generated on 2026-12-21 from the Berlin extract of 2026-12-21 09:33 UTC and Datensatz C (REN file) of 2026-12-17. Check the list with `bun run tasks-check <file>` in the [Maid](https://github.com/osm-editor-kit/maid) repository (format: `packages/tasks/FORMAT.md`). `list_id` and `task_id` stay the same across runs, so Maid keeps the progress when a regenerated list is loaded; drawn connections drop out by themselves. The MAID texts are German on purpose: they are read by mappers in Berlin.
+Generated on 2026-12-21 from the Berlin extract of 2026-12-21 09:33 UTC and Datensatz C (REN file) of 2026-12-17. Check the list with `bun run tasks-check <file>` in the [Maid](https://github.com/osm-editor-kit/maid) repository (format: `packages/tasks/FORMAT.md`). `list_id` and `task_id` stay the same across runs (see "Task ids"), so Maid keeps the progress when a regenerated list is loaded; drawn connections drop out by themselves. The MAID texts are German on purpose: they are read by mappers in Berlin.
 
 ## Sources and licences
 

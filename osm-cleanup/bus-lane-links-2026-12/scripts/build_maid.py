@@ -15,7 +15,8 @@ cannot make that change. The task asks the mapper to check the spot and draw the
 
 Reads tags and geometry from the local Berlin extract (shared PBF cache, skill osm-pbfs), never from a public API, and
 the REN+ network with `radverkehrsnetz` and `Bezirksnummer` from Datensatz C (REN file). Writes
-`maid/berlin-busspur-verbindung-2026-12.json` and `spots.csv`.
+`maid/berlin-busspur-verbindung-2026-12.json` and `spots.csv`. The task ids come from the `spots.csv` of the last run
+(task_ids.py): run it on the folder of the list, never on an empty one, or a done task shows up as open again.
 """
 
 import csv
@@ -34,7 +35,9 @@ from shapely.ops import transform
 from shapely.strtree import STRtree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "processing"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from helpers import bezirke  # noqa: E402
+from task_ids import AmbiguousIds, assign  # noqa: E402
 
 LIST_ID = "berlin-busspur-verbindung-2026-12"
 NETWORKS = ("Radvorrangnetz", "Radergänzungsnetz")
@@ -186,11 +189,34 @@ def find_spots(osm):
                         joined = True
             if not joined:
                 spots.append({"way": way_id, "side": side, "end": which, "node": node, "direction": (a, b)})
-    # one spot per node and side
-    unique = {}
-    for spot in spots:
-        unique.setdefault((spot["node"], spot["side"]), spot)
-    return list(unique.values())
+    return spots
+
+
+def street(osm, spot, edge):
+    return osm.ways[spot["way"]][0].get("name") or edge["strassenname"] or "Straße"
+
+
+def place(osm, spot, name):
+    """What makes a bus-lane end the same place in the next run (task_ids.py)."""
+    (ax, ay), (bx, by) = spot["direction"]
+    x, y = osm.coords[spot["node"]]
+    return {"node": spot["node"], "side": spot["side"], "x": x, "y": y, "ende": spot["end"], "strasse": name,
+            "bearing": math.degrees(math.atan2(bx - ax, by - ay)) % 360}
+
+
+def read_known(out):
+    """The rows of `spots.csv` with their place. A list without its `spots.csv` would get new ids, so that stops."""
+    path = out / "spots.csv"
+    if not path.exists():
+        if (out / "maid" / f"{LIST_ID}.json").exists():
+            sys.exit(f"{path} is missing, but the list exists: its task ids would be lost")
+        return []
+    with open(path, newline="") as f:
+        rows = list(csv.DictReader(f))
+    for row in rows:
+        row["x"], row["y"] = TO_UTM(float(row["lon"]), float(row["lat"]))
+        row["bearing"] = float(row["richtung"])
+    return rows
 
 
 def build_path_index(osm):
@@ -232,9 +258,8 @@ def suggest(osm, spot, path_index):
     return [[round(v, 7) for v in TO_WGS(*p)] for p in ends], path_id
 
 
-def task(osm, spot, edge, geometry, path_id):
+def task(osm, spot, name, edge, geometry, path_id, task_id):
     tags = osm.ways[spot["way"]][0]
-    name = tags.get("name") or edge["strassenname"] or "Straße"
     sign = tags.get(f"cycleway:{spot['side']}:traffic_sign") or tags.get("cycleway:both:traffic_sign") or ""
     path_tags = osm.ways[path_id][0] if path_id else {}
     path_sign = path_tags.get("traffic_sign", "kein `traffic_sign`")
@@ -297,7 +322,7 @@ def task(osm, spot, edge, geometry, path_id):
         "geometry": {"type": "LineString", "coordinates": geometry} if geometry else
         {"type": "Point", "coordinates": lonlat},
         "properties": {
-            "task_id": f"node-{spot['node']}-{spot['side']}",
+            "task_id": task_id,
             "title": f"{name}: Verbindung am {'Beginn' if spot['end'] == 'start' else 'Ende'} der Busspur fehlt",
             "description": description,
             "osm": osm_ids,
@@ -328,7 +353,9 @@ def main(pbf, network_file, out_dir):
     osm.apply_file(pbf, locations=True, idx="flex_mem")
     path_index = build_path_index(osm)
 
-    features, rows, skipped = [], [], Counter()
+    out = Path(out_dir)
+    known = read_known(out)
+    listed, skipped = [], Counter()
     for spot in find_spots(osm):
         here = Point(osm.coords[spot["node"]])
         near = [k for k in edge_tree.query(here.buffer(NETWORK_M)) if edges[k]["geometry"].distance(here) <= NETWORK_M]
@@ -338,20 +365,37 @@ def main(pbf, network_file, out_dir):
         if edge["radverkehrsnetz"] not in NETWORKS:
             skipped[edge["radverkehrsnetz"]] += 1
             continue
+        name = street(osm, spot, edge)
+        listed.append((spot, edge, name, place(osm, spot, name)))
+    try:
+        ids, notes = assign([item[3] for item in listed], known)
+    except AmbiguousIds as error:
+        sys.exit(f"Task ids are ambiguous, nothing written: {error}")
+
+    features, rows = [], []
+    for (spot, edge, name, here), task_id in zip(listed, ids):
         geometry, path_id = suggest(osm, spot, path_index)
-        feature = task(osm, spot, edge, geometry, path_id)
+        feature = task(osm, spot, name, edge, geometry, path_id, task_id)
         features.append(feature)
         props = feature["properties"]
         rows.append({
             "task_id": props["task_id"], "element_nr": edge["element_nr"], "radverkehrsnetz": edge["radverkehrsnetz"],
-            "bezirk": props["bezirk"], "strasse": props["title"].split(":")[0], "ende": spot["end"],
+            "bezirk": props["bezirk"], "strasse": name, "ende": spot["end"],
             "bus_way": spot["way"], "radweg_way": path_id or "", "vorschlag": props["vorschlag"],
+            **dict(zip(("lon", "lat"), (round(v, 7) for v in TO_WGS(here["x"], here["y"])))),
+            "richtung": round(here["bearing"]), "in_liste": True,
         })
+    # places that left the list keep their row, so their id is never used again
+    columns = list(rows[0])
+    gone = [{**{c: row[c] for c in columns}, "in_liste": False} for row in known if row["task_id"] not in set(ids)]
 
     order = {n: i for i, n in enumerate(NETWORKS)}
     features.sort(key=lambda f: (order[f["properties"]["radverkehrsnetz"]], f["properties"]["bezirk"],
                                  f["properties"]["title"], f["properties"]["task_id"]))
-    rows.sort(key=lambda r: (order[r["radverkehrsnetz"]], r["bezirk"], r["strasse"], r["task_id"]))
+
+    def row_key(row):
+        return order[row["radverkehrsnetz"]], row["bezirk"], row["strasse"], row["task_id"]
+
     doc = {
         "type": "FeatureCollection",
         "maid_tasks": {
@@ -366,17 +410,19 @@ def main(pbf, network_file, out_dir):
         },
         "features": features,
     }
-    out = Path(out_dir)
     (out / "maid").mkdir(parents=True, exist_ok=True)
     with open(out / "maid" / f"{LIST_ID}.json", "w") as f:
         json.dump(doc, f, ensure_ascii=False, indent=1)
     with open(out / "spots.csv", "w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(f, fieldnames=columns)
         writer.writeheader()
-        writer.writerows(rows)
+        writer.writerows(sorted(rows + gone, key=row_key))
     print(json.dumps({
         "extract": extract,
         "tasks": len(features),
+        "new_ids": sorted(set(ids) - {row["task_id"] for row in known}),
+        "left_the_list": sorted({row["task_id"] for row in known if row["in_liste"] == "True"} - set(ids)),
+        "check": notes,
         "by_network": Counter(r["radverkehrsnetz"] for r in rows),
         "with_suggestion": sum(r["vorschlag"] for r in rows),
         "by_end": Counter(r["ende"] for r in rows),

@@ -1,78 +1,78 @@
-task_id,element_nr,radverkehrsnetz,bezirk,strasse,ende,bus_way,radweg_way,vorschlag
-node-26624553-right,38520043_38520044.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Kurfürstendamm,end,137071154,1422629793,False
-node-26734508-right,38520044_38520052.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Kurfürstendamm,start,1224988764,,False
-node-6226443269-right,38520044_38520052.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Kurfürstendamm,end,1224988764,1395321492,True
-node-1723927603-right,41540023_41540014.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Marchstraße,start,1120417069,1239523904,True
-node-10077429719-right,40540023_40540011.02,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,start,1101180437,1392202188,True
-node-10077431579-right,40540011_40540024.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,start,1133395722,1391008261,True
-node-10077436233-right,40540011_40540024.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,end,259176003,263315741,True
-node-10077469222-right,40540025_40540021.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,start,1119962275,1421507456,True
-node-267620335-right,40540011_40540024.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,start,1133395721,263315741,True
-node-26938199-right,40540024_41540024.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,end,1177759807,1167722611,True
-node-4277479606-right,40540023_40540011.02,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,end,1101180375,1392202209,True
-node-512444074-right,39550012_40540025.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,start,189207086,1421535679,True
-node-8292571419-right,40540021_40540023.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,end,1415188467,1421507455,True
-node-26726778-right,40570004_41570014.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Saatwinkler Damm,end,241770482,,False
-node-5042693833-right,39550028_39550014.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Spandauer Damm,start,1392196852,,False
-node-8292544393-right,36550004_36550012.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Spandauer Damm,start,1430586736,1147638474,False
-node-9052418647-right,36550014_36550004.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Spandauer Damm,end,892182831,1081876592,True
-node-13301747578-right,45520015_45520013.01,Radvorrangnetz,Friedrichshain-Kreuzberg,Yorckstraße,end,53356541,1119174726,True
-node-26952386-right,45510027_45520015.02,Radvorrangnetz,Friedrichshain-Kreuzberg,Yorckstraße,start,1147861212,1119174726,False
-node-1321352937-right,42530034_42530004.01,Radvorrangnetz,Mitte,Budapester Straße,start,911125560,521828509,True
-node-29122670-right,48460001_48460002.02,Radvorrangnetz,Neukölln,Buckower Damm,end,1436166102,1195873056,False
-node-8921820036-right,39610020_39610021.01,Radvorrangnetz,Reinickendorf,Holzhauser Straße,end,964521348,964534168,True
-node-8891525655-right,42630016_42630029.01,Radvorrangnetz,Reinickendorf,Oranienburger Straße,end,1360646086,1293392634,True
-node-10595790478-right,40450025_40450026.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,start,1136651690,1229942240,True
-node-10595796501-right,40450018_40450025.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,start,1136651693,1230556335,True
-node-30100086-right,40450003_40450018.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,end,1423925596,1230556338,False
-node-306990288-left,40450015_41440059.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,end,1424058226,1148314449,False
-node-306990288-right,40450015_41440059.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,start,1424058226,1148314446,False
-node-5857090077-right,40450025_40450026.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,end,148327546,1230556342,True
-node-5857090078-right,40450018_40450025.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,end,1423942981,1229942237,True
-node-14331851030-right,44460001_45460001.01,Radvorrangnetz,Tempelhof-Schöneberg,Alt-Mariendorf,start,1573452495,,False
-node-10805569776-right,43520041_43520016.01,Radvorrangnetz,Tempelhof-Schöneberg,Bülowstraße,end,1161817424,1446981699,True
-node-1598140746-right,43520016_43520014.01,Radvorrangnetz,Tempelhof-Schöneberg,Bülowstraße,start,4618713,,False
-node-2347313092-right,43520015_43520014.01,Radvorrangnetz,Tempelhof-Schöneberg,Bülowstraße,end,1161823543,1446981717,True
-node-26952356-right,44520011_44520014.01,Radvorrangnetz,Tempelhof-Schöneberg,Bülowstraße,end,980178510,25283278,True
-node-26823015-right,42520035_42520034.02,Radvorrangnetz,Tempelhof-Schöneberg,Kleiststraße,start,1446981696,1427923634,False
-node-6226443270-right,38520052_38520046.01,Radergänzungsnetz,Charlottenburg-Wilmersdorf,Kurfürstendamm,start,110680554,1395321513,True
-node-30427952-right,40550048_40550029.01,Radergänzungsnetz,Charlottenburg-Wilmersdorf,Mierendorffplatz,end,25219775,,False
-node-26750460-right,39560039_39560040.01,Radergänzungsnetz,Charlottenburg-Wilmersdorf,Tegeler Weg,start,136814978,866910686,True
-node-30736688-right,39560034_40560016.01,Radergänzungsnetz,Charlottenburg-Wilmersdorf,Tegeler Weg,end,25219767,,False
-node-5503222811-right,39560034_39560013.01,Radergänzungsnetz,Charlottenburg-Wilmersdorf,Tegeler Weg,start,593851930,1229791938,True
-node-412558801-right,44510010_44510013.02,Radergänzungsnetz,Friedrichshain-Kreuzberg,Yorckstraße,end,1057190073,1119174699,True
-node-10601073368-right,53590013_53590051.02,Radergänzungsnetz,Lichtenberg,Darßer Straße,end,1137228467,1217470727,True
-node-30684921-right,53590013_53590051.02,Radergänzungsnetz,Lichtenberg,Darßer Straße,start,1425564269,1217470727,True
-node-26725949-right,43570007_44570004.01,Radergänzungsnetz,Mitte,Fennstraße,start,4402657,,False
-node-10217398917-right,43530014_43530041.01,Radergänzungsnetz,Mitte,Klingelhöferstraße,end,1117176140,1119567875,True
-node-11684177098-right,44530010_44530031.02,Radergänzungsnetz,Mitte,Potsdamer Straße,end,36259509,1256804154,True
-node-1885277101-right,44530030_44530010.01,Radergänzungsnetz,Mitte,Potsdamer Straße,end,25041996,1136129543,True
-node-26746022-right,44530010_44530031.02,Radergänzungsnetz,Mitte,Potsdamer Straße,start,37289167,1454387382,False
-node-5162952729-right,44530030_44530010.01,Radergänzungsnetz,Mitte,Potsdamer Straße,start,37933094,1256723559,True
-node-11114983836-right,44570006_44570018.01,Radergänzungsnetz,Mitte,Reinickendorfer Straße,start,1396650506,1188250095,True
-node-1518864796-right,48460006_48460008.01,Radergänzungsnetz,Neukölln,Buckower Damm,start,1370680774,,False
-node-14497024387-right,49440036_0209.01,Radergänzungsnetz,Neukölln,Johannisthaler Chaussee,start,962939321,1120859761,True
-node-35125485-right,49440013_49440039.01,Radergänzungsnetz,Neukölln,Johannisthaler Chaussee,start,172242834,1575388249,False
-node-5730362402-right,46660002_46650002.01,Radergänzungsnetz,Pankow,Blankenfelder Chaussee,start,1576542675,902030369,True
-node-26871245-right,40580016_40590015.01,Radergänzungsnetz,Reinickendorf,Kurt-Schumacher-Damm,start,29083906,442737997,False
-node-530190-right,40590011_41590021.01,Radergänzungsnetz,Reinickendorf,Kurt-Schumacher-Damm,start,447885583,1186708027,False
-node-14452265138-left,42460032_42450040.01,Radergänzungsnetz,Steglitz-Zehlendorf,Leonorenstraße,end,26157303,1217280234,True
-node-14452265138-right,42460032_42450040.01,Radergänzungsnetz,Steglitz-Zehlendorf,Leonorenstraße,start,26157303,1205470153,True
-node-514863336-left,42460046_42460031.01,Radergänzungsnetz,Steglitz-Zehlendorf,Leonorenstraße,start,1589676776,1204920993,False
-node-6065913409-right,42460046_42460031.01,Radergänzungsnetz,Steglitz-Zehlendorf,Leonorenstraße,end,203450551,1204920989,True
-node-27785774-right,44520013_44520001.02,Radergänzungsnetz,Tempelhof-Schöneberg,Bülowstraße,start,25282191,980178508,False
-node-27186884-right,43500004_43500006.02,Radergänzungsnetz,Tempelhof-Schöneberg,Dominicusstraße,end,152264772,1216779094,False
-node-11650602259-right,46430016_46420010.01,Radergänzungsnetz,Tempelhof-Schöneberg,Lichtenrader Damm,start,1248903559,1227963109,True
-node-443551444-right,46430014_46430007.01,Radergänzungsnetz,Tempelhof-Schöneberg,Lichtenrader Damm,end,1248903559,1248904213,False
-node-10588561701-right,46430018_46430014.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,start,37910336,1585403615,True
-node-11055297856-right,46430001_46430004.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,start,1394215729,1572400069,True
-node-11055297857-right,46440009_46430001.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,start,1190654759,1227560279,True
-node-443551462-right,45440022_45440023.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,start,1194723736,1283336735,True
-node-443551463-right,45440022_45440023.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,end,1131270574,1572400072,True
-node-443551466-right,45440006_45440022.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,start,1146420502,1577427920,True
-node-5750567781-right,45440006_45440022.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,end,928854931,1416968802,True
-node-5750570270-right,46430001_46430004.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,end,37910336,1227560273,True
-node-5750570271-right,46440009_46430001.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,end,30962287,1572400069,True
-node-29658890-right,45460005_46460033.01,Radergänzungsnetz,Tempelhof-Schöneberg,Rixdorfer Straße,start,844639715,,False
-node-1867554409-right,53470047_53470046.01,Radergänzungsnetz,Treptow-Köpenick,Michael-Brückner-Straße,start,1079850784,1219203469,True
-node-10828641231-right,54420018_53410001.01,Radergänzungsnetz,Treptow-Köpenick,Waltersdorfer Chaussee,start,1089624191,964476023,True
+task_id,element_nr,radverkehrsnetz,bezirk,strasse,ende,bus_way,radweg_way,vorschlag,lon,lat,richtung,in_liste
+node-26624553-right,38520043_38520044.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Kurfürstendamm,end,137071154,1422629793,False,13.2867784,52.4958019,234,True
+node-26734508-right,38520044_38520052.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Kurfürstendamm,start,1224988764,,False,13.2869234,52.4957008,52,True
+node-6226443269-right,38520044_38520052.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Kurfürstendamm,end,1224988764,1395321492,True,13.2876084,52.4960346,53,True
+node-1723927603-right,41540023_41540014.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Marchstraße,start,1120417069,1239523904,True,13.3223574,52.5138305,175,True
+node-10077429719-right,40540023_40540011.02,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,start,1101180437,1392202188,True,13.3150447,52.5148137,299,True
+node-10077431579-right,40540011_40540024.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,start,1133395722,1391008261,True,13.3153707,52.5145355,118,True
+node-10077436233-right,40540011_40540024.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,end,259176003,263315741,True,13.315428,52.5146924,299,True
+node-10077469222-right,40540025_40540021.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,start,1119962275,1421507456,True,13.3069381,52.5172103,119,True
+node-267620335-right,40540011_40540024.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,start,1133395721,263315741,True,13.317108,52.5141464,299,True
+node-26938199-right,40540024_41540024.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,end,1177759807,1167722611,True,13.3199506,52.5134586,117,True
+node-4277479606-right,40540023_40540011.02,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,end,1101180375,1392202209,True,13.3149226,52.5146809,119,True
+node-512444074-right,39550012_40540025.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,start,189207086,1421535679,True,13.30607,52.5176741,298,True
+node-8292571419-right,40540021_40540023.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Otto-Suhr-Allee,end,1415188467,1421507455,True,13.310676,52.5161964,299,True
+node-26726778-right,40570004_41570014.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Saatwinkler Damm,end,241770482,,False,13.3260509,52.5388385,210,True
+node-5042693833-right,39550028_39550014.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Spandauer Damm,start,1392196852,,False,13.2992634,52.519692,265,True
+node-8292544393-right,36550004_36550012.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Spandauer Damm,start,1430586736,1147638474,False,13.2529207,52.5230518,292,True
+node-9052418647-right,36550014_36550004.01,Radvorrangnetz,Charlottenburg-Wilmersdorf,Spandauer Damm,end,892182831,1081876592,True,13.2495186,52.523929,299,True
+node-13301747578-right,45520015_45520013.01,Radvorrangnetz,Friedrichshain-Kreuzberg,Yorckstraße,end,53356541,1119174726,True,13.386769,52.492955,109,True
+node-26952386-right,45510027_45520015.02,Radvorrangnetz,Friedrichshain-Kreuzberg,Yorckstraße,start,1147861212,1119174726,False,13.3834905,52.493519,88,True
+node-1321352937-right,42530034_42530004.01,Radvorrangnetz,Mitte,Budapester Straße,start,911125560,521828509,True,13.340891,52.5052542,295,True
+node-29122670-right,48460001_48460002.02,Radvorrangnetz,Neukölln,Buckower Damm,end,1436166102,1195873056,False,13.4336942,52.4441663,348,True
+node-8921820036-right,39610020_39610021.01,Radvorrangnetz,Reinickendorf,Holzhauser Straße,end,964521348,964534168,True,13.2954721,52.5765485,52,True
+node-8891525655-right,42630016_42630029.01,Radvorrangnetz,Reinickendorf,Oranienburger Straße,end,1360646086,1293392634,True,13.3325498,52.597158,174,True
+node-10595790478-right,40450025_40450026.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,start,1136651690,1229942240,True,13.3177613,52.4307197,100,True
+node-10595796501-right,40450018_40450025.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,start,1136651693,1230556335,True,13.3172623,52.4308353,265,True
+node-30100086-right,40450003_40450018.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,end,1423925596,1230556338,False,13.313205,52.4304597,264,True
+node-306990288-left,40450015_41440059.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,end,1424058226,1148314449,False,13.3245901,52.4284043,122,True
+node-306990288-right,40450015_41440059.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,start,1424058226,1148314446,False,13.3245901,52.4284043,302,True
+node-5857090077-right,40450025_40450026.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,end,148327546,1230556342,True,13.3177818,52.4308173,288,True
+node-5857090078-right,40450018_40450025.01,Radvorrangnetz,Steglitz-Zehlendorf,Königsberger Straße,end,1423942981,1229942237,True,13.3172308,52.430751,95,True
+node-14331851030-right,44460001_45460001.01,Radvorrangnetz,Tempelhof-Schöneberg,Alt-Mariendorf,start,1573452495,,False,13.3817489,52.4392805,264,True
+node-10805569776-right,43520041_43520016.01,Radvorrangnetz,Tempelhof-Schöneberg,Bülowstraße,end,1161817424,1446981699,True,13.3544267,52.4991683,91,True
+node-1598140746-right,43520016_43520014.01,Radvorrangnetz,Tempelhof-Schöneberg,Bülowstraße,start,4618713,,False,13.3569709,52.4987664,110,True
+node-2347313092-right,43520015_43520014.01,Radvorrangnetz,Tempelhof-Schöneberg,Bülowstraße,end,1161823543,1446981717,True,13.3545341,52.4996652,305,True
+node-26952356-right,44520011_44520014.01,Radvorrangnetz,Tempelhof-Schöneberg,Bülowstraße,end,980178510,25283278,True,13.3667981,52.49661,16,True
+node-26823015-right,42520035_42520034.02,Radvorrangnetz,Tempelhof-Schöneberg,Kleiststraße,start,1446981696,1427923634,False,13.3497754,52.5003142,110,True
+node-6226443270-right,38520052_38520046.01,Radergänzungsnetz,Charlottenburg-Wilmersdorf,Kurfürstendamm,start,110680554,1395321513,True,13.2878922,52.4961624,54,True
+node-30427952-right,40550048_40550029.01,Radergänzungsnetz,Charlottenburg-Wilmersdorf,Mierendorffplatz,end,25219775,,False,13.3059954,52.5257683,185,True
+node-26750460-right,39560039_39560040.01,Radergänzungsnetz,Charlottenburg-Wilmersdorf,Tegeler Weg,start,136814978,866910686,True,13.2939966,52.5334048,160,True
+node-30736688-right,39560034_40560016.01,Radergänzungsnetz,Charlottenburg-Wilmersdorf,Tegeler Weg,end,25219767,,False,13.295973,52.5304212,348,True
+node-5503222811-right,39560034_39560013.01,Radergänzungsnetz,Charlottenburg-Wilmersdorf,Tegeler Weg,start,593851930,1229791938,True,13.2963622,52.5294133,346,True
+node-412558801-right,44510010_44510013.02,Radergänzungsnetz,Friedrichshain-Kreuzberg,Yorckstraße,end,1057190073,1119174699,True,13.3773935,52.4918817,244,True
+node-10601073368-right,53590013_53590051.02,Radergänzungsnetz,Lichtenberg,Darßer Straße,end,1137228467,1217470727,True,13.4988388,52.5630335,145,True
+node-30684921-right,53590013_53590051.02,Radergänzungsnetz,Lichtenberg,Darßer Straße,start,1425564269,1217470727,True,13.4980612,52.5636351,139,True
+node-26725949-right,43570007_44570004.01,Radergänzungsnetz,Mitte,Fennstraße,start,4402657,,False,13.3683165,52.541114,237,True
+node-10217398917-right,43530014_43530041.01,Radergänzungsnetz,Mitte,Klingelhöferstraße,end,1117176140,1119567875,True,13.3516191,52.5090812,353,True
+node-11684177098-right,44530010_44530031.02,Radergänzungsnetz,Mitte,Potsdamer Straße,end,36259509,1256804154,True,13.3728085,52.5093115,264,True
+node-1885277101-right,44530030_44530010.01,Radergänzungsnetz,Mitte,Potsdamer Straße,end,25041996,1136129543,True,13.3706926,52.5088415,53,True
+node-26746022-right,44530010_44530031.02,Radergänzungsnetz,Mitte,Potsdamer Straße,start,37289167,1454387382,False,13.3719047,52.5090417,83,True
+node-5162952729-right,44530030_44530010.01,Radergänzungsnetz,Mitte,Potsdamer Straße,start,37933094,1256723559,True,13.3714739,52.5092117,264,True
+node-11114983836-right,44570006_44570018.01,Radergänzungsnetz,Mitte,Reinickendorfer Straße,start,1396650506,1188250095,True,13.3699635,52.5445351,206,True
+node-1518864796-right,48460006_48460008.01,Radergänzungsnetz,Neukölln,Buckower Damm,start,1370680774,,False,13.4348963,52.4403726,357,True
+node-14497024387-right,49440036_0209.01,Radergänzungsnetz,Neukölln,Johannisthaler Chaussee,start,962939321,1120859761,True,13.4527294,52.429117,57,True
+node-35125485-right,49440013_49440039.01,Radergänzungsnetz,Neukölln,Johannisthaler Chaussee,start,172242834,1575388249,False,13.4447629,52.4262202,237,True
+node-5730362402-right,46660002_46650002.01,Radergänzungsnetz,Pankow,Blankenfelder Chaussee,start,1576542675,902030369,True,13.3903804,52.6184658,163,True
+node-26871245-right,40580016_40590015.01,Radergänzungsnetz,Reinickendorf,Kurt-Schumacher-Damm,start,29083906,442737997,False,13.307003,52.5550818,32,True
+node-530190-right,40590011_41590021.01,Radergänzungsnetz,Reinickendorf,Kurt-Schumacher-Damm,start,447885583,1186708027,False,13.3217089,52.5605513,261,True
+node-14452265138-left,42460032_42450040.01,Radergänzungsnetz,Steglitz-Zehlendorf,Leonorenstraße,end,26157303,1217280234,True,13.3452342,52.4368164,159,True
+node-14452265138-right,42460032_42450040.01,Radergänzungsnetz,Steglitz-Zehlendorf,Leonorenstraße,start,26157303,1205470153,True,13.3452342,52.4368164,339,True
+node-514863336-left,42460046_42460031.01,Radergänzungsnetz,Steglitz-Zehlendorf,Leonorenstraße,start,1589676776,1204920993,False,13.340341,52.4437884,138,True
+node-6065913409-right,42460046_42460031.01,Radergänzungsnetz,Steglitz-Zehlendorf,Leonorenstraße,end,203450551,1204920989,True,13.340546,52.4436359,331,True
+node-27785774-right,44520013_44520001.02,Radergänzungsnetz,Tempelhof-Schöneberg,Bülowstraße,start,25282191,980178508,False,13.3654135,52.4972559,300,True
+node-27186884-right,43500004_43500006.02,Radergänzungsnetz,Tempelhof-Schöneberg,Dominicusstraße,end,152264772,1216779094,False,13.3522311,52.4801888,309,True
+node-11650602259-right,46430016_46420010.01,Radergänzungsnetz,Tempelhof-Schöneberg,Lichtenrader Damm,start,1248903559,1227963109,True,13.4028185,52.4119025,342,True
+node-443551444-right,46430014_46430007.01,Radergänzungsnetz,Tempelhof-Schöneberg,Lichtenrader Damm,end,1248903559,1248904213,False,13.4015547,52.4140903,341,True
+node-10588561701-right,46430018_46430014.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,start,37910336,1585403615,True,13.4011926,52.4147682,342,True
+node-11055297856-right,46430001_46430004.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,start,1394215729,1572400069,True,13.3982369,52.4193903,162,True
+node-11055297857-right,46440009_46430001.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,start,1190654759,1227560279,True,13.3984326,52.4196496,342,True
+node-443551462-right,45440022_45440023.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,start,1194723736,1283336735,True,13.3961302,52.4231125,162,True
+node-443551463-right,45440022_45440023.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,end,1131270574,1572400072,True,13.3963833,52.4232649,341,True
+node-443551466-right,45440006_45440022.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,start,1146420502,1577427920,True,13.3962446,52.4235128,342,True
+node-5750567781-right,45440006_45440022.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,end,928854931,1416968802,True,13.395975,52.4234019,163,True
+node-5750570270-right,46430001_46430004.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,end,37910336,1227560273,True,13.3985487,52.4194392,342,True
+node-5750570271-right,46440009_46430001.01,Radergänzungsnetz,Tempelhof-Schöneberg,Mariendorfer Damm,end,30962287,1572400069,True,13.3981175,52.4196015,162,True
+node-29658890-right,45460005_46460033.01,Radergänzungsnetz,Tempelhof-Schöneberg,Rixdorfer Straße,start,844639715,,False,13.3952231,52.4401898,52,True
+node-1867554409-right,53470047_53470046.01,Radergänzungsnetz,Treptow-Köpenick,Michael-Brückner-Straße,start,1079850784,1219203469,True,13.5099552,52.4562828,139,True
+node-10828641231-right,54420018_53410001.01,Radergänzungsnetz,Treptow-Köpenick,Waltersdorfer Chaussee,start,1089624191,964476023,True,13.5139574,52.4012585,329,True
