@@ -6,7 +6,7 @@ Dieses Projekt hat zum Ziel, bereits verarbeitete Fahrrad-Geodaten aus [TILDA](h
 
 Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 
-- [`processing/`](./processing/README.md) – Pipeline TILDA → REN+: Map-Matching (Rust), Schutzstreifen-Konvertierung, Aggregation zu Datensatz B und C, RVN-Teilnetz, Validierung. Mit eigenen Outputs.
+- [`processing/`](./processing/README.md) – Pipeline TILDA → REN+: Map-Matching (Rust; daneben das Induktions-Matching in `processing/induction-matching/`), Schutzstreifen-Konvertierung, Aggregation zu Datensatz B und C, RVN-Teilnetz, Validierung. Mit eigenen Outputs.
 - [`ren-network/`](./ren-network/README.md) – Einheitliches Netz für REN+ aus Radverkehrsnetz, Hauptstraßennetz und Radschnellverbindungen.
 - [`knotenpunkte/`](./knotenpunkte/README.md) – Knotenpunkt-Datensatz für alle REN+-Knoten, Abgleich mit der Lieferung 2025, Übergabe an Knotenpunkt-App und ML.
 - [`netzanpassungen/`](./netzanpassungen/README.md) – Eingabedatei für die App „Netzanpassungen“ (neue Kanten entlang der Radfernwege, virtuelle Knoten, Korrekturen am REN+) und Anwenden ihrer Einträge (direkt aus ihrer KV-Datenbank).
@@ -19,7 +19,7 @@ Jeder Ordner ist für eine Aufgabe zuständig und hat eine eigene README.
 - [`bearbeitungsstand/`](./bearbeitungsstand/README.md) – Liest aus dem Mapping-Editor, welche Linien erledigt sind; genutzt von `mapping-zuteilung/` und `ren-kartierung-tracks/`.
 - [`tilda-qa/`](./tilda-qa/README.md) – QA-Ansichten in TILDA je Lieferung: Bereiche je Netzkante und Referenzwerte zum Stand der Lieferung (SQL-Dateien für tilda-geo `data-schema/`); dazu `check_nutz_beschr.py`: OSM-Wege, deren Nutzungsbeschränkung eine ganze Kante in Datensatz C beschränkt, obwohl die Hauptführung es nicht ist (CSV, Maid-Liste).
 - [`osm-cleanup/`](./osm-cleanup/README.md) – Bereinigungen in OSM, je Bereinigung ein Ordner mit README, Regeln und Skripten.
-- [`graph-interface/`](./graph-interface/README.md) – PostGIS-Weg zu Datensatz B und C und Routing-Matcher zur Qualitätssicherung; experimentell, kein Teil der Lieferung.
+- [`graph-interface/`](./graph-interface/README.md) – Radnetz-Graph in PostGIS (Eingang des Induktions-Matchings) und Vergleich zweier Lieferungen; experimentell, kein Teil der Lieferung.
 - [`netzstaende/`](./netzstaende/README.md) – Netzstände des Senats und Historie der Kantennummern.
 - [`radverkehrsnetz-aenderungen/`](./radverkehrsnetz-aenderungen/2026-11/README.md) – Einmaliger Vergleich der Netzstände des Senats 09/2026 und 12/2026.
 - [`data/`](./data/README.md) – Gemeinsame Eingangsdaten (Detailnetz, Netzquellen, Bezirke, Ampeln, Bushaltestellen).

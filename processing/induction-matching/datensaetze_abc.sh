@@ -1,0 +1,96 @@
+#!/bin/bash
+# Datensatz A, B und C aus einem Lauf, mit der Auslesung von main:
+#   1  Intervalle (SQL): je Siegerabschnitt ein Intervall mit dem TILDA-Weg (bikegraph.input_edges über input_ref),
+#      Stationen in Digitalisierungsrichtung wie in main (ri 1 gespiegelt) -> <SCHEMA>.intervalle
+#   2  assemble von main (liest nur aus PostGIS) -> <OUT>/network_enriched_hmm.fgb
+#   3  Konvertierung von main (start_bikelane_conversion.py, Vorgabe) -> <OUT>/post/converted.fgb
+#      (Datensatz B); braucht die Knotenpunkte (KNOTENPUNKTE: knotenpunkte_abgabe.gpkg;
+#      leer = Vorgabe von main, MAIN/knotenpunkte/output/knotenpunkte_abgabe.gpkg) und die Bushaltestellen am Netz
+#      (MAIN/processing/output/bus_stops_on_ren.fgb, scripts/prepare_bus_stops.py von main mit dem RVN als
+#      ren-network/output/ren_netz.gpkg); mit KONVERTIERUNG=aus übersprungen, B ist dann die Ausgabe von assemble
+#   4  Aggregation von main (aggregate_parallel.py) -> <OUT>/post/aggregated.gpkg (Datensatz C)
+#   5  A (je TILDA-Weg gewonnen_m und Zahl der Abschnitte), B und C in <SCHEMA>: a_main, b_main, c_main
+# Aufruf: datensaetze_abc.sh <SCHEMA> [<MAIN> [<OUT>]] (induction.sh alles ruft es als Schritt 7 auf)
+#   SCHEMA  Schema des Induktionslaufs (abgleich_*); MAIN: Ordner mit processing/ und graph-interface/ von main und
+#   gebautem Matcher (processing/map-matching/target/release/map-matching), Standard dieses Repo; OUT: Ausgabeordner,
+#   Standard MAIN/processing/output/induction-matching/<SCHEMA>
+# Umgebung: MATCHING_PG (libpq, ohne Passwort), PGPASSWORD, ABGLEICH_PSQL (psql-Befehl, Standard psql "$MATCHING_PG"),
+#   PY (Python mit geopandas, Standard MAIN/.venv/bin/python), KNOTENPUNKTE (optional),
+#   KONVERTIERUNG (Standard an; aus = ohne Konvertierung, nur als Vergleich),
+#   REFERENZ (Standard abgleich_matching_rvn2026_korr.reference_edges), JOBS (Standard 8)
+set -euo pipefail
+[ $# -ge 1 ] && [ $# -le 3 ] || { echo "Aufruf: $0 <SCHEMA> [<MAIN> [<OUT>]]" >&2; exit 2; }
+SCHEMA="$1"
+HIER="$(cd "$(dirname "$0")" && pwd)"
+MAIN="$(cd "${2:-$HIER/../..}" && pwd)"
+O="${3:-$MAIN/processing/output/induction-matching/$SCHEMA}"
+mkdir -p "$O/post" "$O/logs"
+OUT="$(cd "$O" && pwd)"
+case "$SCHEMA" in abgleich_*) ;; *) echo "SCHEMA muss mit abgleich_ beginnen" >&2; exit 2 ;; esac
+: "${MATCHING_PG:?MATCHING_PG fehlt}"
+PY="${PY:-$MAIN/.venv/bin/python}"
+command -v "$PY" > /dev/null || { echo "$PY fehlt (Python-Umgebung im Projekt-Root) oder PY setzen" >&2; exit 1; }
+REFERENZ="${REFERENZ:-abgleich_matching_rvn2026_korr.reference_edges}"
+JOBS="${JOBS:-8}"
+KNOTENPUNKTE="${KNOTENPUNKTE:-}"
+KONVERTIERUNG="${KONVERTIERUNG:-an}"
+PROC="$MAIN/processing"
+MATCHER="$PROC/map-matching/target/release/map-matching"
+if [ -n "${ABGLEICH_PSQL:-}" ]; then
+    # shellcheck disable=SC2206
+    PSQL=($ABGLEICH_PSQL)
+else
+    PSQL=(psql "$MATCHING_PG")
+fi
+sql() { "${PSQL[@]}" -X -q -v ON_ERROR_STOP=1 "$@"; }
+
+echo "== 1. Intervalle aus $SCHEMA.abschnitt"
+sql <<EOF
+DROP TABLE IF EXISTS $SCHEMA.intervalle;
+CREATE TABLE $SCHEMA.intervalle AS
+SELECT row_number() OVER (ORDER BY a.rvn_id, a.ri, a.von) AS ord, a.rvn_id AS ref_id, a.ri,
+       CASE WHEN a.ri = 0 THEN a.von ELSE ST_Length(r.geom) - a.bis END::float8 AS from_m,
+       CASE WHEN a.ri = 0 THEN a.bis ELSE ST_Length(r.geom) - a.von END::float8 AS to_m,
+       i.id AS input_id, 0.0::float8 AS score, 1 AS n_obs, 0 AS mirrored, a.fuehr AS fuehr_induktion
+FROM $SCHEMA.abschnitt a
+JOIN $REFERENZ r ON r.id = a.rvn_id
+JOIN bikegraph.input_edges i ON i.input_ref = a.objekt
+WHERE a.objekt IS NOT NULL;
+EOF
+sql -At -c "SELECT '   '||count(*)||' Intervalle, '||round(sum(to_m - from_m)/1000)||' km' FROM $SCHEMA.intervalle"
+
+echo "== 2. assemble (main)"
+(cd "$PROC" && "$MATCHER" --pg assemble --set paths.root="\"$PROC\"" --set postgres.input_edges=bikegraph.input_edges \
+    --set postgres.reference_edges="$REFERENZ" --set postgres.intervals="$SCHEMA.intervalle" \
+    --set paths.output_dir="\"$OUT\"" > "$OUT/logs/assemble.log" 2>&1)
+B="$OUT/network_enriched_hmm.fgb"
+
+echo "== 3. Konvertierung (main)"
+if [ "$KONVERTIERUNG" != "aus" ]; then
+    KP_ARG=()
+    [ -n "$KNOTENPUNKTE" ] && KP_ARG=(--knotenpunkte "$KNOTENPUNKTE")
+    (cd "$PROC" && "$PY" start_bikelane_conversion.py --input "$B" --output "$OUT/post/converted.fgb" \
+        ${KP_ARG[@]+"${KP_ARG[@]}"} > "$OUT/logs/conv.log" 2>&1)
+    B="$OUT/post/converted.fgb"
+else
+    echo "   übersprungen (KONVERTIERUNG=aus): B = Ausgabe von assemble"
+fi
+
+echo "== 4. Aggregation (main)"
+(cd "$PROC" && "$PY" "$MAIN/graph-interface/bikegraph/aggregate_parallel.py" --input "$B" \
+    --output "$OUT/post/aggregated.gpkg" --jobs "$JOBS" > "$OUT/logs/agg.log" 2>&1)
+
+echo "== 5. A, B, C nach $SCHEMA"
+PG="PG:$MATCHING_PG"
+ogr2ogr -f PostgreSQL "$PG" "$B" -nln "$SCHEMA.b_main" -lco GEOMETRY_NAME=geom -overwrite -nlt PROMOTE_TO_MULTI -t_srs EPSG:25833
+ogr2ogr -f PostgreSQL "$PG" "$OUT/post/aggregated.gpkg" -nln "$SCHEMA.c_main" -lco GEOMETRY_NAME=geom -overwrite -t_srs EPSG:25833
+sql <<EOF
+DROP TABLE IF EXISTS $SCHEMA.a_main;
+CREATE TABLE $SCHEMA.a_main AS
+SELECT i.input_ref AS tilda_id, i.trace_group AS data_source, i.attrs->>'fuehr' AS fuehr, ST_Length(i.geom) AS laenge_m,
+       w.gewonnen_m, w.abschnitte, i.geom
+FROM (SELECT input_id, sum(to_m - from_m) AS gewonnen_m, count(*) AS abschnitte FROM $SCHEMA.intervalle GROUP BY 1) w
+JOIN bikegraph.input_edges i ON i.id = w.input_id;
+EOF
+sql -At -c "SELECT '   A '||(SELECT count(*) FROM $SCHEMA.a_main)||' Wege | B '||(SELECT count(*) FROM $SCHEMA.b_main)||' Abschnitte | C '||(SELECT count(*) FROM $SCHEMA.c_main)||' Richtungskanten'"
+echo "   -> $OUT"
