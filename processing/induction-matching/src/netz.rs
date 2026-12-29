@@ -179,6 +179,18 @@ impl Netz {
         Netz { leiter, kn_xy, gitter, zelle, grad }
     }
 
+    /// Leiter mit einem Punkt höchstens `band` von der Linie, Wege ganz
+    pub fn im_band(&self, linie: &[P2], band: f64) -> Vec<usize> {
+        let mut bb = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
+        for q in linie {
+            bb = [bb[0].min(q[0]), bb[1].min(q[1]), bb[2].max(q[0]), bb[3].max(q[1])];
+        }
+        let mut kand: HashSet<u32> = HashSet::new();
+        self.sammle(bb[0] - band, bb[1] - band, bb[2] + band, bb[3] + band, &mut kand);
+        let nah = |l: &Leiter| l.c.iter().any(|&q| crate::geo::dpoly(q, linie) <= band) || abtasten(&l.c, 5.0).iter().any(|x| crate::geo::dpoly(x.0, linie) <= band);
+        self.ganze(kand.into_iter().map(|k| k as usize).filter(|&k| nah(&self.leiter[k])).collect())
+    }
+
     /// Auswahl aufsteigend ohne Doppelte
     pub fn ganze(&self, mut ls: Vec<usize>) -> Vec<usize> {
         ls.sort_unstable();

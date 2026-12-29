@@ -60,8 +60,7 @@ pub(crate) fn schreiben(schema: &str, a: &Ausgabe) {
         db::ausfuehren(&[
             format!(
                 "CREATE TABLE {}.knoten_route (knoten int, rvn_ein bigint, ri_ein int, rvn_aus bigint, ri_aus int, nr int,
-                 kante bigint, hin boolean, fuehr text, m numeric, teil text, status text, feld text, pol text,
-                 gegen_einbahn boolean, geom geometry(LineString, 25833))",
+                 kante bigint, fuehr text, m numeric, status text, gegen_einbahn boolean, geom geometry(LineString, 25833))",
                 sch
             ),
             format!(

@@ -383,7 +383,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
         je.into_values().collect()
     };
     // ---- Knotenrouten je Armpaar
-    let knoten_route_z = crate::knoten_netz::routen(&k, &erg, &wege);
+    let knoten_route_z = crate::kreuzung::routen(&k, &wege);
     // ---- Ausgabe (Komponente ausgabe)
     let ausgabe = crate::ausgabe::Ausgabe {
         pfad: pfad_z,

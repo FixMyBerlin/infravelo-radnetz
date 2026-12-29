@@ -42,21 +42,7 @@ pub(crate) fn fenster_lauf(k: &Kontext, ketten: &[Kette]) -> FzErg {
             let g_ = dart_geom(dm);
             g12.extend_from_slice(&g_[1..]);
         }
-        let mut bb = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
-        for q in &g12 {
-            bb = [bb[0].min(q[0]), bb[1].min(q[1]), bb[2].max(q[0]), bb[3].max(q[1])];
-        }
-        let mut kand: HashSet<u32> = HashSet::new();
-        netz.sammle(bb[0] - band3, bb[1] - band3, bb[2] + band3, bb[3] + band3, &mut kand);
-        let ls: Vec<usize> = kand
-            .into_iter()
-            .map(|k| k as usize)
-            .filter(|&k| {
-                let l = &leiter[k];
-                l.c.iter().any(|&q| dpoly(q, &g12) <= band3) || abtasten(&l.c, 5.0).iter().any(|x| dpoly(x.0, &g12) <= band3)
-            })
-            .collect();
-        let ls = netz.ganze(ls);
+        let ls = netz.im_band(&g12, band3);
         let cm12_ = kum(&g12);
         let (len_d1, len_d2) = (
             kum(&g1).last().copied().unwrap_or(0.0),
