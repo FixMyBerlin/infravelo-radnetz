@@ -13,11 +13,14 @@ TILDA becomes one task. Ways on an edge direction with 50 m or more without widt
 Ways in `skipped_ways.csv` (next to the maid folder) get no task.
 
 The tasks are split into packages of neighbouring Bezirke, each about 12 hours of work at MINUTES_PER_TASK, one
-MAID list per package.
+MAID list per package. A task never changes its list, because MAID stores the progress by `list_id` and `task_id`:
+`task_packages.csv` holds the package of every task that was ever in a list, also of tasks that left it. Only a task
+that is not in this file gets the package of its Bezirk.
 
     .venv/bin/python -I osm-cleanup/width-2026-12/scripts/build_maid.py processing osm-cleanup/width-2026-12/maid
 
-Next to the out folder it writes `edge_directions.csv`, the edge directions with a missing width.
+Next to the out folder it writes `edge_directions.csv`, the edge directions with a missing width, and
+`task_packages.csv` with the new tasks added.
 """
 
 import argparse
@@ -49,6 +52,8 @@ TILDA_TABLES = ["bikelanes", "roads", "roadsPathClasses"]
 MAX_IMAGES = 20
 # Ways we decided not to map, with the reason
 SKIPPED_WAYS = Path(__file__).resolve().parents[1] / "skipped_ways.csv"
+# Package number of every task that was ever in a list (never remove a row)
+TASK_PACKAGES = Path(__file__).resolve().parents[1] / "task_packages.csv"
 # 50 m rule of Datensatz C (processing/helpers/breite.py)
 GAP_M = MIN_SIGNIFICANT_LENGTH
 
@@ -229,14 +234,36 @@ def build(processing: Path):
     return tasks, causes, stats
 
 
-def packages(tasks):
-    """Split the tasks into the PACKAGES, in task order."""
-    known = {b for _, _, bezirke in PACKAGES for b in bezirke}
-    unknown = {t["properties"]["bezirk"] for t in tasks} - known
+def read_task_packages(path: Path = TASK_PACKAGES) -> dict[str, int]:
+    """Package number by task_id, of every task that was ever in a list."""
+    return pd.read_csv(path, dtype={"task_id": str, "package": int}).set_index("task_id")["package"].to_dict()
+
+
+def assign_packages(tasks, known: dict[str, int]) -> dict[str, int]:
+    """Package number by task_id: a known task keeps its package, a new one gets the package of its Bezirk.
+
+    The result also holds the known tasks that are not in `tasks`, so they return to the same list.
+    """
+    by_bezirk = {b: number for number, (_, _, codes) in enumerate(PACKAGES, start=1) for b in codes}
+    assigned = dict(known)
+    unknown = set()
+    for task in tasks:
+        task_id_, bezirk = task["properties"]["task_id"], task["properties"]["bezirk"]
+        if task_id_ in assigned:
+            continue
+        if bezirk in by_bezirk:
+            assigned[task_id_] = by_bezirk[bezirk]
+        else:
+            unknown.add(bezirk)
     if unknown:
         sys.exit(f"Tasks without a package, Bezirk {sorted(unknown)}")
+    return assigned
+
+
+def packages(tasks, assigned: dict[str, int]):
+    """Split the tasks into the PACKAGES, in task order."""
     for number, (slug, title, bezirke) in enumerate(PACKAGES, start=1):
-        package = [t for t in tasks if t["properties"]["bezirk"] in bezirke]
+        package = [t for t in tasks if assigned[t["properties"]["task_id"]] == number]
         hours = len(package) * MINUTES_PER_TASK / 60
         names = ", ".join(BEZIRK_NAMES[b] for b in bezirke)
         header = {
@@ -260,11 +287,16 @@ def main():
     parser.add_argument("processing", type=Path, help="processing/ folder of infravelo-radnetz")
     parser.add_argument("out_dir", type=Path)
     args = parser.parse_args()
+    known = read_task_packages()
     tasks, causes, stats = build(args.processing)
+    assigned = assign_packages(tasks, known)
     args.out_dir.mkdir(parents=True, exist_ok=True)
     causes.to_csv(args.out_dir.parent / "edge_directions.csv", index=False)
+    pd.DataFrame(sorted(assigned.items()), columns=["task_id", "package"]).to_csv(
+        args.out_dir.parent / "task_packages.csv", index=False
+    )
     stats["packages"] = {}
-    for file_name, header, package, hours in packages(tasks):
+    for file_name, header, package, hours in packages(tasks, assigned):
         out = args.out_dir / file_name
         out.write_text(
             json.dumps({"type": "FeatureCollection", "maid_tasks": header, "features": package},

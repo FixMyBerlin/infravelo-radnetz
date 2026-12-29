@@ -10,7 +10,7 @@ A MAID task list: OSM ways of the Radvorrangnetz without `width`. A human measur
 | `maid/rvn-width-2026-12-2-mitte-suedost.json` | Mitte, Friedrichshain-Kreuzberg, Neukölln, Treptow-Köpenick | 128 | 55 | 12.8 h |
 | `maid/rvn-width-2026-12-3-nord-ost.json` | Reinickendorf, Pankow, Lichtenberg, Marzahn-Hellersdorf | 111 | 56 | 11.1 h |
 
-A task belongs to the district of its first edge (`bezirk`). The packages and the estimate are `PACKAGES` and `MINUTES_PER_TASK` in `scripts/build_maid.py`.
+A new task gets the package of the district of its first edge (`bezirk`) and keeps it, see "How it was made". The packages and the estimate are `PACKAGES` and `MINUTES_PER_TASK` in `scripts/build_maid.py`.
 
 ## Selection
 
@@ -73,7 +73,7 @@ Generated on 2026-12-13 from the TILDA export of 2026-12-09 (`processing/data-ra
 .venv/bin/python -I osm-cleanup/width-2026-12/scripts/build_maid.py processing osm-cleanup/width-2026-12/maid
 ```
 
-Check each list with `bun run tasks-check <file>` in the [Maid](https://github.com/osm-editor-kit/maid) repository (format: `packages/tasks/FORMAT.md`). `list_id` (`rvn-width-2026-12-<package>`) and `task_id` stay the same across runs, so Maid keeps the progress when a regenerated list is loaded. The MAID texts are German on purpose: they are read by mappers in Berlin.
+Check each list with `bun run tasks-check <file>` in the [Maid](https://github.com/osm-editor-kit/maid) repository (format: `packages/tasks/FORMAT.md`). `list_id` (`rvn-width-2026-12-<package>`), the file names and `task_id` stay the same across runs, so Maid keeps the progress when a regenerated list is loaded. [`task_packages.csv`](task_packages.csv) holds the package of every task that was ever in a list: a known task stays in its package also when its edge or district changes, or when it comes back after it left the list. The script adds new tasks; do not remove rows. The MAID texts are German on purpose: they are read by mappers in Berlin.
 
 ## Sources and licences
 
