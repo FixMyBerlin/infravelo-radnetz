@@ -193,6 +193,11 @@ winner = { fuehr = ["Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022�
 loser = { fuehr = ["Radweg"], traffic_sign_none = ["237", "240", "241"] }
 
 [[rules.prefer]]
+name = "Bussonderfahrstreifen vor gemeinsamem Geh- und Radweg ohne Schild"
+winner = { fuehr = ["Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022‐10)", "Radfahrstreifen mit Linienverkehr frei (Z237 mit Z1026-32)"] }
+loser = { fuehr = ["Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)"], category_prefix = ["footAndCyclewayShared"] }
+
+[[rules.prefer]]
 name = "Geschützter Radfahrstreifen vor Bussonderfahrstreifen"
 winner = { fuehr = ["Geschützter Radfahrstreifen"] }
 loser = { fuehr = ["Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022‐10)"] }
@@ -245,6 +250,13 @@ when = { fuehr = [
 name = "RVA (Kreuzungsweg aus Radwegdaten)"
 rank = 1
 when = { fuehr = ["Kreuzungsweg"], data_source = ["bikelanes"] }
+
+# Gemeinsame Geh- und Radwege ohne Schild (`traffic_sign=none`) heißen „Sonstige Wege“, sind aber Radinfrastruktur und
+# schlagen wie jeder andere Radweg die Fahrbahn.
+[[rules.tiers]]
+name = "RVA (gemeinsamer Geh- und Radweg ohne Schild)"
+rank = 1
+when = { category_prefix = ["footAndCyclewayShared"] }
 
 [[rules.tiers]]
 name = "Mischverkehr"

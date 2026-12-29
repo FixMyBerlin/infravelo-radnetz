@@ -180,6 +180,19 @@ mod tests {
     }
 
     #[test]
+    fn unsigned_shared_path_is_ranked_as_cycleway() {
+        let e = engine();
+        let mut ways = vec![
+            way(0, "bikelanes", "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)", "none"),
+            way(1, "streets", "Mischverkehr mit motorisiertem Verkehr", ""),
+            way(2, "bikelanes", "Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022‐10)", "DE:245,1022-10"),
+        ];
+        ways[0].category = "footAndCyclewayShared_adjoining".into();
+        assert_eq!(e.choose(&[(0, -5.0), (1, 0.0)], &ways).unwrap().way, 0);
+        assert_eq!(e.choose(&[(0, 0.0), (2, -5.0)], &ways).unwrap().way, 2);
+    }
+
+    #[test]
     fn link_loses_to_carriageway_crossing_and_cycleway() {
         let e = engine();
         let mut ways = vec![

@@ -61,6 +61,8 @@ Siehe https://docs.google.com/spreadsheets/d/1GjvJZkBGIGyeYdw9z1yKYb7YLZZsugQgkQ
   - => bikelanes: `category=footAndCyclewayShared_*,  footAndCyclewaySegregated_*,  cycleway_adjoining*` (OR LIKE)
 - `Gemeinsamer Geh- und Radweg mit Z240`
   - => bikelanes: `category="footAndCyclewayShared_* + traffic_sign INCLUDES 240` (AND)
+  - Ohne Schild (`traffic_sign=none`) ist ein gemeinsamer Geh- und Radweg „Sonstige Wege“. Mit einem anderen Schild und bei fehlendem Tag ist er „Radweg“. Getrennte Geh- und Radwege sind immer „Radweg“.
+  - Im Matching hat der Weg ohne Schild weiter den Rang der Radinfrastruktur und geht vor der Fahrbahn (`map-matching/config/default.toml`, `[[rules.tiers]]`).
   - **Schild fehlt (eine Regel für alle, `processing/helpers/verkehrszeichen.py`):** An gemeinsamen und getrennten Geh- und Radwegen (`footAndCyclewayShared_*`, `footAndCyclewaySegregated_*`, ohne Kreuzungswege) entscheidet das Schild über `fuehr` und `pflicht`. Es fehlt, wenn der OSM-Weg weder `traffic_sign` noch `traffic_sign:forward` oder `:backward` hat; `traffic_sign=none` ist ein Wert. Wege im Bau zählen nicht. Die Validierung (B-VERKEHRSZEICHEN) und die Liste `osm-cleanup/traffic-sign-*` nutzen diese Regel; `processing/test_verkehrszeichen.py` prüft das.
 - `Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022-10)`
   - => bikelanes: `category=sharedBusLaneBusWithBike`
@@ -73,6 +75,7 @@ Siehe https://docs.google.com/spreadsheets/d/1GjvJZkBGIGyeYdw9z1yKYb7YLZZsugQgkQ
   - => roads
 - `Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)`
   - => roadsPathClasses
+  - => bikelanes: `category=footAndCyclewayShared_* + traffic_sign=none` (AND)
 
 - `[TODO]Klärung notwendig`
   - => bikelanes: `category=needsClarification`

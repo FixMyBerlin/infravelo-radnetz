@@ -246,9 +246,10 @@ def determine_fuehrung(row) -> str:
         # Prüfe auf gemeinsamen Geh- und Radweg mit Z240
         if category.startswith("footAndCyclewayShared") and has_traffic_sign(traffic_sign, "240"):
             return "Gemeinsamer Geh- und Radweg mit Z240"
-        # Falls kein traffic_sign vorhanden, als Sonstige Wege klassifizieren
-        # elif traffic_sign.strip() in ["none", "nan", ""]:
-        #     return "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)"
+        # `traffic_sign=none`: vor Ort steht kein Schild. Ein fehlender Tag heißt „unbekannt“ und bleibt Radweg, die
+        # Prüfung B-VERKEHRSZEICHEN listet ihn (helpers/verkehrszeichen.py)
+        if category.startswith("footAndCyclewayShared") and traffic_sign == "none":
+            return "Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)"
         return "Radweg"
     elif category == "cycleway_isolated":
         return "Radweg"
@@ -924,15 +925,16 @@ LINK_SOURCE_FUEHR = {
 }
 
 
-def link_source_rank(fuehr: str, data_source: str, tilda_id: str) -> int:
+def link_source_rank(fuehr: str, data_source: str, tilda_id: str, tilda_category: str = "") -> int:
     """Rang eines anschließenden Wegs als Quelle eines Verbindungsstücks, kleiner ist besser: Radweg, Geh- und Radweg
-    oder freigegebener Gehweg; Weg mit unklarer Führung; Sonstiger Weg; Kreuzungsweg; Radinfrastruktur auf der
-    Fahrbahn (TILDA-ID `…/cycleway/…`, Fahrradstraße, Streifen); Fahrbahn."""
+    (auch ohne Schild) oder freigegebener Gehweg; Weg mit unklarer Führung; Sonstiger Weg; Kreuzungsweg;
+    Radinfrastruktur auf der Fahrbahn (TILDA-ID `…/cycleway/…`, Fahrradstraße, Streifen); Fahrbahn."""
     if data_source == "streets":
         return 5
     if "/cycleway/" in tilda_id:
         return 4
-    if fuehr in LINK_SOURCE_FUEHR:
+    shared_without_sign = fuehr.startswith("Sonstige Wege") and tilda_category.startswith("footAndCyclewayShared")
+    if fuehr in LINK_SOURCE_FUEHR or shared_without_sign:
         return 0
     if fuehr.startswith("[TODO]"):
         return 1
@@ -970,7 +972,9 @@ def inherit_link_attributes(parts: dict[str, gpd.GeoDataFrame]) -> dict[str, gpd
             touches &= ~is_link
         for position in np.flatnonzero(touches.to_numpy()):
             row = part.iloc[position]
-            key = (link_source_rank(str(row["fuehr"]), data_source, str(row["tilda_id"])), -row["Länge"], str(row["tilda_id"]))
+            tilda_id = str(row["tilda_id"])
+            rank = link_source_rank(str(row["fuehr"]), data_source, tilda_id, str(row["tilda_category"]))
+            key = (rank, -row["Länge"], tilda_id)
             for node in (row["from_node"], row["to_node"]):
                 group = group_of.get(node)
                 if group is not None and (group not in best or key < best[group][0]):

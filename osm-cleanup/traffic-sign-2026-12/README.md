@@ -18,7 +18,7 @@ The check keeps running. The rule is [`processing/helpers/verkehrszeichen.py`](.
 
 ## Why
 
-The signs decide `fuehr` and `pflicht` in Datensatz B and C (`processing/scripts/prepare_tilda_routing.py`): a shared path with Z 240 is "Gemeinsamer Geh- und Radweg mit Z240", without a sign it stays "Radweg". Whether a shared path without Z 240 stays "Radweg" is decided in FixMyBerlin/private-issues#3936, maybe by telling an explicit `traffic_sign=none` from a missing tag; for that the missing tags have to be filled in.
+The signs decide `fuehr` and `pflicht` in Datensatz B and C (`processing/scripts/prepare_tilda_routing.py`): a shared path with Z 240 is "Gemeinsamer Geh- und Radweg mit Z240", with `traffic_sign=none` it is "Sonstige Wege", with a missing tag it stays "Radweg". So the missing tags have to be filled in.
 
 ## Selection
 

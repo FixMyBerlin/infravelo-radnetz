@@ -108,6 +108,18 @@ class DetermineFuehrung(unittest.TestCase):
         self.assertEqual(ptr.determine_fuehrung({"routing_category": "mixedTrafficFoot", "road": "footway"}),
                          SONSTIGE)
 
+    def test_sign_of_a_shared_path(self):
+        cases = {"none": SONSTIGE, "DE:240": "Gemeinsamer Geh- und Radweg mit Z240", "DE:239,1022-10": "Radweg",
+                 "": "Radweg", float("nan"): "Radweg"}
+        for sign, expected in cases.items():
+            for category in ("footAndCyclewayShared_isolated", "footAndCyclewayShared_adjoining"):
+                with self.subTest(sign=sign, category=category):
+                    self.assertEqual(ptr.determine_fuehrung({"routing_category": category, "traffic_sign": sign}), expected)
+
+    def test_segregated_path_without_a_sign_stays_radweg(self):
+        row = {"routing_category": "footAndCyclewaySegregated_adjoining", "traffic_sign": "none"}
+        self.assertEqual(ptr.determine_fuehrung(row), "Radweg")
+
 
 CRS = "EPSG:25833"
 
