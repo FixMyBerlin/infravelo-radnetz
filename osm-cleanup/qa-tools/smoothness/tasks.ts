@@ -1,9 +1,9 @@
-import { mkdir, readdir, readFile, unlink } from 'node:fs/promises'
+import { mkdir, readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { flagValue, log, today } from '../lib/cli.ts'
 import { openDb, query, sqlString } from '../lib/db.ts'
 import { districtNames, loadDistricts } from '../lib/districts.ts'
-import { estimate, estimateLine, type EstimateKind } from '../lib/estimate.ts'
+import { estimate, type EstimateKind } from '../lib/estimate.ts'
 import { mergeIds, sideCompass } from '../lib/image-selection.ts'
 import { exists } from '../lib/inputs.ts'
 import {
@@ -27,6 +27,7 @@ import {
   type WayQuery,
 } from '../lib/way-images.ts'
 import { radnetzInputs, tildaPath } from './inputs.ts'
+import { knownBases, mergeLists, parseTaskId, taskState, type TaskList } from './merge.ts'
 import { cyclewayTypes, loadSegments, type Segment } from './segments.ts'
 
 // Maid task list "Oberfläche bewerten": tracks, two-way tracks and other paths of the Radvorrangnetz
@@ -462,7 +463,11 @@ async function main() {
   }
   log('tasks', `${candidates.length} ways without own smoothness (${JSON.stringify(dropped)})`)
 
-  const selected = candidates
+  // The lists that are out already: their tasks stay as they are, only new ways need a task
+  const published = await readPublished()
+  const known = knownBases(published)
+  const selected = candidates.filter((candidate) => !known.has(taskIdOf(candidate.id)))
+  if (published.length) log('tasks', `${selected.length} ways are not in the published lists`)
 
   // Images near the way from the Graph API. A cycleway on a road is looked for along the road, in the
   // direction of the OSM way, so that the side of the road can count.
@@ -524,9 +529,16 @@ async function main() {
     `images per task: ${JSON.stringify(imageBands(selected.map((candidate) => candidate.imageIds.length)))}; on a road side ${sideTasks} tasks (only images of that side), ${sideOnSide} of ${sideImages} chosen images have a known side`,
   )
 
+  // Live tags also for the published tasks, they say which ones are done
   const osmTags = await osmWayTags(
-    selected.filter((candidate) => !candidate.id.prefix).map((candidate) => candidate.id.osmId),
+    [
+      ...selected.map((candidate) => candidate.id.osmId),
+      ...published.flatMap((list) =>
+        list.features.map((task) => parseTaskId(task.properties.task_id).osmId),
+      ),
+    ],
     join(dataDir, 'osm-tags.json'),
+    true,
   )
   const taskOf = new Map<Candidate, MaidTask>()
   for (const candidate of selected) {
@@ -563,80 +575,95 @@ async function main() {
     })
   }
 
-  // Packages of about 12 hours, each a run of neighbouring districts
-  const kindOf = (candidate: Candidate) => (candidate.imageIds.length > 0 ? 'images' : 'infra3d')
-  const hoursOf = (items: Candidate[]) =>
-    estimate(items, estimateKinds, kindOf, (candidate) => candidate.lengthM).stunden_nach_aufgaben
+  let lists: TaskList[]
+  if (published.length) {
+    const merged = mergeLists(
+      published,
+      selected.map((candidate) => taskOf.get(candidate)!),
+      osmTags,
+    )
+    for (const { list, counts } of merged) {
+      log('tasks', `${list.maid_tasks.list_id}: ${JSON.stringify(counts)}`)
+    }
+    lists = merged.map(({ list }) => list)
+  } else {
+    lists = cutPackages(selected).map(({ districts }, index, packages) =>
+      maidFile(
+        listHeader(index + 1, packages.length, packageName(districts, names)),
+        selected
+          .filter((candidate) => districts.includes(candidate.district))
+          .map((candidate) => taskOf.get(candidate)!),
+      ),
+    )
+  }
+
+  await mkdir(outputDir, { recursive: true })
+  const statistics = []
+  for (const list of lists) {
+    const { list_id } = list.maid_tasks
+    await writeJson(list, join(outputDir, `${list_id}.json`))
+    const open = list.features.filter(({ properties }) => {
+      const { osmId } = parseTaskId(properties.task_id)
+      return taskState(properties.task_id, osmTags.get(osmId)) === 'open'
+    })
+    const retag = open.filter(({ properties }) => parseTaskId(properties.task_id).retag)
+    const time = estimate(
+      open.filter((task) => !retag.includes(task)),
+      estimateKinds,
+      ({ properties }) => (properties.mapillary?.length ? 'images' : 'infra3d'),
+      () => 0,
+    )
+    const bySurface: Record<string, number> = {}
+    for (const { properties } of list.features) {
+      const label = /^[^:]+: ([^,]+)/.exec(properties.title)?.[1] ?? '?'
+      bySurface[label] = (bySurface[label] ?? 0) + 1
+    }
+    const entry = {
+      liste: list_id,
+      aufgaben: list.features.length,
+      offen_bewerten: open.length - retag.length,
+      offen_umtragen: retag.length,
+      stunden_offen: time.stunden_nach_aufgaben,
+      ohne_bilder: list.features.filter(({ properties }) => !properties.mapillary?.length).length,
+      nach_belag: bySurface,
+    }
+    statistics.push(entry)
+    log('tasks', JSON.stringify(entry))
+  }
+  await writeJson({ lauf: day, pakete: statistics }, statisticsFile)
+}
+
+/** The lists in `outputDir`, in the order of their number. */
+async function readPublished() {
+  if (!(await exists(outputDir))) return []
+  const files = (await readdir(outputDir)).filter(
+    (name) => name.startsWith(`${listId}-`) && name.endsWith('.json'),
+  )
+  return Promise.all(
+    files
+      .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }))
+      .map(async (name) => JSON.parse(await readFile(join(outputDir, name), 'utf8')) as TaskList),
+  )
+}
+
+/** Only for the first run: packages of about 12 hours, each a run of neighbouring districts. */
+function cutPackages(items: { district: string; imageIds: string[] }[]) {
+  const hoursOf = (some: typeof items) =>
+    estimate(
+      some,
+      estimateKinds,
+      (item) => (item.imageIds.length > 0 ? 'images' : 'infra3d'),
+      () => 0,
+    ).stunden_nach_aufgaben
+  const unknown = items.filter((item) => !districtRing.includes(item.district))
+  if (unknown.length) throw new Error(`${unknown.length} tasks without a known district`)
   const hoursByDistrict = new Map(
     districtRing.map((district) => [
       district,
-      hoursOf(selected.filter((candidate) => candidate.district === district)),
+      hoursOf(items.filter((item) => item.district === district)),
     ]),
   )
-  const unknownDistricts = selected.filter(
-    (candidate) => !districtRing.includes(candidate.district),
-  )
-  if (unknownDistricts.length) {
-    throw new Error(`${unknownDistricts.length} tasks without a known district`)
-  }
-  const total = estimate(selected, estimateKinds, kindOf, (candidate) => candidate.lengthM)
-  const packages = cutRing(hoursByDistrict, packageCount(total.stunden_nach_aufgaben))
-  log('tasks', `time: ${estimateLine(total)}; ${packages.length} packages`)
-
-  await mkdir(outputDir, { recursive: true })
-  for (const name of await readdir(outputDir)) {
-    if (name.startsWith(listId) && name.endsWith('.json')) await unlink(join(outputDir, name))
-  }
-  const statistics = []
-  for (const [index, pack] of packages.entries()) {
-    const number = index + 1
-    const items = selected.filter((candidate) => pack.districts.includes(candidate.district))
-    const counts = {
-      byGroup: {} as Record<string, number>,
-      bySurface: {} as Record<string, number>,
-    }
-    for (const candidate of items) {
-      counts.byGroup[candidate.ranked.group] = (counts.byGroup[candidate.ranked.group] ?? 0) + 1
-      const label = surfaceInfo(candidate.row.surface).label
-      counts.bySurface[label] = (counts.bySurface[label] ?? 0) + 1
-    }
-    const time = estimate(items, estimateKinds, kindOf, (candidate) => candidate.lengthM)
-    const file = join(outputDir, `${packageListId(number)}.json`)
-    const header = listHeader(number, packages.length, packageName(pack.districts, names))
-    await writeJson(
-      maidFile(
-        header,
-        items.map((candidate) => taskOf.get(candidate)!),
-      ),
-      file,
-    )
-    log(
-      'tasks',
-      `package ${number} (${packageName(pack.districts, names)}): ${estimateLine(time)} -> ${file}`,
-    )
-    log(
-      'tasks',
-      `  by group ${JSON.stringify(counts.byGroup)}, by surface ${JSON.stringify(counts.bySurface)}`,
-    )
-    statistics.push({
-      liste: packageListId(number),
-      bezirke: pack.districts.map((district) => `${district} ${names[district]}`),
-      aufgaben: items.length,
-      km: time.km,
-      nach_gruppe: counts.byGroup,
-      nach_belag: counts.bySurface,
-      mit_bildern: items.filter((candidate) => candidate.imageIds.length > 0).length,
-      getrennter_weg: items.filter(
-        (candidate) => !candidate.id.prefix && isDivided(osmTags.get(candidate.id.osmId)),
-      ).length,
-      radweg_an_strasse: items.filter((candidate) => candidate.id.prefix).length,
-      zeit: time,
-    })
-  }
-  await writeJson(
-    { lauf: day, aufgaben: selected.length, zeit: total, pakete: statistics },
-    statisticsFile,
-  )
+  return cutRing(hoursByDistrict, packageCount(hoursOf(items)))
 }
 
 if (import.meta.main) await main()

@@ -4,7 +4,7 @@ Two scripts on the surface and smoothness of the OSM ways of the network. The li
 
 ```bash
 cd osm-cleanup/qa-tools
-bun run smoothness-tasks --as-of=2026-12-13   # MAID lists -> ../smoothness-2026-12/maid/rvn-smoothness-2026-12-<n>.json
+bun run smoothness-tasks --refresh            # updates the MAID lists ../smoothness-2026-12/maid/rvn-smoothness-2026-12-<n>.json
 bun run smoothness                            # coverage of surface and smoothness along the REN+ network
 bun run serve                                 # serves the lists and prints the Maid links
 ```
@@ -19,9 +19,21 @@ What goes in (`segments.ts`):
 - Ways whose TILDA row has no own `smoothness` (`smoothness_source` is not `tag` or `tag_normalized`). The row comes from the TILDA table that the segment was matched from (`data_source`).
 - One task per OSM way and side. A `tilda_id` like `way/123/cycleway/left` is a cycleway mapped on the road: the task selects the road `way/123` and the options write `cycleway:left:smoothness` (TILDA reads `cycleway:<side>:`, `cycleway:both:` and `cycleway:` keys, `sidewalk:` the same way). `task_id` is `way-<id>` or `way-<id>-cycleway-left`.
 - Order: all ways with a surface that is often uneven (paving stones, concrete, sett, cobblestone, unpaved, other non-asphalt), then ways without `surface`, then the asphalt ways. Inside a group ways with images come first, then by surface and id.
-- Packages (`lib/packages.ts`, shared with maxspeed): the time estimate (`lib/estimate.ts`, 45 s per task with images, 150 s without) is summed per district (`Bezirksnummer` of the edge, the longest one of the way). The districts lie in a ring of neighbours (Spandau, Charlottenburg-Wilmersdorf, Steglitz-Zehlendorf, … Pankow, Reinickendorf); the ring is cut into runs so that each package has about 12 hours (`packageHours`) and the longest one as few as possible. One MAID file per package, `list_id` `rvn-smoothness-2026-12-<n>`; a new run deletes the old files first.
+- Packages (`lib/packages.ts`, shared with maxspeed): the time estimate (`lib/estimate.ts`, 45 s per task with images, 150 s without) is summed per district (`Bezirksnummer` of the edge, the longest one of the way). The districts lie in a ring of neighbours (Spandau, Charlottenburg-Wilmersdorf, Steglitz-Zehlendorf, … Pankow, Reinickendorf); the ring is cut into runs so that each package has about 12 hours (`packageHours`) and the longest one as few as possible. One MAID file per package, `list_id` `rvn-smoothness-2026-12-<n>`. Only the first run cuts packages, see below.
 - Description: kind of way, OSM `surface`, the value TILDA estimated and where it comes from, the side of the road (also by compass, "Südseite"), the link to the [overview of surface and smoothness images](https://osm-editor-kit.github.io/osm-surface-smoothness-tagging/).
-- Options `smoothness` good / intermediate / bad / very_bad. A way that holds a cycleway and a footway side by side (`isDivided()`: `segregated=yes` or `cycleway:surface`) gets `cycleway:smoothness`; a side cycleway gets the side key. The TILDA export has neither tag and its category is no substitute (it counts a cycleway line of its own as segregated too), so the tags come from the OSM API (`lib/osm-tags.ts`, kept in `data/osm-tags.json`). No `:mapillary` tag, the mapper adds it by hand. No `check_date`: Maid has no placeholder for the day the mapper answers.
+- Options `smoothness` good / intermediate / bad / very_bad. A way that holds a cycleway and a footway side by side (`isDivided()`: `segregated=yes` or `cycleway:surface`) gets `cycleway:smoothness`; a side cycleway gets the side key. The TILDA export has neither tag and its category is no substitute (it counts a cycleway line of its own as segregated too), so the tags come from the OSM API (`lib/osm-tags.ts`). No `:mapillary` tag, the mapper adds it by hand. No `check_date`: Maid has no placeholder for the day the mapper answers.
+
+### A new run updates the lists (`merge.ts`)
+
+Maid keeps "done" and "ignored" per `list_id` and `task_id`. So a new run reads the lists that are out and changes only what has to change; file names and list headers stay.
+
+- A task stays in its list, unchanged, also when it is done or when the district or the estimate of its way changes.
+- A way that is not in the lists yet and has no value in live OSM is added to the list that has its district, behind the last task of its group.
+- An open task goes when the way is deleted or the cycleway is now drawn as its own line (`cycleway:<side>=separate`).
+- A divided way answered with `smoothness` counts as done. Only when `cycleway:surface` and `footway:surface` differ, `way-<id>-umtragen` replaces its task: one button moves the value to `cycleway:smoothness`. It needs an id of its own, because the old one is done for the mapper.
+- What is done comes from live OSM tags, loaded again on every run. A second run with the same data changes nothing.
+
+`merge.test.ts` checks that no task changes its list or its way.
 
 Images (`mapillary`, at most 20): searched along the way in the Mapillary Graph API (`GET /images` with `bbox`), because the TILDA columns have few. The parameters are `imageParams` in `lib/image-selection.ts`, the choice is `selectImages()` there:
 

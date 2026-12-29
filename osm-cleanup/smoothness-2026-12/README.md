@@ -58,7 +58,7 @@ Generated on 2026-12-13 with [`qa-tools/smoothness/tasks.ts`](../qa-tools/smooth
 
 ```bash
 cd osm-cleanup/qa-tools
-bun run smoothness-tasks --refresh --as-of=2026-12-13
+bun run smoothness-tasks --refresh
 ```
 
 On 2026-12-17 the tags and descriptions of the same tasks were rewritten (`cycleway:smoothness` on divided ways, no `:mapillary` tags); ways, images and order did not change.
@@ -76,7 +76,7 @@ On 2026-12-29 the lists were compared with live OSM data and Datensatz B and C o
 
 Later that day 107 of the open `way-<id>-umtragen` tasks (43 and 64) were taken out again: `smoothness` on the whole way is right as long as cycleway and footway are about equally good, and TILDA reads it. Only the ways where `cycleway:surface` and `footway:surface` differ keep the task (8 open). The lists now have 655 and 648 tasks, 1,303 in all. New ratings on divided ways still write `cycleway:smoothness`.
 
-Check each list with `bun run tasks-check <file>` in the [Maid](https://github.com/osm-editor-kit/maid) repository (format: `packages/tasks/FORMAT.md`). `list_id` and `task_id` stay the same across runs, so Maid keeps the progress when a regenerated list is loaded, as long as the cut of the packages stays the same. The MAID texts are German on purpose: they are read by mappers in Berlin.
+Check each list with `bun run tasks-check <file>` in the [Maid](https://github.com/osm-editor-kit/maid) repository (format: `packages/tasks/FORMAT.md`). A new run updates these files: every task stays in its list with its `task_id`, so Maid keeps the progress. The MAID texts are German on purpose: they are read by mappers in Berlin.
 
 ## Sources and licences
 

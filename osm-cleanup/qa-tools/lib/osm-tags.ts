@@ -11,10 +11,10 @@ const batchSize = 300
 
 export type OsmTags = Record<string, string>
 
-/** Tags per way id. Kept in `cacheFile`; only missing ways are asked for, `--refresh` asks for all again. */
-export async function osmWayTags(wayIds: number[], cacheFile: string) {
+/** Tags per way id. Kept in `cacheFile`; only missing ways are asked for, `reload` asks for all again. */
+export async function osmWayTags(wayIds: number[], cacheFile: string, reload = refresh) {
   const cached: Record<string, OsmTags> =
-    !refresh && (await exists(cacheFile)) ? JSON.parse(await readFile(cacheFile, 'utf8')) : {}
+    !reload && (await exists(cacheFile)) ? JSON.parse(await readFile(cacheFile, 'utf8')) : {}
   const missing = [...new Set(wayIds)].filter((id) => !cached[id])
   for (let start = 0; start < missing.length; start += batchSize) {
     const batch = missing.slice(start, start + batchSize)
