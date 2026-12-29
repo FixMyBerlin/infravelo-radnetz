@@ -39,23 +39,21 @@ impl FromIterator<((usize, bool), crate::lesart::Anteil)> for TeilWeg {
 pub(crate) type Wege = HashMap<usize, (TeilWeg, usize)>;
 /// Alternative: Halbkante, Rang, Gewicht, Anteil, Leiter
 pub(crate) type Alternative = (usize, usize, f64, f64, TeilWeg);
-/// Ergebnis der Fenster
-pub(crate) type FzErg = (Wege, Vec<Alternative>);
-/// Wartendes Stummelstück: Einheiten, Fuß am Anfang, Fuß am Ende, Umlauf
-pub(crate) type Aufschub = (Vec<usize>, Option<usize>, Option<usize>, usize);
-/// Zweiter Fensterlauf mit festen Schienen: Einheiten, Schiene am Anfang, Schiene am Ende
-pub(crate) type Zweit = (Vec<usize>, Option<HashSet<usize>>, Option<HashSet<usize>>);
+/// Ergebnis der Ketten: Weg, Lückenstücke und Alternativen je Halbkante, Zahl der Ketten je Status
+#[derive(Default)]
+pub(crate) struct FzErg {
+    pub wege: Wege,
+    pub luecken: HashMap<usize, Vec<Vec<P2>>>,
+    pub alt: Vec<Alternative>,
+    pub status: [usize; 4],
+}
+/// Kette von Halbkanten mit Netzknoten für den Anschluss am Anfang und am Ende (None = freies Ende)
+pub(crate) type Kette = (Vec<usize>, Option<HashSet<usize>>, Option<HashSet<usize>>);
 
 pub(crate) struct Kontext<'a> {
     pub p: &'a IndPar,
     pub tp: &'a Topologie,
     pub netz: &'a Netz,
-    /// Wartende Stummelstücke für den zweiten Fensterlauf
-    pub aufschub: &'a Mutex<Vec<Aufschub>>,
-    /// Lückenstücke des gewählten Fensterwegs je Halbkante (gilt zusammen mit dem Eintrag in fz)
-    pub fenster_luecken: &'a Mutex<HashMap<usize, Vec<Vec<P2>>>>,
-    /// gewählter Fensterweg von Halbkanten ohne Alternative (reale Leiter, Lückenstücke); nur, wenn die Richtung sonst keinen hat
-    pub fenster_nur: &'a Mutex<HashMap<usize, (TeilWeg, Vec<Vec<P2>>)>>,
     /// Rechnungen je Weg (--ind_rechnung)
     pub rechnungen: &'a Mutex<Vec<crate::rechnung::Rechnung>>,
 }
@@ -72,7 +70,6 @@ pub struct IndPar {
     pub hmm_tab: String,
     /// Schienenradius (m) der Fenster, Abschnittslänge höchstens fenster_max_m
     pub fenster_bus: f64,
-    pub fenster_max_m: f64,
     /// Stummelschiene am Fuß = Flächenweg bis x m
     pub stummel_schiene_m: f64,
     /// Außenfläche in Stücke von etwa x m Rand teilen (Rahmen um das Netz; 0 = aus)

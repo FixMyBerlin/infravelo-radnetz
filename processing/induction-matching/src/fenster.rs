@@ -6,7 +6,6 @@ use crate::lesart::{Anteil, Zuordnung};
 use crate::suche::{Feld, Zweig, ALT_MIN};
 use rayon::prelude::*;
 use std::collections::{HashMap, HashSet};
-use std::time::Instant;
 
 /// Ergebnis eines Fensters: gewählter Weg und Alternativen (mit Gewicht) je Halbkante, Lückenstücke des Wegs (Halbkante, Geometrie in
 /// Fahrtrichtung). Status 0 = Weg, 1 = Enden näher als die Schiene, 2 = Schienen nicht verbunden, 3 = ohne θ
@@ -23,88 +22,24 @@ impl FenErg {
     }
 }
 
-/// Fenster über aufeinanderfolgende Abschnitte (Wegsuche je Fenster, Wege auf die Abschnitte verteilt);
-/// mit zweit: zweiter Lauf der wartenden Stummelstücke mit festen Schienen
-pub(crate) fn fenster_lauf(k: &Kontext, zweit: Option<&Vec<Zweit>>) -> FzErg {
+/// Je Kette ein Fenster (Wegsuche, Weg auf die Halbkanten verteilt)
+pub(crate) fn fenster_lauf(k: &Kontext, ketten: &[Kette]) -> FzErg {
     let p = k.p;
-    let bruecke = &k.tp.bruecke;
-    let faces = &k.tp.faces;
-    let lin = &k.tp.lin;
-    let nl = k.tp.nl;
     let dart_geom = |d: usize| -> Vec<P2> { k.tp.dart_geom(d) };
-    let head = |d: usize| -> usize { k.tp.head(d) };
-    let tail = |d: usize| -> usize { k.tp.tail(d) };
     let richtung = |d: usize| -> Option<(i64, i32)> { k.tp.richtung(d) };
-    let flaeche_von = |zyk: &[usize]| -> f64 { k.tp.flaeche_von(zyk) };
     let netz = k.netz;
     let leiter = &k.netz.leiter;
     let kn_xy = &k.netz.kn_xy;
-    let aufschub = k.aufschub;
-    let mut fz: Wege = HashMap::new();
-    let mut fz_alt: Vec<Alternative> = vec![];
-    let tf3 = Instant::now();
-    // Einheiten. Je Halbkante eine Einheit (Kennung = Halbkante; Umläufe ohne Knotenpunkt), Ketten von
-    // Knotenpunkt zu Knotenpunkt (Grad != 2) im Umlauf mit Kennungen ab 2·nl.
-    let mut einh: Vec<Vec<usize>> = (0..2 * nl).map(|d| vec![d]).collect();
-    let mut umlauf_e: Vec<Vec<usize>> = vec![];
-    {
-        let mut grad: HashMap<usize, usize> = HashMap::new();
-        for d in 0..2 * nl {
-            *grad.entry(tail(d)).or_insert(0) += 1;
-        }
-        for f in faces {
-            let k = f.len();
-            // Start nach einem Knotenpunkt
-            let st = (0..k).find(|&i| grad.get(&head(f[(i + k - 1) % k])).copied().unwrap_or(0) != 2);
-            let st = match st {
-                Some(x) => x,
-                None => {
-                    umlauf_e.push(f.clone());
-                    continue;
-                }
-            };
-            let mut seq = vec![];
-            let mut cur: Vec<usize> = vec![];
-            let mut cur_m = 0.0;
-            for j in 0..k {
-                let d = f[(st + j) % k];
-                cur.push(d);
-                cur_m += kum(&lin[d / 2].c).last().copied().unwrap_or(0.0);
-                // Abschnittsende am Knotenpunkt, bei langen Ketten auch an einem Knoten mit Grad 2 ab fenster_max_m
-                if grad.get(&head(d)).copied().unwrap_or(0) != 2 || cur_m >= p.fenster_max_m {
-                    einh.push(std::mem::take(&mut cur));
-                    seq.push(einh.len() - 1);
-                    cur_m = 0.0;
-                }
-            }
-            if !cur.is_empty() {
-                einh.push(cur);
-                seq.push(einh.len() - 1);
-            }
-            umlauf_e.push(seq);
-        }
-    }
-    let ug = |u: usize| -> Vec<P2> {
-        let mut g = dart_geom(einh[u][0]);
-        for &d in &einh[u][1..] {
-            let g_ = dart_geom(d);
-            g.extend_from_slice(&g_[1..]);
-        }
-        g
-    };
     let r_bus = p.fenster_bus;
     let band3 = p.band;
-    // Fenster über aufeinanderfolgende Einheiten ds; sa / sc = feste Schienen (Netzknoten) an Anfang / Ende statt der Schiene nach Station
+    // Fenster über aufeinanderfolgende Halbkanten ds; sa / sc = feste Schienen (Netzknoten) an Anfang / Ende statt der Schiene nach Station
     let loese = |ds: &[usize], sa: Option<&HashSet<usize>>, sc: Option<&HashSet<usize>>| -> FenErg {
         let (d1, d2) = (ds[0], *ds.last().unwrap());
-        let (g1, g2) = (ug(d1), ug(d2));
+        let (g1, g2) = (dart_geom(d1), dart_geom(d2));
         let (pa, pc) = (g1[0], *g2.last().unwrap());
-        if hyp(pa, pc) < r_bus {
-            return FenErg::ohne(1);
-        }
         let mut g12 = g1.clone();
         for &dm in &ds[1..] {
-            let g_ = ug(dm);
+            let g_ = dart_geom(dm);
             g12.extend_from_slice(&g_[1..]);
         }
         let mut bb = [f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY];
@@ -128,6 +63,10 @@ pub(crate) fn fenster_lauf(k: &Kontext, zweit: Option<&Vec<Zweit>>) -> FzErg {
             kum(&g2).last().copied().unwrap_or(0.0),
         );
         let l12_ = cm12_.last().copied().unwrap_or(0.0);
+        // Anfang und Ende an derselben Stelle: Lage längs der Linie nicht eindeutig
+        if hyp(pa, pc) < r_bus.min(l12_ / 2.0) {
+            return FenErg::ohne(1);
+        }
         let mut lk: HashMap<usize, usize> = HashMap::new();
         let mut n = 2usize;
         let mut knoten = |v: usize| -> usize {
@@ -180,30 +119,28 @@ pub(crate) fn fenster_lauf(k: &Kontext, zweit: Option<&Vec<Zweit>>) -> FzErg {
             let mut punkte: Vec<(P2, usize, usize)> = vec![]; // (Lage, Knoten, Halbkante)
             let mut erst: Option<usize> = None;
             let mut vor = usize::MAX;
-            for &u in ds {
-                for &d in &einh[u] {
-                    let g = dart_geom(d);
-                    let kc = kum(&g);
-                    let total = kc.last().copied().unwrap_or(0.0);
-                    if vor == usize::MAX {
-                        n += 1;
-                        vor = n - 1;
-                        erst = Some(vor);
-                        punkte.push((g[0], vor, d));
-                    }
-                    let nseg = ((total / 10.0).ceil() as usize).max(1);
-                    for i in 1..=nseg {
-                        let (s0, s1) = ((i - 1) as f64 * total / nseg as f64, i as f64 * total / nseg as f64);
-                        let stueck = linie_teil(&g, &kc, s0, s1);
-                        n += 1;
-                        let nach = n - 1;
-                        punkte.push((*stueck.last().unwrap(), nach, d));
-                        let len = (s1 - s0).max(0.5);
-                        ia.push(vor);
-                        ib.push(nach);
-                        stuetze.push((len, d, Some(stueck)));
-                        vor = nach;
-                    }
+            for &d in ds {
+                let g = dart_geom(d);
+                let kc = kum(&g);
+                let total = kc.last().copied().unwrap_or(0.0);
+                if vor == usize::MAX {
+                    n += 1;
+                    vor = n - 1;
+                    erst = Some(vor);
+                    punkte.push((g[0], vor, d));
+                }
+                let nseg = ((total / 10.0).ceil() as usize).max(1);
+                for i in 1..=nseg {
+                    let (s0, s1) = ((i - 1) as f64 * total / nseg as f64, i as f64 * total / nseg as f64);
+                    let stueck = linie_teil(&g, &kc, s0, s1);
+                    n += 1;
+                    let nach = n - 1;
+                    punkte.push((*stueck.last().unwrap(), nach, d));
+                    let len = (s1 - s0).max(0.5);
+                    ia.push(vor);
+                    ib.push(nach);
+                    stuetze.push((len, d, Some(stueck)));
+                    vor = nach;
                 }
             }
             kette_xy.extend(punkte.iter().map(|&(q, id, _)| (id, q)));
@@ -294,7 +231,7 @@ pub(crate) fn fenster_lauf(k: &Kontext, zweit: Option<&Vec<Zweit>>) -> FzErg {
         let feld = Feld { n, ia: &ia, ib: &ib, z, umfang: l12_.max(1.0), kreis: None };
         let Some(weg) = feld.weg(p) else { return FenErg::ohne(2) };
         let alt = feld.alternativen(&weg, p);
-        let darts: Vec<usize> = ds.iter().flat_map(|&u| einh[u].iter().copied()).collect();
+        let darts = ds;
         let mut s = 0.0;
         let von: Vec<f64> = darts.iter().map(|&d| { let a = s; s += kum(&dart_geom(d)).last().unwrap(); a / l12_ }).collect();
         let zu = Zuordnung { von, u: l12_, kreis: false };
@@ -364,223 +301,25 @@ pub(crate) fn fenster_lauf(k: &Kontext, zweit: Option<&Vec<Zweit>>) -> FzErg {
         alt_e.retain(|x| weg.iter().any(|w| w.0 == x.0 && !w.1.is_empty()));
         FenErg { status: 0, weg, alt: alt_e, luecken }
     };
-    // ---- Stummel = Lauf von Brücken-Abschnitten im Umlauf; Fenster je Stummelstück bzw. Stück von
-    //      Spitze zu Spitze (siehe unten), sonst Flächenweg. Zweiter Lauf (zweit): wartende Stücke mit festen Schienen.
-    let ist_br = |u: usize| bruecke[einh[u][0]];
-    let anf = |u: usize| tail(einh[u][0]);
-    let end = |u: usize| head(*einh[u].last().unwrap());
-    let mut jobs: Vec<(u8, Vec<usize>)> = vec![]; // (0 Stummel, 1 Stück Spitze-Spitze, 3 zweiter Lauf), Abschnitte
-    let mut n_fl = [0usize; 3];
-    let mut fl_klasse: HashMap<usize, u8> = HashMap::new();
-    let mut busse: Vec<(Option<HashSet<usize>>, Option<HashSet<usize>>)> = vec![];
-    let mut n_auf = 0usize;
-    if let Some(z) = zweit {
-        for (us_, a_, c_) in z {
-            jobs.push((3, us_.clone()));
-            busse.push((a_.clone(), c_.clone()));
+    let erg: Vec<FenErg> = ketten.par_iter().map(|(ds, a, c)| loese(ds, a.as_ref(), c.as_ref())).collect();
+    let mut aus = FzErg::default();
+    for e in erg {
+        aus.status[e.status as usize] += 1;
+        for (d, g) in e.luecken.into_iter().filter(|x| richtung(x.0).is_some()) {
+            aus.wege.entry(d).or_default();
+            aus.luecken.entry(d).or_default().push(g);
         }
-    } else {
-        // Umlauf an jeder Sackgasse (Spitze = Wende) schneiden. Zwei oder mehr getrennte Stummel (Brückenläufe
-        // mit Spitze) oder nur Brücken: ganzer Umlauf in Stücke von Spitze zu Spitze (Fenster). Sonst Flächenweg
-        // der Fläche, Brückenläufe an den Spitzen geteilt; Stücke mit Ende am Fuß / Inselanschluss warten auf die Flächenwege.
-        let mut auf = aufschub.lock().unwrap();
-        for (fi_, seq) in umlauf_e.iter().enumerate() {
-            let k = seq.len();
-            if k == 0 {
-                continue;
-            }
-            let wende = |i: usize| einh[seq[(i + 1) % k]][0] == (*einh[seq[i]].last().unwrap() ^ 1);
-            let spitzen: Vec<usize> = (0..k).filter(|&i| wende(i)).collect();
-            let alle_br = seq.iter().all(|&u| ist_br(u));
-            let mut laeufe: Vec<Vec<usize>> = vec![];
-            if let Some(st) = (0..k).find(|&i| ist_br(seq[i]) && !ist_br(seq[(i + k - 1) % k])) {
-                let mut cur: Vec<usize> = vec![];
-                for j in 0..k {
-                    let i = (st + j) % k;
-                    if ist_br(seq[i]) {
-                        cur.push(i);
-                    } else if !cur.is_empty() {
-                        laeufe.push(std::mem::take(&mut cur));
-                    }
-                }
-                if !cur.is_empty() {
-                    laeufe.push(cur);
-                }
-            }
-            let n_sp = laeufe.iter().filter(|l| l.iter().any(|&i| wende(i))).count();
-            // Flächen mit mehreren Stummeln: innere Flächen wie mit einem (Flächenweg, Stummelstücke an den Spitzen geteilt, am Fuß mit
-            // Schiene aus den Flächenwegen); Außenfläche, Flächen nur aus Brücken: Fenster Spitze–Spitze rund um den Umlauf
-            let kl: u8 = if alle_br || n_sp >= 2 {
-                if !alle_br && flaeche_von(&faces[fi_]) < 0.0 {
-                    1
-                } else {
-                    2
-                }
-            } else {
-                n_sp as u8
-            };
-            n_fl[kl as usize] += 1;
-            for &u in seq {
-                for &d in &einh[u] {
-                    fl_klasse.insert(d, kl);
-                }
-            }
-            if kl == 2 {
-                let ns_ = spitzen.len();
-                for j in 0..ns_ {
-                    let s0 = (spitzen[j] + 1) % k;
-                    let e0 = spitzen[(j + 1) % ns_];
-                    let len = (e0 + k - s0) % k + 1;
-                    jobs.push((1, (0..len).map(|t| seq[(s0 + t) % k]).collect()));
-                    busse.push((None, None));
-                }
-            } else {
-                for l in &laeufe {
-                    let mut stuecke: Vec<Vec<usize>> = vec![];
-                    let mut cur: Vec<usize> = vec![];
-                    for &i in l {
-                        cur.push(i);
-                        if wende(i) {
-                            stuecke.push(std::mem::take(&mut cur));
-                        }
-                    }
-                    if !cur.is_empty() {
-                        stuecke.push(cur);
-                    }
-                    let ns_ = stuecke.len();
-                    for (si, sp) in stuecke.into_iter().enumerate() {
-                        let us_: Vec<usize> = sp.iter().map(|&i| seq[i]).collect();
-                        let a_ = if si == 0 { Some(anf(us_[0])) } else { None };
-                        let c_ = if si + 1 == ns_ && !wende(*sp.last().unwrap()) {
-                            Some(end(*us_.last().unwrap()))
-                        } else {
-                            None
-                        };
-                        if a_.is_none() && c_.is_none() {
-                            jobs.push((0, us_));
-                            busse.push((None, None));
-                        } else {
-                            auf.push((us_, a_, c_, fi_));
-                            n_auf += 1;
-                        }
-                    }
-                }
-            }
+        aus.wege.extend(e.weg.into_iter().map(|(d, w)| (d, (w, 0))));
+        let mut alt: HashMap<usize, Vec<(TeilWeg, f64)>> = HashMap::new();
+        for (d, w, g) in e.alt {
+            alt.entry(d).or_default().push((w, g));
+        }
+        for (d, mut v) in alt {
+            v.sort_by(|a, b| b.1.total_cmp(&a.1));
+            let summe: f64 = v.iter().map(|x| x.1).sum();
+            aus.wege.get_mut(&d).unwrap().1 = v.len();
+            aus.alt.extend(v.into_iter().enumerate().map(|(r, (w, g))| (d, r + 1, g, g / summe.max(1e-12), w)));
         }
     }
-    let erg_s: Vec<FenErg> = (0..jobs.len())
-        .into_par_iter()
-        .map(|i| loese(&jobs[i].1, busse[i].0.as_ref(), busse[i].1.as_ref()))
-        .collect();
-    let mut kand_d: HashMap<usize, Vec<(TeilWeg, f64)>> = HashMap::new();
-    // Profilwege je Halbkante: der häufigste Weg über die Fenster, die die Halbkante enthalten
-    let mut profil_d: HashMap<usize, Vec<(TeilWeg, usize)>> = HashMap::new();
-    let mut n_ok = [[0usize; 2]; 4];
-    // Lückenstücke der gewählten Fensterwege je Halbkante
-    let mut gap_d: HashMap<usize, Vec<Vec<P2>>> = HashMap::new();
-    for ((art, _), e) in jobs.iter().zip(&erg_s) {
-        n_ok[*art as usize][if e.status == 0 && !(e.weg.is_empty() && e.alt.is_empty() && e.luecken.is_empty()) { 0 } else { 1 }] += 1;
-        for (d, g) in &e.luecken {
-            gap_d.entry(*d).or_default().push(g.clone());
-        }
-        for (d, l_) in &e.weg {
-            let v = profil_d.entry(*d).or_default();
-            match v.iter_mut().find(|x| x.0 == *l_) {
-                Some(x) => x.1 += 1,
-                None => v.push((l_.clone(), 1)),
-            }
-        }
-        for (d, l_, w_) in &e.alt {
-            let v = kand_d.entry(*d).or_default();
-            match v.iter_mut().find(|x| x.0 == *l_) {
-                Some(x) => x.1 += w_,
-                None => v.push((l_.clone(), *w_)),
-            }
-        }
-    }
-    for (d, mut v) in kand_d {
-        if richtung(d).is_none() || v.is_empty() {
-            continue;
-        }
-        v.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap());
-        let summe: f64 = v.iter().map(|x| x.1).sum();
-        let gewaehlt = profil_d
-            .get(&d)
-            .and_then(|pv| pv.iter().max_by(|a, b| a.1.cmp(&b.1)).map(|x| x.0.clone()))
-            .unwrap_or_else(|| {
-                // ohne gewählten Fensterweg: Rückfall stärkste Alternative (Lücken des gewählten Wegs gelten dann nicht)
-                gap_d.remove(&d);
-                v[0].0.clone()
-            });
-        fz.insert(d, (gewaehlt, v.len()));
-        for (rang, (liste, w_)) in v.iter().enumerate() {
-            fz_alt.push((d, rang + 1, *w_, w_ / summe.max(1e-12), liste.clone()));
-        }
-    }
-    // Lückenstücke: Halbkanten mit Lückenstücken, aber ohne Alternative: Weg aus dem gewählten Fensterweg (reale
-    // Teile, sonst nur Lücken) als Rückfall, nur wenn die Richtung sonst keinen Weg hat (k.fenster_nur, nicht in fz); Lücken
-    // je Halbkante mit Eintrag in fz festhalten (spätere Läufe überschreiben beides)
-    {
-        let mut n_neu = [0usize; 2];
-        let mut ds_: Vec<usize> = gap_d.keys().copied().filter(|d| !fz.contains_key(d) && richtung(*d).is_some()).collect();
-        // auch Fensterwege ganz auf realen Leitern (kein Lückenstück)
-        let dazu: Vec<usize> =
-            profil_d.keys().copied().filter(|d| !fz.contains_key(d) && !gap_d.contains_key(d) && richtung(*d).is_some()).collect();
-        let n_real = dazu.len();
-        ds_.extend(dazu);
-        ds_.sort_unstable();
-        let mut nur = k.fenster_nur.lock().unwrap();
-        for d in ds_ {
-            let gewaehlt = profil_d.get(&d).and_then(|pv| pv.iter().max_by(|a, b| a.1.cmp(&b.1)).map(|x| x.0.clone())).unwrap_or_default();
-            n_neu[if gewaehlt.is_empty() { 0 } else { 1 }] += 1;
-            nur.insert(d, (gewaehlt, gap_d.get(&d).cloned().unwrap_or_default()));
-        }
-        let mut fl = k.fenster_luecken.lock().unwrap();
-        let mut n_l = [0usize; 2];
-        for d in fz.keys() {
-            match gap_d.get(d) {
-                Some(g) => {
-                    n_l[0] += 1;
-                    n_l[1] += usize::from(fz[d].0.is_empty());
-                    fl.insert(*d, g.clone());
-                }
-                None => {
-                    fl.remove(d);
-                }
-            }
-        }
-        println!(
-            "INDUKTION: Fensterlücken: {} Richtungen mit Lückenstücken ({} nur Lücke); ohne Alternative (Rückfall) {} nur Lücke, {} mit realem Teil (davon {} ohne Lücke)",
-            n_l[0], n_l[1], n_neu[0], n_neu[1], n_real
-        );
-    }
-    let n_weg = erg_s.iter().filter(|e| e.status == 0).count();
-    println!("INDUKTION: Fensterweg: {} Fenster mit Weg, {} ohne", n_weg, erg_s.len() - n_weg);
-    let mut n_ri = [[0usize; 2]; 3];
-    for d in 0..2 * nl {
-        if richtung(d).is_some() {
-            let kl = fl_klasse.get(&d).copied().unwrap_or(0) as usize;
-            n_ri[kl][if fz.contains_key(&d) { 0 } else { 1 }] += 1;
-        }
-    }
-    if zweit.is_some() {
-        let mut st_z = [0usize; 4];
-        for e in &erg_s {
-            st_z[e.status as usize] += 1;
-        }
-        println!(
-            "INDUKTION: Stummelschiene, zweiter Lauf: {} Stücke, mit Weg {}, ohne Weg {} (Status 0/1/2/3: {:?}), Richtungen mit Weg {} ({:.1} s)",
-            jobs.len(), n_ok[3][0], n_ok[3][1], st_z, fz.len(), tf3.elapsed().as_secs_f64()
-        );
-        return (fz, fz_alt);
-    }
-    println!(
-        "INDUKTION: Stummelschiene: Umläufe 0 / 1 / >=2 Stummel (oder nur Brücken) {} / {} / {}; Fenster Spitze-Spitze im Stummel {} gelöst, {} ohne Weg; Fenster Spitze-Spitze über den Umlauf {} gelöst, {} ohne Weg; {} Stücke warten auf Flächenwege",
-        n_fl[0], n_fl[1], n_fl[2], n_ok[0][0], n_ok[0][1], n_ok[1][0], n_ok[1][1], n_auf
-    );
-    println!(
-        "INDUKTION: Stummelteile: RVN-Richtungen 0: Fläche {}, 1: Fenster {} Fläche {}, >1: Fenster {} Fläche {} ({:.1} s)",
-        n_ri[0][0] + n_ri[0][1], n_ri[1][0], n_ri[1][1], n_ri[2][0], n_ri[2][1], tf3.elapsed().as_secs_f64()
-    );
-    (fz, fz_alt)
+    aus
 }

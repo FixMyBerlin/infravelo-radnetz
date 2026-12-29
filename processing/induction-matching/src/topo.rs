@@ -129,6 +129,30 @@ pub(crate) fn flaeche_von_(lin: &[RLinie], zyk: &[usize]) -> f64 {
 }
 
 /// Graph-Brücken (Tarjan, iterativ) über die Knoten der Linienenden: je Linie, ob es keinen Weg außen herum gibt
+/// Umlauf in Ketten: längste Folgen von Halbkanten mit `dabei`, geschnitten an jeder Spitze (Wende auf die Gegenkante) und jedem Sprung
+fn ketten_im_umlauf(z: &[usize], dabei: impl Fn(usize) -> bool, tail: impl Fn(usize) -> usize, head: impl Fn(usize) -> usize) -> Vec<Vec<usize>> {
+    let k = z.len();
+    let schnitt = |i: usize| {
+        let (d, e) = (z[i], z[(i + 1) % k]);
+        !dabei(d) || !dabei(e) || e == d ^ 1 || head(d) != tail(e)
+    };
+    let st = (0..k).find(|&i| schnitt(i)).map_or(0, |i| i + 1);
+    let mut ks = vec![];
+    let mut cur = vec![];
+    for i in (st..st + k).map(|i| i % k) {
+        if dabei(z[i]) {
+            cur.push(z[i]);
+        }
+        if schnitt(i) && !cur.is_empty() {
+            ks.push(std::mem::take(&mut cur));
+        }
+    }
+    if !cur.is_empty() {
+        ks.push(cur);
+    }
+    ks
+}
+
 pub(crate) fn graph_bruecken(nk: usize, nl: usize, tok_k: &[usize]) -> Vec<bool> {
     let mut adj: Vec<Vec<(usize, usize)>> = vec![vec![]; nk];
     for i in 0..nl {
@@ -246,7 +270,6 @@ pub(crate) struct Topologie {
     pub bruecke: Vec<bool>,
     pub teile: Vec<Teil>,
     pub teil_of: Vec<usize>,
-    pub blockiert_teil: HashSet<usize>,
     pub ketten: Vec<Vec<usize>>,
     pub in_kette: HashSet<usize>,
 }
@@ -263,9 +286,6 @@ impl Topologie {
     }
     pub fn richtung(&self, d: usize) -> Option<(i64, i32)> {
         richtung_von(&self.lin, d)
-    }
-    pub fn flaeche_von(&self, zyk: &[usize]) -> f64 {
-        flaeche_von_(&self.lin, zyk)
     }
     pub fn laenge_d(&self, d: usize) -> f64 {
         *kum(&self.lin[d / 2].c).last().unwrap()
@@ -620,44 +640,17 @@ pub(crate) fn baue(p: &IndPar, t_ges: Instant) -> Topologie {
             });
         }
     }
-    // ---- Umlauftest: Ein Teil (Kreis ohne Brücken bzw. Stück der Außenfläche) ist blockiert, wenn er eine Halbkante gegen
-    //      eine Einbahn-Linie enthält (keine RVN-Richtung). Seine erlaubten Halbkanten bekommen aus dem eigenen Umlauf keinen Weg.
-    // Ketten blockierter Richtungen: in jedem blockierten Teil die aufeinanderfolgenden erlaubten
-    // Halbkanten zwischen zwei sperrenden Halbkanten (Umlaufreihenfolge). Je Kette ein Fenster nach den Flächenlösungen,
-    // Schienen an Anfangs- und Endknoten aus den Wegen der angrenzenden Lösungen; der Weg aus dem eigenen Umlauf entfällt.
-    let blockiert_teil: HashSet<usize> = teile
+    // ---- Ketten: erlaubte Halbkanten, die kein Ring löst. Geschnitten, wo man nicht weiterkommt: gesperrte Halbkante, Spitze (Wende), Fuß.
+    //      Kein Ring: ein Umlauf mit einer Halbkante gegen eine Einbahn (blockiert); Brücken; der Außenrand mit mehreren Spitzen (außen liegt
+    //      keine Fläche, die Kette läuft dort von Spitze zu Spitze)
+    let offen: Vec<bool> = faces.iter().map(|f| flaeche_von(f) > 0.0 && (0..f.len()).filter(|&i| f[(i + 1) % f.len()] == f[i] ^ 1).count() > 1).collect();
+    let mut ketten: Vec<Vec<usize>> = teile
         .iter()
-        .enumerate()
-        .filter(|(_, t)| t.darts.iter().any(|&d| richtung(d).is_none()))
-        .map(|(ti, _)| ti)
+        .filter(|t| !offen[t.orig] && t.darts.iter().any(|&d| richtung(d).is_none()))
+        .flat_map(|t| ketten_im_umlauf(&t.darts, |d| richtung(d).is_some() && !bruecke[d], tail, head))
+        .chain(faces.iter().zip(&offen).flat_map(|(f, &o)| ketten_im_umlauf(f, |d| richtung(d).is_some() && (o || bruecke[d]), tail, head)))
         .collect();
-    let ketten: Vec<Vec<usize>> = {
-        let mut ks = vec![];
-        for &ti in &blockiert_teil {
-            let t = &teile[ti];
-            let k = t.darts.len();
-            let st = match (0..k).find(|&i| richtung(t.darts[i]).is_none()) {
-                Some(i) => (i + 1) % k,
-                None => continue,
-            };
-            let mut cur: Vec<usize> = vec![];
-            for j in 0..k {
-                let d = t.darts[(st + j) % k];
-                if richtung(d).is_none() {
-                    if !cur.is_empty() {
-                        ks.push(std::mem::take(&mut cur));
-                    }
-                } else {
-                    cur.push(d);
-                }
-            }
-            if !cur.is_empty() {
-                ks.push(cur);
-            }
-        }
-        ks.sort();
-        ks
-    };
+    ketten.sort();
     let in_kette: HashSet<usize> = ketten.iter().flatten().copied().collect();
     let mut teil_of = vec![usize::MAX; 2 * nl];
     for (ti, t) in teile.iter().enumerate() {
@@ -691,7 +684,6 @@ pub(crate) fn baue(p: &IndPar, t_ges: Instant) -> Topologie {
         bruecke,
         teile,
         teil_of,
-        blockiert_teil,
         ketten,
         in_kette,
     }
@@ -715,6 +707,19 @@ mod tests {
             assert_eq!(teile(&(0..7).map(|j| (i + j) % 7).collect::<Vec<_>>()), [vec![0, 1, 5, 6], vec![2, 3, 4]]);
         }
         assert_eq!(teile(&[0, 1, 5, 6]), [vec![0, 1, 5, 6]]);
+    }
+
+    /// Y in einer Fläche: Fuß -> Spitze A, A -> B, B -> Fuß; eine gesperrte Halbkante teilt einen Ring; freier Kreis bleibt eine Kette.
+    /// Halbkanten 2i / 2i+1: 0 Fuß-Gabel, 1 Gabel-A, 2 Gabel-B
+    #[test]
+    fn ketten_von_hand() {
+        let k = [(0, 1), (1, 0), (1, 2), (2, 1), (1, 3), (3, 1)];
+        let y = |z: &[usize], dabei: &dyn Fn(usize) -> bool| ketten_im_umlauf(z, dabei, |d| k[d].0, |d| k[d].1);
+        assert_eq!(y(&[0, 2, 3, 4, 5, 1], &|_| true), [vec![3, 4], vec![5, 1], vec![0, 2]]);
+        assert_eq!(y(&[0, 2, 3, 4, 5, 1], &|d| d != 4), [vec![3], vec![5, 1], vec![0, 2]]);
+        let r = |z: &[usize], zu: usize| ketten_im_umlauf(z, |d| d != zu, |d| d / 2, |d| (d / 2 + 1) % 4);
+        assert_eq!(r(&[0, 2, 4, 6], 2), [vec![4, 6, 0]]);
+        assert_eq!(r(&[0, 2, 4, 6], 9), [vec![0, 2, 4, 6]]);
     }
 
     /// Dieselbe Insel 4 5 6, einmal an Knoten 2, einmal über die Brücke 2 - 4 (weggelassen): beide Male Außenkreis und Insel; gekreuzte

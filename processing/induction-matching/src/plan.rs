@@ -25,7 +25,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
     let tp = crate::topo::baue(p, t_ges);
     let (lin, nl, faces, bruecke, teile, teil_of) =
         (&tp.lin, tp.nl, &tp.faces, &tp.bruecke, &tp.teile, &tp.teil_of);
-    let (blockiert_teil, ketten, in_kette) = (&tp.blockiert_teil, &tp.ketten, &tp.in_kette);
+    let (ketten, in_kette) = (&tp.ketten, &tp.in_kette);
     let dart_geom = |d: usize| -> Vec<P2> { tp.dart_geom(d) };
     let tail = |d: usize| -> usize { tp.tail(d) };
     let head = |d: usize| -> usize { tp.head(d) };
@@ -37,190 +37,79 @@ pub fn lauf(schema: &str, p: &IndPar) {
     let leiter = &netz.leiter;
     let kn_xy = &netz.kn_xy;
     println!("INDUKTION: Netz {} Leiter, {} Knoten ({:.1} s)", leiter.len(), kn_xy.len(), t0.elapsed().as_secs_f64());
-    // ---- Fenster: Netz im Band um aufeinanderfolgende Abschnitte a -> b -> c, Schiene an a und an c, günstigster Weg a -> c und
-    //      Alternativen, jeder Weg auf die Abschnitte verteilt. Ergebnis: Weg je Halbkante (Leiter, Zahl der Alternativen), Alternativen.
-    // Stummelstücke mit Ende an einem Stummelfuß / Inselanschluss warten auf die Flächenwege (Einheiten, Fuß am Anfang, Fuß am Ende,
-    //      Umlauf); zweiter Lauf mit festen Schienen
-    let aufschub: std::sync::Mutex<Vec<Aufschub>> = std::sync::Mutex::new(vec![]);
-    let fenster_luecken: std::sync::Mutex<HashMap<usize, Vec<Vec<P2>>>> = std::sync::Mutex::new(HashMap::new());
-    let fenster_nur: std::sync::Mutex<HashMap<usize, (TeilWeg, Vec<Vec<P2>>)>> = std::sync::Mutex::new(HashMap::new());
     let rechnungen = std::sync::Mutex::new(vec![]);
     let k = crate::kontext::Kontext {
         p,
         tp: &tp,
         netz: &netz,
-        aufschub: &aufschub,
-        fenster_luecken: &fenster_luecken,
-        fenster_nur: &fenster_nur,
         rechnungen: &rechnungen,
     };
-    let fenster_lauf = |zweit: Option<&Vec<Zweit>>| -> FzErg { crate::fenster::fenster_lauf(&k, zweit) };
-    let (fz, fz_alt) = fenster_lauf(None);
     // ---- je Fläche
     let t0 = Instant::now();
     let erg: Vec<FlErg> = teile.par_iter().enumerate().map(|(fi, teil)| crate::flaeche::loese_flaeche(&k, fi, teil)).collect();
     let t_fl = t0.elapsed().as_secs_f64();
     println!("INDUKTION: {} Flächen gelöst ({:.1} s)", erg.len(), t_fl);
-    // ---- wartende Stummelstücke mit festen Schienen. Schiene an einem Fuß / Inselanschluss v = Netzknoten der
-    //      Wege der Nicht-Brücken-Halbkanten des Umlaufs mit Kopf oder Schwanz v, höchstens stummel_schiene_m von v. Ohne Weg in
-    //      Reichweite keine Schiene (Stück bleibt ohne Weg; kein Rückfall auf eine Schiene am Knoten).
-    // Ketten ohne Schiene an einem Ende: kein Fenster, ihre Richtungen behalten den Weg aus dem eigenen Umlauf
-    let mut kette_ohne_schiene: HashSet<usize> = HashSet::new();
-    let (fz, fz_alt) = {
-        let mut fz = fz;
-        let mut fz_alt = fz_alt;
-        let auf = std::mem::take(&mut *aufschub.lock().unwrap());
-        // Schiene genau aus dem Ausgabeweg (Fenster- oder Kettenweg, sonst Flächenweg; Kettenrichtung mit Schiene, aber ohne
-        // Kettenweg: keine Schiene); Kettenfenster laufen vor den wartenden Stücken
-        let schiene_bei = |fz: &Wege, kos: &HashSet<usize>, fi_: usize, v: usize| -> Option<HashSet<usize>> {
-            let mut s_: HashSet<usize> = HashSet::new();
-            for &d in &faces[fi_] {
-                if bruecke[d] || (head(d) != v && tail(d) != v) {
-                    continue;
-                }
-                let g = dart_geom(d);
-                let pv = if head(d) == v { *g.last().unwrap() } else { g[0] };
-                let weg = fz.get(&d).or_else(|| {
-                    if in_kette.contains(&d) && !kos.contains(&d) { None } else { erg.get(teil_of[d]).and_then(|e| e.zu.get(&d)) }
-                });
-                if let Some((liste, _)) = weg {
-                    for &(k, _) in liste.iter() {
-                        for w in [leiter[k].a, leiter[k].b] {
-                            if hyp(kn_xy[w], pv) <= p.stummel_schiene_m {
-                                s_.insert(w);
-                            }
-                        }
-                    }
-                }
-            }
-            if s_.is_empty() { None } else { Some(s_) }
+    // ---- Ketten: je Ende frei (Sackgasse), bereit (Nachbar gelöst) oder wartend. Nachbarn am Anfang = im RVN ankommende Richtungen,
+    //      am Ende = abgehende, ohne die Gegenkante; gibt es keine, die der anderen Art. Reihenfolge: ohne wartendes Ende zuerst; warten
+    //      alle, die mit den wenigsten wartenden Enden (dann die kürzeste), ihr wartendes Ende gilt als frei.
+    let t0 = Instant::now();
+    let mut fz = FzErg::default();
+    let nachbarn = |kette: &[usize], anfang: bool| -> Vec<usize> {
+        let (d0, v) = if anfang { (kette[0], tail(kette[0])) } else { let d = *kette.last().unwrap(); (d, head(d)) };
+        let andere = |an: bool| -> Vec<usize> {
+            (0..2 * nl).filter(|&d| (if an { head(d) } else { tail(d) }) == v && d != d0 && d != d0 ^ 1 && richtung(d).is_some()).collect()
         };
-        // Schiene an Knoten v: Netzknoten der Wege aller Richtungen mit Kopf oder Schwanz v, die nicht in einer Kette
-        // liegen und nicht aus einem blockierten Umlauf stammen, höchstens stummel_schiene_m von v
-        // ketten_fertig: Kettenrichtungen zählen erst nach dem Kettenschritt (dann ist fz ihr Ausgabeweg)
-        // ohne: Richtungen, deren Weg nicht als Schiene zählt
-        let schiene_nb = |fz: &Wege, ketten_fertig: bool, v: usize, ohne: &[usize]| -> Option<HashSet<usize>> {
-            let mut s_: HashSet<usize> = HashSet::new();
-            for d in 0..2 * nl {
-                if (head(d) != v && tail(d) != v) || richtung(d).is_none() || ohne.contains(&d) || (in_kette.contains(&d) && !(ketten_fertig && fz.contains_key(&d))) {
-                    continue;
-                }
-                let weg = fz.get(&d).or_else(|| {
-                    if bruecke[d] || blockiert_teil.contains(&teil_of[d]) { None } else { erg.get(teil_of[d]).and_then(|e| e.zu.get(&d)) }
-                });
-                let g = dart_geom(d);
-                let pv = if head(d) == v { *g.last().unwrap() } else { g[0] };
-                if let Some((liste, _)) = weg {
-                    for &(k, _) in liste.iter() {
-                        for w in [leiter[k].a, leiter[k].b] {
-                            if hyp(kn_xy[w], pv) <= p.stummel_schiene_m {
-                                s_.insert(w);
-                            }
-                        }
-                    }
-                }
-            }
-            if s_.is_empty() { None } else { Some(s_) }
-        };
-        let ketten_jobs = |fz_: &Wege, kos: &mut HashSet<usize>| -> Vec<Zweit> {
-            let mut z: Vec<Zweit> = vec![];
-            let (mut n_k, mut n_f, mut n_ohne) = (0usize, 0usize, 0usize);
-            for kette in ketten {
-                // Kettenschienen: der Weg der Gegenrichtung liegt auf derselben Straße und reicht bei kurzen Ketten von
-                // beiden Enden bis zur Mitte; nur ohne andere Schiene zählt er
-                let gegen: Vec<usize> = kette.iter().map(|d| d ^ 1).collect();
-                let schiene = |v: usize| schiene_nb(fz_, false, v, &gegen).or_else(|| schiene_nb(fz_, false, v, &[]));
-                let sa = schiene(tail(kette[0]));
-                let sc = schiene(head(*kette.last().unwrap()));
-                n_k += 1;
-                if sa.is_none() || sc.is_none() {
-                    n_ohne += 1;
-                    kos.extend(kette.iter().copied());
-                    continue;
-                }
-                // lange Ketten in Fenster bis fenster_max_m; Schienen nur an den Kettenenden, innen Schiene nach Station
-                let mut stuecke: Vec<Vec<usize>> = vec![];
-                let mut cur: Vec<usize> = vec![];
-                let mut m = 0.0;
-                for &d in kette {
-                    cur.push(d);
-                    m += laenge_d(d);
-                    if m >= p.fenster_max_m {
-                        stuecke.push(std::mem::take(&mut cur));
-                        m = 0.0;
-                    }
-                }
-                if !cur.is_empty() {
-                    stuecke.push(cur);
-                }
-                let ns_ = stuecke.len();
-                for (i, st) in stuecke.into_iter().enumerate() {
-                    let a_ = if i == 0 { sa.clone() } else { None };
-                    let c_ = if i + 1 == ns_ { sc.clone() } else { None };
-                    z.push((st, a_, c_));
-                    n_f += 1;
-                }
-            }
-            println!(
-                "INDUKTION: Umlauffenster: {} Ketten ({} Richtungen) -> {} Fenster, {} Ketten ohne Weg in {} m an einem Ende",
-                n_k,
-                in_kette.len(),
-                n_f,
-                n_ohne,
-                p.stummel_schiene_m
-            );
-            z
-        };
-        // Kettenfenster direkt nach den Flächen, ihre Wege gehen in fz ein, bevor die wartenden Stücke ihre Schienen lesen
-        if !ketten.is_empty() {
-            let zk = ketten_jobs(&fz, &mut kette_ohne_schiene);
-            let (fz2, fz_alt2) = fenster_lauf(Some(&zk));
-            println!("INDUKTION: Ketten zuerst: {} Fenster, Richtungen mit Weg {}", zk.len(), fz2.len());
-            let neu: HashSet<usize> = fz2.keys().copied().collect();
-            fz_alt.retain(|x| !neu.contains(&x.0));
-            fz_alt.extend(fz_alt2);
-            fz.extend(fz2);
-        }
-        let mut z: Vec<Zweit> = vec![];
-        // Schiene am Fuß 1. aus der eigenen Fläche, 2. aus den Wegen aller Richtungen am Fuß (jede Fläche),
-        // 3. Sammelschiene am Fuß (keine feste Schiene -> Fenster nimmt die Netzknoten bis fenster_bus um das Ende)
-        let mut n_fuss = [0usize; 3];
-        for (us_, a_, c_, fi_) in &auf {
-            let mut fuss = |v: Option<usize>| -> Option<HashSet<usize>> {
-                let v = v?;
-                let (i, s_) = if let Some(s_) = schiene_bei(&fz, &kette_ohne_schiene, *fi_, v) {
-                    (0, Some(s_))
-                } else if let Some(s_) = schiene_nb(&fz, true, v, &[]) {
-                    (1, Some(s_))
-                } else {
-                    (2, None)
-                };
-                n_fuss[i] += 1;
-                s_
-            };
-            let (sa, sc) = (fuss(*a_), fuss(*c_));
-            z.push((us_.clone(), sa, sc));
-        }
-        println!(
-            "INDUKTION: Stummelschiene: {} wartende Stücke; Füße mit Schiene aus der eigenen Fläche {}, aus Nachbarwegen {}, Sammelschiene {}",
-            auf.len(),
-            n_fuss[0],
-            n_fuss[1],
-            n_fuss[2]
-        );
-        let (fz2, fz_alt2) = fenster_lauf(Some(&z));
-        let neu: HashSet<usize> = fz2.keys().copied().collect();
-        fz_alt.retain(|x| !neu.contains(&x.0));
-        fz_alt.extend(fz_alt2);
-        fz.extend(fz2);
-        (fz, fz_alt)
+        let x = andere(anfang);
+        if x.is_empty() { andere(!anfang) } else { x }
     };
+    let enden: Vec<[Vec<usize>; 2]> = ketten.par_iter().map(|k| [nachbarn(k, true), nachbarn(k, false)]).collect();
+    let mut offen: Vec<usize> = (0..ketten.len()).collect();
+    let mut geloest: HashSet<usize> = HashSet::new();
+    let (mut runden, mut n_frei, mut n_an, mut n_gezwungen) = (0, 0, 0, 0);
+    while !offen.is_empty() {
+        let wartend = |i: usize| enden[i].iter().filter(|e| e.iter().any(|d| in_kette.contains(d) && !geloest.contains(d))).count();
+        let laenge = |i: usize| ketten[i].iter().map(|&d| laenge_d(d)).sum::<f64>();
+        let mut jetzt: Vec<usize> = offen.iter().copied().filter(|&i| wartend(i) == 0).collect();
+        if jetzt.is_empty() {
+            jetzt = offen.iter().copied().min_by(|&a, &b| wartend(a).cmp(&wartend(b)).then(laenge(a).total_cmp(&laenge(b))).then(a.cmp(&b))).into_iter().collect();
+            n_gezwungen += 1;
+        }
+        // Netzknoten der Nachbarwege höchstens anschluss_m vom Kettenende
+        let anschluss = |i: usize, e: usize| -> Option<HashSet<usize>> {
+            let g = dart_geom(if e == 0 { ketten[i][0] } else { *ketten[i].last().unwrap() });
+            let q = if e == 0 { g[0] } else { *g.last().unwrap() };
+            let s: HashSet<usize> = enden[i][e]
+                .iter()
+                .filter_map(|d| if in_kette.contains(d) { fz.wege.get(d) } else { erg[teil_of[*d]].zu.get(d) })
+                .flat_map(|w| w.0.iter().flat_map(|&(l, _)| [leiter[l].a, leiter[l].b]))
+                .filter(|&w| hyp(kn_xy[w], q) <= p.stummel_schiene_m)
+                .collect();
+            (!s.is_empty()).then_some(s)
+        };
+        let jobs: Vec<Kette> = jetzt.iter().map(|&i| (ketten[i].clone(), anschluss(i, 0), anschluss(i, 1))).collect();
+        for x in jobs.iter().flat_map(|j| [&j.1, &j.2]) {
+            if x.is_some() { n_an += 1 } else { n_frei += 1 }
+        }
+        let e = crate::fenster::fenster_lauf(&k, &jobs);
+        fz.wege.extend(e.wege);
+        fz.luecken.extend(e.luecken);
+        fz.alt.extend(e.alt);
+        (0..4).for_each(|i| fz.status[i] += e.status[i]);
+        geloest.extend(jetzt.iter().flat_map(|&i| ketten[i].iter().copied()));
+        offen.retain(|i| !jetzt.contains(i));
+        runden += 1;
+    }
+    println!(
+        "INDUKTION: {} Ketten ({} Richtungen) in {} Runden, {} davon mit wartendem Ende gestartet; Enden mit Anschluss {}, frei {}; Status 0/1/2/3 {:?} ({:.1} s)",
+        ketten.len(), in_kette.len(), runden, n_gezwungen, n_an, n_frei, fz.status, t0.elapsed().as_secs_f64()
+    );
+    let FzErg { wege: fz, luecken: fz_luecken, alt: fz_alt, .. } = fz;
     let (a_, b_) = erg.iter().fold((0, 0), |s_, e| (s_.0 + e.umlauf_n.0, s_.1 + e.umlauf_n.1));
     println!("INDUKTION: Lesart: {} Richtungen aus dem Flächenkreis, {} ohne Stück", a_, b_);
 
     // ---- Lesart je RVN-Richtung
     // Alternativen der Ausgabe
-    let alt_aus: Vec<&Alternative> = fz_alt.iter().chain(erg.iter().flat_map(|e| e.alt.iter()).filter(|x| !fz.contains_key(&x.0))).collect();
+    let alt_aus: Vec<&Alternative> = fz_alt.iter().chain(erg.iter().flat_map(|e| e.alt.iter()).filter(|x| !in_kette.contains(&x.0))).collect();
     let mut sprung_z: Vec<Zeile> = vec![];
     let mut n_rueck = 0;
     let mut pfad_z: Vec<Zeile> = vec![];
@@ -228,26 +117,10 @@ pub fn lauf(schema: &str, p: &IndPar) {
     let objekte = crate::abschnitt::objekte_laden();
     let mut abschnitt_z: Vec<Zeile> = vec![];
     let mut diag_z: Vec<Zeile> = vec![];
-    // Lückenstücke: gewählter Fensterweg von Halbkanten ohne Alternative, nur für Richtungen ohne anderen Weg
-    let nur_q: Wege =
-        fenster_nur.lock().unwrap().iter().map(|(d, (l, _))| (*d, (l.clone(), 0usize))).collect();
-    // Weg einer Richtung: Fenster, sonst Fläche (nicht für Brücken und Kettenrichtungen mit Schienen), sonst der Rückfall des Fensters
-    let quelle_von = |d: usize| -> Option<&(TeilWeg, usize)> {
-        let flaeche = || if bruecke[d] || in_kette.contains(&d) && !kette_ohne_schiene.contains(&d) { None } else { erg[teil_of[d]].zu.get(&d) };
-        fz.get(&d).or_else(flaeche).or_else(|| nur_q.get(&d))
-    };
-    let aus_nur = |d: usize| !fz.contains_key(&d) && quelle_von(d).is_some_and(|q| nur_q.get(&d).is_some_and(|x| std::ptr::eq(q, x)));
-    // Lückenstücke (Stütze des Flächenkreises bzw. des Fensterwegs) einer Richtung mit Weg
-    let luecken_von = |d: usize| -> Vec<Vec<P2>> {
-        if fz.contains_key(&d) {
-            return fenster_luecken.lock().unwrap().get(&d).cloned().unwrap_or_default();
-        }
-        let mut gs = if bruecke[d] { vec![] } else { erg[teil_of[d]].luecken.get(&d).cloned().unwrap_or_default() };
-        if aus_nur(d) {
-            gs.extend(fenster_nur.lock().unwrap().get(&d).into_iter().flat_map(|x| x.1.iter().cloned()));
-        }
-        gs
-    };
+    // Weg einer Richtung: Kette, sonst Fläche
+    let quelle_von = |d: usize| -> Option<&(TeilWeg, usize)> { if in_kette.contains(&d) { fz.get(&d) } else { erg[teil_of[d]].zu.get(&d) } };
+    // Lückenstücke (Stütze des Flächenkreises bzw. der Kette) einer Richtung mit Weg
+    let luecken_von = |d: usize| -> Vec<Vec<P2>> { if in_kette.contains(&d) { fz_luecken.get(&d) } else { erg[teil_of[d]].luecken.get(&d) }.cloned().unwrap_or_default() };
     // ---- Sprünge (sprung.rs): Lücken von Weg zu Weg
     let wege: Wege = (0..2 * nl).filter(|&d| richtung(d).is_some()).filter_map(|d| quelle_von(d).map(|q| (d, q.clone()))).collect();
     let luecken: HashMap<usize, Vec<Vec<P2>>> = wege.keys().map(|&d| (d, luecken_von(d))).collect();
@@ -413,22 +286,15 @@ pub fn lauf(schema: &str, p: &IndPar) {
             fuehr,
             flag,
             Some(
-                if fz.contains_key(&d) {
-                    if in_kette.contains(&d) { "kette" } else { "fenster" }
-                } else if aus_nur(d) {
-                    "fenster"
-                } else if in_kette.contains(&d) && !kette_ohne_schiene.contains(&d) {
-                    "ohne"
-                } else if bruecke[d] {
-                    "ohne"
-                } else if fe.zu.contains_key(&d) {
-                    "flaeche"
-                } else {
-                    "ohne"
+                match (quelle.is_some(), in_kette.contains(&d), bruecke[d]) {
+                    (false, ..) => "ohne",
+                    (_, false, _) => "flaeche",
+                    (.., true) => "fenster",
+                    _ => "kette",
                 }
                 .to_string(),
             ),
-            (!fz.contains_key(&d) && !bruecke[d] && fe.zu.contains_key(&d)).then(|| "profil".to_string()),
+            (quelle.is_some() && !in_kette.contains(&d)).then(|| "profil".to_string()),
         ]);
     }
     // Flächen-Tabelle
@@ -509,7 +375,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
     let rechnung_z: Vec<Zeile> = {
         let mut je: std::collections::BTreeMap<(i64, i32, i64, Option<String>), Zeile> = Default::default();
         for r in std::mem::take(&mut *rechnungen.lock().unwrap()) {
-            let Some((rid, ri)) = richtung(r.d).filter(|_| r.fenster == (fz.contains_key(&r.d) || aus_nur(r.d))) else { continue };
+            let Some((rid, ri)) = richtung(r.d).filter(|_| r.fenster == in_kette.contains(&r.d)) else { continue };
             let kopf = [rid.to_string(), ri.to_string(), r.kante.to_string()].map(Some);
             let geom = r.spalten.last().cloned().flatten();
             je.insert((rid, ri, r.kante, geom), kopf.into_iter().chain(r.spalten).collect());

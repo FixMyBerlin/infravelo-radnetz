@@ -118,7 +118,6 @@ fn ind_par(a: &Args) -> kontext::IndPar {
         schnapp: 0.01,
         hmm_tab: a.hmm_tab.clone(),
         fenster_bus: 15.0,
-        fenster_max_m: 150.0,
         stummel_schiene_m: 40.0,
         aussen_m: 3000.0,
         rahmen_m: 2000.0,
