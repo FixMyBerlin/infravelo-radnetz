@@ -1,0 +1,1255 @@
+{
+ "type": "FeatureCollection",
+ "maid_tasks": {
+  "version": 1,
+  "list_id": "berlin-dual-carriageway-rvn-4-entfernen-2026-12",
+  "title": "Radvorrangnetz: dual_carriageway entfernen – falsch getaggt",
+  "description": "Wege mit `dual_carriageway=yes`, die keine getrennte Richtungsfahrbahn sind: Einbahn-Wege ohne Gegenfahrbahn, Straßen ohne Einbahnregel, Rampen, Kreisverkehre und Autobahnen. Mittelinseln, Deltas und Stücke in Kreuzungen sind nicht dabei, sie behalten das Tag. Gebiet: Radvorrangnetz (Auszug 2026-12-29T11:40 UTC, Liste 2026-12-29).\n\n`dual_carriageway=yes` gehört an die beiden Einbahn-Wege, wenn die Richtungen baulich getrennt sind:\n- Mittelstreifen: Grünstreifen, Bordstein, Gleisbett, Leitplanke oder Mauer, auch durch die Kreuzung hindurch\n- Mittelinsel: die Straße teilt sich kurz um eine Insel, zum Beispiel an einem Fußgängerübergang\n- Delta: die Straße teilt sich vor einer anderen Straße auf\n\nKein Tag bekommen Kreisverkehre und Straßen, die als Einbahnstraße um einen Platz führen.\n\n**Tag entfernen:** die Antwort „dual_carriageway entfernen“ entfernt das Tag an allen Wegen der Aufgabe.\n\n**Das Tag stimmt:** den Status „Ignorieren“ wählen. Die ignorierten Aufgaben lädt man in Maid über das Menü „⋯“ der Liste herunter; `add_false_positives.py` trägt ihre Wege in `false_positives.csv` ein."
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       13.5723849,
+       52.4106679
+      ],
+      [
+       13.5722563,
+       52.4108064
+      ],
+      [
+       13.5722264,
+       52.4108973
+      ],
+      [
+       13.5722265,
+       52.4109495
+      ],
+      [
+       13.5722619,
+       52.4110549
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "dc-lone-1119190241",
+    "title": "Buntzelstraße: dual_carriageway ohne Gegenfahrbahn (1 Weg)",
+    "description": "**Buntzelstraße**: 1 Einbahn-Weg mit `dual_carriageway=yes`, zusammen 46 m, Radvorrangnetz. Daneben liegt keine gegenläufige Fahrbahn (bis 60 m).\n\nKonfidenz hoch: kein getaggter Weg mit Gegenfahrbahn schließt an.\n\n- way/1119190241 (tertiary, 46 m)\n\n**Tag entfernen:** die Antwort „dual_carriageway entfernen“ entfernt das Tag an allen Wegen der Aufgabe.\n\n**Das Tag stimmt:** den Status „Ignorieren“ wählen. Die ignorierten Aufgaben lädt man in Maid über das Menü „⋯“ der Liste herunter; `add_false_positives.py` trägt ihre Wege in `false_positives.csv` ein.",
+    "osm": [
+     "way/1119190241"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:dual_carriageway",
+     "https://www.openstreetmap.org/way/1119190241"
+    ],
+    "options": [
+     {
+      "id": "remove",
+      "label": "dual_carriageway entfernen",
+      "remove": [
+       "dual_carriageway"
+      ],
+      "osm": [
+       "way/1119190241"
+      ]
+     }
+    ],
+    "level": "hoch",
+    "net": "rvn",
+    "length_m": 46
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       13.4035145,
+       52.5031632
+      ],
+      [
+       13.4035913,
+       52.5031978
+      ],
+      [
+       13.403619,
+       52.5032275
+      ],
+      [
+       13.4036208,
+       52.5032856
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "dc-lone-1426032386",
+    "title": "Alexandrinenstraße: dual_carriageway ohne Gegenfahrbahn (1 Weg)",
+    "description": "**Alexandrinenstraße**: 1 Einbahn-Weg mit `dual_carriageway=yes`, zusammen 17 m, Radvorrangnetz. Daneben liegt keine gegenläufige Fahrbahn (bis 60 m).\n\nKonfidenz hoch: kein getaggter Weg mit Gegenfahrbahn schließt an.\n\n- way/1426032386 (residential, 17 m)\n\nDer nächste andere Weg derselben Straße mit dem Tag liegt 23 m entfernt.\n\n**Tag entfernen:** die Antwort „dual_carriageway entfernen“ entfernt das Tag an allen Wegen der Aufgabe.\n\n**Das Tag stimmt:** den Status „Ignorieren“ wählen. Die ignorierten Aufgaben lädt man in Maid über das Menü „⋯“ der Liste herunter; `add_false_positives.py` trägt ihre Wege in `false_positives.csv` ein.",
+    "osm": [
+     "way/1426032386"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:dual_carriageway",
+     "https://www.openstreetmap.org/way/1426032386"
+    ],
+    "options": [
+     {
+      "id": "remove",
+      "label": "dual_carriageway entfernen",
+      "remove": [
+       "dual_carriageway"
+      ],
+      "osm": [
+       "way/1426032386"
+      ]
+     }
+    ],
+    "level": "hoch",
+    "net": "rvn",
+    "length_m": 17
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       13.2764374,
+       52.6280223
+      ],
+      [
+       13.2763712,
+       52.6280267
+      ],
+      [
+       13.27629,
+       52.628032
+      ],
+      [
+       13.2759847,
+       52.6280401
+      ],
+      [
+       13.2758708,
+       52.6280436
+      ],
+      [
+       13.2757355,
+       52.628051
+      ]
+     ],
+     [
+      [
+       13.2757355,
+       52.628051
+      ],
+      [
+       13.2759771,
+       52.6281118
+      ],
+      [
+       13.2761883,
+       52.6281761
+      ],
+      [
+       13.2763194,
+       52.6282244
+      ],
+      [
+       13.2763807,
+       52.628247
+      ],
+      [
+       13.2765212,
+       52.628282
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "dc-other-44810506",
+    "title": "Karmeliterweg: dual_carriageway an Straße ohne Einbahnregel? (2 Wege)",
+    "description": "**Karmeliterweg**: 2 Wege mit `dual_carriageway=yes`, zusammen 107 m, Radvorrangnetz. Keine Einbahn-Fahrbahn, sondern: Straße ohne Einbahnregel.\n\n- way/44810506 (residential, 48 m)\n- way/44810516 (residential, 59 m)\n\nDie Straße hat keine Einbahnregel. Ist sie eine getrennte Fahrbahn, die als eine Linie gezeichnet ist, oder eine Fahrbahn ohne Mittelstreifen? Ist sie eigentlich eine Einbahn-Fahrbahn, fehlt `oneway`: das bitte von Hand ergänzen und die Aufgabe ignorieren.\n\n**Tag entfernen:** die Antwort „dual_carriageway entfernen“ entfernt das Tag an allen Wegen der Aufgabe.\n\n**Das Tag stimmt:** den Status „Ignorieren“ wählen. Die ignorierten Aufgaben lädt man in Maid über das Menü „⋯“ der Liste herunter; `add_false_positives.py` trägt ihre Wege in `false_positives.csv` ein.",
+    "osm": [
+     "way/44810506",
+     "way/44810516"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:dual_carriageway",
+     "https://www.openstreetmap.org/way/44810506"
+    ],
+    "options": [
+     {
+      "id": "remove",
+      "label": "dual_carriageway entfernen",
+      "remove": [
+       "dual_carriageway"
+      ],
+      "osm": [
+       "way/44810506",
+       "way/44810516"
+      ]
+     }
+    ],
+    "level": "two_way",
+    "net": "rvn",
+    "length_m": 107
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       13.4374057,
+       52.5342644
+      ],
+      [
+       13.4373112,
+       52.5341712
+      ],
+      [
+       13.4372933,
+       52.534139
+      ],
+      [
+       13.437237,
+       52.534038
+      ]
+     ],
+     [
+      [
+       13.437237,
+       52.534038
+      ],
+      [
+       13.4374025,
+       52.5340868
+      ],
+      [
+       13.4374506,
+       52.5341038
+      ],
+      [
+       13.4376045,
+       52.5341681
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "dc-other-7955125",
+    "title": "Bötzowstraße: dual_carriageway an Straße ohne Einbahnregel? (2 Wege)",
+    "description": "**Bötzowstraße**: 2 Wege mit `dual_carriageway=yes`, zusammen 57 m, Radvorrangnetz. Keine Einbahn-Fahrbahn, sondern: Straße ohne Einbahnregel.\n\n- way/7955125 (residential, 28 m)\n- way/154261292 (residential, 29 m)\n\nDie Straße hat keine Einbahnregel. Ist sie eine getrennte Fahrbahn, die als eine Linie gezeichnet ist, oder eine Fahrbahn ohne Mittelstreifen? Ist sie eigentlich eine Einbahn-Fahrbahn, fehlt `oneway`: das bitte von Hand ergänzen und die Aufgabe ignorieren.\n\n**Tag entfernen:** die Antwort „dual_carriageway entfernen“ entfernt das Tag an allen Wegen der Aufgabe.\n\n**Das Tag stimmt:** den Status „Ignorieren“ wählen. Die ignorierten Aufgaben lädt man in Maid über das Menü „⋯“ der Liste herunter; `add_false_positives.py` trägt ihre Wege in `false_positives.csv` ein.",
+    "osm": [
+     "way/7955125",
+     "way/154261292"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:dual_carriageway",
+     "https://www.openstreetmap.org/way/7955125"
+    ],
+    "options": [
+     {
+      "id": "remove",
+      "label": "dual_carriageway entfernen",
+      "remove": [
+       "dual_carriageway"
+      ],
+      "osm": [
+       "way/7955125",
+       "way/154261292"
+      ]
+     }
+    ],
+    "level": "two_way",
+    "net": "rvn",
+    "length_m": 57
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       13.4019367,
+       52.5038865
+      ],
+      [
+       13.4020261,
+       52.5038463
+      ],
+      [
+       13.4020628,
+       52.5038349
+      ],
+      [
+       13.4021008,
+       52.5038246
+      ],
+      [
+       13.4022205,
+       52.503804
+      ]
+     ],
+     [
+      [
+       13.4022205,
+       52.503804
+      ],
+      [
+       13.4021382,
+       52.5038723
+      ],
+      [
+       13.4021,
+       52.5038837
+      ],
+      [
+       13.4020645,
+       52.5038943
+      ],
+      [
+       13.4019367,
+       52.5038865
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "dc-other-1147628385",
+    "title": "Ritterstraße: dual_carriageway an Straße ohne Einbahnregel? (2 Wege)",
+    "description": "**Ritterstraße**: 2 Wege mit `dual_carriageway=yes`, zusammen 45 m, Radvorrangnetz. Keine Einbahn-Fahrbahn, sondern: Straße ohne Einbahnregel.\n\n- way/1147628385 (residential, 22 m)\n- way/1545223154 (residential, 24 m)\n\nDie Straße hat keine Einbahnregel. Ist sie eine getrennte Fahrbahn, die als eine Linie gezeichnet ist, oder eine Fahrbahn ohne Mittelstreifen? Ist sie eigentlich eine Einbahn-Fahrbahn, fehlt `oneway`: das bitte von Hand ergänzen und die Aufgabe ignorieren.\n\n**Tag entfernen:** die Antwort „dual_carriageway entfernen“ entfernt das Tag an allen Wegen der Aufgabe.\n\n**Das Tag stimmt:** den Status „Ignorieren“ wählen. Die ignorierten Aufgaben lädt man in Maid über das Menü „⋯“ der Liste herunter; `add_false_positives.py` trägt ihre Wege in `false_positives.csv` ein.",
+    "osm": [
+     "way/1147628385",
+     "way/1545223154"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:dual_carriageway",
+     "https://www.openstreetmap.org/way/1147628385"
+    ],
+    "options": [
+     {
+      "id": "remove",
+      "label": "dual_carriageway entfernen",
+      "remove": [
+       "dual_carriageway"
+      ],
+      "osm": [
+       "way/1147628385",
+       "way/1545223154"
+      ]
+     }
+    ],
+    "level": "two_way",
+    "net": "rvn",
+    "length_m": 45
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       13.3888924,
+       52.4993861
+      ],
+      [
+       13.3887418,
+       52.4994233
+      ]
+     ],
+     [
+      [
+       13.3887343,
+       52.4993322
+      ],
+      [
+       13.3888924,
+       52.4993861
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "dc-other-386460942",
+    "title": "secondary: dual_carriageway an Straße ohne Einbahnregel? (2 Wege)",
+    "description": "**secondary**: 2 Wege mit `dual_carriageway=yes`, zusammen 23 m, Radvorrangnetz. Keine Einbahn-Fahrbahn, sondern: Straße ohne Einbahnregel.\n\n- way/386460942 (secondary, 11 m)\n- way/415424120 (secondary, 12 m)\n\nDie Straße hat keine Einbahnregel. Ist sie eine getrennte Fahrbahn, die als eine Linie gezeichnet ist, oder eine Fahrbahn ohne Mittelstreifen? Ist sie eigentlich eine Einbahn-Fahrbahn, fehlt `oneway`: das bitte von Hand ergänzen und die Aufgabe ignorieren.\n\n**Tag entfernen:** die Antwort „dual_carriageway entfernen“ entfernt das Tag an allen Wegen der Aufgabe.\n\n**Das Tag stimmt:** den Status „Ignorieren“ wählen. Die ignorierten Aufgaben lädt man in Maid über das Menü „⋯“ der Liste herunter; `add_false_positives.py` trägt ihre Wege in `false_positives.csv` ein.",
+    "osm": [
+     "way/386460942",
+     "way/415424120"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:dual_carriageway",
+     "https://www.openstreetmap.org/way/386460942"
+    ],
+    "options": [
+     {
+      "id": "remove",
+      "label": "dual_carriageway entfernen",
+      "remove": [
+       "dual_carriageway"
+      ],
+      "osm": [
+       "way/386460942",
+       "way/415424120"
+      ]
+     }
+    ],
+    "level": "two_way",
+    "net": "rvn",
+    "length_m": 23
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       13.2168486,
+       52.6111045
+      ],
+      [
+       13.2166541,
+       52.6110256
+      ]
+     ],
+     [
+      [
+       13.2166541,
+       52.6110256
+      ],
+      [
+       13.216813,
+       52.6110345
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "dc-other-1445647697",
+    "title": "Alt-Heiligensee: dual_carriageway an Rampe? (2 Wege)",
+    "description": "**Alt-Heiligensee**: 2 Wege mit `dual_carriageway=yes`, zusammen 27 m, Radvorrangnetz. Keine Einbahn-Fahrbahn, sondern: Rampe.\n\n- way/1445647697 (secondary_link, 16 m)\n- way/1445647698 (secondary_link, 11 m)\n\nEine Rampe oder Abbiegespur gehört nicht zu einer getrennten Fahrbahn, auch wenn sie neben einem Mittelstreifen liegt.\n\n**Tag entfernen:** die Antwort „dual_carriageway entfernen“ entfernt das Tag an allen Wegen der Aufgabe.\n\n**Das Tag stimmt:** den Status „Ignorieren“ wählen. Die ignorierten Aufgaben lädt man in Maid über das Menü „⋯“ der Liste herunter; `add_false_positives.py` trägt ihre Wege in `false_positives.csv` ein.",
+    "osm": [
+     "way/1445647697",
+     "way/1445647698"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:dual_carriageway",
+     "https://www.openstreetmap.org/way/1445647697"
+    ],
+    "options": [
+     {
+      "id": "remove",
+      "label": "dual_carriageway entfernen",
+      "remove": [
+       "dual_carriageway"
+      ],
+      "osm": [
+       "way/1445647697",
+       "way/1445647698"
+      ]
+     }
+    ],
+    "level": "link",
+    "net": "rvn",
+    "length_m": 27
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       13.3071494,
+       52.5000976
+      ],
+      [
+       13.3071166,
+       52.5001842
+      ],
+      [
+       13.3071075,
+       52.5002044
+      ],
+      [
+       13.3070045,
+       52.5004407
+      ],
+      [
+       13.3068823,
+       52.5006945
+      ],
+      [
+       13.3068469,
+       52.5007679
+      ],
+      [
+       13.3067945,
+       52.5008491
+      ]
+     ],
+     [
+      [
+       13.3072024,
+       52.4999336
+      ],
+      [
+       13.3071494,
+       52.5000976
+      ]
+     ],
+     [
+      [
+       13.3082064,
+       52.4966355
+      ],
+      [
+       13.3082247,
+       52.4966653
+      ],
+      [
+       13.3080673,
+       52.4971415
+      ]
+     ],
+     [
+      [
+       13.3067945,
+       52.5008491
+      ],
+      [
+       13.3067491,
+       52.5009174
+      ],
+      [
+       13.3065394,
+       52.501233
+      ],
+      [
+       13.3063687,
+       52.5014389
+      ],
+      [
+       13.3062952,
+       52.5015275
+      ]
+     ],
+     [
+      [
+       13.3074214,
+       52.4989576
+      ],
+      [
+       13.3073858,
+       52.4990476
+      ],
+      [
+       13.3073816,
+       52.4990757
+      ],
+      [
+       13.3073038,
+       52.4993933
+      ],
+      [
+       13.3072192,
+       52.4997915
+      ],
+      [
+       13.3072174,
+       52.4998
+      ],
+      [
+       13.3072145,
+       52.4998389
+      ],
+      [
+       13.3072024,
+       52.4999336
+      ]
+     ],
+     [
+      [
+       13.3077655,
+       52.4979994
+      ],
+      [
+       13.3077115,
+       52.4981613
+      ],
+      [
+       13.3074959,
+       52.4987692
+      ],
+      [
+       13.3074822,
+       52.4988065
+      ],
+      [
+       13.3074214,
+       52.4989576
+      ]
+     ],
+     [
+      [
+       13.3062952,
+       52.5015275
+      ],
+      [
+       13.3059555,
+       52.5019263
+      ]
+     ],
+     [
+      [
+       13.3080673,
+       52.4971415
+      ],
+      [
+       13.3077655,
+       52.4979994
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "dc-lone-4436888",
+    "title": "Lewishamstraße: dual_carriageway ohne Gegenfahrbahn (8 Wege)",
+    "description": "**Lewishamstraße**: 8 Einbahn-Wege mit `dual_carriageway=yes`, zusammen 612 m, Radvorrangnetz. Daneben liegt keine gegenläufige Fahrbahn (bis 60 m).\n\nKonfidenz mittel: langes Stück ohne Gegenfahrbahn, schließt an eine getrennte Fahrbahn an.\n\n- way/4436888 (secondary, 87 m)\n- way/4444438 (secondary, 19 m)\n- way/26474539 (secondary, 58 m)\n- way/26474543 (secondary, 83 m)\n- way/28426845 (secondary, 110 m)\n- way/1158093028 (secondary, 109 m)\n- way/1443440495 (secondary, 50 m)\n- way/1491336062 (secondary, 98 m)\n\nLiegt die Gegenfahrbahn mehr als 60 m entfernt (breiter Mittelstreifen, Wald, Gleise) oder in einem Tunnel, stimmt das Tag: dann „Ignorieren“. Der nächste andere Weg derselben Straße mit dem Tag liegt 0 m entfernt.\n\n**Tag entfernen:** die Antwort „dual_carriageway entfernen“ entfernt das Tag an allen Wegen der Aufgabe.\n\n**Das Tag stimmt:** den Status „Ignorieren“ wählen. Die ignorierten Aufgaben lädt man in Maid über das Menü „⋯“ der Liste herunter; `add_false_positives.py` trägt ihre Wege in `false_positives.csv` ein.",
+    "osm": [
+     "way/4436888",
+     "way/4444438",
+     "way/26474539",
+     "way/26474543",
+     "way/28426845",
+     "way/1158093028",
+     "way/1443440495",
+     "way/1491336062"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:dual_carriageway",
+     "https://www.openstreetmap.org/way/4436888"
+    ],
+    "options": [
+     {
+      "id": "remove",
+      "label": "dual_carriageway entfernen",
+      "remove": [
+       "dual_carriageway"
+      ],
+      "osm": [
+       "way/4436888",
+       "way/4444438",
+       "way/26474539",
+       "way/26474543",
+       "way/28426845",
+       "way/1158093028",
+       "way/1443440495",
+       "way/1491336062"
+      ]
+     }
+    ],
+    "level": "mittel",
+    "net": "rvn",
+    "length_m": 612
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       13.3070133,
+       52.4995426
+      ],
+      [
+       13.3070195,
+       52.4995157
+      ],
+      [
+       13.3070945,
+       52.4991948
+      ],
+      [
+       13.3071258,
+       52.4990375
+      ],
+      [
+       13.3071332,
+       52.4989968
+      ],
+      [
+       13.3071504,
+       52.4989137
+      ]
+     ],
+     [
+      [
+       13.3068748,
+       52.5000461
+      ],
+      [
+       13.3069319,
+       52.4998942
+      ]
+     ],
+     [
+      [
+       13.3066118,
+       52.5005616
+      ],
+      [
+       13.3067327,
+       52.5003647
+      ],
+      [
+       13.3068133,
+       52.500193
+      ],
+      [
+       13.3068178,
+       52.5001835
+      ],
+      [
+       13.3068344,
+       52.5001493
+      ],
+      [
+       13.3068748,
+       52.5000461
+      ]
+     ],
+     [
+      [
+       13.3071871,
+       52.4987716
+      ],
+      [
+       13.3072438,
+       52.4986806
+      ],
+      [
+       13.3072543,
+       52.4986633
+      ],
+      [
+       13.307284,
+       52.4985795
+      ],
+      [
+       13.3074504,
+       52.4980883
+      ]
+     ],
+     [
+      [
+       13.3071504,
+       52.4989137
+      ],
+      [
+       13.3071871,
+       52.4987716
+      ]
+     ],
+     [
+      [
+       13.3074504,
+       52.4980883
+      ],
+      [
+       13.3075387,
+       52.4978279
+      ],
+      [
+       13.3075865,
+       52.4976869
+      ],
+      [
+       13.3077782,
+       52.4971412
+      ]
+     ],
+     [
+      [
+       13.3063845,
+       52.5009443
+      ],
+      [
+       13.3064476,
+       52.5008353
+      ],
+      [
+       13.3064665,
+       52.5008027
+      ],
+      [
+       13.3065114,
+       52.5007227
+      ]
+     ],
+     [
+      [
+       13.3065114,
+       52.5007227
+      ],
+      [
+       13.3065529,
+       52.5006546
+      ],
+      [
+       13.3066118,
+       52.5005616
+      ]
+     ],
+     [
+      [
+       13.3069319,
+       52.4998942
+      ],
+      [
+       13.306955,
+       52.4997946
+      ],
+      [
+       13.3069609,
+       52.4997693
+      ],
+      [
+       13.3070133,
+       52.4995426
+      ]
+     ],
+     [
+      [
+       13.3063391,
+       52.5010227
+      ],
+      [
+       13.3063845,
+       52.5009443
+      ]
+     ],
+     [
+      [
+       13.3077782,
+       52.4971412
+      ],
+      [
+       13.3080009,
+       52.4965609
+      ],
+      [
+       13.3080326,
+       52.496545
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "dc-lone-4389665",
+    "title": "Brandenburgische Straße: dual_carriageway ohne Gegenfahrbahn (11 Wege)",
+    "description": "**Brandenburgische Straße**: 11 Einbahn-Wege mit `dual_carriageway=yes`, zusammen 513 m, Radvorrangnetz. Daneben liegt keine gegenläufige Fahrbahn (bis 60 m).\n\nKonfidenz mittel: langes Stück ohne Gegenfahrbahn, schließt an eine getrennte Fahrbahn an.\n\n- way/4389665 (secondary, 71 m)\n- way/4444439 (secondary, 17 m)\n- way/26474544 (secondary, 60 m)\n- way/28426844 (secondary, 78 m)\n- way/531819867 (secondary, 16 m)\n- way/1158093029 (secondary, 108 m)\n- way/1171756638 (secondary, 26 m)\n- way/1171756647 (secondary, 19 m)\n- way/1277780260 (secondary, 40 m)\n- way/1468714598 (secondary, 9 m)\n- way/1491336063 (secondary, 69 m)\n\nLiegt die Gegenfahrbahn mehr als 60 m entfernt (breiter Mittelstreifen, Wald, Gleise) oder in einem Tunnel, stimmt das Tag: dann „Ignorieren“. Der nächste andere Weg derselben Straße mit dem Tag liegt 0 m entfernt.\n\n**Tag entfernen:** die Antwort „dual_carriageway entfernen“ entfernt das Tag an allen Wegen der Aufgabe.\n\n**Das Tag stimmt:** den Status „Ignorieren“ wählen. Die ignorierten Aufgaben lädt man in Maid über das Menü „⋯“ der Liste herunter; `add_false_positives.py` trägt ihre Wege in `false_positives.csv` ein.",
+    "osm": [
+     "way/4389665",
+     "way/4444439",
+     "way/26474544",
+     "way/28426844",
+     "way/531819867",
+     "way/1158093029",
+     "way/1171756638",
+     "way/1171756647",
+     "way/1277780260",
+     "way/1468714598",
+     "way/1491336063"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:dual_carriageway",
+     "https://www.openstreetmap.org/way/4389665"
+    ],
+    "options": [
+     {
+      "id": "remove",
+      "label": "dual_carriageway entfernen",
+      "remove": [
+       "dual_carriageway"
+      ],
+      "osm": [
+       "way/4389665",
+       "way/4444439",
+       "way/26474544",
+       "way/28426844",
+       "way/531819867",
+       "way/1158093029",
+       "way/1171756638",
+       "way/1171756647",
+       "way/1277780260",
+       "way/1468714598",
+       "way/1491336063"
+      ]
+     }
+    ],
+    "level": "mittel",
+    "net": "rvn",
+    "length_m": 513
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       13.3667981,
+       52.49661
+      ],
+      [
+       13.3668264,
+       52.4966821
+      ],
+      [
+       13.3668319,
+       52.496713
+      ],
+      [
+       13.3668321,
+       52.4967396
+      ],
+      [
+       13.3668228,
+       52.4967789
+      ],
+      [
+       13.366805,
+       52.496814
+      ],
+      [
+       13.3667829,
+       52.4968519
+      ],
+      [
+       13.3667586,
+       52.4968844
+      ],
+      [
+       13.3667218,
+       52.496919
+      ],
+      [
+       13.3666775,
+       52.496952
+      ],
+      [
+       13.3666312,
+       52.496972
+      ],
+      [
+       13.3665774,
+       52.4969927
+      ]
+     ],
+     [
+      [
+       13.3665774,
+       52.4969927
+      ],
+      [
+       13.3665244,
+       52.4970089
+      ],
+      [
+       13.366465,
+       52.4970251
+      ],
+      [
+       13.3663237,
+       52.4970545
+      ],
+      [
+       13.3658898,
+       52.4971448
+      ],
+      [
+       13.3655973,
+       52.4972051
+      ],
+      [
+       13.3654135,
+       52.4972559
+      ]
+     ],
+     [
+      [
+       13.3666877,
+       52.496353
+      ],
+      [
+       13.3667981,
+       52.49661
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "dc-lone-168913243",
+    "title": "Bülowstraße: dual_carriageway ohne Gegenfahrbahn (3 Wege)",
+    "description": "**Bülowstraße**: 3 Einbahn-Wege mit `dual_carriageway=yes`, zusammen 163 m, Radvorrangnetz. Daneben liegt keine gegenläufige Fahrbahn (bis 60 m).\n\nKonfidenz mittel: langes Stück ohne Gegenfahrbahn, schließt an eine getrennte Fahrbahn an.\n\n- way/168913243 (secondary, 49 m)\n- way/188350679 (secondary, 84 m)\n- way/980178510 (secondary, 30 m)\n\nLiegt die Gegenfahrbahn mehr als 60 m entfernt (breiter Mittelstreifen, Wald, Gleise) oder in einem Tunnel, stimmt das Tag: dann „Ignorieren“. Der nächste andere Weg derselben Straße mit dem Tag liegt 0 m entfernt.\n\n**Tag entfernen:** die Antwort „dual_carriageway entfernen“ entfernt das Tag an allen Wegen der Aufgabe.\n\n**Das Tag stimmt:** den Status „Ignorieren“ wählen. Die ignorierten Aufgaben lädt man in Maid über das Menü „⋯“ der Liste herunter; `add_false_positives.py` trägt ihre Wege in `false_positives.csv` ein.",
+    "osm": [
+     "way/168913243",
+     "way/188350679",
+     "way/980178510"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:dual_carriageway",
+     "https://www.openstreetmap.org/way/168913243"
+    ],
+    "options": [
+     {
+      "id": "remove",
+      "label": "dual_carriageway entfernen",
+      "remove": [
+       "dual_carriageway"
+      ],
+      "osm": [
+       "way/168913243",
+       "way/188350679",
+       "way/980178510"
+      ]
+     }
+    ],
+    "level": "mittel",
+    "net": "rvn",
+    "length_m": 163
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       13.3526478,
+       52.4992514
+      ],
+      [
+       13.3527637,
+       52.4992506
+      ],
+      [
+       13.3529916,
+       52.4993156
+      ],
+      [
+       13.3530635,
+       52.4993474
+      ],
+      [
+       13.3531404,
+       52.4993815
+      ]
+     ],
+     [
+      [
+       13.3527094,
+       52.4995419
+      ],
+      [
+       13.3527211,
+       52.4994579
+      ],
+      [
+       13.3527245,
+       52.4994335
+      ],
+      [
+       13.352728,
+       52.4994038
+      ],
+      [
+       13.3527237,
+       52.4993683
+      ],
+      [
+       13.352718,
+       52.4993496
+      ],
+      [
+       13.3527078,
+       52.499329
+      ],
+      [
+       13.3526937,
+       52.49931
+      ],
+      [
+       13.3526478,
+       52.4992514
+      ]
+     ],
+     [
+      [
+       13.3536687,
+       52.4992369
+      ],
+      [
+       13.3537313,
+       52.4992257
+      ],
+      [
+       13.3538816,
+       52.499207
+      ],
+      [
+       13.3542129,
+       52.4991765
+      ]
+     ],
+     [
+      [
+       13.3531404,
+       52.4993815
+      ],
+      [
+       13.353331,
+       52.499325
+      ],
+      [
+       13.3534873,
+       52.4992786
+      ],
+      [
+       13.3535611,
+       52.4992607
+      ],
+      [
+       13.3536687,
+       52.4992369
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "dc-lone-11324379",
+    "title": "Nollendorfplatz: dual_carriageway ohne Gegenfahrbahn (4 Wege)",
+    "description": "**Nollendorfplatz**: 4 Einbahn-Wege mit `dual_carriageway=yes`, zusammen 148 m, Radvorrangnetz. Daneben liegt keine gegenläufige Fahrbahn (bis 60 m).\n\nKonfidenz mittel: langes Stück ohne Gegenfahrbahn, schließt an eine getrennte Fahrbahn an.\n\n- way/11324379 (residential, 37 m)\n- way/11324426 (residential, 33 m)\n- way/96418266 (secondary, 38 m)\n- way/1161817420 (secondary, 39 m)\n\nLiegt die Gegenfahrbahn mehr als 60 m entfernt (breiter Mittelstreifen, Wald, Gleise) oder in einem Tunnel, stimmt das Tag: dann „Ignorieren“. Der nächste andere Weg derselben Straße mit dem Tag liegt 0 m entfernt.\n\n**Tag entfernen:** die Antwort „dual_carriageway entfernen“ entfernt das Tag an allen Wegen der Aufgabe.\n\n**Das Tag stimmt:** den Status „Ignorieren“ wählen. Die ignorierten Aufgaben lädt man in Maid über das Menü „⋯“ der Liste herunter; `add_false_positives.py` trägt ihre Wege in `false_positives.csv` ein.",
+    "osm": [
+     "way/11324379",
+     "way/11324426",
+     "way/96418266",
+     "way/1161817420"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:dual_carriageway",
+     "https://www.openstreetmap.org/way/11324379"
+    ],
+    "options": [
+     {
+      "id": "remove",
+      "label": "dual_carriageway entfernen",
+      "remove": [
+       "dual_carriageway"
+      ],
+      "osm": [
+       "way/11324379",
+       "way/11324426",
+       "way/96418266",
+       "way/1161817420"
+      ]
+     }
+    ],
+    "level": "mittel",
+    "net": "rvn",
+    "length_m": 148
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "MultiLineString",
+    "coordinates": [
+     [
+      [
+       13.3869372,
+       52.4388886
+      ],
+      [
+       13.3874128,
+       52.4389703
+      ],
+      [
+       13.3874744,
+       52.4389793
+      ],
+      [
+       13.3876093,
+       52.4389996
+      ]
+     ],
+     [
+      [
+       13.3867504,
+       52.4388567
+      ],
+      [
+       13.3869372,
+       52.4388886
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "task_id": "dc-lone-30961315",
+    "title": "Friedenstraße: dual_carriageway ohne Gegenfahrbahn (2 Wege)",
+    "description": "**Friedenstraße**: 2 Einbahn-Wege mit `dual_carriageway=yes`, zusammen 60 m, Radvorrangnetz. Daneben liegt keine gegenläufige Fahrbahn (bis 60 m).\n\nKonfidenz mittel: langes Stück ohne Gegenfahrbahn, schließt an eine getrennte Fahrbahn an.\n\n- way/30961315 (primary, 47 m)\n- way/1088488769 (primary, 13 m)\n\nLiegt die Gegenfahrbahn mehr als 60 m entfernt (breiter Mittelstreifen, Wald, Gleise) oder in einem Tunnel, stimmt das Tag: dann „Ignorieren“.\n\n**Tag entfernen:** die Antwort „dual_carriageway entfernen“ entfernt das Tag an allen Wegen der Aufgabe.\n\n**Das Tag stimmt:** den Status „Ignorieren“ wählen. Die ignorierten Aufgaben lädt man in Maid über das Menü „⋯“ der Liste herunter; `add_false_positives.py` trägt ihre Wege in `false_positives.csv` ein.",
+    "osm": [
+     "way/30961315",
+     "way/1088488769"
+    ],
+    "links": [
+     "https://wiki.openstreetmap.org/wiki/Key:dual_carriageway",
+     "https://www.openstreetmap.org/way/30961315"
+    ],
+    "options": [
+     {
+      "id": "remove",
+      "label": "dual_carriageway entfernen",
+      "remove": [
+       "dual_carriageway"
+      ],
+      "osm": [
+       "way/30961315",
+       "way/1088488769"
+      ]
+     }
+    ],
+    "level": "mittel",
+    "net": "rvn",
+    "length_m": 60
+   }
+  }
+ ]
+}

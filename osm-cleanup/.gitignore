@@ -42,3 +42,15 @@
 /traffic-sign-2026-12/issue-list.md
 /traffic-sign-2026-12/data/
 /ground-sett-2026-12/data/
+/dual-carriageway-2026-12/output/maid/berlin-dual-carriageway-rest-1-fahrbahnen.json
+/dual-carriageway-2026-12/output/maid/berlin-dual-carriageway-rest-2-inseln-deltas.json
+/dual-carriageway-2026-12/output/maid/berlin-dual-carriageway-rest-3-pruefen.json
+/dual-carriageway-2026-12/output/maid/berlin-dual-carriageway-rest-4-entfernen.json
+/dual-carriageway-2026-12/output/maid/berlin-dual-carriageway-rvn-1-fahrbahnen.json
+/dual-carriageway-2026-12/output/maid/berlin-dual-carriageway-rvn-2-inseln-deltas.json
+/dual-carriageway-2026-12/output/maid/berlin-dual-carriageway-rvn-3-pruefen.json
+/dual-carriageway-2026-12/output/maid/berlin-dual-carriageway-rvn-4-entfernen.json
+/dual-carriageway-2026-12/output/summary.json
+/dual-carriageway-2026-12/output/validation.json
+/dual-carriageway-2026-12/output/ways.csv
+/dual-carriageway-2026-12/output/ways.pkl
