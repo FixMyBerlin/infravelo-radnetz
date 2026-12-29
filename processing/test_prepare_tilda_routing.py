@@ -116,6 +116,42 @@ class DetermineFuehrung(unittest.TestCase):
                 with self.subTest(sign=sign, category=category):
                     self.assertEqual(ptr.determine_fuehrung({"routing_category": category, "traffic_sign": sign}), expected)
 
+    def by_direction(self, sign, forward, backward, oneway=False, category="footAndCyclewayShared_isolated"):
+        return ptr.determine_fuehrung_by_direction(
+            {"routing_category": category, "traffic_sign": sign, "traffic_sign_forward": forward,
+             "traffic_sign_backward": backward}, oneway)
+
+    def test_sign_of_a_shared_path_in_one_direction(self):
+        z240, nan = "Gemeinsamer Geh- und Radweg mit Z240", float("nan")
+        cases = [
+            # Nur die Richtung mit dem Schild; die andere nach ihrem eigenen Schild
+            ((nan, "DE:240", "none"), (z240, z240, SONSTIGE)),
+            ((nan, "none", "DE:240,1000-31"), (z240, SONSTIGE, z240)),
+            ((None, "DE:240", None), (z240, z240, "Radweg")),
+            ((nan, "DE:1022-10;239", "DE:240"), (z240, "Radweg", z240)),
+            ((nan, "DE:240", "DE:240"), (z240, None, None)),
+            # `traffic_sign` gilt für beide Richtungen
+            (("none", "DE:240", nan), (z240, z240, SONSTIGE)),
+            (("DE:240", nan, "DE:239,1022-10"), (z240, None, None)),
+            (("DE:240", "DE:240", "none"), (z240, None, None)),
+            # Ohne Z240 zählen die Richtungen nicht
+            (("none", nan, nan), (SONSTIGE, None, None)),
+            ((nan, "DE:260", "none"), ("Radweg", None, None)),
+        ]
+        for signs, expected in cases:
+            with self.subTest(signs=signs):
+                self.assertEqual(self.by_direction(*signs), expected)
+
+    def test_oneway_shared_path_takes_the_sign_along_the_line(self):
+        nan = float("nan")
+        self.assertEqual(self.by_direction(nan, "DE:240", "none", oneway=True),
+                         ("Gemeinsamer Geh- und Radweg mit Z240", None, None))
+        self.assertEqual(self.by_direction(nan, "DE:239,1022-10", "DE:240", oneway=True), ("Radweg", None, None))
+
+    def test_sign_in_one_direction_counts_only_on_shared_paths(self):
+        for category in ("footAndCyclewaySegregated_adjoining", "cycleway_isolated"):
+            self.assertEqual(self.by_direction(None, "DE:240", None, category=category), ("Radweg", None, None))
+
     def test_segregated_path_without_a_sign_stays_radweg(self):
         row = {"routing_category": "footAndCyclewaySegregated_adjoining", "traffic_sign": "none"}
         self.assertEqual(ptr.determine_fuehrung(row), "Radweg")

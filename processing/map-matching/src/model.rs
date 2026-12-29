@@ -6,7 +6,7 @@ use geo::Coord;
 use rustc_hash::FxHashMap;
 use serde::Serialize;
 
-use crate::geom::Polyline;
+use crate::geom::{Polyline, angle_diff, reverse_heading};
 
 /// Gerichtete Kante des Zielnetzes: `ri = 0` Digitalisierungsrichtung, `ri = 1` Gegenrichtung.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize)]
@@ -59,6 +59,9 @@ pub struct TildaWay {
     /// `tilda_oneway == yes_dual_carriageway`.
     pub dual_carriageway: bool,
     pub fuehr: String,
+    /// `fuehr` in Linienrichtung und dagegen (`fuehr_forward`, `fuehr_backward`), wenn die beiden sich unterscheiden:
+    /// gemeinsamer Geh- und Radweg mit Z240 nur in einer Richtung. `fuehr` gilt dann für die Auswahlregeln.
+    pub fuehr_by_direction: Option<[String; 2]>,
     pub category: String,
     /// `traffic_sign`, `traffic_sign:forward` und `traffic_sign:backward`, mit `;` verbunden.
     pub traffic_sign: String,
@@ -69,6 +72,33 @@ pub struct TildaWay {
     /// Knoten am Anfang/Ende im TILDA-Routing-Netz (nur bei vorverarbeiteten Routing-Daten).
     pub from_node: Option<u64>,
     pub to_node: Option<u64>,
+}
+
+impl TildaWay {
+    /// Fährt man auf `edge` in Richtung `ri` in Linienrichtung des Wegs? Die Fahrtrichtung ist die Richtung der Kante
+    /// (`ri = 0`) bzw. ihre Gegenrichtung (`ri = 1`); sie gilt als vorwärts, wenn sie bei `mid` (Meter auf der Kante)
+    /// mit der Linienrichtung des Wegs übereinstimmt. Bei Zweirichtungswegen ist das nicht aus dem Matching ablesbar,
+    /// deshalb werden die Geometrien verglichen.
+    pub fn travels_forward(&self, edge: &Polyline, ri: u8, mid: f64) -> bool {
+        let edge_heading = edge.heading_at(mid, 2.0);
+        let travel = if ri == 0 { edge_heading } else { reverse_heading(edge_heading) };
+        angle_diff(travel, self.line.project(edge.point_at(mid)).heading) < std::f64::consts::FRAC_PI_2
+    }
+
+    /// `fuehr` in der Fahrtrichtung `ri` auf `edge` (siehe `travels_forward`).
+    pub fn fuehr_on(&self, edge: &Polyline, ri: u8, mid: f64) -> &str {
+        match &self.fuehr_by_direction {
+            Some([forward, backward]) => {
+                if self.travels_forward(edge, ri, mid) { forward } else { backward }
+            }
+            None => &self.fuehr,
+        }
+    }
+
+    /// Aus `fuehr_forward` und `fuehr_backward`; ohne beide Werte gilt `fuehr` in beiden Richtungen.
+    pub fn directional_fuehr(forward: Option<String>, backward: Option<String>) -> Option<[String; 2]> {
+        Some([forward.filter(|v| !v.is_empty())?, backward.filter(|v| !v.is_empty())?])
+    }
 }
 
 /// Zweites Tempo eines Wegs aus TILDA: `maxspeed_conditional` mit `maxspeed_conditional_category` und

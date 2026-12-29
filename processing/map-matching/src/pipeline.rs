@@ -17,7 +17,7 @@ use crate::assemble::rules::RuleEngine;
 use crate::assemble::{AssembleOutput, Assembler};
 use crate::config::Config;
 use crate::eval::LinSeg;
-use crate::geom::{Polyline, angle_diff, reverse_heading};
+use crate::geom::Polyline;
 use crate::hmm::{self, TraceMatch};
 use crate::io::{self, FieldKind, GeomType, Value};
 use crate::model::{AttrSchema, ConditionalMaxspeed, Interval, OutSegment, TildaWay, Trace};
@@ -432,7 +432,7 @@ pub fn read_intervals_pg(p: &Prepared, cfg: &Config) -> Result<Vec<Interval>> {
 /// `fuehr` des Gewinners aus dem internen Feld (steht auch im Schema tilda, wo `fuehr` nicht übertragen wird).
 fn fuehr_of(p: &Prepared, cfg: &Config, s: &OutSegment) -> String {
     s.winner
-        .map(|w| p.ways[w as usize].fuehr.as_str())
+        .map(|w| p.ways[w as usize].fuehr_on(&p.net.edges[s.dir.edge as usize].line, s.dir.ri, 0.5 * (s.from + s.to)))
         .filter(|f| !f.is_empty())
         .map(str::to_string)
         .unwrap_or_else(|| cfg.assemble.no_infra_fuehr.clone())
@@ -520,21 +520,10 @@ fn travel_maxspeed(maxspeed: Option<&str>, conditional: Option<&ConditionalMaxsp
     }
 }
 
-/// Fährt ein Teilsegment in Linienrichtung des Wegs? Die Fahrtrichtung ist die Richtung der Kante (`ri = 0`)
-/// bzw. ihre Gegenrichtung (`ri = 1`); sie gilt als vorwärts, wenn sie am Teilsegment mit der Linienrichtung des
-/// TILDA-Wegs übereinstimmt. Bei Zweirichtungswegen ist das nicht aus dem Matching ablesbar, deshalb werden die
-/// Geometrien verglichen.
-fn travels_forward(way: &TildaWay, edge: &Polyline, s: &OutSegment) -> bool {
-    let mid = 0.5 * (s.from + s.to);
-    let edge_heading = edge.heading_at(mid, 2.0);
-    let travel = if s.dir.ri == 0 { edge_heading } else { reverse_heading(edge_heading) };
-    angle_diff(travel, way.line.project(edge.point_at(mid)).heading) < std::f64::consts::FRAC_PI_2
-}
-
 /// Tempo des Teilsegments `s` auf `edge`, das der Weg `way` gewinnt.
 fn segment_maxspeed(way: &TildaWay, schema: &AttrSchema, edge: &Polyline, s: &OutSegment) -> TravelMaxspeed {
     let conditional = way.maxspeed_conditional.as_ref();
-    let forward = conditional.is_none_or(|c| c.forward.is_none()) || travels_forward(way, edge, s);
+    let forward = conditional.is_none_or(|c| c.forward.is_none()) || way.travels_forward(edge, s.dir.ri, 0.5 * (s.from + s.to));
     travel_maxspeed(way.attr(schema, MAXSPEED), conditional, forward)
 }
 
@@ -595,6 +584,7 @@ pub fn write_output(p: &Prepared, cfg: &Config, segs: &[OutSegment], path: &std:
         let speeds = way.map(|w| segment_maxspeed(w, &p.schema, &e.line, s)).unwrap_or_default();
         for a in transfer {
             let val = match way {
+                Some(w) if a == "fuehr" && w.fuehr_by_direction.is_some() => Some(fuehr_of(p, cfg, s)),
                 Some(w) => transfer_value(w, &p.schema, &speeds, a),
                 None if a == "fuehr" => Some(cfg.assemble.no_infra_fuehr.clone()),
                 None => None,
@@ -638,6 +628,7 @@ mod tests {
             oneway: false,
             dual_carriageway: false,
             fuehr: String::new(),
+            fuehr_by_direction: None,
             category: String::new(),
             traffic_sign: String::new(),
             name_norm: String::new(),
@@ -664,10 +655,10 @@ mod tests {
         let edge = line(&[(0.0, 0.0), (100.0, 0.0)]);
         let way_same = way(&[(0.0, 2.0), (100.0, 2.0)], None);
         let way_reversed = way(&[(100.0, 2.0), (0.0, 2.0)], None);
-        assert!(travels_forward(&way_same, &edge, &segment(0)));
-        assert!(!travels_forward(&way_same, &edge, &segment(1)));
-        assert!(!travels_forward(&way_reversed, &edge, &segment(0)));
-        assert!(travels_forward(&way_reversed, &edge, &segment(1)));
+        assert!(way_same.travels_forward(&edge, 0, 50.0));
+        assert!(!way_same.travels_forward(&edge, 1, 50.0));
+        assert!(!way_reversed.travels_forward(&edge, 0, 50.0));
+        assert!(way_reversed.travels_forward(&edge, 1, 50.0));
     }
 
     #[test]
@@ -725,6 +716,18 @@ mod tests {
         // ohne Tempo tagsüber bleibt es leer
         let c = conditional(Some("30"), "night", None);
         assert_eq!(travel_maxspeed(None, c.as_ref(), true), speeds(None, None, Some("30 (night)")));
+    }
+
+    #[test]
+    fn fuehr_follows_the_travel_direction_on_the_way() {
+        let edge = line(&[(0.0, 0.0), (100.0, 0.0)]);
+        let mut w = way(&[(100.0, 2.0), (0.0, 2.0)], None);
+        w.fuehr = "Z240".into();
+        assert_eq!((w.fuehr_on(&edge, 0, 50.0), w.fuehr_on(&edge, 1, 50.0)), ("Z240", "Z240"));
+        // Kante ri = 1 fährt in Linienrichtung des Wegs
+        w.fuehr_by_direction = TildaWay::directional_fuehr(Some("Z240".into()), Some("Radweg".into()));
+        assert_eq!((w.fuehr_on(&edge, 0, 50.0), w.fuehr_on(&edge, 1, 50.0)), ("Radweg", "Z240"));
+        assert_eq!(TildaWay::directional_fuehr(Some("Z240".into()), None), None);
     }
 
     #[test]

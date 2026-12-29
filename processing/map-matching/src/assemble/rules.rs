@@ -154,6 +154,7 @@ mod tests {
             from_node: None,
             to_node: None,
             fuehr: fuehr.into(),
+            fuehr_by_direction: None,
             category: String::new(),
             traffic_sign: sign.into(),
             name_norm: String::new(),

@@ -11,7 +11,8 @@ imports it from here, so a change to the rule reaches all of them at once:
 processing/test_verkehrszeichen.py checks that these files import this module. A new user goes into USERS there.
 
 The sign decides `fuehr` and `pflicht` of a shared or segregated foot and cycle path (prepare_tilda_routing.py:
-"Gemeinsamer Geh- und Radweg mit Z240", "Radweg", or "Sonstige Wege" for a shared path with `traffic_sign=none`). The rule:
+"Gemeinsamer Geh- und Radweg mit Z240", "Radweg", or "Sonstige Wege" for a shared path with `traffic_sign=none`;
+Z240 in only one direction counts for `fuehr` in that direction). The rule:
 - A piece of Datensatz B needs a sign when its TILDA category is a shared or segregated foot and cycle path
   (FAMILIES) and it is not a crossing (`fuehr` starts with "Kreuzungsweg").
 - The sign is missing when the OSM way has none at all: `traffic_sign` is empty and so are `traffic_sign:forward` and

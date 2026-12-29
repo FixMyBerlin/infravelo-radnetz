@@ -258,6 +258,7 @@ mod tests {
             from_node: None,
             to_node: None,
             fuehr: "Radweg".into(),
+            fuehr_by_direction: None,
             category: String::new(),
             traffic_sign: String::new(),
             name_norm: String::new(),

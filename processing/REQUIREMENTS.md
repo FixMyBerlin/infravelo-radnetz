@@ -62,6 +62,9 @@ Siehe https://docs.google.com/spreadsheets/d/1GjvJZkBGIGyeYdw9z1yKYb7YLZZsugQgkQ
 - `Gemeinsamer Geh- und Radweg mit Z240`
   - => bikelanes: `category="footAndCyclewayShared_* + traffic_sign INCLUDES 240` (AND)
   - Ohne Schild (`traffic_sign=none`) ist ein gemeinsamer Geh- und Radweg „Sonstige Wege“. Mit einem anderen Schild und bei fehlendem Tag ist er „Radweg“. Getrennte Geh- und Radwege sind immer „Radweg“.
+  - **Schild nur in einer Richtung (`traffic_sign:forward` oder `traffic_sign:backward` enthält 240):** Nur diese Fahrtrichtung bekommt „Gemeinsamer Geh- und Radweg mit Z240“. Die andere folgt mit ihrem eigenen Schild derselben Regel: `none` ist „Sonstige Wege“, ein anderes Schild oder ein fehlender Tag „Radweg“. Im Einrichtungsverkehr zählt nur die Linienrichtung. Ist `traffic_sign` gesetzt, gilt es für beide Richtungen. Ohne Z240 zählen die Richtungstags nicht für `fuehr`.
+    - `scripts/prepare_tilda_routing.py` (`determine_fuehrung_by_direction`) schreibt dafür `fuehr_forward` und `fuehr_backward`, das Matching setzt den Wert der Fahrtrichtung `ri` ein (`fuehr_on` in `map-matching/src/model.rs`). `pflicht` gilt weiter für den ganzen Weg: Ein Schild in einer Richtung reicht.
+    - Verbindungsstücke (`cycleway=link`) übernehmen von so einem Weg „Gemeinsamer Geh- und Radweg mit Z240“ für beide Richtungen.
   - Im Matching hat der Weg ohne Schild weiter den Rang der Radinfrastruktur und geht vor der Fahrbahn (`map-matching/config/default.toml`, `[[rules.tiers]]`).
   - **Schild fehlt (eine Regel für alle, `processing/helpers/verkehrszeichen.py`):** An gemeinsamen und getrennten Geh- und Radwegen (`footAndCyclewayShared_*`, `footAndCyclewaySegregated_*`, ohne Kreuzungswege) entscheidet das Schild über `fuehr` und `pflicht`. Es fehlt, wenn der OSM-Weg weder `traffic_sign` noch `traffic_sign:forward` oder `:backward` hat; `traffic_sign=none` ist ein Wert. Wege im Bau zählen nicht. Die Validierung (B-VERKEHRSZEICHEN) und die Liste `osm-cleanup/traffic-sign-*` nutzen diese Regel; `processing/test_verkehrszeichen.py` prüft das.
 - `Bussonderfahrstreifen mit Radverkehr frei (Z245 mit Z1022-10)`
@@ -75,7 +78,7 @@ Siehe https://docs.google.com/spreadsheets/d/1GjvJZkBGIGyeYdw9z1yKYb7YLZZsugQgkQ
   - => roads
 - `Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)`
   - => roadsPathClasses
-  - => bikelanes: `category=footAndCyclewayShared_* + traffic_sign=none` (AND)
+  - => bikelanes: `category=footAndCyclewayShared_* + traffic_sign=none` (AND), auch für die Fahrtrichtung mit `none`, wenn Z240 nur in der anderen steht
 
 - `[TODO]Klärung notwendig`
   - => bikelanes: `category=needsClarification`
@@ -111,7 +114,7 @@ Typografische Bindestriche (U+2010 bis U+2013, z. B. „Z1022‐10“) und „�
 Vorgehen im Detail TBD. Wir starten mal mit dieser einfachen Lösung. Es könnte aber sein, dass wir für bestimmte fuehr-Werte stattdessen das Feld leer lassen.
 
 - `Ja`
-  - => bikelanes: `traffic_sign INCLUDES 237, 240, 241`
+  - => bikelanes: `traffic_sign`, `traffic_sign:forward` oder `traffic_sign:backward` `INCLUDES 237, 240, 241`
 - `Nein`
   - => bikelanes: `traffic_sign DOES NOT INLCUDE 237, 240, 241`
   - => roads*: immer "Nein"

@@ -15,7 +15,7 @@ use crate::io;
 use crate::model::{AttrSchema, ConditionalMaxspeed, Observation, TildaWay, Trace};
 
 /// Felder, die intern für das Matching benötigt werden (zusätzlich zu `transfer_attributes`).
-const INTERNAL_FIELDS: [&str; 14] = [
+const INTERNAL_FIELDS: [&str; 16] = [
     "tilda_id",
     "fuehr",
     "verkehrsri",
@@ -30,6 +30,8 @@ const INTERNAL_FIELDS: [&str; 14] = [
     "tilda_maxspeed_conditional_direction",
     "tilda_traffic_sign_forward",
     "tilda_traffic_sign_backward",
+    "fuehr_forward",
+    "fuehr_backward",
 ];
 
 /// Die Verkehrszeichen eines Wegs aus beiden Richtungen, mit `;` verbunden (`fields` wie `INTERNAL_FIELDS`).
@@ -77,6 +79,7 @@ pub fn load_ways(cfg: &Config, schema: &AttrSchema, keep: impl Fn(&Polyline) -> 
                     oneway: internal[2].as_deref() == Some("Einrichtungsverkehr"),
                     dual_carriageway: internal[3].as_deref() == Some("yes_dual_carriageway"),
                     fuehr: internal[1].clone().unwrap_or_default(),
+                    fuehr_by_direction: TildaWay::directional_fuehr(internal[14].clone(), internal[15].clone()),
                     category: internal[4].clone().unwrap_or_default(),
                     traffic_sign: join_signs(internal),
                     name_norm: normalize_name(internal[6].as_deref().unwrap_or("")),
@@ -96,7 +99,7 @@ pub fn load_ways(cfg: &Config, schema: &AttrSchema, keep: impl Fn(&Polyline) -> 
 }
 
 /// Felder der pgRouting-Tabelle, die das Matching selbst braucht (Spalten der Schnittstelle).
-const PG_INTERNAL: [(&str, &str); 13] = [
+const PG_INTERNAL: [(&str, &str); 15] = [
     ("input_ref", "_input_ref"),
     ("source::text", "_source"),
     ("target::text", "_target"),
@@ -111,6 +114,8 @@ const PG_INTERNAL: [(&str, &str); 13] = [
     ("attrs->>'tilda_maxspeed_conditional'", "_tilda_maxspeed_conditional"),
     ("attrs->>'tilda_maxspeed_conditional_category'", "_tilda_maxspeed_conditional_category"),
     ("attrs->>'tilda_maxspeed_conditional_direction'", "_tilda_maxspeed_conditional_direction"),
+    ("attrs->>'fuehr_forward'", "_fuehr_forward"),
+    ("attrs->>'fuehr_backward'", "_fuehr_backward"),
 ];
 
 fn sql_literal(s: &str) -> String {
@@ -163,6 +168,7 @@ fn load_ways_pg(cfg: &Config, schema: &AttrSchema, keep: impl Fn(&Polyline) -> b
                 oneway: internal[3].as_deref() == Some("yes"),
                 dual_carriageway: internal[6].as_deref() == Some("yes_dual_carriageway"),
                 fuehr: internal[5].clone().unwrap_or_default(),
+                fuehr_by_direction: TildaWay::directional_fuehr(internal[13].clone(), internal[14].clone()),
                 category: internal[7].clone().unwrap_or_default(),
                 traffic_sign: internal[8].clone().unwrap_or_default(),
                 name_norm: internal[4].clone().unwrap_or_default(),
