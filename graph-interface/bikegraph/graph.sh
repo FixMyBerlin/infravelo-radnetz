@@ -1,17 +1,19 @@
 #!/bin/bash
 # graph.sh – Radnetz-Graph: Eingang (TILDA-Objekte mit übersetzten Attributen) und Topologie (README.md).
 #
-#   MATCHING_PG="host=… port=… dbname=… user=…" PGPASSWORD=… ./graph-interface/bikegraph/graph.sh
+#   MATCHING_PG="host=… port=… dbname=… user=…" PGPASSWORD=… OSM_PBF=<auszug.osm.pbf> ./graph-interface/bikegraph/graph.sh
+#
+# Teil von processing/induction-matching/induction.sh alles; das liest Datenbank und OSM_PBF aus .env im Projekt-Root.
 #
 # Voraussetzung in derselben Datenbank: tilda-geo public.routing, public.roads, public.bikelanes, public."roadsPathClasses".
-# Danach: radweg_faltung.sh, datensatz_c.sh.
+# Danach: processing/induction-matching/induction.sh graph.
 #
-# Umgebungsvariablen (optional):
-#   PBF         OSM-Auszug für die Knotenlisten (Standard ~/Documents/osm-data/berlin-latest.osm.pbf); muss zum
-#               Datenstand der TILDA-Tabellen passen. SKIP_OSM=true behält die Knotenlisten aus dem letzten Lauf.
+# Umgebungsvariablen:
+#   OSM_PBF     OSM-Auszug für die Knotenlisten (nötig außer mit SKIP_OSM=true); muss zum Datenstand der TILDA-Tabellen
+#               passen. SKIP_OSM=true behält die Knotenlisten aus dem letzten Lauf.
+# Optional:
 #   SKIP_INPUT  true: Eingang (bikegraph.input_edges) aus dem letzten Lauf behalten
 #   JOBS        parallele Sitzungen der Eingangsübersetzung (Standard 8)
-#   DIAG        true: zusätzliche Prüfung (tote Enden separater Wege, sql/25_dead_ends.sql)
 #
 # Schritte:
 #   0. Eingang    sql/04, sql/05          je TILDA-Objekt (Weg oder Seitenobjekt) eine Zeile mit übersetzten Attributen
@@ -21,10 +23,13 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PBF="${PBF:-$HOME/Documents/osm-data/berlin-latest.osm.pbf}"
 JOBS="${JOBS:-8}"
 
 : "${MATCHING_PG:?MATCHING_PG fehlt}"
+if [ "${SKIP_OSM:-false}" != true ]; then
+    : "${OSM_PBF:?OSM_PBF fehlt (OSM-Auszug .osm.pbf, Vorlage .env.example)}"
+    [ -f "$OSM_PBF" ] || { echo "OSM_PBF: Datei fehlt: $OSM_PBF" >&2; exit 1; }
+fi
 PSQL=(psql "$MATCHING_PG" -v ON_ERROR_STOP=1 -q -P pager=off)
 T=$(date +%s.%N)
 # tick <Schritt>: Dauer seit dem letzten tick
@@ -41,18 +46,16 @@ if [ "${SKIP_INPUT:-false}" != true ]; then
     done
     for p in "${pids[@]}"; do wait "$p" || { echo "sql/04: ein Teil ist fehlgeschlagen" >&2; exit 1; }; done
     "${PSQL[@]}" -v schritt=abschluss -f "$SCRIPT_DIR/sql/04_input.sql" 2>&1 | grep -v NOTICE
+    # Fahrrad-Zugang aus dem TILDA-Routing (routing_access_bicycle, nutz_beschr wie cycling_restriction von main)
+    "${PSQL[@]}" -f "$SCRIPT_DIR/sql/04b_routing_zugang.sql" 2>&1 | grep -v NOTICE
     "${PSQL[@]}" -f "$SCRIPT_DIR/sql/05_input.sql" 2>&1 | grep -v NOTICE
     tick "0 Eingang"
 fi
 if [ "${SKIP_OSM:-false}" != true ]; then
-    echo "== 1. Topologie: Knotenlisten aus $PBF"
-    python3 "$SCRIPT_DIR/osm_nodes.py" "$PBF" | "${PSQL[@]}" 2>&1 | grep -v NOTICE || true
+    echo "== 1. Topologie: Knotenlisten aus $OSM_PBF"
+    python3 "$SCRIPT_DIR/osm_nodes.py" "$OSM_PBF" | "${PSQL[@]}" 2>&1 | grep -v NOTICE || true
     tick "1 Knotenlisten"
 fi
 echo "== 1. Topologie: Gesamtgraph"
 "${PSQL[@]}" -f "$SCRIPT_DIR/sql/20_topology.sql" 2>&1 | grep -v NOTICE
 tick "20 Topologie"
-if [ "${DIAG:-false}" = true ]; then
-    "${PSQL[@]}" -f "$SCRIPT_DIR/sql/25_dead_ends.sql"
-    tick "25 tote Enden (Prüfung)"
-fi

@@ -2,7 +2,7 @@
 -- load_input.py, frühere Python-Fassung). Liest tilda-geo public.bikelanes, public.roads, public."roadsPathClasses" (je Zeile ein TILDA-Objekt,
 -- Weg oder Seitenobjekt) und schreibt bikegraph.input_raw (n, trace_group, input_ref, geom_hex, attrs) für sql/05.
 -- Die Übersetzung ist ein SQL-Port von translate_tilda_attributes (processing/scripts/
--- translate_attributes_tilda_to_rvn.py) samt has_traffic_sign, parse_width und collect_todo_attributes (processing/
+-- prepare_tilda_routing.py) samt has_traffic_sign, parse_width und collect_todo_attributes (processing/
 -- helpers); Regeln, Texte und Reihenfolge wie dort. Änderungen an den Regeln müssen in beiden Fassungen erfolgen.
 -- Abweichung vom Python-Weg, bewusst: ein fehlender Tag zählt wie in der ungeteilten Tabelle als "nan" (str(NaN));
 -- load_input.py übersetzte in Blöcken zu 2000 Objekten, dort wurde ein Tag, der im ganzen Block fehlt, zu "" (betrifft
@@ -58,13 +58,34 @@ CREATE OR REPLACE FUNCTION bikegraph.tr_zahl(t jsonb, k text) RETURNS float8 LAN
                 WHEN jsonb_typeof(t -> k) = 'string'
                      AND t ->> k ~ '^\s*[-+]?([0-9]+(\.[0-9]*)?|\.[0-9]+)([eE][-+]?[0-9]+)?\s*$' THEN (t ->> k)::float8 END
 $$;
--- has_traffic_sign (helpers/traffic_signs.py): "DE:<z>" irgendwo im Wert, oder ein Teil (Komma, ohne Leerraum) gleich
--- <z>, sofern der Wert "DE:" enthält. z ist eine Konstante; die Funktion wird eingebettet.
+-- has_traffic_sign (helpers/traffic_signs.py): ein Teil des Werts (getrennt durch "," oder ";") ist das Zeichen z oder eine
+-- Variante derselben Familie (241-30 gehört zu 241, das Ende-Zeichen 242.2 nicht zu 242); "DE:" ist überall erlaubt und nie
+-- nötig, Werte in [...] und Freitext in "..." zählen nicht. z ist eine Konstante; die Funktionen werden eingebettet.
+CREATE OR REPLACE FUNCTION bikegraph.tr_familie(z text) RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+    SELECT CASE WHEN z IN ('241', '241-30', '241-31') THEN '241(-3[01])?' WHEN z IN ('242', '242.1') THEN '242(\.1)?'
+                WHEN z IN ('244', '244.1', '244.3') THEN '244(\.[13])?' WHEN z IN ('325', '325.1') THEN '325(\.1)?'
+                WHEN z IN ('394', '394-50') THEN '394(-50)?' ELSE z END
+$$;
+CREATE OR REPLACE FUNCTION bikegraph.tr_teile(v text) RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+    SELECT regexp_replace(regexp_replace(coalesce(v, ''), '\[[^]]*\]|"[^"]*"|DE:|de:', '', 'g'), '^[^=]*traffic_sign[^=]*=', '')
+$$;
 CREATE OR REPLACE FUNCTION bikegraph.tr_zeichen(v text, z text) RETURNS boolean LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
-    SELECT coalesce(v, '') <> '' AND (
-        strpos(v, 'DE:' || z) > 0
-        OR (strpos(v, 'DE:') > 0
-            AND v ~ ('(^|,)\s*' || regexp_replace(z, '([.^$*+?()\[\]{}|\\])', '\\\1', 'g') || '\s*(,|$)')))
+    SELECT bikegraph.tr_teile(v) ~ ('(^|[,;])\s*' || bikegraph.tr_familie(z) || '\s*([,;]|$)')
+$$;
+-- has_traffic_sign_with_modifier: Zusatzzeichen zusatz am Hauptzeichen z, also dahinter in derselben ";"-Gruppe und ohne ein
+-- anderes Hauptzeichen (Nummer unter 1000) dazwischen
+CREATE OR REPLACE FUNCTION bikegraph.tr_zeichen_mit(v text, z text, zusatz text) RETURNS boolean LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+    SELECT bikegraph.tr_teile(v) ~ ('(^|[,;])\s*' || bikegraph.tr_familie(z) || '\s*(,(?!\s*[0-9]{1,3}([^0-9]|$))[^,;]*)*,\s*' || zusatz || '\s*([,;]|$)')
+$$;
+-- has_pflicht_sign: Z237, Z240 oder Z241
+CREATE OR REPLACE FUNCTION bikegraph.tr_pflicht(v text) RETURNS boolean LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+    SELECT bikegraph.tr_teile(v) ~ '(^|[,;])\s*(237|240|241(-3[01])?)\s*([,;]|$)'
+$$;
+-- determine_fuehrung für einen gemeinsamen Geh- und Radweg (footAndCyclewayShared) mit dem Schild v
+CREATE OR REPLACE FUNCTION bikegraph.tr_gemeinsam(v text) RETURNS text LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$
+    SELECT CASE WHEN bikegraph.tr_zeichen(v, '240') THEN 'Gemeinsamer Geh- und Radweg mit Z240'
+                WHEN bikegraph.tr_strip(v) = 'none' THEN 'Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)'
+                ELSE 'Radweg' END
 $$;
 -- round(w, 1) wie Python: auf dem exakten Binärwert, genau halbe Werte zur geraden Ziffer. Exakter Wert über den
 -- ganzzahligen Teil und den Bruchteil mal 2^62 (für Werte ab 2^-10 ganzzahlig, also exakt in bigint); ein Ausdruck,
@@ -132,7 +153,12 @@ felder AS (
            lower(bikegraph.tr_strip(bikegraph.tr_wert(q.t, 'lifecycle'))) AS lc
     FROM teil q
 ),
-regeln AS (
+schilder AS (
+    SELECT f.*, coalesce(bikegraph.tr_strip(f.ts), '') NOT IN ('', 'nan', 'None') AS allgemein,
+           starts_with(f.cat, 'footAndCyclewayShared') AND (bikegraph.tr_zeichen(f.ts_vor, '240') OR bikegraph.tr_zeichen(f.ts_rueck, '240')) AS je_richtung
+    FROM felder f
+),
+gelesen AS (
     SELECT f.*,
            -- determine_verkehrsri
            CASE WHEN f.gruppe = 'bikelanes' THEN
@@ -157,32 +183,27 @@ regeln AS (
                 WHEN f.cat = 'cyclewayOnHighwayProtected' THEN 'Geschützter Radfahrstreifen'
                 WHEN f.cat = 'cyclewayOnHighway_advisory' THEN 'Schutzstreifen'
                 WHEN f.cat IN ('bicycleRoad', 'bicycleRoad_vehicleDestination') THEN 'Fahrradstraße /-zone (Z 244)'
-                WHEN starts_with(f.cat, 'footAndCyclewayShared') OR starts_with(f.cat, 'footAndCyclewaySegregated')
-                  OR starts_with(f.cat, 'cycleway_adjoining') THEN
-                    CASE WHEN starts_with(f.cat, 'footAndCyclewayShared') AND bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts), '240')
-                         THEN 'Gemeinsamer Geh- und Radweg mit Z240' ELSE 'Radweg' END
+                WHEN starts_with(f.cat, 'footAndCyclewayShared') THEN bikegraph.tr_gemeinsam(f.ts)
+                WHEN starts_with(f.cat, 'footAndCyclewaySegregated') OR starts_with(f.cat, 'cycleway_adjoining') THEN 'Radweg'
                 WHEN f.cat = 'cycleway_isolated' THEN 'Radweg'
                 WHEN starts_with(f.cat, 'footwayBicycleYes') THEN
-                    CASE WHEN bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts), '239') AND bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts), '1022-10')
+                    CASE WHEN bikegraph.tr_zeichen_mit(f.ts, '239', '1022-10')
                          THEN 'Gehweg mit Zusatzzeichen "Radverkehr frei" (Z239 mit Z1022-10)'
                          ELSE 'Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)' END
                 WHEN f.cat = 'pedestrianAreaBicycleYes'
-                     AND (bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts), '242') OR bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts), '242.1'))
-                     AND bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts), '1022-10') THEN 'Fußgängerzone "Radverkehr frei" (Z242 mit Z1022-10)'
+                     AND bikegraph.tr_zeichen_mit(f.ts, '242', '1022-10') THEN 'Fußgängerzone "Radverkehr frei" (Z242 mit Z1022-10)'
                 WHEN f.cat = 'sharedMotorVehicleLane' THEN 'Mischverkehr mit motorisiertem Verkehr'
                 WHEN f.cat = 'pedestrianAreaBicycleYes' THEN 'Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)'
                 WHEN f.cat = 'crossing' THEN 'Kreuzungsweg'
                 WHEN f.cat = 'needsClarification' THEN '[TODO] Klärung notwendig'
-                ELSE '[TODO] Führung fehlt' END AS fuehr,
-           -- determine_pflicht: Z237, Z240, Z241 in traffic_sign, _forward oder _backward; nie auf Straßen
-           f.gruppe <> 'streets' AND (
-               (bikegraph.tr_strip(f.ts) <> '' AND (bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts), '237')
-                    OR bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts), '240') OR bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts), '241')))
-            OR (bikegraph.tr_strip(f.ts_vor) <> '' AND (bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts_vor), '237')
-                    OR bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts_vor), '240') OR bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts_vor), '241')))
-            OR (bikegraph.tr_strip(f.ts_rueck) <> '' AND (bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts_rueck), '237')
-                    OR bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts_rueck), '240') OR bikegraph.tr_zeichen(bikegraph.tr_strip(f.ts_rueck), '241')))
-           ) AS pflicht,
+                ELSE '[TODO] Führung fehlt' END AS fuehr_weg,
+           -- determine_pflicht_by_direction: traffic_sign gilt für beide Richtungen, _forward und _backward nur für ihre; nie auf Straßen
+           f.gruppe <> 'streets' AND (bikegraph.tr_pflicht(f.ts) OR bikegraph.tr_pflicht(f.ts_vor)) AS pflicht_vor,
+           f.gruppe <> 'streets' AND (bikegraph.tr_pflicht(f.ts) OR bikegraph.tr_pflicht(f.ts_rueck)) AS pflicht_rueck,
+           -- determine_fuehrung_by_direction: Z240 in traffic_sign:forward oder :backward gilt nur in dieser Richtung; die andere folgt
+           -- traffic_sign oder, ohne diesen Tag, ihrem eigenen Schild. NULL: keine Schilder je Richtung
+           CASE WHEN f.je_richtung THEN bikegraph.tr_gemeinsam(CASE WHEN f.allgemein AND NOT bikegraph.tr_zeichen(f.ts_vor, '240') THEN f.ts ELSE f.ts_vor END) END AS fuehr_vor,
+           CASE WHEN f.je_richtung THEN bikegraph.tr_gemeinsam(CASE WHEN f.allgemein AND NOT bikegraph.tr_zeichen(f.ts_rueck, '240') THEN f.ts ELSE f.ts_rueck END) END AS fuehr_rueck,
            -- parse_width(width_effective, sonst width): 0 und Fehlendes ergeben keinen Wert
            CASE WHEN coalesce(f.w, 0) <> 0 THEN bikegraph.tr_runde1(f.w) END AS breite,
            -- determine_ofm, gleich wie MAPPING_OFM_SURFACE in prepare_tilda_routing.py
@@ -229,7 +250,18 @@ regeln AS (
                 ELSE 'nein' END AS trennstreifen,
            CASE WHEN f.lc IN ('construction', 'construction_no_access') THEN 'Baustelle'
                 WHEN f.lc = 'temporary' THEN 'temporärer Infrastruktur' END AS kommentar_art
-    FROM felder f
+    FROM schilder f
+),
+-- fuehr und pflicht des Wegs; je Richtung nur, wo sich beide unterscheiden (dann fuehr mit Z240, pflicht = ja). Bei
+-- Einrichtungsverkehr zählt nur die Linienrichtung
+regeln AS (
+    SELECT g.*,
+           CASE WHEN g.fuehr_vor IS NULL THEN g.fuehr_weg WHEN g.verkehrsri = 'Einrichtungsverkehr' OR g.fuehr_vor LIKE '%Z240' THEN g.fuehr_vor
+                ELSE g.fuehr_rueck END AS fuehr,
+           g.verkehrsri <> 'Einrichtungsverkehr' AND g.fuehr_vor <> g.fuehr_rueck AS fuehr_verschieden,
+           g.pflicht_vor OR (g.verkehrsri <> 'Einrichtungsverkehr' AND g.pflicht_rueck) AS pflicht,
+           g.verkehrsri <> 'Einrichtungsverkehr' AND g.pflicht_vor <> g.pflicht_rueck AS pflicht_verschieden
+    FROM gelesen g
 ),
 fertig AS (
     SELECT r.*,
@@ -269,6 +301,9 @@ SELECT x.reihe, x.id, x.gruppe,
                                    ELSE bikegraph.tr_ausgabe(x.t -> 'oneway') END))
        || jsonb_strip_nulls(jsonb_build_object(
               'verkehrsri', x.verkehrsri, 'fuehr', x.fuehr, 'pflicht', CASE WHEN x.pflicht THEN 'True' ELSE 'False' END,
+              'fuehr_forward', CASE WHEN x.fuehr_verschieden THEN x.fuehr_vor END, 'fuehr_backward', CASE WHEN x.fuehr_verschieden THEN x.fuehr_rueck END,
+              'pflicht_forward', CASE WHEN x.pflicht_verschieden THEN CASE WHEN x.pflicht_vor THEN 'True' ELSE 'False' END END,
+              'pflicht_backward', CASE WHEN x.pflicht_verschieden THEN CASE WHEN x.pflicht_rueck THEN 'True' ELSE 'False' END END,
               'breite', bikegraph.tr_ausgabe(to_jsonb(x.breite)), 'ofm', x.ofm, 'farbe', CASE WHEN x.farbe THEN 'True' ELSE 'False' END,
               'protek', x.protek, 'trennstreifen', x.trennstreifen, 'nutz_beschr', x.nutz_beschr,
               'Länge', round(ST_Length(x.g)::numeric, 1),  -- Meter, auf 10 cm gerundet
