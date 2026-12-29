@@ -33,10 +33,14 @@ fn verbindung(k: &Kontext, linie: &[P2], von: &HashSet<usize>, nach: &HashSet<us
     let n = xy.len();
     let th = crate::harmonisch::fenster_theta(n, &ia, &ib, &|j| leiter[ls[j]].len, ls.len(), linie, &xy, &kreuzung, k.p.band)?;
     let d2 = crate::geometrie::abstand_fenster(leiter, &ls, &ia, &ib, &th, linie);
-    let z = (0..ls.len())
-        .map(|j| Zweig { theta: (th[ia[j]], th[ib[j]] - th[ia[j]]), len: leiter[ls[j]].len, real: Some(&leiter[ls[j]]), d2: d2[j] })
-        .collect();
     let umfang = kum(linie).last().copied().unwrap_or(0.0).max(1.0);
+    // jeder Meter kostet seine Klasse: Fortschritt = eigene Länge statt Spanne längs der Linie, sonst zahlt ein kurzes Stück für die ganze Linie
+    let z = (0..ls.len())
+        .map(|j| {
+            let l = &leiter[ls[j]];
+            Zweig { theta: (th[ia[j]], (l.len / umfang).copysign(th[ib[j]] - th[ia[j]])), len: l.len, real: Some(l), d2: d2[j] }
+        })
+        .collect();
     let weg = Feld { n, ia: &ia, ib: &ib, z, umfang, kreis: None }.weg(k.p)?;
     Some(weg.into_iter().map(|(j, ab)| (ls[j], ab)).collect())
 }

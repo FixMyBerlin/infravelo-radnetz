@@ -40,7 +40,8 @@ Schalter unten unter „Schalter“.
   Stützstücke des Wegs werden Lückenstücke (`pfad.regel` `luecke`).
 - **Kreuzungen (`kreuzung.rs`):** je RVN-Knoten mit mehr als zwei Armen und Armpaar A -> C eine kurze Kette mit zwei festen Enden: vom Weg der
   ankommenden Richtung A zum Weg der abgehenden Richtung C (Netzknoten bis 40 m um den Arm). Haben die Wege dort einen Knoten gemeinsam, sind
-  sie verbunden. Sonst dieselbe Wegsuche ohne Stütze, Linie = RVN 25 m vor bis 25 m hinter dem Knoten (`--ind_knoten_delta`).
+  sie verbunden. Sonst dieselbe Wegsuche ohne Stütze, Linie = RVN 25 m vor bis 25 m hinter dem Knoten (`--ind_knoten_delta`). Klasse und
+  Abstand zählen hier je Meter Weg statt je Meter RVN-Linie, sonst zahlt ein kurzes Stück für die ganze Linie.
 - **Ausgabe:** Form je Richtung und Abschnitte aus den Metern des Wegs, Grenzen = Wechsel des Wegs, ohne Raster (Geschützter vor Bus, Rang, dann Meter), TILDA-Objekt vom
   längsten Leiter dieser Form; ohne Weg aus der Alternative mit dem größten Anteil. Wegstücke gegen ihre Einbahn zählen als „Keine
   Radinfrastruktur vorhanden“. Datensatz B/C über `datensaetze_abc.sh` mit der Knotenpunkt-Konvertierung von main.
