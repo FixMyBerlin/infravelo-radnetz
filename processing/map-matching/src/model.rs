@@ -59,9 +59,9 @@ pub struct TildaWay {
     /// `tilda_oneway == yes_dual_carriageway`.
     pub dual_carriageway: bool,
     pub fuehr: String,
-    /// `fuehr` in Linienrichtung und dagegen (`fuehr_forward`, `fuehr_backward`), wenn die beiden sich unterscheiden:
-    /// gemeinsamer Geh- und Radweg mit Z240 nur in einer Richtung. `fuehr` gilt dann für die Auswahlregeln.
-    pub fuehr_by_direction: Option<[String; 2]>,
+    /// Attribute mit verschiedenen Werten in Linienrichtung und dagegen (`<attr>_forward`, `<attr>_backward`), weil das
+    /// Schild nur in einer Richtung steht: `DIRECTIONAL_ATTRIBUTES`. `fuehr` gilt dann für die Auswahlregeln.
+    pub by_direction: Vec<(&'static str, [String; 2])>,
     pub category: String,
     /// `traffic_sign`, `traffic_sign:forward` und `traffic_sign:backward`, mit `;` verbunden.
     pub traffic_sign: String,
@@ -85,21 +85,32 @@ impl TildaWay {
         angle_diff(travel, self.line.project(edge.point_at(mid)).heading) < std::f64::consts::FRAC_PI_2
     }
 
-    /// `fuehr` in der Fahrtrichtung `ri` auf `edge` (siehe `travels_forward`).
-    pub fn fuehr_on(&self, edge: &Polyline, ri: u8, mid: f64) -> &str {
-        match &self.fuehr_by_direction {
-            Some([forward, backward]) => {
-                if self.travels_forward(edge, ri, mid) { forward } else { backward }
-            }
-            None => &self.fuehr,
-        }
+    /// Wert von `attr` in der Fahrtrichtung `ri` auf `edge` (siehe `travels_forward`); `None`, wenn das Attribut in
+    /// beiden Richtungen gleich ist.
+    pub fn directional(&self, attr: &str, edge: &Polyline, ri: u8, mid: f64) -> Option<&str> {
+        let (_, [forward, backward]) = self.by_direction.iter().find(|(name, _)| *name == attr)?;
+        Some(if self.travels_forward(edge, ri, mid) { forward } else { backward })
     }
 
-    /// Aus `fuehr_forward` und `fuehr_backward`; ohne beide Werte gilt `fuehr` in beiden Richtungen.
-    pub fn directional_fuehr(forward: Option<String>, backward: Option<String>) -> Option<[String; 2]> {
-        Some([forward.filter(|v| !v.is_empty())?, backward.filter(|v| !v.is_empty())?])
+    /// `fuehr` in der Fahrtrichtung `ri` auf `edge`.
+    pub fn fuehr_on(&self, edge: &Polyline, ri: u8, mid: f64) -> &str {
+        self.directional("fuehr", edge, ri, mid).unwrap_or(&self.fuehr)
+    }
+
+    /// Aus den Feldern `<attr>_forward`, `<attr>_backward` je Attribut in der Reihenfolge von `DIRECTIONAL_ATTRIBUTES`;
+    /// ohne beide Werte gilt der Wert des Wegs in beiden Richtungen.
+    pub fn directional_values(fields: &[Option<String>]) -> Vec<(&'static str, [String; 2])> {
+        let value = |v: &Option<String>| v.clone().filter(|v| !v.is_empty());
+        DIRECTIONAL_ATTRIBUTES
+            .iter()
+            .zip(fields.chunks_exact(2))
+            .filter_map(|(name, pair)| Some((*name, [value(&pair[0])?, value(&pair[1])?])))
+            .collect()
     }
 }
+
+/// Attribute, die am Weg je Linienrichtung stehen können (scripts/prepare_tilda_routing.py).
+pub const DIRECTIONAL_ATTRIBUTES: [&str; 2] = ["fuehr", "pflicht"];
 
 /// Zweites Tempo eines Wegs aus TILDA: `maxspeed_conditional` mit `maxspeed_conditional_category` und
 /// `maxspeed_conditional_direction`. `tilda_maxspeed` ist das Tempo werktags tagsüber.

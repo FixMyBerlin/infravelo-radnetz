@@ -77,7 +77,7 @@ COORD_DECIMALS = 7
 CONFIG_ATTRIBUTES_TODO_CHECK = ["pflicht", "breite", "ofm", "farbe", "protek", "trennstreifen", "nutz_beschr", "fuehr", "verkehrsri"]
 
 # Liste der neuen RVN-Attribute, die nicht umbenannt werden sollen
-CONFIG_ATTRIBUTES_NOT_RENAMING = ["pflicht", "breite", "ofm", "farbe", "protek", "trennstreifen", "nutz_beschr", "fuehr", "fuehr_forward", "fuehr_backward", "verkehrsri", "Länge", "Kommentar"]
+CONFIG_ATTRIBUTES_NOT_RENAMING = ["pflicht", "pflicht_forward", "pflicht_backward", "breite", "ofm", "farbe", "protek", "trennstreifen", "nutz_beschr", "fuehr", "fuehr_forward", "fuehr_backward", "verkehrsri", "Länge", "Kommentar"]
 
 
 # Mappings für Oberflächenmaterial (OFM). Nur Werte aus den Topic-Docs von TILDA (tilda-geo,
@@ -315,23 +315,30 @@ def determine_breite(row, fuehr: str):
     return parse_width(width_value)
 
 
-def determine_pflicht(row, data_source: str) -> bool:
+def determine_pflicht_by_direction(row, data_source: str, oneway: bool) -> tuple[bool, str | None, str | None]:
     """
-    Bestimmt die Benutzungspflicht basierend auf Verkehrszeichen.
-    Prüft traffic_sign, traffic_sign_forward und traffic_sign_backward.
-    
+    Benutzungspflicht (Zeichen PFLICHT_SIGNS in helpers/traffic_signs.py) eines Wegs je Fahrtrichtung: Ein Schild gilt nur in der Richtung, in der es
+    steht. `traffic_sign` gilt für beide, `traffic_sign:forward` und `:backward` nur für ihre Richtung. Eine Richtung
+    ohne Tag ist wie ein Weg ohne Tag nicht benutzungspflichtig (docs/decisions/0001-signs-per-direction.md).
+
     Args:
         row: Datenzeile mit OSM-Attributen
         data_source: Art der Daten ("bikelanes", "streets", "paths")
-    
+        oneway: Einrichtungsverkehr; es zählt nur die Linienrichtung (forward)
+
     Returns:
-        True wenn Benutzungspflicht vorliegt
+        (pflicht, pflicht_forward, pflicht_backward). Die beiden Richtungen sind nur gefüllt ("True"/"False"), wenn sie
+        sich unterscheiden; das Map-Matching setzt dann den Wert der Fahrtrichtung ein. `pflicht` ist dann True.
     """
     # TODO Evntuell anpassen path, wenn fahrradwege rausfallen
     if data_source in ["streets"]:
-        return False  # Immer "Nein" für streets und paths
-    
-    return has_pflicht_sign(row.get("traffic_sign"), row.get("traffic_sign_forward"), row.get("traffic_sign_backward"))
+        return False, None, None  # Immer "Nein" für streets
+
+    forward, backward = (has_pflicht_sign(row.get("traffic_sign"), row.get(f"traffic_sign_{direction}"))
+                         for direction in ("forward", "backward"))
+    if oneway or forward == backward:
+        return forward, None, None
+    return True, str(forward), str(backward)
 
 
 def determine_ofm(row) -> str:
@@ -796,17 +803,21 @@ def translate_tilda_attributes(gdf: gpd.GeoDataFrame, data_source: str,
     # Zeilen als dicts (haben `.get` wie eine Series); die Ergebnisse werden je Attribut in Listen
     # gesammelt und am Ende einmal als Spalten gesetzt. Zuweisungen je Zelle über `.loc` sind langsam.
     records = result_gdf.drop(columns=result_gdf.geometry.name).to_dict("records")
-    translated = {attr: [] for attr in ["verkehrsri", "fuehr", "fuehr_forward", "fuehr_backward", "pflicht", "breite", "ofm", "farbe", "protek", "trennstreifen", "nutz_beschr"]}
+    translated = {attr: [] for attr in ["verkehrsri", "fuehr", "fuehr_forward", "fuehr_backward", "pflicht", "pflicht_forward", "pflicht_backward", "breite", "ofm", "farbe", "protek", "trennstreifen", "nutz_beschr"]}
     kommentare = []
     for idx, row in enumerate(records, 1):
         verkehrsri = determine_verkehrsri(row, data_source)
-        fuehr, fuehr_forward, fuehr_backward = determine_fuehrung_by_direction(row, verkehrsri == "Einrichtungsverkehr")
+        oneway = verkehrsri == "Einrichtungsverkehr"
+        fuehr, fuehr_forward, fuehr_backward = determine_fuehrung_by_direction(row, oneway)
+        pflicht, pflicht_forward, pflicht_backward = determine_pflicht_by_direction(row, data_source, oneway)
         values = {
             "verkehrsri": verkehrsri,
             "fuehr": fuehr,
             "fuehr_forward": fuehr_forward,
             "fuehr_backward": fuehr_backward,
-            "pflicht": determine_pflicht(row, data_source),
+            "pflicht": pflicht,
+            "pflicht_forward": pflicht_forward,
+            "pflicht_backward": pflicht_backward,
             "breite": determine_breite(row, fuehr),
             "ofm": determine_ofm(row),
             "farbe": determine_farbe(row),
@@ -932,8 +943,8 @@ def split_at_shared_vertices(gdf: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 
 # Was ein Verbindungsstück von seiner Quelle übernimmt. Eigen bleiben ID, Fahrtrichtung (`verkehrsri`, das Matching
-# nutzt sie), `fuehr_forward`/`fuehr_backward` (leer: `fuehr` gilt in beiden Richtungen, denn die Linie der Quelle kann
-# andersherum laufen), Nutzungsbeschränkung (gilt je Weg), Tempo, Kommentar und `tilda_category` (zeigt, dass es ein Link ist).
+# nutzt sie), `fuehr` und `pflicht` je Richtung (`*_forward`/`*_backward` leer: der Wert gilt in beiden Richtungen, denn
+# die Linie der Quelle kann andersherum laufen), Nutzungsbeschränkung (gilt je Weg), Tempo, Kommentar und `tilda_category` (zeigt, dass es ein Link ist).
 LINK_INHERITED_ATTRIBUTES = [
     "fuehr", "pflicht", "breite", "ofm", "farbe", "protek", "trennstreifen",
     "tilda_traffic_sign", "tilda_traffic_sign_forward", "tilda_traffic_sign_backward",

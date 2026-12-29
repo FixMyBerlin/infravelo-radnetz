@@ -178,7 +178,9 @@ def has_traffic_sign(traffic_sign_value, target_sign: str) -> bool:
 
 def has_pflicht_sign(*traffic_sign_values) -> bool:
     """True, wenn einer der Werte ein Zeichen der Benutzungspflicht enthält. Übergeben werden `traffic_sign`,
-    `traffic_sign:forward` und `traffic_sign:backward` eines Wegs: Ein Schild in einer Richtung reicht."""
+    `traffic_sign:forward` und `traffic_sign:backward` eines Wegs, wenn ein Schild in
+    einer Richtung reicht (Busspur vor unbeschildertem Radweg), oder `traffic_sign` und das Schild einer Richtung, wenn
+    es um diese geht (Benutzungspflicht)."""
     return any(has_traffic_sign(value, sign) for value in traffic_sign_values for sign in PFLICHT_SIGNS)
 
 

@@ -152,6 +152,24 @@ class DetermineFuehrung(unittest.TestCase):
         for category in ("footAndCyclewaySegregated_adjoining", "cycleway_isolated"):
             self.assertEqual(self.by_direction(None, "DE:240", None, category=category), ("Radweg", None, None))
 
+    def test_pflicht_by_direction(self):
+        nan = float("nan")
+        cases = [
+            ((nan, "DE:237", "none"), False, (True, "True", "False")),
+            ((None, "none", "DE:241-30"), False, (True, "False", "True")),
+            ((nan, "DE:240", nan), False, (True, "True", "False")),
+            ((nan, "DE:237", "DE:240"), False, (True, None, None)),
+            (("DE:237", nan, "DE:239,1022-10"), False, (True, None, None)),
+            ((nan, "DE:239,1022-10", "none"), False, (False, None, None)),
+            ((nan, "DE:240", "none"), True, (True, None, None)),
+            ((nan, "DE:239,1022-10", "DE:240"), True, (False, None, None)),
+        ]
+        for (sign, forward, backward), oneway, expected in cases:
+            row = {"traffic_sign": sign, "traffic_sign_forward": forward, "traffic_sign_backward": backward}
+            with self.subTest(row=row, oneway=oneway):
+                self.assertEqual(ptr.determine_pflicht_by_direction(row, "bikelanes", oneway), expected)
+                self.assertEqual(ptr.determine_pflicht_by_direction(row, "streets", oneway), (False, None, None))
+
     def test_segregated_path_without_a_sign_stays_radweg(self):
         row = {"routing_category": "footAndCyclewaySegregated_adjoining", "traffic_sign": "none"}
         self.assertEqual(ptr.determine_fuehrung(row), "Radweg")

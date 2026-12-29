@@ -193,16 +193,13 @@ impl Assembler<'_> {
     }
 
     /// Schlüssel für das Verschmelzen: Werte der `merge_attributes` des Gewinners.
-    /// `fuehr` zählt in Fahrtrichtung, wenn der Weg je Richtung eine andere hat.
+    /// Attribute mit verschiedenen Werten je Richtung (`DIRECTIONAL_ATTRIBUTES`) zählen in Fahrtrichtung.
     fn attr_key(&self, dir: DirEdge, piece: &Piece) -> Option<Vec<Option<String>>> {
         piece.winner.map(|w| {
             let way = &self.ways[w as usize];
             let value = |a: &String| {
-                if a == "fuehr" && way.fuehr_by_direction.is_some() {
-                    let edge = &self.net.edges[dir.edge as usize].line;
-                    return Some(way.fuehr_on(edge, dir.ri, 0.5 * (piece.from + piece.to)).to_string());
-                }
-                way.attr(self.schema, a).map(str::to_string)
+                let edge = &self.net.edges[dir.edge as usize].line;
+                way.directional(a, edge, dir.ri, 0.5 * (piece.from + piece.to)).or_else(|| way.attr(self.schema, a)).map(str::to_string)
             };
             self.cfg.merge_attributes.iter().map(value).collect()
         })

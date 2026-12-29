@@ -450,8 +450,9 @@ pub fn to_linseg(p: &Prepared, cfg: &Config, segs: &[OutSegment], attributes: &[
                     } else {
                         s.winner.and_then(|w| {
                             let way = &p.ways[w as usize];
-                            let speeds = segment_maxspeed(way, &p.schema, &p.net.edges[s.dir.edge as usize].line, s);
-                            transfer_value(way, &p.schema, &speeds, a)
+                            let edge = &p.net.edges[s.dir.edge as usize].line;
+                            let speeds = segment_maxspeed(way, &p.schema, edge, s);
+                            transfer_value(way, &p.schema, edge, s, &speeds, a)
                         })
                     }
                 })
@@ -527,13 +528,17 @@ fn segment_maxspeed(way: &TildaWay, schema: &AttrSchema, edge: &Polyline, s: &Ou
     travel_maxspeed(way.attr(schema, MAXSPEED), conditional, forward)
 }
 
-/// Wert eines übernommenen Attributs am Teilsegment: das Tempo je Fahrtrichtung, sonst der Wert des Wegs.
-fn transfer_value(way: &TildaWay, schema: &AttrSchema, speeds: &TravelMaxspeed, attr: &str) -> Option<String> {
+/// Wert eines übernommenen Attributs am Teilsegment: das Tempo und `DIRECTIONAL_ATTRIBUTES` je Fahrtrichtung, sonst der
+/// Wert des Wegs.
+fn transfer_value(way: &TildaWay, schema: &AttrSchema, edge: &Polyline, s: &OutSegment, speeds: &TravelMaxspeed, attr: &str) -> Option<String> {
     match attr {
         MAXSPEED => speeds.worst.clone(),
         MAXSPEED_DAY => speeds.day.clone(),
         MAXSPEED_TIMED => speeds.timed.clone(),
-        _ => way.attr(schema, attr).map(str::to_string),
+        _ => {
+            let directional = way.directional(attr, edge, s.dir.ri, 0.5 * (s.from + s.to));
+            directional.or_else(|| way.attr(schema, attr)).map(str::to_string)
+        }
     }
 }
 
@@ -584,8 +589,7 @@ pub fn write_output(p: &Prepared, cfg: &Config, segs: &[OutSegment], path: &std:
         let speeds = way.map(|w| segment_maxspeed(w, &p.schema, &e.line, s)).unwrap_or_default();
         for a in transfer {
             let val = match way {
-                Some(w) if a == "fuehr" && w.fuehr_by_direction.is_some() => Some(fuehr_of(p, cfg, s)),
-                Some(w) => transfer_value(w, &p.schema, &speeds, a),
+                Some(w) => transfer_value(w, &p.schema, &e.line, s, &speeds, a),
                 None if a == "fuehr" => Some(cfg.assemble.no_infra_fuehr.clone()),
                 None => None,
             };
@@ -628,7 +632,7 @@ mod tests {
             oneway: false,
             dual_carriageway: false,
             fuehr: String::new(),
-            fuehr_by_direction: None,
+            by_direction: vec![],
             category: String::new(),
             traffic_sign: String::new(),
             name_norm: String::new(),
@@ -719,15 +723,22 @@ mod tests {
     }
 
     #[test]
-    fn fuehr_follows_the_travel_direction_on_the_way() {
+    fn signed_attributes_follow_the_travel_direction_on_the_way() {
         let edge = line(&[(0.0, 0.0), (100.0, 0.0)]);
         let mut w = way(&[(100.0, 2.0), (0.0, 2.0)], None);
         w.fuehr = "Z240".into();
         assert_eq!((w.fuehr_on(&edge, 0, 50.0), w.fuehr_on(&edge, 1, 50.0)), ("Z240", "Z240"));
         // Kante ri = 1 fährt in Linienrichtung des Wegs
-        w.fuehr_by_direction = TildaWay::directional_fuehr(Some("Z240".into()), Some("Radweg".into()));
+        let fields = |values: [&str; 4]| values.map(|v| (!v.is_empty()).then(|| v.to_string()));
+        w.by_direction = TildaWay::directional_values(&fields(["Z240", "Radweg", "True", "False"]));
         assert_eq!((w.fuehr_on(&edge, 0, 50.0), w.fuehr_on(&edge, 1, 50.0)), ("Radweg", "Z240"));
-        assert_eq!(TildaWay::directional_fuehr(Some("Z240".into()), None), None);
+        let schema = AttrSchema::new(&["pflicht".to_string()]);
+        w.attrs = vec![Some("True".into())];
+        let pflicht = |w: &TildaWay, ri| transfer_value(w, &schema, &edge, &segment(ri), &TravelMaxspeed::default(), "pflicht");
+        assert_eq!((pflicht(&w, 0).as_deref(), pflicht(&w, 1).as_deref()), (Some("False"), Some("True")));
+        // Nur `pflicht` je Richtung: Radweg mit Z237 in einer Richtung
+        w.by_direction = TildaWay::directional_values(&fields(["", "", "True", "False"]));
+        assert_eq!((w.fuehr_on(&edge, 0, 50.0), pflicht(&w, 0).as_deref()), ("Z240", Some("False")));
     }
 
     #[test]

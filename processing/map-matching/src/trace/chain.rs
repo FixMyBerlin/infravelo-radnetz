@@ -350,7 +350,7 @@ mod tests {
             oneway,
             dual_carriageway: false,
             fuehr: String::new(),
-            fuehr_by_direction: None,
+            by_direction: vec![],
             category: String::new(),
             traffic_sign: String::new(),
             name_norm: String::new(),
