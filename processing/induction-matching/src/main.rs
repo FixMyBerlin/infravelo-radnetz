@@ -1,4 +1,4 @@
-//! RVN-Richtungen auf den TILDA-Routinggraphen: kürzester Weg je Fläche und Fenster in der Lage θ längs der RVN-Linie.
+//! RVN-Richtungen auf den TILDA-Routinggraphen: kürzester Weg je Ring und Kette in der Lage θ längs der RVN-Linie.
 //! Feste Verfahrensparameter in `ind_par`; einstellbar sind Schemas, Vergleichstabelle, Gebiet und die Schalter unten
 //! (README „Schalter“).
 
@@ -6,14 +6,12 @@ mod abschnitt;
 mod ausgabe;
 mod dag;
 mod db;
-mod fenster;
 mod flaeche;
 mod formen;
 mod geo;
 mod geometrie;
 mod harmonisch;
-mod knoten_netz;
-mod knoten_route;
+mod kette;
 mod kontext;
 mod kreuzung;
 mod lesart;
@@ -102,14 +100,6 @@ struct Args {
     /// Abstand des Knotenschnitts vom Knoten längs des Arms in m (höchstens halbe Armlänge)
     #[arg(long, default_value_t = 25.0)]
     ind_knoten_delta: f64,
-    /// Armpaare ohne Feld (Pol leer, z. B. Ring -> Ring am Kreisverkehr) ein zweites Mal mit Feld über die
-    /// Arme dazwischen bis 100 m (höchstens halbe Armlänge) statt bis zum Schnitt δ
-    #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
-    ind_knoten_insel: bool,
-    /// Pol eines Armpaars = alle Knoten des eigenen Wegs jenseits des Schnitts (längs des Wegs mit der Kreuzung
-    /// verbunden) statt nur der Knoten der Kreuzung
-    #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
-    ind_knoten_pol_weg: bool,
 }
 
 fn ind_par(a: &Args) -> kontext::IndPar {
@@ -118,10 +108,8 @@ fn ind_par(a: &Args) -> kontext::IndPar {
         stich_m: a.ind_stich_m,
         schnapp: 0.01,
         hmm_tab: a.hmm_tab.clone(),
-        fenster_bus: 15.0,
-        stummel_schiene_m: 40.0,
-        aussen_m: 3000.0,
-        rahmen_m: 2000.0,
+        frei_m: 15.0,
+        anschluss_m: 40.0,
         weich_min: 0.2,
         geo_sigma: a.ind_geo_sigma,
         klassen: a.ind_klassen[..].try_into().expect("--ind_klassen: sieben Werte"),
@@ -138,8 +126,6 @@ fn ind_par(a: &Args) -> kontext::IndPar {
         plausibel: a.ind_plausibel,
         plausibel_teil: a.ind_plausibel_teil,
         knoten_delta: a.ind_knoten_delta,
-        knoten_insel: a.ind_knoten_insel,
-        knoten_pol_weg: a.ind_knoten_pol_weg,
         radius_m: a.radius_m,
         lon: a.lon,
         lat: a.lat,

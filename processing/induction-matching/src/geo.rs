@@ -259,3 +259,13 @@ impl<'a> RingIdx<'a> {
     }
 
 }
+/// Punkt bei Anteil f längs einer Linie
+pub(crate) fn punkt_bei(c: &[P2], f: f64) -> P2 {
+    let cm = kum(c);
+    let l = *cm.last().unwrap();
+    let xs: Vec<f64> = c.iter().map(|q| q[0]).collect();
+    let ys: Vec<f64> = c.iter().map(|q| q[1]).collect();
+    let s = f.clamp(0.0, 1.0) * l;
+    [interp(s, &cm, &xs), interp(s, &cm, &ys)]
+}
+

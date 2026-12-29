@@ -69,7 +69,7 @@ pub(crate) fn laengs_meter(c: &[P2], linie: &[P2], y: f64) -> f64 {
     let kl = crate::geo::kum(linie);
     let len = *crate::geo::kum(c).last().unwrap();
     let n = len.ceil().max(1.0) as usize;
-    let s = |i: usize| naechste(crate::knoten_netz::punkt_bei(c, i as f64 / n as f64), 0.0, f64::INFINITY, linie, &kl, false);
+    let s = |i: usize| naechste(crate::geo::punkt_bei(c, i as f64 / n as f64), 0.0, f64::INFINITY, linie, &kl, false);
     let (mut best, mut m_best, mut summe, mut m) = (0.0, 0.0, 0.0, 0.0);
     let mut vor = s(0);
     for i in 1..=n {

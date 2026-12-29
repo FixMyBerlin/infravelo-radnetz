@@ -1,5 +1,5 @@
 //! Komponente netz: Grundnetz der Leiter aus dem Routinggraphen (Form je Fahrtrichtung, Einbahn, routing) mit Gitterindex. Flächen,
-//! Fenster und Knoten bauen daraus ihr Teilnetz.
+//! Ketten und Kreuzungen bauen daraus ihr Teilnetz.
 
 use crate::db;
 use crate::geo::{hyp, kum, linie_teil, wkt_linie, P2};
@@ -53,10 +53,6 @@ impl Leiter {
         !hin && !self.beide
     }
 
-    /// (von, nach) in Fahrtrichtung
-    pub fn enden(&self, hin: bool) -> (usize, usize) {
-        if hin { (self.a, self.b) } else { (self.b, self.a) }
-    }
 }
 
 /// Leiter über `stich` m in gleich lange Stücke bis `stich` m geteilt (--ind_stich_m, 0 = nicht), Kante und Eigenschaften bleiben. Die Teilpunkte sind

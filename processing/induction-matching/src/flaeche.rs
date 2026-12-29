@@ -20,15 +20,12 @@ pub(crate) struct FlErg {
     /// Lückenstücke des Wegs je Halbkante (Geometrie längs der Stütze)
     pub luecken: HashMap<usize, Vec<Vec<P2>>>,
     pub fehler: Option<String>,
-    pub aussen: bool,
     /// Richtungen mit Stück des Kreises / ohne
     pub umlauf_n: (usize, usize),
     pub alt: Vec<Alternative>,
-    /// Ecken dieser Fläche an Knoten mit Grad > 2
-    pub knoten_ecken: Vec<crate::knoten_netz::Ecke>,
 }
 
-/// Teilfläche fi (Kreis ohne Brücken bzw. Stück der Außenfläche): Netz im Band mit Stütze längs der RVN-Linie, θ, Wegsuche
+/// Teilfläche fi (Kreis ohne Brücken): Netz im Band mit Stütze längs der RVN-Linie, θ, Wegsuche
 pub(crate) fn loese_flaeche(k: &Kontext, fi: usize, teil: &crate::topo::Teil) -> FlErg {
     let p = k.p;
     let bruecke = &k.tp.bruecke;
@@ -52,9 +49,6 @@ pub(crate) fn loese_flaeche(k: &Kontext, fi: usize, teil: &crate::topo::Teil) ->
         }
         poly.extend_from_slice(&g);
     }
-    if let Some(sl) = &teil.schluss {
-        poly.extend_from_slice(&sl[1..]);
-    }
     if hyp(poly[0], *poly.last().unwrap()) > 1e-9 {
         poly.push(poly[0]);
     }
@@ -74,11 +68,13 @@ pub(crate) fn loese_flaeche(k: &Kontext, fi: usize, teil: &crate::topo::Teil) ->
         zu: HashMap::new(),
         luecken: HashMap::new(),
         fehler: None,
-        aussen: teil.aussen,
         umlauf_n: (0, 0),
         alt: vec![],
-        knoten_ecken: vec![],
     };
+    // alle erlaubten Halbkanten in Ketten: kein Ring
+    if zyk.iter().all(|d| k.tp.richtung(*d).is_none() || k.tp.in_kette.contains(d)) {
+        return e;
+    }
     if fl.abs() < 1.0 {
         e.fehler = Some("ohne Fläche".into());
         return e;
@@ -134,9 +130,9 @@ pub(crate) fn loese_flaeche(k: &Kontext, fi: usize, teil: &crate::topo::Teil) ->
     let m0 = ls.len();
     // Stütze: je Halbkante der Fläche virtuelle Leiter längs der RVN-Linie zwischen den nächsten Bandknoten an ihren Enden; schließt
     // den Umlauf über Netzlücken
-    let leiter_v = |kante: i64, a: usize, b: usize, c: Vec<P2>, len: f64| {
-        let f = if kante == -1 { "#stuetz" } else { "#rahmen" }.to_string();
-        Leiter { kante, a, b, c, len, beide: true, f_hin: f.clone(), f_rueck: f, routing: false, schild: [false; 2], nebenweg: false, ohne_zugang: false }
+    let stuetz = |a: usize, b: usize, c: Vec<P2>, len: f64| {
+        let f = "#stuetz".to_string();
+        Leiter { kante: -1, a, b, c, len, beide: true, f_hin: f.clone(), f_rueck: f, routing: false, schild: [false; 2], nebenweg: false, ohne_zugang: false }
     };
     let mut virt: Vec<Leiter> = vec![];
     // neue Teilpunkte (Knoten-Id ab kn_xy.len()) und alle Teilpunkte (Lage, Knoten)
@@ -187,7 +183,7 @@ pub(crate) fn loese_flaeche(k: &Kontext, fi: usize, teil: &crate::topo::Teil) ->
                     };
                     knick.push((*stueck.last().unwrap(), nach));
                     let len = (s1 - s0).max(0.5);
-                    virt.push(leiter_v(-1, vor, nach, stueck, len));
+                    virt.push(stuetz(vor, nach, stueck, len));
                     vor = nach;
                 }
             }
@@ -207,30 +203,7 @@ pub(crate) fn loese_flaeche(k: &Kontext, fi: usize, teil: &crate::topo::Teil) ->
                 if id == v || dd > band {
                     continue;
                 }
-                virt.push(leiter_v(-1, v, id, vec![q, x], dd.max(0.5)));
-            }
-        }
-    }
-    // Schlussleiter der Außenstücke: über den Rahmen zwischen den Bandknoten an den Stückenden
-    if let Some(sl) = &teil.schluss {
-        let mut best_a: Option<(f64, usize)> = None;
-        let mut best_b: Option<(f64, usize)> = None;
-        for &v in lk.keys() {
-            let (da, db_) = (hyp(kn_xy[v], sl[0]), hyp(kn_xy[v], sl[sl.len() - 1]));
-            if best_a.map(|b| da < b.0).unwrap_or(true) {
-                best_a = Some((da, v));
-            }
-            if best_b.map(|b| db_ < b.0).unwrap_or(true) {
-                best_b = Some((db_, v));
-            }
-        }
-        if let (Some((_, a)), Some((_, b))) = (best_a, best_b) {
-            if a != b {
-                let mut c = vec![kn_xy[a]];
-                c.extend_from_slice(sl);
-                c.push(kn_xy[b]);
-                let len = (*kum(&c).last().unwrap()).max(0.5);
-                virt.push(leiter_v(-2, a, b, c, len));
+                virt.push(stuetz(v, id, vec![q, x], dd.max(0.5)));
             }
         }
     }
@@ -252,7 +225,7 @@ pub(crate) fn loese_flaeche(k: &Kontext, fi: usize, teil: &crate::topo::Teil) ->
         e.fehler = Some("ohne θ".into());
         return e;
     };
-    // Seiten in Umlaufreihenfolge (Halbkante, Ringmeter ihrer Enden), danach der Rahmen (ohne Ausgabe)
+    // Seiten in Umlaufreihenfolge (Halbkante, Ringmeter ihrer Enden)
     let ring: Vec<(usize, f64, f64)> = {
         let (mut s, mut vor): (f64, Option<P2>) = (0.0, None);
         zyk.iter()
@@ -267,7 +240,7 @@ pub(crate) fn loese_flaeche(k: &Kontext, fi: usize, teil: &crate::topo::Teil) ->
             .collect()
     };
     let ring: Vec<(usize, f64, f64)> = ring.into_iter().filter(|x| !bruecke[x.0]).collect();
-    let n_seiten = ring.len() + usize::from(teil.schluss.is_some());
+    let n_seiten = ring.len();
     let pq = crate::harmonisch::profilpunkt(&poly).unwrap().1;
     let s_poly = crate::harmonisch::kreuzungen(&poly, pq);
     if n_seiten >= 2 {
@@ -291,8 +264,7 @@ pub(crate) fn loese_flaeche(k: &Kontext, fi: usize, teil: &crate::topo::Teil) ->
         let mut gewaehlt: HashMap<usize, TeilWeg> = HashMap::new();
         let kreise = kreis.iter().map(|w| w.iter().map(|&(j, ab)| (j, ab, 0.0)).collect::<Vec<_>>()).chain(alt);
         // θ am Anfang jeder Seite
-        let rahmen = teil.schluss.is_some().then(|| ring.last().unwrap().2);
-        let zu = Zuordnung { von: ring.iter().map(|r| r.1).chain(rahmen).map(|s| s / u).collect(), u, kreis: true };
+        let zu = Zuordnung { von: ring.iter().map(|r| r.1 / u).collect(), u, kreis: true };
         if let Some(w) = kreis.as_ref().filter(|_| p.rechnung) {
             let darts: Vec<Option<usize>> = ring.iter().map(|r| k.tp.richtung(r.0).map(|_| r.0)).collect();
             k.rechnungen.lock().unwrap().extend(crate::rechnung::rechnungen(&feld, w, &zu, &darts, false, p));
@@ -362,7 +334,5 @@ pub(crate) fn loese_flaeche(k: &Kontext, fi: usize, teil: &crate::topo::Teil) ->
         e.umlauf_n = (e.zu.len(), n_ri - e.zu.len());
     }
     e.zeit = tf.elapsed().as_secs_f64();
-    let fd = crate::knoten_netz::FlDaten { fi, zyk, m0, ls: &ls, ia: &ia, ib: &ib, lcs: &lcs, poly: &poly, theta: (&phi, &naht) };
-    e.knoten_ecken = crate::knoten_netz::ecken_flaeche(k, &fd);
     e
 }

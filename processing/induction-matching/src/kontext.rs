@@ -1,4 +1,4 @@
-//! Gemeinsamer Kontext eines Laufs: Parameter, Topologie, Leiternetz, Sammler der Fenster.
+//! Gemeinsamer Kontext eines Laufs: Parameter, Topologie, Leiternetz, Sammler der Ketten.
 
 use crate::geo::P2;
 use crate::netz::Netz;
@@ -60,7 +60,7 @@ pub(crate) struct Kontext<'a> {
 
 /// Verfahrensparameter (main.rs `ind_par`: fest oder aus den Schaltern)
 pub struct IndPar {
-    /// Band (m) um Umlauf bzw. Fensterlinie: Leiter im Netz
+    /// Band (m) um Umlauf bzw. Kettenlinie: Leiter im Netz
     pub band: f64,
     /// Wege alle x m geteilt, jeder Teilpunkt mit Stich zur Stütze (0 = nur Kreuzungen)
     pub stich_m: f64,
@@ -68,14 +68,10 @@ pub struct IndPar {
     pub schnapp: f64,
     /// Vergleichsbasis HMM/Viterbi von main (element_nr, ri, fuehr); leer = kein Vergleich
     pub hmm_tab: String,
-    /// Schienenradius (m) der Fenster, Abschnittslänge höchstens fenster_max_m
-    pub fenster_bus: f64,
-    /// Stummelschiene am Fuß = Flächenweg bis x m
-    pub stummel_schiene_m: f64,
-    /// Außenfläche in Stücke von etwa x m Rand teilen (Rahmen um das Netz; 0 = aus)
-    pub aussen_m: f64,
-    /// Rahmenabstand (m) um die Netz-Hülle
-    pub rahmen_m: f64,
+    /// freies Kettenende: Netzknoten bis so viele Meter vom Ende zählen als Anfang bzw. Ende
+    pub frei_m: f64,
+    /// Anschluss an den Weg eines Nachbarn: Netzknoten bis x m um das Kettenende
+    pub anschluss_m: f64,
     /// Form je Abschnitt: nur Formen mit mindestens diesem Anteil der Meter
     pub weich_min: f64,
     /// σ des Abstands (geometrie.rs)
@@ -106,8 +102,6 @@ pub struct IndPar {
     pub plausibel_teil: f64,
     /// --ind_knoten_*: Knotenrouten
     pub knoten_delta: f64,
-    pub knoten_insel: bool,
-    pub knoten_pol_weg: bool,
     /// Gebiet: Radius (m) um lon/lat (0 = ganzes RVN)
     pub radius_m: f64,
     pub lon: f64,

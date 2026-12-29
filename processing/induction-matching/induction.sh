@@ -1,5 +1,5 @@
 #!/bin/bash
-# induction.sh – RVN-Matching per Wegsuche längs θ + Stummelauflösung (README.md): Eingänge bauen, rechnen.
+# induction.sh – RVN-Matching per Wegsuche längs θ in Ringen, Ketten und Kreuzungen (README.md): Eingänge bauen, rechnen.
 #
 #   processing/induction-matching/induction.sh <schritt> [argumente]
 #

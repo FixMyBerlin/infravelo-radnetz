@@ -25,8 +25,8 @@ pub(crate) fn proben_anteil(c: &[P2], h: f64) -> Vec<(P2, f64)> {
     out
 }
 
-/// Proben der RVN-Linie (Umlauf bzw. Fensterlinie) nach θ sortiert;
-/// `kreis`: θ mod 1 (Fläche, Wiedereintritt am Schnitt), sonst θ von 0 bis 1 (Fenster)
+/// Proben der RVN-Linie (Umlauf bzw. Kettenlinie) nach θ sortiert;
+/// `kreis`: θ mod 1 (Fläche, Wiedereintritt am Schnitt), sonst θ von 0 bis 1 (Ketten)
 pub(crate) struct ThetaLinie {
     th: Vec<f64>,
     q: Vec<P2>,
@@ -94,7 +94,7 @@ pub(crate) fn abstand_flaeche(m0: usize, m: usize, lcs: &[&Leiter], ia: &[usize]
     (0..m0).map(|j| linie.abstand2(&lcs[j].c, (-phi[ia[j]]).rem_euclid(1.0), phi[ia[j]] - phi[ib[j]] + eps_t[j])).collect()
 }
 
-/// Mittel d² (wie `abstand_flaeche`) je realem Leiter `ls` eines Fensters gegen die Fensterlinie g12; θ (`th` je Knoten) = Station / Länge, die Linie ist offen
+/// Mittel d² (wie `abstand_flaeche`) je realem Leiter `ls` einer Kette gegen die Kettenlinie g12; θ (`th` je Knoten) = Station / Länge, die Linie ist offen
 /// (kein Weg über Anfang und Ende)
 pub(crate) fn abstand_fenster(leiter: &[Leiter], ls: &[usize], ia: &[usize], ib: &[usize], th: &[f64], g12: &[P2]) -> Vec<f64> {
     let linie = ThetaLinie::neu(proben_anteil(g12, 2.0).into_iter().map(|(q, fr)| (fr, q)).collect(), false);

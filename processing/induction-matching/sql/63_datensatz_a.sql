@@ -26,7 +26,7 @@ CREATE TEMP TABLE a_teil ON COMMIT DROP AS
 SELECT q.kante, q.klasse, q.anteil,
        ST_LineLocatePoint(g.geom, ST_StartPoint(q.geom)) <= ST_LineLocatePoint(g.geom, ST_EndPoint(q.geom)) AS hin
 FROM (SELECT kante, 1 AS klasse, NULL::numeric AS anteil, geom FROM :"lauf".pfad WHERE kante IS NOT NULL
-      UNION ALL SELECT kante, 2, NULL, geom FROM :"lauf".knoten_route WHERE teil = 'route'
+      UNION ALL SELECT kante, 2, NULL, geom FROM :"lauf".knoten_route WHERE kante IS NOT NULL
       UNION ALL SELECT kante, 3, anteil, geom FROM :"lauf".alternative_rein) q
 JOIN abgleich_graph_rvn2026.g g ON g.id = q.kante;
 -- gegen die Einbahn gehört nicht zur Weggeometrie (auch nicht als Alternative)

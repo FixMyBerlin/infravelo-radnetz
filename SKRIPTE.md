@@ -179,7 +179,7 @@ flowchart TD
 - `graph-interface/bikegraph/graph.sh`
   - `graph-interface/bikegraph/osm_nodes.py`
 - `graph-interface/bikegraph/diff_geo.sh`
-- `processing/induction-matching/induction.sh` (Induktion + Stummelauflösung; Rust-Programm `processing/induction-matching`; `induction.sh alles` = ganze Kette bis zu den Dateien A, B, C)
+- `processing/induction-matching/induction.sh` (Wegsuche in Ringen, Ketten und Kreuzungen; Rust-Programm `processing/induction-matching`; `induction.sh alles` = ganze Kette bis zu den Dateien A, B, C)
   - `processing/induction-matching/datensaetze_abc.sh` (Datensätze A/B/C mit assemble, Konvertierung und Aggregation von main)
     - `graph-interface/bikegraph/aggregate_parallel.py`
 - `tilda-qa/build_qa_cells.py`

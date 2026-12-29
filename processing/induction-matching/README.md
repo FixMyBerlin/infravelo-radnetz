@@ -1,4 +1,4 @@
-# RVN-Matching (Wegsuche längs θ + Stummelauflösung)
+# RVN-Matching (Wegsuche längs θ: Ringe, Ketten, Kreuzungen)
 
 Bildet das Radvorrangnetz (RVN) auf den TILDA-Graphen ab: je RVN-Kante und Fahrtrichtung ein durchgehender Weg, der
 Radinfrastruktur nutzt, wo es sie gibt, dazu Alternativen (was dort sonst in Frage käme) und die Stellen, an denen die
@@ -6,20 +6,19 @@ Wege aufeinanderfolgender Richtungen nicht zusammenpassen (Brüche, Kandidaten f
 `../map-matching` bleibt die Pipeline für Datensatz B und C; dieses Matching wird damit verglichen.
 
 Entstanden aus dem Induktions-Matching (Strom auf dem Leiternetz, daher die Namen der Programme und Schalter). Gerechnet
-wird ohne Strom: je Fläche und Fenster eine lineare Lösung für die Lage θ, dann eine Wegsuche. Feste Parameter stehen in `src/main.rs` (`ind_par`), die
+wird ohne Strom: je Ring und Kette eine lineare Lösung für die Lage θ, dann eine Wegsuche. Feste Parameter stehen in `src/main.rs` (`ind_par`), die
 Schalter unten unter „Schalter“.
 
 ## Verfahren
 
 - **Flächen:** Das RVN zerlegt die Ebene in Flächen (von RVN-Halbkanten umschlossen, Topologie aus dem RVN, Knoten 1 cm).
   Leiternetz einer Fläche = alle Kanten des TILDA-Graphen im Band (60 m) um ihren Rand. Dazu die Stütze längs der RVN-Linie: alle 10 m
-  geteilt, echte Kreuzungen im Band per Stich angeschlossen, Seitenenden ohne Bandknoten mit eigenem Ringknoten (geschlossener Ring), und
-  der Rahmen der Außenflächen; der Weg nimmt sie nur, wo kein realer Weg passt.
+  geteilt, echte Kreuzungen im Band per Stich angeschlossen, Seitenenden ohne Bandknoten mit eigenem Ringknoten (geschlossener Ring); der Weg nimmt sie nur, wo kein realer Weg passt.
 - **Lage θ (`harmonisch.rs`):** harmonisch auf dem Leiternetz (Leitwert 1/Länge) mit der RVN-Linie als Rand, eine lineare Lösung.
-  Flächen: θ = Ringmeter / Umfang, Naht am Strahl vom Profilpunkt; Fenster und Knoten: θ = Station / Länge auf einer eigenen Kette längs der
+  Flächen: θ = Ringmeter / Umfang, Naht am Strahl vom Profilpunkt; Ketten und Kreuzungen: θ = Station / Länge auf einer eigenen Kette längs der
   Linie mit Stichen von den Kreuzungen. Knoten bis 1 m von der Linie sind fest.
 - **Abstand (`geometrie.rs`):** je Leiter das Mittel von d², d = Abstand zum Punkt der RVN-Linie am gleichen θ.
-- **Weg (`suche.rs`, `dag.rs`):** je Fläche der günstigste Kreis mit Umlaufzahl 1, je Fenster der günstigste Weg zwischen den Schienen.
+- **Weg (`suche.rs`, `dag.rs`):** je Fläche der günstigste Kreis mit Umlaufzahl 1, je Kette der günstigste Weg zwischen ihren Enden.
   Kosten je Leiter: **Länge + m · (Stufe + d² / 2σ²)**, m = Fortschritt längs der RVN-Linie, d = Abstand zu ihr, σ 15 m (`--ind_geo_sigma`).
   Querstücke ohne Fortschritt zahlen nur ihre Länge.
   - **Stufen** (`--ind_klassen`): Radinfrastruktur 0, Straße 1, Verbindungsstück 1,5, Wege mit Radzugang 2, Wege ohne Radzugang (`use_sidepath`,
@@ -29,21 +28,19 @@ Schalter unten unter „Schalter“.
   - Danach wird nur aufgeräumt: Wegränder an der Stütze, die kaum vorankommen, werden Lücke (`--ind_trimm`).
 - **Querstücke:** Projiziert sich eine Netzkante des Wegs am Ende einer RVN-Kante auf weniger als die Hälfte ihrer Länge, läuft sie quer und bekommt dort keine Meter, wenn höchstens 8 m frei werden (`--ind_plausibel`). Sie behält sie, wenn ein Teil von ihr mindestens 3 m längs läuft (`--ind_plausibel_teil`).
 - **Alternativen:** jeder Weg aus TILDA routing neben dem fertigen Weg, der mit höchstens 25 m Umweg befahrbar ist (`--ind_alt_umweg`, `umwege.rs`). Gewicht = exp(−Umweg / 25 m). Alternativen ab Gewicht 0,05.
-- **Fenster:** Stummel, Spitze–Spitze, zweiter Lauf und Ketten: Weg zwischen den Schienen an den Enden. Ohne feste Schiene beginnt und endet auch die Stütze in der Schiene.
+- **Ketten (`kette.rs`, Reihenfolge in `plan.rs`):** alles, was kein Ring löst: Sackgassen (Brücken), Ringe mit einer Kante gegen eine Einbahn und
+  der Außenrand mit mehreren Sackgassen. Geschnitten, wo man nicht weiterkommt: gesperrte Kante, Spitze (Wende), Fuß. Jedes Ende ist
+  - **frei**, wenn im RVN dort nichts ankommt (Anfang) bzw. abgeht (Ende), die Gegenkante nicht gezählt,
+  - **bereit**, wenn die Nachbarn gelöst sind: Anschluss an die Netzknoten ihrer Wege bis 40 m um das Ende,
+  - **wartend**, solange ein Nachbar selbst in einer ungelösten Kette liegt.
+
+  Zuerst alle Ketten ohne wartendes Ende. Warten alle, dann die mit den wenigsten wartenden Enden (bei Gleichstand die kürzeste); ihr
+  wartendes Ende gilt als frei, der Nachbar schließt danach an sie an.
 - **Verteilen (`lesart.rs`):** jeder Punkt eines Wegs gehört zu der Stelle der RVN-Linie mit seinem θ; Leiter werden an den θ der RVN-Knoten geteilt, jede Kante bekommt ihr Teilstück. Auch die Abschnitte der Form lesen θ und wechseln genau dort, wo der Weg wechselt.
-  Stützstücke des Wegs werden Lückenstücke (`pfad.regel` `luecke`). Ketten (blockierte Richtungen im Umlauftest) nehmen als Schienen die Wege
-  der angrenzenden Flächen, ohne den Weg der Gegenrichtung.
-- **Stummelauflösung:** Sackgassen des RVN in einer Fläche (Stummel, Brücken im Flächenrand):
-  - Umlauf ohne Brücken in Kreise zerlegt, je Kreis eine Suche; Inseln werden eigene Kreise, egal ob sie über eine Brücke oder nur an einem Knoten am Rand hängen.
-  - Umlauf an jeder Spitze (Wende) geschnitten, Stücke von Spitze zu Spitze in Fenstern.
-  - Stücke mit Ende an einem Stummelfuß nach der Fläche, mit fester Schiene = Netzknoten der Flächenwege bis 40 m um den Fuß; so
-    treffen Stummelweg und Flächenweg sich.
-  - Fenster höchstens 150 m, an Stationen und Knoten geteilt.
-- **Knotenrouten (`knoten_route.rs`):** je RVN-Knoten und Armpaar A -> C die Verbindung zwischen dem Weg von A (überquert den Schnitt 25 m vor dem
-  Knoten nach innen) und dem Weg von C (überquert den Schnitt nach außen). Treffen sich die Wege schon, sind sie die Verbindung,
-  sonst dieselbe Wegsuche ohne Stütze. Pol = alle Knoten des eigenen Wegs jenseits des Schnitts
-  (`--ind_knoten_pol_weg`); Paare ohne verbundenes Feld ein zweites Mal mit den Armen dazwischen bis 100 m (`--ind_knoten_insel`, Ring ->
-  Ring am Kreisverkehr).
+  Stützstücke des Wegs werden Lückenstücke (`pfad.regel` `luecke`).
+- **Kreuzungen (`kreuzung.rs`):** je RVN-Knoten mit mehr als zwei Armen und Armpaar A -> C eine kurze Kette mit zwei festen Enden: vom Weg der
+  ankommenden Richtung A zum Weg der abgehenden Richtung C (Netzknoten bis 40 m um den Arm). Haben die Wege dort einen Knoten gemeinsam, sind
+  sie verbunden. Sonst dieselbe Wegsuche ohne Stütze, Linie = RVN 25 m vor bis 25 m hinter dem Knoten (`--ind_knoten_delta`).
 - **Ausgabe:** Form je Richtung und Abschnitte aus den Metern des Wegs, Grenzen = Wechsel des Wegs, ohne Raster (Geschützter vor Bus, Rang, dann Meter), TILDA-Objekt vom
   längsten Leiter dieser Form; ohne Weg aus der Alternative mit dem größten Anteil. Wegstücke gegen ihre Einbahn zählen als „Keine
   Radinfrastruktur vorhanden“. Datensatz B/C über `datensaetze_abc.sh` mit der Knotenpunkt-Konvertierung von main.
@@ -70,24 +67,22 @@ Alle mit Vorgabe; ohne Angabe gilt die Vorgabe. Gebiet und Schemas: `--schema` (
 | `--ind_alt_abstand` | 30 | Alternativen höchstens so viele Meter vom RVN entfernt (0 = ohne Grenze) |
 | `--ind_stich_m` | 25 | Wege in Stücke bis x m teilen, jeder Teilpunkt bekommt wie eine Kreuzung einen Stich zur Stütze, 0 = aus |
 | `--ind_klassen` | 0, 1, 2, 3, 3, 3, 4 | Preis je Klasse in Metern je Meter Fortschritt: Radinfrastruktur, Straße, Weg mit Radzugang, Weg ohne (auch Fahrbahn mit `use_sidepath`), gegen die Einbahn, OSM außerhalb von TILDA routing, Stütze; Verbindungsstück = Mitte aus Straße und Weg mit Radzugang |
-| `--ind_knoten_delta` | 25 | Abstand des Schnitts vom Knoten (m) |
-| `--ind_knoten_insel` | true | Armpaare ohne Feld mit den Armen dazwischen bis 100 m nachholen |
-| `--ind_knoten_pol_weg` | true | Pol = Weg jenseits des Schnitts statt nur der Knoten der Kreuzung |
+| `--ind_knoten_delta` | 25 | Kreuzungen: so weit reicht die Linie in jeden Arm (m) |
 
 ## Aufbau (`src/`)
 
-Komponenten mit eigener Verantwortung; Flächen und Fenster bekommen nur den `Kontext` (Parameter, Topologie, Leiternetz,
+Komponenten mit eigener Verantwortung; Ringe und Ketten bekommen nur den `Kontext` (Parameter, Topologie, Leiternetz,
 Diagnose-Sammler).
 
 | Komponente | Datei | Inhalt |
 |---|---|---|
-| 0 Topologie | `topo.rs` | RVN-Linien, Knoten, Halbkanten, Flächen, Übergänge, Brücken, Kreise, Teile, Umlauftest, Ketten |
+| 0 Topologie | `topo.rs` | RVN-Linien, Knoten, Halbkanten, Flächen, Übergänge, Brücken, Kreise, Ketten |
 | 1 Leiternetz | `netz.rs` | Grundnetz (Form je Fahrtrichtung, Einbahn, routing), Gitter, Knotensuche |
 | 2 Lage | `harmonisch.rs`, `geometrie.rs` | θ, Abstand |
 | 3 Wegsuche | `suche.rs`, `dag.rs` | Kosten, Vorrang des besten Typs, Alternativen; kürzester Weg und Kreis |
-| 4 Flächen und Fenster | `flaeche.rs`, `fenster.rs`, `lesart.rs` | Teilnetz mit Stütze, Suche, Weg nach θ auf die RVN-Kanten verteilt |
-| Knoten | `knoten_netz.rs`, `knoten_route.rs` | Netz je Armpaar, Knotenrouten |
-| 5 Ablauf | `plan.rs`, `kontext.rs`, `abschnitt.rs`, `formen.rs` | Reihenfolge, Stummelschienen, Wahl des Wegs, Form und Abschnitte je Richtung |
+| 4 Ringe und Ketten | `flaeche.rs`, `kette.rs`, `lesart.rs` | Teilnetz mit Stütze, Suche, Weg nach θ auf die RVN-Kanten verteilt |
+| Kreuzungen | `kreuzung.rs` | Verbindung je Armpaar |
+| 5 Ablauf | `plan.rs`, `kontext.rs`, `abschnitt.rs`, `formen.rs` | Reihenfolge der Ketten, Form und Abschnitte je Richtung |
 | Ausgabe | `ausgabe.rs` | Tabellen anlegen und schreiben, HMM-Vergleich |
 | Rechnung je Weg | `rechnung.rs` | warum ein Weg gewählt ist oder nicht (`--ind_rechnung`) |
 | Hilfen | `geo.rs`, `db.rs`, `main.rs` | Geometrie, Datenbank (psql), Schalter |
@@ -175,7 +170,7 @@ Südostallee 13.48296 / 52.46053.
 | `alternative` | Alternativen je Richtung (`rang`, `gewicht`, `anteil`, `hauptform`) |
 | `datensatz_a` | nach `induction.sh datensatz_a <schema>` (`sql/63_datensatz_a.sql`): jeder TILDA-Weg der Lösung einmal, `main_way` (irgendwo gewählt, sonst nur Alternative), `rideable` (steht in TILDA routing), `construction` (Baustelle laut `lifecycle`) und `junction` (nur aus einer Knotenroute); Wege mit wechselnder Herkunft eine Zeile je Kombination, Leiter ohne TILDA-Weg mit leerer `tilda_id` und `rideable = false` |
 | `sprung` | je Lücke eine Gerade vom Ende des letzten zum Anfang des nächsten Wegs (`rvn` = Richtungen `id/ri`, `m_rvn` = RVN-Meter ohne Weg, `m` = Länge der Geraden); `sprung.rs` |
-| `knoten_route` | je Armpaar (`knoten`, `rvn_ein`/`ri_ein`, `rvn_aus`/`ri_aus`) die Leiter der Route in Fahrtrichtung (`nr`, `kante`, `hin`, `fuehr`, `m`, `teil` weg_ein / route / weg_aus, `gegen_einbahn`), `status` route / beruehrt bzw. ohne Leiter pol_leer / pole_getrennt / kein_weg, `feld` basis / erweitert (`--ind_knoten_insel`), `pol` Quelle/Senke aus dem Weg oder der Schnittlinie |
+| `knoten_route` | je Armpaar (`knoten`, `rvn_ein`/`ri_ein`, `rvn_aus`/`ri_aus`) die Leiter der Verbindung in Fahrtrichtung (`nr`, `kante`, `fuehr`, `m`, `gegen_einbahn`), `status` route, sonst eine Zeile ohne Leiter: beruehrt (Wege schon verbunden), ohne_weg (ein Arm ohne Weg), kein_weg |
 | `alternative_leiter` | Alternativen je Richtung und Leiter (Linie in Fahrtrichtung) |
 | `rechnung` | nur mit `--ind_rechnung true`: je Weg und Richtung die Kosten des gewählten Stücks (`weg`) und des günstigsten Umwegs (`umweg`) nach Posten, `mehr` = Unterschied in Metern, `ohne` = warum es keinen gibt |
 | `alternative_rein` | nach `induction.sh datensatz_a <schema>` (`sql/62_alternativen.sql`): Alternativen je Leiter ohne Fußwege und Treppen außerhalb von TILDA routing und ohne Fahrt gegen eine Einbahn; verliert eine Alternative dadurch etwas, bleibt sie nur, wenn mehr als die Hälfte ihres eigenen Stücks übrig ist und im TILDA-Routing liegt. Danach fallen lose Stücke weg (Zusammenhangskomponenten ohne gewählten Weg); Abbruch, wenn noch eine übrig ist. Eingang von Datensatz A |

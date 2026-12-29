@@ -14,7 +14,7 @@ use std::collections::{HashMap, HashSet};
 /// Rechnung eines Wegs auf einer Halbkante
 pub(crate) struct Rechnung {
     pub d: usize,
-    /// aus einem Fenster, sonst aus einer Fläche
+    /// aus einer Kette, sonst aus einer Fläche
     pub fenster: bool,
     pub kante: i64,
     /// Spalten ab `fuehr`

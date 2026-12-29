@@ -1,13 +1,13 @@
 //! Harmonisches θ: Lage längs der RVN-Linie, harmonisch auf dem Leiternetz (Leitwert 1/Länge) mit der Linie als Rand. Flächen: θ =
-//! Ringmeter / Umfang auf der Linie, Naht am Strahl vom Profilpunkt (Sprung 1 bei Ringmeter 0); Fenster und Knoten: θ = Station /
+//! Ringmeter / Umfang auf der Linie, Naht am Strahl vom Profilpunkt (Sprung 1 bei Ringmeter 0); Ketten und Kreuzungen: θ = Station /
 //! Länge auf einer eigenen θ-Kette längs der Linie. Knoten bis 1 m von der Linie sind fest.
 
 use crate::geo::*;
 use crate::netz::Leiter;
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
-/// Flächen mit harmonischem θ, Flächen ohne Lösung (kein θ), verankerte Knoten (Flächen), Fenster, Fenster mit
-/// Rückfall, Knoten der θ-Ketten (Fenster), Stiche der θ-Ketten
+/// Flächen mit harmonischem θ, Flächen ohne Lösung (kein θ), verankerte Knoten (Flächen), Ketten, Ketten mit
+/// Rückfall, Knoten der θ-Ketten (Ketten), Stiche der θ-Ketten
 pub(crate) static HARM_ZAEHLER: [AtomicUsize; 7] = [
     AtomicUsize::new(0),
     AtomicUsize::new(0),
@@ -111,7 +111,7 @@ pub(crate) fn zuwachs(phi: &[f64], naht: &[f64], ia: &[usize], ib: &[usize]) -> 
     (0..ia.len()).map(|j| phi[ia[j]] - phi[ib[j]] + naht[j]).collect()
 }
 
-/// Fenster: θ je Knoten (0 an Pol 0, 1 an Pol 1). Eigene θ-Kette längs der Fensterlinie g12 (Stücke <= 10 m, Knoten hinter
+/// Ketten: θ je Knoten (0 an Pol 0, 1 an Pol 1). Eigene θ-Kette längs der Kettenlinie g12 (Stücke <= 10 m, Knoten hinter
 /// n, Ziel Station / L, Leitwert 1/Länge), Stich (Leitwert 1/Länge, mindestens 0,5 m) von jeder Kreuzung (`kreuzung`, Grad
 /// != 2 im ganzen Netz) zum nächsten Kettenknoten bis `band`; Kettenknoten und Knoten bis 1 m von g12 fest. Leiter 0..len_j.len() mit Leitwert 1/Länge (reale und Stütze).
 #[allow(clippy::too_many_arguments)]

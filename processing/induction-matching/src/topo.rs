@@ -1,6 +1,6 @@
 //! Komponente topo: Topologie des RVN ohne Leiter. RVN-Linien, Knoten (Union-Find der Enden bis schnapp), Halbkanten
-//! mit Winkelordnung, Flächen (Umläufe), Übergänge, Brücken, Kreise ohne Brücken, Teile (Außenfläche am Rahmen
-//! geteilt), Umlauftest (blockierte Teile), Ketten blockierter Richtungen, Teil je Halbkante.
+//! mit Winkelordnung, Flächen (Umläufe), Übergänge, Brücken, Kreise ohne Brücken, Ketten, Kreis je
+//! Halbkante.
 
 use crate::db;
 use crate::geo::{kum, wkt_linie, P2};
@@ -70,12 +70,10 @@ fn kreise_ohne_bruecken(bleib: &[usize], tail: impl Fn(usize) -> usize + Copy, h
     aus
 }
 
-/// Teil: Kreis ohne Brücken bzw. Stück der Außenfläche
+/// Teil: Kreis ohne Brücken
 pub(crate) struct Teil {
     pub darts: Vec<usize>,
-    /// Schlussweg vom Kopf der letzten zum Schwanz der ersten Halbkante über den Rahmen (Außenstücke)
-    pub schluss: Option<Vec<P2>>,
-    pub aussen: bool,
+    /// Umlauf, aus dem der Kreis stammt
     pub orig: usize,
 }
 
@@ -223,39 +221,6 @@ pub(crate) fn kreuzen(a: &[P2], b: &[P2]) -> bool {
         }
     }
     false
-}
-
-/// Rahmen um das Netz (Hülle + rahmen_m); Rahmenpunkt eines Randpunkts = Strahl vom Schwerpunkt
-pub(crate) struct Rahmen {
-    pub zentrum: P2,
-    pub bx0: f64,
-    pub by0: f64,
-    pub bx1: f64,
-    pub by1: f64,
-}
-
-impl Rahmen {
-    pub fn punkt(&self, q: P2) -> P2 {
-        let (zentrum, bx0, by0, bx1, by1) = (self.zentrum, self.bx0, self.by0, self.bx1, self.by1);
-        let d = [q[0] - zentrum[0], q[1] - zentrum[1]];
-        let mut t = f64::INFINITY;
-        if d[0] > 1e-9 {
-            t = t.min((bx1 - zentrum[0]) / d[0]);
-        }
-        if d[0] < -1e-9 {
-            t = t.min((bx0 - zentrum[0]) / d[0]);
-        }
-        if d[1] > 1e-9 {
-            t = t.min((by1 - zentrum[1]) / d[1]);
-        }
-        if d[1] < -1e-9 {
-            t = t.min((by0 - zentrum[1]) / d[1]);
-        }
-        if !t.is_finite() {
-            return [bx1, q[1]];
-        }
-        [zentrum[0] + t * d[0], zentrum[1] + t * d[1]]
-    }
 }
 
 /// Topologie des RVN
@@ -495,7 +460,7 @@ pub(crate) fn baue(p: &IndPar, t_ges: Instant) -> Topologie {
             face_of = x.0;
             faces = x.1;
         }
-        // je herausgenommenem Abschnitt ein eigener Umlauf hin und zurück (nur Brücken -> Fenster Fuß -> Fuß)
+        // je herausgenommenem Abschnitt ein eigener Umlauf hin und zurück (nur Brücken -> Ketten Fuß -> Fuß)
         let mut erledigt: HashSet<usize> = HashSet::new();
         let mut raus_l: Vec<usize> = raus.iter().copied().collect();
         raus_l.sort_unstable();
@@ -547,36 +512,10 @@ pub(crate) fn baue(p: &IndPar, t_ges: Instant) -> Topologie {
         faces.len(),
         t_ges.elapsed().as_secs_f64()
     );
-    // ---- Brücken (Gegenkante in derselben Fläche) und Teilflächen (Außenfläche am Rahmen geteilt)
+    // ---- Brücken (Gegenkante in derselben Fläche) und Teilflächen
     let bruecke: Vec<bool> = (0..2 * nl).map(|d| face_of[d] == face_of[d ^ 1]).collect();
     let flaeche_von = |zyk: &[usize]| -> f64 { flaeche_von_(&lin, zyk) };
-    let laenge_d = |d: usize| *kum(&lin[d / 2].c).last().unwrap();
-    // Rahmen: Hülle (bbox) aller Linien + rahmen_m; Rahmenpunkt eines Randpunkts = Strahl vom Schwerpunkt
-    let (mut bx0, mut by0, mut bx1, mut by1) = (f64::INFINITY, f64::INFINITY, f64::NEG_INFINITY, f64::NEG_INFINITY);
-    let (mut sx, mut sy, mut sn) = (0.0f64, 0.0f64, 0.0f64);
-    for l in &lin {
-        for q in &l.c {
-            bx0 = bx0.min(q[0]);
-            by0 = by0.min(q[1]);
-            bx1 = bx1.max(q[0]);
-            by1 = by1.max(q[1]);
-            sx += q[0];
-            sy += q[1];
-            sn += 1.0;
-        }
-    }
-    let (bx0, by0, bx1, by1) = (bx0 - p.rahmen_m, by0 - p.rahmen_m, bx1 + p.rahmen_m, by1 + p.rahmen_m);
-    let zentrum = [sx / sn.max(1.0), sy / sn.max(1.0)];
-    let rahmen_s = Rahmen {
-        zentrum,
-        bx0,
-        by0,
-        bx1,
-        by1,
-    };
-    let rahmen = |q: P2| -> P2 { rahmen_s.punkt(q) };
     let mut teile: Vec<Teil> = vec![];
-    let mut n_aussen = 0;
     // Umlauf in Kreise zerlegen, je Kreis eine eigene Wegsuche: Außenkreis und Inseln. Eine Insel hängt über eine Brücke (Tegel-Ring) oder
     // nur an einem Knoten (RVN 4760) am Rand; ihre Außenseite läuft von selbst gegen den Außenkreis. Umlauf nur aus Brücken: unverändert.
     let mut kreise: Vec<(usize, Vec<usize>)> = vec![];
@@ -589,56 +528,14 @@ pub(crate) fn baue(p: &IndPar, t_ges: Instant) -> Topologie {
     }
     {
         println!(
-            "INDUKTION: Stummelschiene: {} Umläufe -> {} Kreise ohne Brücken ({} zusätzliche Kreise, Inselringe)",
+            "INDUKTION: {} Umläufe -> {} Kreise ohne Brücken ({} zusätzliche Kreise, Inselringe)",
             faces.len(),
             kreise.len(),
             n_inselringe
         );
     }
     for (fi, zyk) in kreise.iter().map(|(f, z)| (*f, z)) {
-        let fl = flaeche_von(zyk);
-        let umfang: f64 = zyk.iter().map(|&d| laenge_d(d)).sum();
-        if p.aussen_m > 0.0 && fl > 0.0 && umfang > 2.0 * p.aussen_m {
-            n_aussen += 1;
-            // Stücke von etwa aussen_m Rand; Schnitt nur an Halbkanten-Grenzen
-            let mut stueck: Vec<usize> = vec![];
-            let mut acc = 0.0;
-            let mut stuecke: Vec<Vec<usize>> = vec![];
-            for &d in zyk {
-                stueck.push(d);
-                acc += laenge_d(d);
-                if acc >= p.aussen_m {
-                    stuecke.push(std::mem::take(&mut stueck));
-                    acc = 0.0;
-                }
-            }
-            if !stueck.is_empty() {
-                if let Some(l) = stuecke.last_mut() {
-                    l.extend(stueck);
-                } else {
-                    stuecke.push(stueck);
-                }
-            }
-            for st in stuecke {
-                let anf = dart_geom(st[0])[0];
-                let g_end = dart_geom(*st.last().unwrap());
-                let ende = *g_end.last().unwrap();
-                let schluss = vec![ende, rahmen(ende), rahmen(anf), anf];
-                teile.push(Teil {
-                    darts: st,
-                    schluss: Some(schluss),
-                    aussen: true,
-                    orig: fi,
-                });
-            }
-        } else {
-            teile.push(Teil {
-                darts: zyk.clone(),
-                schluss: None,
-                aussen: fl > 0.0,
-                orig: fi,
-            });
-        }
+        teile.push(Teil { darts: zyk.clone(), orig: fi });
     }
     // ---- Ketten: erlaubte Halbkanten, die kein Ring löst. Geschnitten, wo man nicht weiterkommt: gesperrte Halbkante, Spitze (Wende), Fuß.
     //      Kein Ring: ein Umlauf mit einer Halbkante gegen eine Einbahn (blockiert); Brücken; der Außenrand mit mehreren Spitzen (außen liegt
@@ -669,9 +566,8 @@ pub(crate) fn baue(p: &IndPar, t_ges: Instant) -> Topologie {
         }
     }
     println!(
-        "INDUKTION: {} Teilflächen ({} Außenflächen am Rahmen geteilt), {} Brücken-Halbkanten",
+        "INDUKTION: {} Teilflächen, {} Brücken-Halbkanten",
         teile.len(),
-        n_aussen,
         bruecke.iter().filter(|&&b| b).count()
     );
     Topologie {

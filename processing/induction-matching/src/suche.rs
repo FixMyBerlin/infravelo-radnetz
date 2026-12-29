@@ -1,4 +1,4 @@
-//! Wegsuche: der günstigste Weg durch ein Netz mit harmonischem θ, für Flächen (Kreis), Fenster und Knoten (Weg von Pol 0 nach Pol 1).
+//! Wegsuche: der günstigste Weg durch ein Netz mit harmonischem θ, für Flächen (Kreis), Ketten und Kreuzungen (Weg von Pol 0 nach Pol 1).
 //!
 //! Kosten eines Leiters in Metern = Länge + m · (Preis der Klasse + Aufpreis neben einem besseren Typ + Mittel d² / 2σ²), m = θ-Fortschritt in
 //! RVN-Metern, d = Abstand zur RVN-Linie (geometrie.rs). Preise (--ind_klassen) und Aufpreis (--ind_bonus) in Metern je Meter Fortschritt.
@@ -14,7 +14,7 @@ pub(crate) struct Zweig<'a> {
     /// θ an a, Zuwachs a -> b
     pub theta: (f64, f64),
     pub len: f64,
-    /// None = Stütze, Rahmen
+    /// None = Stütze
     pub real: Option<&'a Leiter>,
     /// Mittel des quadrierten Abstands (m²) zur RVN-Linie
     pub d2: f64,

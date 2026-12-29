@@ -1,4 +1,4 @@
-//! Kürzeste Wege: Kreis einer Fläche mit ihrer Umlaufzahl und Weg zwischen zwei Polen (Fenster, Knoten), je Dijkstra; dazu die
+//! Kürzeste Wege: Kreis einer Fläche mit ihrer Umlaufzahl und Weg zwischen zwei Polen (Ketten, Kreuzungen), je Dijkstra; dazu die
 //! Kreiskoordinate θ (harmonisch, mit Ankern).
 
 use faer::linalg::solvers::Solve;

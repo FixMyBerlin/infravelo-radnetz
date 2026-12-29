@@ -1,4 +1,4 @@
-//! Fenster: günstigster Weg zwischen den Sammelschienen an den Enden einer Kette von Abschnitten, auf die Abschnitte verteilt.
+//! Ketten: günstigster Weg vom Anfang zum Ende einer Kette von RVN-Halbkanten, auf die Halbkanten verteilt.
 
 use crate::geo::*;
 use crate::kontext::*;
@@ -7,7 +7,7 @@ use crate::suche::{Feld, Zweig, ALT_MIN};
 use rayon::prelude::*;
 use std::collections::{HashMap, HashSet};
 
-/// Ergebnis eines Fensters: gewählter Weg und Alternativen (mit Gewicht) je Halbkante, Lückenstücke des Wegs (Halbkante, Geometrie in
+/// Ergebnis einer Kette: gewählter Weg und Alternativen (mit Gewicht) je Halbkante, Lückenstücke des Wegs (Halbkante, Geometrie in
 /// Fahrtrichtung). Status 0 = Weg, 1 = Enden näher als die Schiene, 2 = Schienen nicht verbunden, 3 = ohne θ
 struct FenErg {
     status: u8,
@@ -22,17 +22,17 @@ impl FenErg {
     }
 }
 
-/// Je Kette ein Fenster (Wegsuche, Weg auf die Halbkanten verteilt)
-pub(crate) fn fenster_lauf(k: &Kontext, ketten: &[Kette]) -> FzErg {
+/// Je Kette ein Ergebnis (Wegsuche, Weg auf die Halbkanten verteilt)
+pub(crate) fn loese_ketten(k: &Kontext, ketten: &[Kette]) -> FzErg {
     let p = k.p;
     let dart_geom = |d: usize| -> Vec<P2> { k.tp.dart_geom(d) };
     let richtung = |d: usize| -> Option<(i64, i32)> { k.tp.richtung(d) };
     let netz = k.netz;
     let leiter = &k.netz.leiter;
     let kn_xy = &k.netz.kn_xy;
-    let r_bus = p.fenster_bus;
+    let r_bus = p.frei_m;
     let band3 = p.band;
-    // Fenster über aufeinanderfolgende Halbkanten ds; sa / sc = feste Schienen (Netzknoten) an Anfang / Ende statt der Schiene nach Station
+    // Kette aus den Halbkanten ds; sa / sc = fester Anschluss (Netzknoten) an Anfang / Ende statt der Schiene nach Station
     let loese = |ds: &[usize], sa: Option<&HashSet<usize>>, sc: Option<&HashSet<usize>>| -> FenErg {
         let (d1, d2) = (ds[0], *ds.last().unwrap());
         let (g1, g2) = (dart_geom(d1), dart_geom(d2));
@@ -78,7 +78,7 @@ pub(crate) fn fenster_lauf(k: &Kontext, ketten: &[Kette]) -> FzErg {
                 n += 1;
                 n - 1
             };
-            // feste Schiene an diesem Ende: Station zählt dort nicht
+            // fester Anschluss an diesem Ende: Station zählt dort nicht
             let i = if (i == 0 && sa.is_some()) || (i == 1 && sc.is_some()) {
                 n += 1;
                 n - 1
@@ -94,12 +94,12 @@ pub(crate) fn fenster_lauf(k: &Kontext, ketten: &[Kette]) -> FzErg {
             ib.push(knoten(leiter[k].b));
         }
         let m_real = ia.len();
-        // Stütze: je Leiter Länge, Halbkante und RVN-Linienstück in Fensterrichtung (Lückengeometrie, None = Stich)
+        // Stütze: je Leiter Länge, Halbkante und RVN-Linienstück in Kettenrichtung (Lückengeometrie, None = Stich)
         let mut stuetze: Vec<(f64, usize, Option<Vec<P2>>)> = vec![];
         // Lage der Teilpunkte der Stützkette (Knoten, Lage)
         let mut kette_xy: Vec<(usize, P2)> = vec![];
         if m_real > 0 {
-            // Kette längs der Fensterlinie: je Halbkante Stücke von ~10 m, Teilpunkte als neue Knoten (an den
+            // Kette längs der Kettenlinie: je Halbkante Stücke von ~10 m, Teilpunkte als neue Knoten (an den
             // Halbkantengrenzen geteilt); Stich vom ersten Teilpunkt an den nächsten Knoten von Pol 0, vom letzten an den
             // nächsten von Pol 1; jede echte Kreuzung (Grad != 2) im Band per Stich an den nächsten Teilpunkt (höchstens band)
             let mut punkte: Vec<(P2, usize, usize)> = vec![]; // (Lage, Knoten, Halbkante)
@@ -145,7 +145,7 @@ pub(crate) fn fenster_lauf(k: &Kontext, ketten: &[Kette]) -> FzErg {
             };
             if let (Some(e0), Some(l_)) = (erst, punkte.last().copied()) {
                 let p0 = punkte[0];
-                // ohne feste Schiene beginnt und endet die Stütze selbst in der Schiene
+                // ohne festen Anschluss beginnt und endet die Stütze selbst in der Schiene
                 if sa.is_none() {
                     stich(0, e0, p0.0, p0.0, p0.2);
                 } else if let Some(v) = pol_nah(0, p0.0) {

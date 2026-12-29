@@ -1,12 +1,12 @@
-//! Ablauf: Topologie des RVN, Fenster, Flächen, wartende Fenster, Lesart je RVN-Richtung, Knotenrouten, Ausgabe.
+//! Ablauf: Topologie des RVN, Ringe, Ketten, Lesart je RVN-Richtung, Kreuzungen, Ausgabe.
 //!
 //! - Knoten: Union-Find der RVN-Linienenden <= `schnapp` m (Geometrie).
 //! - Einbettung: Winkelordnung der ausgehenden Halbkanten je Knoten (Richtung 10 m in die Linie); Fläche rechts einer
 //!   Halbkante: am Kopfknoten die gegen den Uhrzeigersinn nächste Halbkante nach der Gegenkante. Keine Planarität
 //!   nötig: der Umlauf zerlegt alle Halbkanten. Umläufe ohne Brücken in Kreise zerlegt.
-//! - Netz: ganze Routingkanten als Leiter, im Band (Abstand <= band) um Umlauf bzw. Fensterlinie, dazu die Stütze längs der RVN-Linie.
+//! - Netz: ganze Routingkanten als Leiter, im Band (Abstand <= band) um Umlauf bzw. Kettenlinie, dazu die Stütze längs der RVN-Linie.
 //! - Weg: Lage θ längs der RVN-Linie (harmonisch.rs), Abstand zur RVN-Linie (geometrie.rs), Wegsuche (suche.rs).
-//! - Lesart: Flächenkreis an den Sektorgrenzen geschnitten; Stummel, Stücke von Spitze zu Spitze und Brücken über Fenster; Form je
+//! - Lesart: Ringe und Ketten an den Grenzen der RVN-Kanten geschnitten; Form je
 //!   Richtung aus den Metern des Wegs je Abschnitt (Rang, dann Meter; GESCH vor BUS).
 
 use crate::ausgabe::Zeile;
@@ -82,7 +82,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 .iter()
                 .filter_map(|d| if in_kette.contains(d) { fz.wege.get(d) } else { erg[teil_of[*d]].zu.get(d) })
                 .flat_map(|w| w.0.iter().flat_map(|&(l, _)| [leiter[l].a, leiter[l].b]))
-                .filter(|&w| hyp(kn_xy[w], q) <= p.stummel_schiene_m)
+                .filter(|&w| hyp(kn_xy[w], q) <= p.anschluss_m)
                 .collect();
             (!s.is_empty()).then_some(s)
         };
@@ -90,7 +90,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
         for x in jobs.iter().flat_map(|j| [&j.1, &j.2]) {
             if x.is_some() { n_an += 1 } else { n_frei += 1 }
         }
-        let e = crate::fenster::fenster_lauf(&k, &jobs);
+        let e = crate::kette::loese_ketten(&k, &jobs);
         fz.wege.extend(e.wege);
         fz.luecken.extend(e.luecken);
         fz.alt.extend(e.alt);
@@ -305,8 +305,6 @@ pub fn lauf(schema: &str, p: &IndPar) {
         let flag = if let Some(f) = &fe.fehler {
             n_fehler += 1;
             f.clone()
-        } else if fe.aussen && teil.schluss.is_some() {
-            "aussen".into()
         } else {
             "".into()
         };
@@ -412,7 +410,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
         use std::sync::atomic::Ordering::Relaxed;
         let z: Vec<usize> = crate::harmonisch::HARM_ZAEHLER.iter().map(|x| x.load(Relaxed)).collect();
         println!(
-            "INDUKTION: harmonisch: Flächen {}, ohne Lösung {}, verankerte Knoten {}; Fenster {}, Rückfall {}, Kettenknoten {}, Stiche {}",
+            "INDUKTION: harmonisch: Flächen {}, ohne Lösung {}, verankerte Knoten {}; Ketten {}, Rückfall {}, Kettenknoten {}, Stiche {}",
             z[0], z[1], z[2], z[3], z[4], z[5], z[6]
         );
     }
