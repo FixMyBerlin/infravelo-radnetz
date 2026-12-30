@@ -30,6 +30,8 @@ export MATCHING_PG="host=… port=… dbname=… user=…" PGPASSWORD=… OSM_PB
      müssen in beiden Fassungen erfolgen. `sql/04b_routing_zugang.sql` (zwischen 04 und 05): `routing_access_bicycle` aus
      `public.routing` und „Radverkehr nicht erlaubt (access_bicycle=…)“ in `nutz_beschr` wie `cycling_restriction` in
      `processing/scripts/prepare_tilda_routing.py`.
+     `sql/04c_verbindungsstuecke.sql`: Verbindungsstücke (`cyclewayLink`) übernehmen die Werte des Wegs, von dem sie kommen, wie
+     `inherit_link_attributes` dort.
    - `osm_nodes.py`, `sql/20_topology.sql`: jeder OSM-Weg an gemeinsamen Knoten in Kanten geteilt (`bikegraph.edges`),
      Netz je Kante (R/D Fahrbahn, S Radweg und Weg, C Verbindung), Richtungen aus `public.routing`, Radstreifen je
      Elternweg und Seite (`bikegraph.side_objects`).

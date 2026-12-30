@@ -38,6 +38,15 @@ SET max_parallel_workers_per_gather = 0;
 CREATE SCHEMA IF NOT EXISTS bikegraph;
 DROP TABLE IF EXISTS bikegraph.input_raw_ungeordnet;
 CREATE UNLOGGED TABLE bikegraph.input_raw_ungeordnet (reihe int, id text, gruppe text, geom_hex text, attrs jsonb);
+-- oneway aus dem Routing: gilt, wo das Objekt kein eigenes hat (join_source_attributes)
+DROP TABLE IF EXISTS bikegraph.input_oneway;
+CREATE UNLOGGED TABLE bikegraph.input_oneway AS
+SELECT DISTINCT ON (1, 2) tags ->> 'source_id' AS id,
+       CASE tags ->> 'source_table' WHEN 'bikelanes' THEN 'bikelanes' WHEN 'roads' THEN 'streets' ELSE 'paths' END AS gruppe,
+       tags -> 'oneway' AS oneway
+FROM public.routing WHERE tags ->> 'oneway' IS NOT NULL ORDER BY 1, 2, id;
+ALTER TABLE bikegraph.input_oneway ADD PRIMARY KEY (id, gruppe);
+ANALYZE bikegraph.input_oneway;
 
 -- Wert eines Tags wie str(row.get(k, "")) nach dem Umschreiben ":" -> "_": fehlend "nan", JSON-null "None",
 -- Wahrheitswerte "True"/"False". k ist der Schlüssel mit "_", k2 dieselbe Schreibweise mit ":" (oder NULL).
@@ -119,15 +128,24 @@ $$;
 INSERT INTO bikegraph.input_raw_ungeordnet (reihe, id, gruppe, geom_hex, attrs)
 WITH quelle AS (
     -- Reihenfolge wie load_input.py: Tabelle, dann id
-    SELECT 1 AS reihe, 'bikelanes'::text AS gruppe, id, osm_id, osm_type, coalesce(tags, '{}'::jsonb) AS t, geom FROM public.bikelanes
-    UNION ALL SELECT 2, 'streets', id, osm_id, osm_type, coalesce(tags, '{}'::jsonb), geom FROM public.roads
-    UNION ALL SELECT 3, 'paths', id, osm_id, osm_type, coalesce(tags, '{}'::jsonb), geom FROM public."roadsPathClasses"
+    SELECT 1 AS reihe, 'bikelanes'::text AS gruppe, id, osm_id, osm_type, coalesce(tags, '{}'::jsonb) AS t, meta, geom FROM public.bikelanes
+    UNION ALL SELECT 2, 'streets', id, osm_id, osm_type, coalesce(tags, '{}'::jsonb), meta, geom FROM public.roads
+    UNION ALL SELECT 3, 'paths', id, osm_id, osm_type, coalesce(tags, '{}'::jsonb), meta, geom FROM public."roadsPathClasses"
 ),
-teil AS (
-    SELECT * FROM quelle WHERE mod(abs(hashtextextended(id, 0)), :teile) = :teil
+teil AS MATERIALIZED (  -- sonst rechnet PostgreSQL t in jedem Feld neu
+    SELECT q.reihe, q.gruppe, q.id, q.osm_id, q.osm_type, q.meta, q.geom,
+           CASE WHEN q.t ->> 'oneway' IS NULL AND n.oneway IS NOT NULL THEN q.t || jsonb_build_object('oneway', n.oneway)
+                -- lane_implicit_oneway_to_yes: Spuren auf der Fahrbahn
+                WHEN q.gruppe = 'bikelanes' AND q.t ->> 'oneway' = 'implicit_yes' AND q.id LIKE '%/cycleway/%'
+                     AND coalesce(q.t ->> 'category', '') !~ '_adjoining|_isolated'
+                THEN q.t || '{"oneway": "yes"}' ELSE q.t END AS t
+    FROM quelle q
+    LEFT JOIN bikegraph.input_oneway n ON n.id = q.id AND n.gruppe = q.gruppe
+    WHERE mod(abs(hashtextextended(q.id, 0)), :teile) = :teil
 ),
 felder AS (
     SELECT q.reihe, q.gruppe, q.id, q.osm_id, q.osm_type, q.t, ST_Transform(q.geom, 25833) AS g,
+           (coalesce(q.meta ->> 'updated_at', q.t ->> 'updated_at'))::float8 AS stand,
            -- oneway; Straßen und Wege ohne Wert: "no" (load_input.py)
            CASE WHEN q.gruppe <> 'bikelanes' AND coalesce(q.t ->> 'oneway', '') = '' THEN 'no'
                 ELSE bikegraph.tr_strip(bikegraph.tr_wert(q.t, 'oneway')) END AS o,
@@ -175,7 +193,8 @@ gelesen AS (
                          ELSE '[TODO] Fehlerhafter Wert: oneway=' || f.o END
            END AS verkehrsri,
            -- determine_fuehrung
-           CASE WHEN f.gruppe = 'streets' THEN 'Mischverkehr mit motorisiertem Verkehr'
+           CASE WHEN f.cat = 'crossing' OR coalesce(f.t ->> 'road', '') LIKE '%\_crossing' THEN 'Kreuzungsweg'
+                WHEN f.gruppe = 'streets' THEN 'Mischverkehr mit motorisiertem Verkehr'
                 WHEN f.gruppe = 'paths' THEN 'Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)'
                 WHEN f.cat IN ('cyclewayOnHighway_exclusive', 'cyclewayOnHighwayBetweenLanes') THEN 'Radfahrstreifen'
                 WHEN f.cat = 'sharedBusLaneBikeWithBus' THEN 'Radfahrstreifen mit Linienverkehr frei (Z237 mit Z1026-32)'
@@ -194,7 +213,6 @@ gelesen AS (
                      AND bikegraph.tr_zeichen_mit(f.ts, '242', '1022-10') THEN 'Fußgängerzone "Radverkehr frei" (Z242 mit Z1022-10)'
                 WHEN f.cat = 'sharedMotorVehicleLane' THEN 'Mischverkehr mit motorisiertem Verkehr'
                 WHEN f.cat = 'pedestrianAreaBicycleYes' THEN 'Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)'
-                WHEN f.cat = 'crossing' THEN 'Kreuzungsweg'
                 WHEN f.cat = 'needsClarification' THEN '[TODO] Klärung notwendig'
                 ELSE '[TODO] Führung fehlt' END AS fuehr_weg,
            -- determine_pflicht_by_direction: traffic_sign gilt für beide Richtungen, _forward und _backward nur für ihre; nie auf Straßen
@@ -346,7 +364,8 @@ SELECT x.reihe, x.id, x.gruppe,
               -- von CONFIG_ATTRIBUTES_TODO_CHECK (Pflicht und Farbe sind nie leer). array_to_string überspringt NULL; die
               -- Namen werden mit "<Text>; " verbunden und "<Text>" angehängt, ohne fehlendes Attribut bleibt nur "<Text>" (nullif)
               'Kommentar', CASE WHEN x.kommentar_art IS NOT NULL THEN
-                  CASE WHEN x.kommentar_art = 'Baustelle' THEN 'Derzeit Baustelle (Stand unbekannt)'
+                  CASE WHEN x.kommentar_art = 'Baustelle' THEN 'Derzeit Baustelle (Stand '
+                            || coalesce(to_char(to_timestamp(x.stand) AT TIME ZONE 'Europe/Berlin', 'DD.MM.YYYY'), 'unbekannt') || ')'
                        ELSE 'Temporäre Markierungen zum Erhebungszeitpunkt' END
                   || coalesce('; ' || nullif(array_to_string(ARRAY[
                       CASE WHEN x.breite IS NULL THEN 'Breite' END,
@@ -369,6 +388,7 @@ CREATE TABLE bikegraph.input_raw AS
 SELECT row_number() OVER (ORDER BY a.reihe, a.id) AS n, a.gruppe AS trace_group, a.id AS input_ref, a.geom_hex, a.attrs
 FROM bikegraph.input_raw_ungeordnet a;
 DROP TABLE bikegraph.input_raw_ungeordnet;
+DROP TABLE bikegraph.input_oneway;
 COMMIT;
 SELECT trace_group, count(*) AS objekte FROM bikegraph.input_raw GROUP BY 1 ORDER BY 1;
 \endif

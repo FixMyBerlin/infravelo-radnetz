@@ -48,6 +48,8 @@ if [ "${SKIP_INPUT:-false}" != true ]; then
     "${PSQL[@]}" -v schritt=abschluss -f "$SCRIPT_DIR/sql/04_input.sql" 2>&1 | grep -v NOTICE
     # Fahrrad-Zugang aus dem TILDA-Routing (routing_access_bicycle, nutz_beschr wie cycling_restriction von main)
     "${PSQL[@]}" -f "$SCRIPT_DIR/sql/04b_routing_zugang.sql" 2>&1 | grep -v NOTICE
+    # Verbindungsstücke (cyclewayLink) übernehmen die Werte des Wegs, von dem sie kommen
+    "${PSQL[@]}" -f "$SCRIPT_DIR/sql/04c_verbindungsstuecke.sql" 2>&1 | grep -v NOTICE
     "${PSQL[@]}" -f "$SCRIPT_DIR/sql/05_input.sql" 2>&1 | grep -v NOTICE
     tick "0 Eingang"
 fi

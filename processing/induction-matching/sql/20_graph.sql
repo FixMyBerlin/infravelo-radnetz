@@ -28,13 +28,17 @@ CREATE SCHEMA abgleich_graph_rvn2026;
 
 -- Führungsform je TILDA-Objekt, vor/rueck in und gegen die Linienrichtung (verschieden bei Z240 nur in einer Richtung). Ein gemeinsamer
 -- Geh- und Radweg ohne Schild heißt in TILDA und in der Ausgabe "Sonstige Wege", ist aber wie im HMM Radinfrastruktur; hier hat er
--- deshalb einen eigenen Namen (OHNE_SCHILD in src/formen.rs)
+-- deshalb einen eigenen Namen (OHNE_SCHILD in src/formen.rs). Verbindungsstücke tragen in der Ausgabe die Form ihrer Quelle und
+-- Gehwegquerungen "Kreuzungsweg"; für die Wegsuche sind sie wie im HMM keine Radinfrastruktur und heißen hier nach ihrer Art
 CREATE TEMP TABLE fuehr_je_objekt AS
 SELECT DISTINCT ON (i.input_ref) i.input_ref, n.vor, n.rueck
 FROM bikegraph.input_edges i CROSS JOIN LATERAL (
     SELECT max(name) FILTER (WHERE r = 0) AS vor, max(name) FILTER (WHERE r = 1) AS rueck
     FROM (SELECT r, CASE WHEN f LIKE 'Sonstige Wege%' AND i.attrs->>'tilda_category' LIKE 'footAndCyclewayShared%'
-                         THEN 'Gemeinsamer Geh- und Radweg ohne Schild' ELSE f END AS name
+                         THEN 'Gemeinsamer Geh- und Radweg ohne Schild'
+                         WHEN i.attrs->>'tilda_category' = 'cyclewayLink' THEN '[TODO] Führung fehlt'
+                         WHEN f = 'Kreuzungsweg' AND i.trace_group = 'paths' THEN 'Sonstige Wege (Gehwege, Wege durch Grünflächen, Plätze)'
+                         ELSE f END AS name
           FROM (VALUES (0, coalesce(i.attrs->>'fuehr_forward', i.attrs->>'fuehr')), (1, coalesce(i.attrs->>'fuehr_backward', i.attrs->>'fuehr'))) v(r, f)) x) n
 ORDER BY i.input_ref, i.id;
 CREATE INDEX ON fuehr_je_objekt (input_ref);
