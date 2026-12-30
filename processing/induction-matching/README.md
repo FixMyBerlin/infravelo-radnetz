@@ -45,9 +45,10 @@ Schalter unten unter „Schalter“.
 - **Ausgabe:** Form je Richtung und Abschnitte aus den Metern des Wegs, Grenzen = Wechsel des Wegs, ohne Raster (Geschützter vor Bus, Rang, dann Meter), TILDA-Objekt vom
   längsten Leiter dieser Form; ohne Weg aus der Alternative mit dem größten Anteil. Wegstücke gegen ihre Einbahn zählen als „Keine
   Radinfrastruktur vorhanden“. Datensatz B/C über `datensaetze_abc.sh` mit der Knotenpunkt-Konvertierung von main.
-- Tempolimit: wie bei main aus TILDA (Straße, `parent_maxspeed`, `adjoining_maxspeed`). Fehlt es an einem Radweg oder Weg, gilt das der
-  Straße an derselben Stelle der RVN-Linie (höchstens 20 m von ihr, höchstens 30° gedreht), mit `tilda_maxspeed_source = rvn_parallel_road`.
-  Nicht für Fahrradstraßen, Fußgängerzonen und Spuren im Mischverkehr.
+- Tempolimit aus TILDA: Straße, sonst das eigene `maxspeed` (Fahrradstraße, Busspur, Fußgängerzone), `parent_maxspeed`,
+  `adjoining_maxspeed`. Nur mit `TEMPO_PARALLEL=an` (Vorgabe aus): Fehlt es an einem Radweg oder Weg, gilt das
+  der Straße an derselben Stelle der RVN-Linie (höchstens 20 m von ihr, höchstens 30° gedreht), mit
+  `tilda_maxspeed_source = rvn_parallel_road`. Nicht für Fahrradstraßen, Fußgängerzonen und Spuren im Mischverkehr.
 
 ## Schalter
 

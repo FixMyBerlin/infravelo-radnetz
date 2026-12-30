@@ -290,21 +290,24 @@ fertig AS (
                 ELSE 'keine' END AS nutz_beschr
     FROM regeln r
 ),
--- add_maxspeed_attributes: Tempo der Fahrbahn und seine Quelle. Straßen: eigene Werte; Radwege: parent_maxspeed, sonst
--- adjoining_maxspeed; Wege: adjoining_maxspeed. Das zweite Tempo (nachts, je Richtung) haben Straßen selbst und Radwege mit
--- parent_maxspeed von ihrer Straße (vorne in der id), die Richtung umgedreht, wenn der Radweg gegen deren Linie läuft
+-- add_maxspeed_attributes: Tempo der Fahrbahn und seine Quelle. Straßen: eigene Werte; Radwege: das eigene maxspeed (Rad und
+-- Kfz im selben Raum: Fahrradstraße, Busspur, Fußgängerzone; liest die Python-Fassung nicht), sonst parent_maxspeed, sonst
+-- adjoining_maxspeed; Wege: adjoining_maxspeed. Das zweite Tempo (nachts, je Richtung) haben Straßen selbst und Radwege mit eigenem
+-- oder parent_maxspeed von ihrer Straße (vorne in der id), die Richtung umgedreht, wenn der Radweg gegen deren Linie läuft
 tempo AS (
     SELECT f.*, m.tempo, m.tempo_quelle, z.tempo2, z.tempo2_art, z.tempo2_richtung
     FROM fertig f
     CROSS JOIN LATERAL (
         SELECT CASE WHEN f.gruppe = 'streets' THEN nullif(f.t -> 'maxspeed', 'null')
-                    WHEN f.gruppe = 'bikelanes' THEN coalesce(nullif(f.t -> 'parent_maxspeed', 'null'), nullif(f.t -> 'adjoining_maxspeed', 'null'))
+                    WHEN f.gruppe = 'bikelanes' THEN coalesce(nullif(f.t -> 'maxspeed', 'null'), nullif(f.t -> 'parent_maxspeed', 'null'),
+                                                                 nullif(f.t -> 'adjoining_maxspeed', 'null'))
                     ELSE nullif(f.t -> 'adjoining_maxspeed', 'null') END AS tempo,
                CASE WHEN f.gruppe = 'streets' THEN f.t ->> 'maxspeed_source'
+                    WHEN f.gruppe = 'bikelanes' AND f.t ->> 'maxspeed' IS NOT NULL THEN 'maxspeed'
                     WHEN f.gruppe = 'bikelanes' AND f.t ->> 'parent_maxspeed' IS NOT NULL THEN 'parent_maxspeed'
                     WHEN f.t ->> 'adjoining_maxspeed' IS NOT NULL THEN 'adjoining_maxspeed' END AS tempo_quelle
     ) m
-    LEFT JOIN public.roads s ON f.gruppe = 'bikelanes' AND m.tempo_quelle = 'parent_maxspeed'
+    LEFT JOIN public.roads s ON f.gruppe = 'bikelanes' AND m.tempo_quelle IN ('maxspeed', 'parent_maxspeed')
          AND s.id = substring(f.id from '^way/[0-9]+') AND s.tags ->> 'maxspeed_conditional_category' IS NOT NULL
     LEFT JOIN LATERAL (
         SELECT ST_LineLocatePoint(l.sg, ST_LineInterpolatePoint(f.g, 0.75)) - ST_LineLocatePoint(l.sg, ST_LineInterpolatePoint(f.g, 0.25)) AS vor

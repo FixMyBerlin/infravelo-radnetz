@@ -26,8 +26,9 @@ export MATCHING_PG="host=… port=… dbname=… user=…" PGPASSWORD=… OSM_PB
 
 1. **`graph.sh`** (rund 1,5 min)
    - `sql/04_input.sql`, `sql/05_input.sql`: je TILDA-Objekt eine Zeile mit übersetzten Attributen →
-     `bikegraph.input_edges`. `sql/04` ist ein SQL-Port der Python-Übersetzung (auf allen Objekten gleich); Regeländerungen
-     müssen in beiden Fassungen erfolgen. `sql/04b_routing_zugang.sql` (zwischen 04 und 05): `routing_access_bicycle` aus
+     `bikegraph.input_edges`. `sql/04` ist ein SQL-Port der Python-Übersetzung (auf allen Objekten gleich, außer: das eigene
+     `maxspeed` von Fahrradstraßen, Busspuren und Fußgängerzonen liest nur `sql/04`); Regeländerungen müssen in beiden Fassungen
+     erfolgen. `sql/04b_routing_zugang.sql` (zwischen 04 und 05): `routing_access_bicycle` aus
      `public.routing` und „Radverkehr nicht erlaubt (access_bicycle=…)“ in `nutz_beschr` wie `cycling_restriction` in
      `processing/scripts/prepare_tilda_routing.py`.
      `sql/04c_verbindungsstuecke.sql`: Verbindungsstücke (`cyclewayLink`) übernehmen die Werte des Wegs, von dem sie kommen, wie

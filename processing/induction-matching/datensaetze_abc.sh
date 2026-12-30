@@ -2,7 +2,8 @@
 # Datensatz A, B und C aus einem Lauf, mit der Auslesung von main:
 #   1  Intervalle (SQL): je Siegerabschnitt ein Intervall mit dem TILDA-Weg (bikegraph.input_edges über input_ref),
 #      Stationen in Digitalisierungsrichtung wie in main (ri 1 gespiegelt) -> <SCHEMA>.intervalle
-#      Wege ohne Tempo aus TILDA erhalten das der Straße an derselben Stelle der RVN-Linie -> <SCHEMA>.tempo, .input_edges
+#      mit TEMPO_PARALLEL=an erhalten Wege ohne Tempo aus TILDA das der Straße an derselben Stelle der RVN-Linie
+#      -> <SCHEMA>.tempo, .input_edges
 #   2  assemble von main (liest nur aus PostGIS) -> <OUT>/network_enriched_hmm.fgb
 #   3  Konvertierung von main (start_bikelane_conversion.py, Vorgabe) -> <OUT>/post/converted.fgb
 #      (Datensatz B); braucht die Knotenpunkte (KNOTENPUNKTE: knotenpunkte_abgabe.gpkg;
@@ -18,6 +19,7 @@
 # Umgebung: MATCHING_PG (libpq, ohne Passwort), PGPASSWORD, ABGLEICH_PSQL (psql-Befehl, Standard psql "$MATCHING_PG"),
 #   PY (Python mit geopandas, Standard MAIN/.venv/bin/python), KNOTENPUNKTE (optional),
 #   KONVERTIERUNG (Standard an; aus = ohne Konvertierung, nur als Vergleich),
+#   TEMPO_PARALLEL (Standard aus; an = fehlendes Tempo von der parallelen Straße),
 #   REFERENZ (Standard abgleich_matching_rvn2026_korr.reference_edges), JOBS (Standard 8)
 set -euo pipefail
 [ $# -ge 1 ] && [ $# -le 3 ] || { echo "Aufruf: $0 <SCHEMA> [<MAIN> [<OUT>]]" >&2; exit 2; }
@@ -35,6 +37,8 @@ REFERENZ="${REFERENZ:-abgleich_matching_rvn2026_korr.reference_edges}"
 JOBS="${JOBS:-8}"
 KNOTENPUNKTE="${KNOTENPUNKTE:-}"
 KONVERTIERUNG="${KONVERTIERUNG:-an}"
+TEMPO_PARALLEL="${TEMPO_PARALLEL:-aus}"
+case "$TEMPO_PARALLEL" in an|aus) ;; *) echo "TEMPO_PARALLEL: an oder aus" >&2; exit 2 ;; esac
 PROC="$MAIN/processing"
 MATCHER="$PROC/map-matching/target/release/map-matching"
 if [ -n "${ABGLEICH_PSQL:-}" ]; then
@@ -60,12 +64,14 @@ WHERE a.objekt IS NOT NULL;
 EOF
 sql -At -c "SELECT '   '||count(*)||' Intervalle, '||round(sum(to_m - from_m)/1000)||' km' FROM $SCHEMA.intervalle"
 
-# Tempo der Fahrbahn für Radwege und Wege ohne Tempo aus TILDA: Straße an derselben Stelle der RVN-Linie (Station des Wegs nach θ),
+# TEMPO_PARALLEL=an: Tempo der Fahrbahn für Radwege und Wege ohne Tempo aus TILDA: Straße an derselben Stelle der RVN-Linie (Station des Wegs nach θ),
 # höchstens 20 m von ihr und 30° gegen sie gedreht; nicht für Fahrradstraßen u. ä., die selbst Fahrbahn sind; je Weg das Tempo mit den meisten Stellen. Quelle: rvn_parallel_road
+EINGANG="bikegraph.input_edges"
+sql -c "DROP VIEW IF EXISTS $SCHEMA.input_edges" -c "DROP TABLE IF EXISTS $SCHEMA.tempo"
+if [ "$TEMPO_PARALLEL" = "an" ]; then
 echo "   Tempo über die Lage am RVN"
+EINGANG="$SCHEMA.input_edges"
 sql <<EOF
-DROP VIEW IF EXISTS $SCHEMA.input_edges;
-DROP TABLE IF EXISTS $SCHEMA.tempo;
 CREATE TABLE $SCHEMA.tempo AS
 SELECT DISTINCT ON (input_id) input_id, tempo, count(*) AS stellen, round(avg(abstand)::numeric, 1) AS abstand_m
 FROM (
@@ -97,9 +103,10 @@ SELECT i.id, i.source, i.target, i.cost, i.reverse_cost, i.trace_group, i.match_
 FROM bikegraph.input_edges i LEFT JOIN $SCHEMA.tempo t ON t.input_id = i.id;
 EOF
 sql -At -c "SELECT '   '||count(*)||' Wege mit Tempo der Straße am RVN' FROM $SCHEMA.tempo"
+fi
 
 echo "== 2. assemble (main)"
-(cd "$PROC" && "$MATCHER" --pg assemble --set paths.root="\"$PROC\"" --set postgres.input_edges="$SCHEMA.input_edges" \
+(cd "$PROC" && "$MATCHER" --pg assemble --set paths.root="\"$PROC\"" --set postgres.input_edges="$EINGANG" \
     --set postgres.reference_edges="$REFERENZ" --set postgres.intervals="$SCHEMA.intervalle" \
     --set paths.output_dir="\"$OUT\"" > "$OUT/logs/assemble.log" 2>&1)
 B="$OUT/network_enriched_hmm.fgb"
