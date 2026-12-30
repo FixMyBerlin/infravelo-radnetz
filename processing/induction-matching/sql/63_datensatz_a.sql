@@ -1,5 +1,5 @@
 -- Datensatz A der Induktion: jeder TILDA-Weg der Lösung einmal, mit Herkunft (induction.sh datensatz_a <schema>).
--- psql-Variable lauf: Schema eines Laufs (pfad, alternative_leiter, knoten_route)
+-- psql-Variable lauf: Schema eines Laufs (pfad, abschnitt, alternative_leiter, knoten_route)
 -- und Hinweisen (notes, sql/64_notes.sql) und bereinigten Alternativen
 -- (alternative_rein, sql/62_alternativen.sql), beide vorher.
 -- Eingang außerdem: abgleich_graph_rvn2026.g (Leiternetz, TILDA-Weg je Fahrtrichtung), bikegraph.input_edges.
@@ -14,6 +14,9 @@
 --                außerhalb des Routings), dann eine Zeile je Leiter
 --   lifecycle    aus TILDA routing: Baustelle, gesperrt, temporär; sonst NULL
 --   laenge_m     Länge der Zeile, weg_m = Länge des ganzen TILDA-Wegs
+--   gewonnen_m   Meter RVN-Linie, auf denen der Weg das Ergebnis liefert (Abschnitte des Laufs), beide Richtungen zusammen; ein Weg für
+--                beide Richtungen zählt doppelt. 0 bei Knotenrouten und Alternativen. Bei main zählen die Meter gleicher Nachbarabschnitte
+--                für einen Weg davon, hier jeder Weg nur seine eigenen
 --   anteil       nur Alternativen: größter Anteil über alle Richtungen
 -- Leiter zählen ganz, auch wenn der Weg einer Richtung am Ende geschnitten ist; Lückenstücke (Stützleiter) fehlen,
 -- ebenso Wegstücke gegen die Einbahn in dieser Richtung. Gewählte Wege außerhalb von TILDA routing (Fußwege, Treppen) bleiben mit
@@ -61,13 +64,14 @@ SELECT row_number() OVER (ORDER BY z.tilda_id, z.klasse, z.kante)::bigint AS id,
        z.klasse <= 2 AS main_way, z.rideable, z.klasse = 2 AS junction,
        coalesce(w.tags->>'lifecycle' LIKE 'construction%', false) AS construction,
        CASE WHEN z.klasse = 3 THEN z.anteil END AS anteil, round(ST_Length(z.geom)::numeric, 1) AS laenge_m,
-       round(ST_Length(i.geom)::numeric, 1) AS weg_m, z.geom
+       round(ST_Length(i.geom)::numeric, 1) AS weg_m, CASE WHEN z.klasse = 1 THEN round(coalesce(s.m, 0)::numeric, 1) ELSE 0 END AS gewonnen_m, z.geom
 FROM (SELECT l.tilda_id, l.klasse, min(l.kante) AS kante, max(l.anteil) AS anteil, bool_or(g.routing_id IS NOT NULL) AS rideable,
              ST_Multi(ST_LineMerge(ST_Collect(g.geom ORDER BY g.id)))::geometry(MultiLineString, 25833) AS geom
       FROM a_leiter l JOIN abgleich_graph_rvn2026.g g ON g.id = l.kante
       GROUP BY l.tilda_id, l.klasse, CASE WHEN l.tilda_id IS NULL THEN l.kante END) z
 LEFT JOIN bikegraph.input_edges i ON i.input_ref = z.tilda_id
-LEFT JOIN public.routing w ON w.id = z.tilda_id;
+LEFT JOIN public.routing w ON w.id = z.tilda_id
+LEFT JOIN (SELECT objekt, sum(bis - von) AS m FROM :"lauf".abschnitt GROUP BY objekt) s ON s.objekt = z.tilda_id;
 ALTER TABLE :"lauf".datensatz_a ADD PRIMARY KEY (id);
 CREATE INDEX ON :"lauf".datensatz_a USING gist (geom);
 COMMENT ON TABLE :"lauf".datensatz_a IS 'TILDA-Wege der Lösung mit den Merkmalen main_way, rideable, junction, construction, sql/63_datensatz_a.sql';

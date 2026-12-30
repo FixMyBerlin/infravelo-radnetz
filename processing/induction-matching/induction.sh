@@ -243,8 +243,8 @@ alles)
 datensatz_a)
     [ $# -eq 1 ] || { echo "datensatz_a <schema>" >&2; exit 1; }
     schema_ok "$1"
-    if ! hat "$1" alternative_leiter knoten_route; then
-        echo "$1: Tabellen alternative_leiter/knoten_route fehlen, erst induction.sh lauf" >&2; exit 1
+    if ! hat "$1" abschnitt alternative_leiter knoten_route; then
+        echo "$1: Tabellen abschnitt/alternative_leiter/knoten_route fehlen, erst induction.sh lauf" >&2; exit 1
     fi
     hat abgleich_rvn_flaechen kanten || { echo "abgleich_rvn_flaechen fehlt: erst induction.sh flaechen" >&2; exit 1; }
     # Wegstücke der Hinweise fehlen in A, daher notes vorher neu
@@ -272,9 +272,9 @@ export)
     TMP="$(mktemp -d)"
     trap 'rm -rf "$TMP"' EXIT
     # A über CSV mit festen Typen: geht auch, wenn die Datenbank nur über ABGLEICH_PSQL erreichbar ist
-    "${PSQL[@]}" -c "COPY (SELECT tilda_id, data_source, fuehr, verkehrsri, main_way::int, rideable::int, junction::int, construction::int, anteil, laenge_m, weg_m,
+    "${PSQL[@]}" -c "COPY (SELECT tilda_id, data_source, fuehr, verkehrsri, main_way::int, rideable::int, junction::int, construction::int, anteil, laenge_m, weg_m, gewonnen_m,
                                   ST_AsText(geom) AS wkt FROM $1.datensatz_a ORDER BY id) TO STDOUT (FORMAT csv, HEADER)" > "$TMP/a.csv"
-    echo '"String","String","String","String","Integer(Boolean)","Integer(Boolean)","Integer(Boolean)","Integer(Boolean)","Real","Real","Real","WKT"' > "$TMP/a.csvt"
+    echo '"String","String","String","String","Integer(Boolean)","Integer(Boolean)","Integer(Boolean)","Integer(Boolean)","Real","Real","Real","Real","WKT"' > "$TMP/a.csvt"
     ogr2ogr -f FlatGeobuf "$TMP/matched_tilda_ways.fgb" "$TMP/a.csv" -oo EMPTY_STRING_AS_NULL=YES -oo KEEP_GEOM_COLUMNS=NO \
         -a_srs EPSG:25833 -nlt MULTILINESTRING -nln gematchte_wege
     cp "$B" "$TMP/snapping_converted_bikelanes.fgb"

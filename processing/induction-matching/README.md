@@ -116,7 +116,7 @@ Ergebnis in `processing/output/induction-matching/<schema>/`, Namen wie beim RVN
 
 | Datei | Inhalt |
 |---|---|
-| `matched_tilda_ways.fgb` | Datensatz A: TILDA-Wege mit `main_way`, `rideable`, `junction`, `construction` (`datensatz_a`); ohne `gematcht_m`, `gewonnen_m`, `intervalle` von main; ohne die Wegstücke gegen die Einbahn (`notes`, `oneway`) |
+| `matched_tilda_ways.fgb` | Datensatz A: TILDA-Wege mit `main_way`, `rideable`, `junction`, `construction` (`datensatz_a`) und `gewonnen_m` (Meter RVN-Linie, auf denen der Weg das Ergebnis liefert, beide Richtungen zusammen; main schreibt die Meter gleicher Nachbarabschnitte einem Weg davon zu); ohne `gematcht_m`, `intervalle` von main; ohne die Wegstücke gegen die Einbahn (`notes`, `oneway`) |
 | `snapping_converted_bikelanes.fgb` | Datensatz B; `hmm_konfidenz` ohne Bedeutung (kein HMM) |
 | `aggregated_rvn_final.gpkg` | Datensatz C |
 | `notes.fgb`, `notes.geojson` | Hinweise (`induction.sh notes <schema>`, am Ende von `export`; EPSG:25833 bzw. 4326, Ebene `notes`): je Stelle eine Linie, `type` = `support` (Lückenstücke der Wege auf dem Stützleiter, je Richtung zu Läufen zusammengefasst, Geometrie längs der RVN-Linie; `nur_luecke`), `footway` (Wegstücke auf Fußwegen außerhalb von TILDA routing; `osm_id`, `highway`, `pfad_form`), `construction` (Baustellen laut `lifecycle` in TILDA routing), `blocked` (gesperrt), `stairs` (Treppen, Aufzüge), `oneway` (Wegstücke gegen eine OSM-Einbahn; `pfad_form` = Form in der erlaubten Richtung); dazu `rvn_id`, `ri`, `element_nr`, `strassenname`, `m` |
