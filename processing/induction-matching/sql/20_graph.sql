@@ -20,9 +20,8 @@
 -- Baustellen ohne routing-Zeile fehlen im Netz.
 -- Eingang: bikegraph.edges, side_objects, input_edges, osm_ways (graph.sh); abgleich_matching_rvn2026.reference_edges (RVN)
 -- Ausgang: abgleich_graph_rvn2026.g
--- psql-Variablen: puffer_m (Standard 200)
+-- psql-Variablen: puffer_m (Standard 200). Braucht sql/00_zusammenhang.sql in derselben Sitzung (induction.sh lädt sie).
 \if :{?puffer_m} \else \set puffer_m 200 \endif
-CREATE EXTENSION IF NOT EXISTS pgrouting;
 DROP SCHEMA IF EXISTS abgleich_graph_rvn2026 CASCADE;
 CREATE SCHEMA abgleich_graph_rvn2026;
 
@@ -115,7 +114,7 @@ WHERE e.id = g.id AND g.routing_id IS NULL AND g.faktor0 IS NULL AND g.faktor1 I
 
 -- Inseln entfernen: alles außer der größten Zusammenhangskomponente der offenen Kanten
 CREATE TEMP TABLE komp AS
-SELECT * FROM pgr_connectedComponents('SELECT id, source, target, 1.0 AS cost, 1.0 AS reverse_cost FROM abgleich_graph_rvn2026.g WHERE faktor0 IS NOT NULL OR faktor1 IS NOT NULL');
+SELECT * FROM pg_temp.zusammenhang('SELECT source, target FROM abgleich_graph_rvn2026.g WHERE faktor0 IS NOT NULL OR faktor1 IS NOT NULL');
 CREATE INDEX ON komp (node);
 CREATE TEMP TABLE haupt AS SELECT node FROM komp WHERE component = (SELECT component FROM komp GROUP BY 1 ORDER BY count(*) DESC LIMIT 1);
 CREATE INDEX ON haupt (node);

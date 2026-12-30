@@ -97,7 +97,7 @@ CREATE TEMP TABLE rest AS SELECT r.* FROM rvn r WHERE NOT EXISTS (SELECT 1 FROM 
 SELECT count(*) AS kanten FROM rest;
 INSERT INTO kette
 WITH RECURSIVE komp AS (
-    SELECT c.node, c.component FROM pgr_connectedComponents('SELECT id, source, target, 1.0 AS cost, 1.0 AS reverse_cost FROM rest') c
+    SELECT c.node, c.component FROM pg_temp.zusammenhang('SELECT source, target FROM rest') c
 ), anfang AS (
     SELECT DISTINCT ON (k.component) r.id, r.source, r.target FROM rest r JOIN komp k ON k.node = r.source ORDER BY k.component, r.id
 ), w(start_knoten, erste, start_gegen, kante, gegen, nach, nr, kanten) AS (

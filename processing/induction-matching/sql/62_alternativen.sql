@@ -1,6 +1,6 @@
 -- Alternativen ohne die Wegarten der Hinweise (induction.sh datensatz_a <schema>, vor sql/63; auch Eingang der Karte).
 -- psql-Variable lauf: Schema eines Laufs (alternative, alternative_leiter, pfad, richtung).
--- Eingang außerdem: abgleich_graph_rvn2026.g, .hinweis_leiter (sql/21).
+-- Eingang außerdem: abgleich_graph_rvn2026.g, .hinweis_leiter (sql/21); sql/00_zusammenhang.sql in derselben Sitzung.
 -- Ausgang :lauf.alternative_rein, ein Leiter je Zeile, nur was bleibt:
 --   auf_weg   Leiter liegt auf dem Weg der Richtung oder einer Richtung derselben Fläche (die Karte zeigt ihn nicht)
 --   gebrochen aus der Alternative wurde etwas entfernt
@@ -45,7 +45,7 @@ CREATE TEMP TABLE kk ON COMMIT DROP AS
 SELECT g.id, g.source, g.target, g.id IN (SELECT kante FROM wegkante) AS weg
 FROM abgleich_graph_rvn2026.g g WHERE g.id IN (SELECT kante FROM wegkante UNION SELECT kante FROM :"lauf".alternative_rein);
 CREATE TEMP TABLE komp ON COMMIT DROP AS
-SELECT node, component FROM pgr_connectedComponents('SELECT id, source, target, 1::float8 AS cost, 1::float8 AS reverse_cost FROM kk');
+SELECT node, component FROM pg_temp.zusammenhang('SELECT source, target FROM kk');
 CREATE TEMP TABLE lose ON COMMIT DROP AS
 SELECT kk.id AS kante, k.component FROM kk JOIN komp k ON k.node = kk.source
 WHERE k.component NOT IN (SELECT k2.component FROM kk w JOIN komp k2 ON k2.node = w.source WHERE w.weg);
@@ -55,7 +55,7 @@ DELETE FROM :"lauf".alternative_rein WHERE kante IN (SELECT kante FROM lose);
 -- Prüfung, unabhängig neu gerechnet
 CREATE TEMP TABLE pruef ON COMMIT DROP AS
 WITH e AS (SELECT kk.* FROM kk LEFT JOIN (SELECT DISTINCT kante FROM :"lauf".alternative_rein) a ON a.kante = kk.id WHERE kk.weg OR a.kante IS NOT NULL),
-     n AS (SELECT node, component FROM pgr_connectedComponents('SELECT id, source, target, 1::float8 AS cost, 1::float8 AS reverse_cost FROM kk WHERE weg OR id NOT IN (SELECT kante FROM lose)'))
+     n AS (SELECT node, component FROM pg_temp.zusammenhang('SELECT source, target FROM kk WHERE weg OR id NOT IN (SELECT kante FROM lose)'))
 SELECT n.component, bool_or(e.weg) AS weg, count(*) AS kanten FROM e JOIN n ON n.node = e.source GROUP BY 1;
 DO $$ BEGIN IF EXISTS (SELECT 1 FROM pruef WHERE NOT weg) THEN RAISE EXCEPTION 'Alternativen ohne Verbindung zu einem Weg'; END IF; END $$;
 SELECT 'lose Stücke entfernt: ' || count(DISTINCT component) || ' Komponenten, ' || round((sum(g.len) / 1000)::numeric, 1) || ' km; jetzt '

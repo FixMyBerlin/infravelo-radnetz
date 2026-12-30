@@ -87,9 +87,9 @@ else
 fi
 PSQL+=(-v ON_ERROR_STOP=1 -q -X -P pager=off)
 
-sql() {  # sql <datei> [psql-argumente]: Datei über stdin (geht auch mit docker exec -i)
+sql() {  # sql <datei> [psql-argumente]: Datei über stdin (geht auch mit docker exec -i), davor die Funktion zusammenhang()
     local f="$1"; shift
-    "${PSQL[@]}" "$@" < "$f" 2>&1 | { grep -v -e '^NOTICE' -e '^DETAIL' -e '^HINT' || true; }
+    cat "$SQL/00_zusammenhang.sql" "$f" | "${PSQL[@]}" "$@" 2>&1 | { grep -v -e '^NOTICE' -e '^DETAIL' -e '^HINT' || true; }
 }
 pg() {
     [ -n "${MATCHING_PG:-}" ] || { echo "$DB_FEHLT" >&2; exit 1; }
@@ -192,9 +192,6 @@ alles)
     fi
     if [ "$ab" -le 1 ] && [ "$("${PSQL[@]}" -At -c "SELECT to_regclass('public.routing') IS NOT NULL")" != t ]; then
         fehlt="$fehlt\n  public.routing (tilda-geo) fehlt in der Datenbank"
-    fi
-    if [ "$("${PSQL[@]}" -At -c "SELECT count(*) FROM pg_available_extensions WHERE name = 'pgrouting'")" != 1 ]; then
-        fehlt="$fehlt\n  pgRouting fehlt in der Datenbank: nachinstallieren, siehe graph-interface/README.md"
     fi
     if [ "$ab" -le 1 ] && [ "${SKIP_OSM:-false}" != true ]; then
         if [ -z "${OSM_PBF:-}" ]; then

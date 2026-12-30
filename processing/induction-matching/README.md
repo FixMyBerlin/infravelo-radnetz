@@ -106,8 +106,8 @@ Einmal einrichten: in der `.env` im Projekt-Root (Vorlage `.env.example`, nicht 
 ./processing/induction-matching/induction.sh alles abgleich_rvn_<name> --ab 6   # eigenes Schema
 ```
 
-Voraussetzungen (das Skript prüft sie vor dem Start): Datenbank mit den tilda-geo-Tabellen und pgRouting
-(Installation: `graph-interface/README.md`), das vorbereitete REN+
+Voraussetzungen (das Skript prüft sie vor dem Start): Datenbank mit den tilda-geo-Tabellen (PostGIS reicht,
+pgRouting ist nicht nötig), das vorbereitete REN+
 (`processing/process_radnetz.sh`, Schritt 3 von `2_process_tilda.sh`), die Knotenpunkte (`knotenpunkte/merge_bewertungen.py`,
 Schritt 4, oder `KNOTENPUNKTE=<gpkg>`) und die Python-Umgebung im Projekt-Root.
 
