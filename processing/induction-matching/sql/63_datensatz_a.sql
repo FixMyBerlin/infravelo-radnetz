@@ -6,9 +6,9 @@
 -- Ausgang :lauf.datensatz_a, eine Zeile je TILDA-Weg und Herkunft, mit vier Merkmalen:
 --   hauptweg     true = irgendwo gewählt, false = nur Alternative
 --   befahrbar    true = der Weg steht in TILDA routing
---   knoten       true = nur aus der Lösung eines Knotens
+--   verbindung   true = nur aus der Lösung eines Knotens
 --   baustelle    true = Baustelle (lifecycle construction, construction_no_access in TILDA routing)
---   Herkunft: es gilt die erste zutreffende: 1 Weg einer Kante (hauptweg), 2 Knotenroute (hauptweg, knoten), 3 Alternative einer
+--   Herkunft: es gilt die erste zutreffende: 1 Weg einer Kante (hauptweg), 2 Knotenroute (hauptweg, verbindung), 3 Alternative einer
 --   Kante (keins). Ein Weg mit verschiedener Herkunft längs seiner Länge hat mehrere Zeilen.
 --   tilda_id, data_source, fuehr, verkehrsri  wie A von main (matched_tilda_ways.fgb); NULL bei Leitern ohne TILDA-Weg (Verbindungen, Wege
 --                außerhalb des Routings), dann eine Zeile je Leiter
@@ -62,7 +62,7 @@ CREATE TABLE :"lauf".datensatz_a AS
 SELECT row_number() OVER (ORDER BY z.tilda_id, z.klasse, z.kante)::bigint AS id, z.tilda_id, i.trace_group AS data_source,
        i.attrs->>'fuehr' AS fuehr, w.tags->>'lifecycle' AS lifecycle,
        CASE WHEN i.id IS NOT NULL THEN CASE WHEN i.reverse_cost < 0 THEN 'Einrichtungsverkehr' ELSE 'Zweirichtungsverkehr' END END AS verkehrsri,
-       z.klasse <= 2 AS hauptweg, z.befahrbar, z.klasse = 2 AS knoten,
+       z.klasse <= 2 AS hauptweg, z.befahrbar, z.klasse = 2 AS verbindung,
        coalesce(w.tags->>'lifecycle' LIKE 'construction%', false) AS baustelle,
        CASE WHEN z.klasse = 3 THEN z.umweg_m END AS umweg_m, round(ST_Length(z.geom)::numeric, 1) AS laenge_m,
        round(ST_Length(i.geom)::numeric, 1) AS weg_m, CASE WHEN z.klasse = 1 THEN round(coalesce(s.m, 0)::numeric, 1) ELSE 0 END AS gewonnen_m, z.geom
@@ -75,5 +75,5 @@ LEFT JOIN public.routing w ON w.id = z.tilda_id
 LEFT JOIN (SELECT objekt, sum(bis - von) AS m FROM :"lauf".abschnitt GROUP BY objekt) s ON s.objekt = z.tilda_id;
 ALTER TABLE :"lauf".datensatz_a ADD PRIMARY KEY (id);
 CREATE INDEX ON :"lauf".datensatz_a USING gist (geom);
-COMMENT ON TABLE :"lauf".datensatz_a IS 'TILDA-Wege der Lösung mit den Merkmalen hauptweg, befahrbar, knoten, baustelle, sql/63_datensatz_a.sql';
+COMMENT ON TABLE :"lauf".datensatz_a IS 'TILDA-Wege der Lösung mit den Merkmalen hauptweg, befahrbar, verbindung, baustelle, sql/63_datensatz_a.sql';
 COMMIT;

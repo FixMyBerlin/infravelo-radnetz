@@ -29,7 +29,7 @@
 #              Matcher bauen (cargo build --release) und rechnen -> <schema> (muss mit abgleich_ beginnen);
 #              ohne --radius_m ganz Berlin
 #   datensatz_a <schema>
-#              TILDA-Wege der Lösung je einmal mit den Merkmalen hauptweg, befahrbar, knoten, baustelle -> <schema>.datensatz_a (sql/63)
+#              TILDA-Wege der Lösung je einmal mit den Merkmalen hauptweg, befahrbar, verbindung, baustelle -> <schema>.datensatz_a (sql/63)
 #   export <schema>
 #              Lieferdateien mit den Namen von main -> processing/output/induction-matching/<schema>/:
 #              matched_tilda_ways.fgb (A = datensatz_a), snapping_converted_bikelanes.fgb (B), aggregated_rvn_final.gpkg (C),
@@ -259,8 +259,8 @@ datensatz_a)
     sql "$SQL/62_alternativen.sql" -v lauf="$1"
     echo "== Datensatz A mit Herkunft -> $1.datensatz_a"
     sql "$SQL/63_datensatz_a.sql" -v lauf="$1"
-    "${PSQL[@]}" -At -F ' | ' -c "SELECT 'hauptweg ' || hauptweg, 'befahrbar ' || befahrbar, 'knoten ' || knoten, 'baustelle ' || baustelle, count(*) || ' Zeilen', round(sum(laenge_m) / 1000, 1) || ' km'
-                                  FROM $1.datensatz_a GROUP BY hauptweg, befahrbar, knoten, baustelle ORDER BY hauptweg DESC, befahrbar DESC, knoten, baustelle"
+    "${PSQL[@]}" -At -F ' | ' -c "SELECT 'hauptweg ' || hauptweg, 'befahrbar ' || befahrbar, 'verbindung ' || verbindung, 'baustelle ' || baustelle, count(*) || ' Zeilen', round(sum(laenge_m) / 1000, 1) || ' km'
+                                  FROM $1.datensatz_a GROUP BY hauptweg, befahrbar, verbindung, baustelle ORDER BY hauptweg DESC, befahrbar DESC, verbindung, baustelle"
     ;;
 export)
     [ $# -eq 1 ] || { echo "export <schema>" >&2; exit 1; }
@@ -279,7 +279,7 @@ export)
     TMP="$(mktemp -d)"
     trap 'rm -rf "$TMP"' EXIT
     # A über CSV mit festen Typen: geht auch, wenn die Datenbank nur über ABGLEICH_PSQL erreichbar ist
-    "${PSQL[@]}" -c "COPY (SELECT tilda_id, data_source, fuehr, verkehrsri, hauptweg::int, befahrbar::int, knoten::int, baustelle::int, umweg_m, laenge_m, weg_m, gewonnen_m,
+    "${PSQL[@]}" -c "COPY (SELECT tilda_id, data_source, fuehr, verkehrsri, hauptweg::int, befahrbar::int, verbindung::int, baustelle::int, umweg_m, laenge_m, weg_m, gewonnen_m,
                                   ST_AsText(geom) AS wkt FROM $1.datensatz_a ORDER BY id) TO STDOUT (FORMAT csv, HEADER)" > "$TMP/a.csv"
     echo '"String","String","String","String","Integer(Boolean)","Integer(Boolean)","Integer(Boolean)","Integer(Boolean)","Real","Real","Real","Real","WKT"' > "$TMP/a.csvt"
     ogr2ogr -f FlatGeobuf "$TMP/matched_tilda_ways.fgb" "$TMP/a.csv" -oo EMPTY_STRING_AS_NULL=YES -oo KEEP_GEOM_COLUMNS=NO \
