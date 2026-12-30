@@ -322,6 +322,8 @@ pub fn lauf(schema: &str, p: &IndPar) {
                 Some(x) => x,
                 None => continue,
             };
+            // zusätzliche Meter aus dem Gewicht (umwege.rs); nicht mit --ind_alt_bonus, dort ist es ein Verhältnis der Boni
+            let umweg_m = p.alt_bonus.is_empty().then(|| format!("{:.1}", p.alt_umweg * (1.0 / w_).ln()));
             let mut teile_w: Vec<String> = vec![];
             let mut fm: HashMap<String, f64> = HashMap::new();
             let mut lm = 0.0;
@@ -334,7 +336,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     Some(ri.to_string()),
                     Some(rang.to_string()),
                     Some(lt.kante.to_string()),
-                    Some(format!("{:.3}", anteil)),
+                    umweg_m.clone(),
                     Some(format!("SRID=25833;LINESTRING({})", pk.join(","))),
                 ]);
                 *fm.entry(lt.form(hin).clone()).or_insert(0.0) += lt.len;

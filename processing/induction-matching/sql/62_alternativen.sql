@@ -11,7 +11,7 @@
 \set ON_ERROR_STOP 1
 BEGIN;
 CREATE TEMP TABLE alt ON COMMIT DROP AS
-SELECT l.rvn_id, l.ri, l.rang, l.anteil, l.kante, ST_Length(l.geom) AS m, g.routing_id IS NOT NULL AS im_routing, r.flaeche, l.geom,
+SELECT l.rvn_id, l.ri, l.rang, l.umweg_m, l.kante, ST_Length(l.geom) AS m, g.routing_id IS NOT NULL AS im_routing, r.flaeche, l.geom,
        ST_LineLocatePoint(g.geom, ST_LineInterpolatePoint(l.geom, 0.3)) <= ST_LineLocatePoint(g.geom, ST_LineInterpolatePoint(l.geom, 0.6)) AS hin
 FROM :"lauf".alternative_leiter l JOIN abgleich_graph_rvn2026.g g ON g.id = l.kante
 LEFT JOIN :"lauf".richtung r USING (rvn_id, ri);
@@ -36,7 +36,7 @@ SELECT rvn_id, ri, rang, coalesce(bool_or(type IS NOT NULL) FILTER (WHERE NOT au
 FROM alt2 GROUP BY 1, 2, 3;
 DROP TABLE IF EXISTS :"lauf".alternative_rein;
 CREATE TABLE :"lauf".alternative_rein AS
-SELECT a.rvn_id, a.ri, a.rang, a.anteil, a.kante, round(a.m::numeric, 1) AS m, a.im_routing, a.auf_weg, u.gebrochen, a.geom
+SELECT a.rvn_id, a.ri, a.rang, a.umweg_m, a.kante, round(a.m::numeric, 1) AS m, a.im_routing, a.auf_weg, u.gebrochen, a.geom
 FROM alt2 a JOIN urteil u USING (rvn_id, ri, rang)
 WHERE a.type IS NULL AND (NOT u.gebrochen OR u.m_routing > 0.5 * u.m_eigen);
 CREATE INDEX ON :"lauf".alternative_rein (rvn_id, ri, rang);

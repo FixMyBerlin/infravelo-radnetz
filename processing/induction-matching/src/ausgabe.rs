@@ -64,7 +64,7 @@ pub(crate) fn schreiben(schema: &str, a: &Ausgabe) {
                 sch
             ),
             format!(
-                "CREATE TABLE {}.alternative_leiter (rvn_id bigint, ri int, rang int, kante bigint, anteil numeric,
+                "CREATE TABLE {}.alternative_leiter (rvn_id bigint, ri int, rang int, kante bigint, umweg_m numeric,
                  geom geometry(LineString, 25833))",
                 sch
             ),

@@ -279,7 +279,7 @@ export)
     TMP="$(mktemp -d)"
     trap 'rm -rf "$TMP"' EXIT
     # A über CSV mit festen Typen: geht auch, wenn die Datenbank nur über ABGLEICH_PSQL erreichbar ist
-    "${PSQL[@]}" -c "COPY (SELECT tilda_id, data_source, fuehr, verkehrsri, hauptweg::int, befahrbar::int, knoten::int, baustelle::int, anteil, laenge_m, weg_m, gewonnen_m,
+    "${PSQL[@]}" -c "COPY (SELECT tilda_id, data_source, fuehr, verkehrsri, hauptweg::int, befahrbar::int, knoten::int, baustelle::int, umweg_m, laenge_m, weg_m, gewonnen_m,
                                   ST_AsText(geom) AS wkt FROM $1.datensatz_a ORDER BY id) TO STDOUT (FORMAT csv, HEADER)" > "$TMP/a.csv"
     echo '"String","String","String","String","Integer(Boolean)","Integer(Boolean)","Integer(Boolean)","Integer(Boolean)","Real","Real","Real","Real","WKT"' > "$TMP/a.csvt"
     ogr2ogr -f FlatGeobuf "$TMP/matched_tilda_ways.fgb" "$TMP/a.csv" -oo EMPTY_STRING_AS_NULL=YES -oo KEEP_GEOM_COLUMNS=NO \

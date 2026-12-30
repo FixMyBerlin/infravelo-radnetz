@@ -17,7 +17,8 @@
 --   gewonnen_m   Meter RVN-Linie, auf denen der Weg das Ergebnis liefert (Abschnitte des Laufs), beide Richtungen zusammen; ein Weg für
 --                beide Richtungen zählt doppelt. 0 bei Knotenrouten und Alternativen. Bei main zählen die Meter gleicher Nachbarabschnitte
 --                für einen Weg davon, hier jeder Weg nur seine eigenen
---   anteil       nur Alternativen: größter Anteil über alle Richtungen
+--   umweg_m      nur Alternativen: zusätzliche Meter gegenüber dem gewählten Weg (Länge, ohne Form und Abstand), der kleinste
+--                Wert über alle Richtungen; 0 = gleich lang oder kürzer, NULL mit --ind_alt_bonus
 -- Leiter zählen ganz, auch wenn der Weg einer Richtung am Ende geschnitten ist; Lückenstücke (Stützleiter) fehlen,
 -- ebenso Wegstücke gegen die Einbahn in dieser Richtung. Gewählte Wege außerhalb von TILDA routing (Fußwege, Treppen) bleiben mit
 -- befahrbar = false; Alternativen dieser Art fehlen (sql/62).
@@ -26,11 +27,11 @@
 BEGIN;
 -- Herkunft je Leiter und Fahrtrichtung (Linien aller Quellen in Fahrtrichtung)
 CREATE TEMP TABLE a_teil ON COMMIT DROP AS
-SELECT q.kante, q.klasse, q.anteil,
+SELECT q.kante, q.klasse, q.umweg_m,
        ST_LineLocatePoint(g.geom, ST_StartPoint(q.geom)) <= ST_LineLocatePoint(g.geom, ST_EndPoint(q.geom)) AS hin
-FROM (SELECT kante, 1 AS klasse, NULL::numeric AS anteil, geom FROM :"lauf".pfad WHERE kante IS NOT NULL
+FROM (SELECT kante, 1 AS klasse, NULL::numeric AS umweg_m, geom FROM :"lauf".pfad WHERE kante IS NOT NULL
       UNION ALL SELECT kante, 2, NULL, geom FROM :"lauf".knoten_route WHERE kante IS NOT NULL
-      UNION ALL SELECT kante, 3, anteil, geom FROM :"lauf".alternative_rein) q
+      UNION ALL SELECT kante, 3, umweg_m, geom FROM :"lauf".alternative_rein) q
 JOIN abgleich_graph_rvn2026.g g ON g.id = q.kante;
 -- gegen die Einbahn gehört nicht zur Weggeometrie (auch nicht als Alternative)
 CREATE TEMP TABLE a_hinweis ON COMMIT DROP AS
@@ -48,7 +49,7 @@ ANALYZE a_eins;
 
 -- je Leiter und TILDA-Weg die beste Herkunft; gegen die Einbahn (Richtung ohne Weg) gilt der Weg der anderen Richtung
 CREATE TEMP TABLE a_leiter ON COMMIT DROP AS
-SELECT e.eins AS kante, o.tilda_id, min(t.klasse) AS klasse, max(t.anteil) AS anteil
+SELECT e.eins AS kante, o.tilda_id, min(t.klasse) AS klasse, min(t.umweg_m) AS umweg_m
 FROM a_teil t
 JOIN a_eins e ON e.kante = t.kante
 JOIN abgleich_graph_rvn2026.g g ON g.id = t.kante
@@ -63,9 +64,9 @@ SELECT row_number() OVER (ORDER BY z.tilda_id, z.klasse, z.kante)::bigint AS id,
        CASE WHEN i.id IS NOT NULL THEN CASE WHEN i.reverse_cost < 0 THEN 'Einrichtungsverkehr' ELSE 'Zweirichtungsverkehr' END END AS verkehrsri,
        z.klasse <= 2 AS hauptweg, z.befahrbar, z.klasse = 2 AS knoten,
        coalesce(w.tags->>'lifecycle' LIKE 'construction%', false) AS baustelle,
-       CASE WHEN z.klasse = 3 THEN z.anteil END AS anteil, round(ST_Length(z.geom)::numeric, 1) AS laenge_m,
+       CASE WHEN z.klasse = 3 THEN z.umweg_m END AS umweg_m, round(ST_Length(z.geom)::numeric, 1) AS laenge_m,
        round(ST_Length(i.geom)::numeric, 1) AS weg_m, CASE WHEN z.klasse = 1 THEN round(coalesce(s.m, 0)::numeric, 1) ELSE 0 END AS gewonnen_m, z.geom
-FROM (SELECT l.tilda_id, l.klasse, min(l.kante) AS kante, max(l.anteil) AS anteil, bool_or(g.routing_id IS NOT NULL) AS befahrbar,
+FROM (SELECT l.tilda_id, l.klasse, min(l.kante) AS kante, min(l.umweg_m) AS umweg_m, bool_or(g.routing_id IS NOT NULL) AS befahrbar,
              ST_Multi(ST_LineMerge(ST_Collect(g.geom ORDER BY g.id)))::geometry(MultiLineString, 25833) AS geom
       FROM a_leiter l JOIN abgleich_graph_rvn2026.g g ON g.id = l.kante
       GROUP BY l.tilda_id, l.klasse, CASE WHEN l.tilda_id IS NULL THEN l.kante END) z
