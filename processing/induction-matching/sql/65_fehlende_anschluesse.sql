@@ -1,4 +1,4 @@
--- Hinweise missing_link (induction.sh notes <schema>, nur mit Tabelle rechnung aus --ind_rechnung true): Stellen, an denen ein
+-- Hinweise anschluss_fehlt (induction.sh notes <schema>, nur mit Tabelle rechnung aus --ind_rechnung true): Stellen, an denen ein
 -- Radweg im Netz endet und ein Anschluss dort den Radweg günstiger machen würde als den gewählten Weg. Ein Verdacht, kein Fehler.
 -- psql-Variable lauf: Schema eines Laufs (pfad, notes, rechnung). Eingang außerdem: abgleich_graph_rvn2026.g, abgleich_rvn_flaechen.kanten.
 --   1. Ende: am Knoten hängt genau ein Leiter abseits der Fahrbahn mit Radführung, keine Fahrbahn, keine Radquerung;
@@ -8,12 +8,12 @@
 --      das ersetzte Stück; stattdessen zählt der neue Anschluss mit seiner Länge.
 --   3. ersparnis (Kostenmeter, geschätzt, zum Sortieren): der Unterschied aus 2., aber neben den weggelassenen Stücken fährt man weiter auf
 --      dem gewählten Weg, je Meter zu seinen mittleren Kosten ohne Aufpreis. 0 = wohl kein Vorteil. Filtert nicht: das träfe auch echte Fälle.
--- Ausgang: Zeilen type = missing_link in :lauf.notes, je Knoten die Richtung mit der größten Ersparnis. geom = vom Ende zum nächsten Punkt des
--- gewählten Wegs (Skizze), osm_id = Weg des Radwegs, osm_node = Knoten des Endes, pfad_form = Führungsform des Radwegs.
+-- Ausgang: Zeilen art = anschluss_fehlt in :lauf.notes, je Knoten die Richtung mit der größten Ersparnis. geom = vom Ende zum nächsten Punkt des
+-- gewählten Wegs (Skizze), osm_id = Weg des Radwegs, osm_node = Knoten des Endes, fuehr = Führungsform des Radwegs.
 \set ON_ERROR_STOP 1
 BEGIN;
 SET LOCAL client_min_messages = warning;
-DELETE FROM :"lauf".notes WHERE type = 'missing_link';
+DELETE FROM :"lauf".notes WHERE art = 'anschluss_fehlt';
 CREATE TEMP TABLE leiter ON COMMIT DROP AS
 SELECT g.id, g.source, g.target, g.routing_id, g.geom, f.form,
        CASE WHEN g.highway IN ('primary', 'secondary', 'tertiary', 'residential', 'unclassified', 'living_street', 'bicycle_road', 'service_road',
@@ -48,10 +48,11 @@ WHERE o.kosten >= r.mehr
                   WHERE p.kante = e.kante AND q.kante <> e.kante AND e.knoten IN (w.source, w.target)
                     AND p.regel IS DISTINCT FROM 'luecke' AND q.regel IS DISTINCT FROM 'luecke')
 ORDER BY e.knoten, o.kosten - r.mehr DESC, r.rvn_id, r.ri;
-INSERT INTO :"lauf".notes (id, type, rvn_id, ri, element_nr, strassenname, m, kante, osm_id, highway, pfad_form, osm_node, ersparnis, geom)
+INSERT INTO :"lauf".notes (id, art, rvn_id, ri, element_nr, strassenname, laenge_m, kante, osm_id, tilda_road, osm_highway, fuehr, osm_node, ersparnis, geom)
 SELECT (SELECT coalesce(max(id), 0) FROM :"lauf".notes) + row_number() OVER (ORDER BY e.ersparnis DESC, f.hoechstens DESC, f.knoten),
-       'missing_link', f.rvn_id, f.ri, k.element_nr, k.strassenname, round(ST_Length(z.geom)::numeric, 1), f.kante,
-       substring(f.routing_id FROM '^way/(\d+)')::bigint, g.highway, f.form, f.knoten, e.ersparnis, z.geom
+       'anschluss_fehlt', f.rvn_id, f.ri, k.element_nr, k.strassenname, round(ST_Length(z.geom)::numeric, 1), f.kante,
+       substring(f.routing_id FROM '^way/(\d+)')::bigint,
+       CASE WHEN g.routing_id IS NOT NULL THEN g.highway END, CASE WHEN g.routing_id IS NULL THEN g.highway END, f.form, f.knoten, e.ersparnis, z.geom
 FROM fund f
 JOIN abgleich_graph_rvn2026.g g ON g.id = f.kante
 CROSS JOIN LATERAL (

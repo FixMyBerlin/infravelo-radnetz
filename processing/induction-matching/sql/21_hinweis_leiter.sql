@@ -1,4 +1,4 @@
--- Leiter, die in Alternativen nicht vorkommen sollen: dieselben Klassen wie die Hinweise (sql/64_notes.sql), je Leiter und
+-- Leiter, die in Alternativen nicht vorkommen sollen: dieselben Klassen wie die Hinweise (sql/64_notes.sql: fussweg, treppe, gegen_einbahn), je Leiter und
 -- Fahrtrichtung, unabhängig vom Lauf (induction.sh graph; fehlt die Tabelle, legt sie datensatz_a an).
 -- Ausgang abgleich_graph_rvn2026.hinweis_leiter (kante, hin, type): hin = längs der Geometrie von g
 --   footway | stairs  beide Richtungen, nur außerhalb von TILDA routing (Baustellen und Treppen in routing sind normale Wege); oneway = Fahrt gegen eine OSM-Einbahn (Richtung ohne faktor). Wie im Löser

@@ -4,11 +4,11 @@
 -- (alternative_rein, sql/62_alternativen.sql), beide vorher.
 -- Eingang außerdem: abgleich_graph_rvn2026.g (Leiternetz, TILDA-Weg je Fahrtrichtung), bikegraph.input_edges.
 -- Ausgang :lauf.datensatz_a, eine Zeile je TILDA-Weg und Herkunft, mit vier Merkmalen:
---   main_way     true = irgendwo gewählt, false = nur Alternative
---   rideable     true = der Weg steht in TILDA routing
---   junction     true = nur aus der Lösung eines Knotens
---   construction true = Baustelle (lifecycle construction, construction_no_access in TILDA routing)
---   Herkunft: es gilt die erste zutreffende: 1 Weg einer Kante (main_way), 2 Knotenroute (main_way, junction), 3 Alternative einer
+--   hauptweg     true = irgendwo gewählt, false = nur Alternative
+--   befahrbar    true = der Weg steht in TILDA routing
+--   knoten       true = nur aus der Lösung eines Knotens
+--   baustelle    true = Baustelle (lifecycle construction, construction_no_access in TILDA routing)
+--   Herkunft: es gilt die erste zutreffende: 1 Weg einer Kante (hauptweg), 2 Knotenroute (hauptweg, knoten), 3 Alternative einer
 --   Kante (keins). Ein Weg mit verschiedener Herkunft längs seiner Länge hat mehrere Zeilen.
 --   tilda_id, data_source, fuehr, verkehrsri  wie A von main (matched_tilda_ways.fgb); NULL bei Leitern ohne TILDA-Weg (Verbindungen, Wege
 --                außerhalb des Routings), dann eine Zeile je Leiter
@@ -20,7 +20,7 @@
 --   anteil       nur Alternativen: größter Anteil über alle Richtungen
 -- Leiter zählen ganz, auch wenn der Weg einer Richtung am Ende geschnitten ist; Lückenstücke (Stützleiter) fehlen,
 -- ebenso Wegstücke gegen die Einbahn in dieser Richtung. Gewählte Wege außerhalb von TILDA routing (Fußwege, Treppen) bleiben mit
--- rideable = false; Alternativen dieser Art fehlen (sql/62).
+-- befahrbar = false; Alternativen dieser Art fehlen (sql/62).
 -- Wege in TILDA routing bleiben immer, auch Baustellen; lifecycle (construction, construction_no_access, blocked, temporary) nennt sie.
 \set ON_ERROR_STOP 1
 BEGIN;
@@ -36,7 +36,7 @@ JOIN abgleich_graph_rvn2026.g g ON g.id = q.kante;
 CREATE TEMP TABLE a_hinweis ON COMMIT DROP AS
 SELECT DISTINCT n.kante,
        ST_LineLocatePoint(g.geom, ST_StartPoint(n.geom)) <= ST_LineLocatePoint(g.geom, ST_EndPoint(n.geom)) AS hin
-FROM :"lauf".notes n JOIN abgleich_graph_rvn2026.g g ON g.id = n.kante WHERE n.type = 'oneway';
+FROM :"lauf".notes n JOIN abgleich_graph_rvn2026.g g ON g.id = n.kante WHERE n.art = 'gegen_einbahn';
 DELETE FROM a_teil t USING a_hinweis h WHERE h.kante = t.kante AND h.hin = t.hin;
 ANALYZE a_teil;
 
@@ -61,11 +61,11 @@ CREATE TABLE :"lauf".datensatz_a AS
 SELECT row_number() OVER (ORDER BY z.tilda_id, z.klasse, z.kante)::bigint AS id, z.tilda_id, i.trace_group AS data_source,
        i.attrs->>'fuehr' AS fuehr, w.tags->>'lifecycle' AS lifecycle,
        CASE WHEN i.id IS NOT NULL THEN CASE WHEN i.reverse_cost < 0 THEN 'Einrichtungsverkehr' ELSE 'Zweirichtungsverkehr' END END AS verkehrsri,
-       z.klasse <= 2 AS main_way, z.rideable, z.klasse = 2 AS junction,
-       coalesce(w.tags->>'lifecycle' LIKE 'construction%', false) AS construction,
+       z.klasse <= 2 AS hauptweg, z.befahrbar, z.klasse = 2 AS knoten,
+       coalesce(w.tags->>'lifecycle' LIKE 'construction%', false) AS baustelle,
        CASE WHEN z.klasse = 3 THEN z.anteil END AS anteil, round(ST_Length(z.geom)::numeric, 1) AS laenge_m,
        round(ST_Length(i.geom)::numeric, 1) AS weg_m, CASE WHEN z.klasse = 1 THEN round(coalesce(s.m, 0)::numeric, 1) ELSE 0 END AS gewonnen_m, z.geom
-FROM (SELECT l.tilda_id, l.klasse, min(l.kante) AS kante, max(l.anteil) AS anteil, bool_or(g.routing_id IS NOT NULL) AS rideable,
+FROM (SELECT l.tilda_id, l.klasse, min(l.kante) AS kante, max(l.anteil) AS anteil, bool_or(g.routing_id IS NOT NULL) AS befahrbar,
              ST_Multi(ST_LineMerge(ST_Collect(g.geom ORDER BY g.id)))::geometry(MultiLineString, 25833) AS geom
       FROM a_leiter l JOIN abgleich_graph_rvn2026.g g ON g.id = l.kante
       GROUP BY l.tilda_id, l.klasse, CASE WHEN l.tilda_id IS NULL THEN l.kante END) z
@@ -74,5 +74,5 @@ LEFT JOIN public.routing w ON w.id = z.tilda_id
 LEFT JOIN (SELECT objekt, sum(bis - von) AS m FROM :"lauf".abschnitt GROUP BY objekt) s ON s.objekt = z.tilda_id;
 ALTER TABLE :"lauf".datensatz_a ADD PRIMARY KEY (id);
 CREATE INDEX ON :"lauf".datensatz_a USING gist (geom);
-COMMENT ON TABLE :"lauf".datensatz_a IS 'TILDA-Wege der Lösung mit den Merkmalen main_way, rideable, junction, construction, sql/63_datensatz_a.sql';
+COMMENT ON TABLE :"lauf".datensatz_a IS 'TILDA-Wege der Lösung mit den Merkmalen hauptweg, befahrbar, knoten, baustelle, sql/63_datensatz_a.sql';
 COMMIT;

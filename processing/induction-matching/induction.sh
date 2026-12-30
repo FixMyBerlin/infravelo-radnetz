@@ -29,16 +29,16 @@
 #              Matcher bauen (cargo build --release) und rechnen -> <schema> (muss mit abgleich_ beginnen);
 #              ohne --radius_m ganz Berlin
 #   datensatz_a <schema>
-#              TILDA-Wege der Lösung je einmal mit den Merkmalen main_way, rideable, junction, construction -> <schema>.datensatz_a (sql/63)
+#              TILDA-Wege der Lösung je einmal mit den Merkmalen hauptweg, befahrbar, knoten, baustelle -> <schema>.datensatz_a (sql/63)
 #   export <schema>
 #              Lieferdateien mit den Namen von main -> processing/output/induction-matching/<schema>/:
 #              matched_tilda_ways.fgb (A = datensatz_a), snapping_converted_bikelanes.fgb (B), aggregated_rvn_final.gpkg (C),
 #              je dazu .geojson.gz (scripts/convert_to_geojson.py von main); nach Schritt 7 von alles; am Ende notes
 #   notes <schema>
 #              Hinweise zum Lauf -> <schema>.notes (sql/64, sql/65) und processing/output/induction-matching/<schema>/notes.fgb
-#              (EPSG:25833) und notes.geojson (EPSG:4326), Ebene notes, Spalte type: support (Lücken als gerade Linie von Weg
-#              zu Weg), footway (Wegstücke auf Fußwegen ohne Radzugang), construction (Baustellen), stairs (Treppen),
-#              oneway (gegen eine OSM-Einbahn; nur diese Wegstücke fehlen in datensatz_a), missing_link (Radweg endet ohne
+#              (EPSG:25833) und notes.geojson (EPSG:4326), Ebene notes, Spalte art: luecke (Lücken als gerade Linie von Weg
+#              zu Weg), fussweg (Wegstücke auf Fußwegen ohne Radzugang), baustelle (Baustellen), treppe (Treppen),
+#              gegen_einbahn (gegen eine OSM-Einbahn; nur diese Wegstücke fehlen in datensatz_a), anschluss_fehlt (Radweg endet ohne
 #              Anschluss; nur nach lauf mit --ind_rechnung true)
 #   luecken [<schema>] [name=wert ...]
 #              Lückensuche je Abschnitt (Zusammenhang des Leiternetzes im Band; sql/70)
@@ -101,12 +101,12 @@ hat() {  # hat <schema> <tabelle> ...: alle Tabellen da?
         [ "$("${PSQL[@]}" -At -c "SELECT to_regclass('$s.$t') IS NOT NULL")" = t ] || return 1
     done
 }
-hinweise() {  # hinweise <schema>: Tabelle notes; missing_link nur mit der Rechnung je Weg
+hinweise() {  # hinweise <schema>: Tabelle notes; anschluss_fehlt nur mit der Rechnung je Weg
     sql "$SQL/64_notes.sql" -v lauf="$1"
     if hat "$1" rechnung; then
         sql "$SQL/65_fehlende_anschluesse.sql" -v lauf="$1"
     else
-        echo "   ohne missing_link: $1.rechnung fehlt (lauf mit --ind_rechnung true)" >&2
+        echo "   ohne anschluss_fehlt: $1.rechnung fehlt (lauf mit --ind_rechnung true)" >&2
     fi
 }
 schema_ok() {
@@ -258,8 +258,8 @@ datensatz_a)
     sql "$SQL/62_alternativen.sql" -v lauf="$1"
     echo "== Datensatz A mit Herkunft -> $1.datensatz_a"
     sql "$SQL/63_datensatz_a.sql" -v lauf="$1"
-    "${PSQL[@]}" -At -F ' | ' -c "SELECT 'main_way ' || main_way, 'rideable ' || rideable, 'junction ' || junction, 'construction ' || construction, count(*) || ' Zeilen', round(sum(laenge_m) / 1000, 1) || ' km'
-                                  FROM $1.datensatz_a GROUP BY main_way, rideable, junction, construction ORDER BY main_way DESC, rideable DESC, junction, construction"
+    "${PSQL[@]}" -At -F ' | ' -c "SELECT 'hauptweg ' || hauptweg, 'befahrbar ' || befahrbar, 'knoten ' || knoten, 'baustelle ' || baustelle, count(*) || ' Zeilen', round(sum(laenge_m) / 1000, 1) || ' km'
+                                  FROM $1.datensatz_a GROUP BY hauptweg, befahrbar, knoten, baustelle ORDER BY hauptweg DESC, befahrbar DESC, knoten, baustelle"
     ;;
 export)
     [ $# -eq 1 ] || { echo "export <schema>" >&2; exit 1; }
@@ -276,7 +276,7 @@ export)
     TMP="$(mktemp -d)"
     trap 'rm -rf "$TMP"' EXIT
     # A über CSV mit festen Typen: geht auch, wenn die Datenbank nur über ABGLEICH_PSQL erreichbar ist
-    "${PSQL[@]}" -c "COPY (SELECT tilda_id, data_source, fuehr, verkehrsri, main_way::int, rideable::int, junction::int, construction::int, anteil, laenge_m, weg_m, gewonnen_m,
+    "${PSQL[@]}" -c "COPY (SELECT tilda_id, data_source, fuehr, verkehrsri, hauptweg::int, befahrbar::int, knoten::int, baustelle::int, anteil, laenge_m, weg_m, gewonnen_m,
                                   ST_AsText(geom) AS wkt FROM $1.datensatz_a ORDER BY id) TO STDOUT (FORMAT csv, HEADER)" > "$TMP/a.csv"
     echo '"String","String","String","String","Integer(Boolean)","Integer(Boolean)","Integer(Boolean)","Integer(Boolean)","Real","Real","Real","Real","WKT"' > "$TMP/a.csvt"
     ogr2ogr -f FlatGeobuf "$TMP/matched_tilda_ways.fgb" "$TMP/a.csv" -oo EMPTY_STRING_AS_NULL=YES -oo KEEP_GEOM_COLUMNS=NO \
@@ -307,10 +307,10 @@ notes)
     hinweise "$1"
     NT="$(mktemp -d)"
     # über CSV mit festen Typen wie Datensatz A (geht auch nur mit ABGLEICH_PSQL)
-    "${PSQL[@]}" -c "COPY (SELECT type, rvn_id, ri, rvn, element_nr, strassenname, m, nur_luecke::int, osm_id, highway, pfad_form, osm_node, ersparnis,
+    "${PSQL[@]}" -c "COPY (SELECT art, rvn_id, ri, rvn, element_nr, strassenname, laenge_m, nur_luecke::int, osm_id, tilda_road, osm_highway, fuehr, osm_node, ersparnis,
                                   ST_AsText(geom) AS wkt FROM $1.notes ORDER BY id) TO STDOUT (FORMAT csv, HEADER)" \
         > "$NT/notes.csv"
-    echo '"String","Integer64","Integer","String","String","String","Real","Integer(Boolean)","Integer64","String","String","Integer64","Real","WKT"' \
+    echo '"String","Integer64","Integer","String","String","String","Real","Integer(Boolean)","Integer64","String","String","String","Integer64","Real","WKT"' \
         > "$NT/notes.csvt"
     ogr2ogr -f FlatGeobuf "$NT/notes.fgb" "$NT/notes.csv" -oo EMPTY_STRING_AS_NULL=YES -oo KEEP_GEOM_COLUMNS=NO \
         -a_srs EPSG:25833 -nlt LINESTRING -nln notes
@@ -318,7 +318,7 @@ notes)
     mv -f "$NT/notes.fgb" "$OUT/notes.fgb"
     mv -f "$NT/notes.geojson" "$OUT/notes.geojson"
     rm -rf "$NT"
-    "${PSQL[@]}" -At -F ' | ' -c "SELECT type, count(*) || ' Stellen', round(sum(m) / 1000, 1) || ' km' FROM $1.notes GROUP BY type ORDER BY type"
+    "${PSQL[@]}" -At -F ' | ' -c "SELECT art, count(*) || ' Stellen', round(sum(laenge_m) / 1000, 1) || ' km' FROM $1.notes GROUP BY art ORDER BY art"
     ;;
 luecken)
     ziel="abgleich_rvn_luecken"
