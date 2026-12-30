@@ -281,8 +281,15 @@ export)
     echo '"String","String","String","String","Integer(Boolean)","Integer(Boolean)","Integer(Boolean)","Integer(Boolean)","Real","Real","Real","Real","WKT"' > "$TMP/a.csvt"
     ogr2ogr -f FlatGeobuf "$TMP/matched_tilda_ways.fgb" "$TMP/a.csv" -oo EMPTY_STRING_AS_NULL=YES -oo KEEP_GEOM_COLUMNS=NO \
         -a_srs EPSG:25833 -nlt MULTILINESTRING -nln gematchte_wege
-    cp "$B" "$TMP/snapping_converted_bikelanes.fgb"
+    # B und C ohne hmm_*: die Felder schreibt der Schritt von main immer, hier gibt es nur einen Kandidaten. GPKG, weil sich
+    # FlatGeobuf nicht ändern lässt
+    ogr2ogr -f GPKG "$TMP/b.gpkg" "$B" -nln converted
     ogr2ogr -f GPKG "$TMP/aggregated_rvn_final.gpkg" "$C" -nln aggregated_rvn_final
+    for f in hmm_konfidenz hmm_regel hmm_kandidaten; do
+        ogrinfo -q "$TMP/b.gpkg" -sql "ALTER TABLE converted DROP COLUMN $f"
+        ogrinfo -q "$TMP/aggregated_rvn_final.gpkg" -sql "ALTER TABLE aggregated_rvn_final DROP COLUMN $f"
+    done
+    ogr2ogr -f FlatGeobuf "$TMP/snapping_converted_bikelanes.fgb" "$TMP/b.gpkg" -nln converted
     # GeoJSON (WGS84, .gz) mit dem Skript von main, samt dessen Prüfung der Netzattribute; erst danach alles ersetzen
     for f in matched_tilda_ways.fgb snapping_converted_bikelanes.fgb aggregated_rvn_final.gpkg; do
         (cd "$REPO/processing" && "$PY" scripts/convert_to_geojson.py --input "$TMP/$f" --output "$TMP/${f%.*}.geojson") \
