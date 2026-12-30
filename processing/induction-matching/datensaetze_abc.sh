@@ -2,6 +2,7 @@
 # Datensatz A, B und C aus einem Lauf, mit der Auslesung von main:
 #   1  Intervalle (SQL): je Siegerabschnitt ein Intervall mit dem TILDA-Weg (bikegraph.input_edges über input_ref),
 #      Stationen in Digitalisierungsrichtung wie in main (ri 1 gespiegelt) -> <SCHEMA>.intervalle
+#      Wege ohne Tempo aus TILDA erhalten das der Straße an derselben Stelle der RVN-Linie -> <SCHEMA>.tempo, .input_edges
 #   2  assemble von main (liest nur aus PostGIS) -> <OUT>/network_enriched_hmm.fgb
 #   3  Konvertierung von main (start_bikelane_conversion.py, Vorgabe) -> <OUT>/post/converted.fgb
 #      (Datensatz B); braucht die Knotenpunkte (KNOTENPUNKTE: knotenpunkte_abgabe.gpkg;
@@ -59,8 +60,46 @@ WHERE a.objekt IS NOT NULL;
 EOF
 sql -At -c "SELECT '   '||count(*)||' Intervalle, '||round(sum(to_m - from_m)/1000)||' km' FROM $SCHEMA.intervalle"
 
+# Tempo der Fahrbahn für Radwege und Wege ohne Tempo aus TILDA: Straße an derselben Stelle der RVN-Linie (Station des Wegs nach θ),
+# höchstens 20 m von ihr und 30° gegen sie gedreht; nicht für Fahrradstraßen u. ä., die selbst Fahrbahn sind; je Weg das Tempo mit den meisten Stellen. Quelle: rvn_parallel_road
+echo "   Tempo über die Lage am RVN"
+sql <<EOF
+DROP VIEW IF EXISTS $SCHEMA.input_edges;
+DROP TABLE IF EXISTS $SCHEMA.tempo;
+CREATE TABLE $SCHEMA.tempo AS
+SELECT DISTINCT ON (input_id) input_id, tempo, count(*) AS stellen, round(avg(abstand)::numeric, 1) AS abstand_m
+FROM (
+    SELECT p.input_id, s.tempo, s.abstand
+    FROM (SELECT v.input_id, ST_LineInterpolatePoint(r.geom, x.t) AS punkt,
+                 ST_Azimuth(ST_LineInterpolatePoint(r.geom, greatest(0, x.t - 1 / ST_Length(r.geom))),
+                            ST_LineInterpolatePoint(r.geom, least(1, x.t + 1 / ST_Length(r.geom)))) AS winkel
+          FROM $SCHEMA.intervalle v
+          JOIN bikegraph.input_edges i ON i.id = v.input_id AND i.trace_group <> 'streets' AND i.attrs->>'tilda_maxspeed' IS NULL
+               AND coalesce(i.attrs->>'tilda_category', '') !~ '^(bicycleRoad|sharedMotorVehicleLane|pedestrianArea)'
+          JOIN $REFERENZ r ON r.id = v.ref_id
+          CROSS JOIN LATERAL (SELECT greatest(1, ceil((v.to_m - v.from_m) / 10))::int AS n) k
+          CROSS JOIN LATERAL (SELECT least(1, greatest(0, (v.from_m + (j - 0.5) * (v.to_m - v.from_m) / k.n) / ST_Length(r.geom))) AS t
+                              FROM generate_series(1, k.n) j) x) p
+    CROSS JOIN LATERAL (
+        SELECT e.attrs->>'tilda_maxspeed' AS tempo, ST_Distance(e.geom, p.punkt) AS abstand
+        FROM bikegraph.input_edges e
+        CROSS JOIN LATERAL (SELECT ST_LineLocatePoint(e.geom, p.punkt) AS t, 1 / ST_Length(e.geom) AS m) l
+        WHERE e.trace_group = 'streets' AND e.attrs->>'tilda_maxspeed' IS NOT NULL AND ST_DWithin(e.geom, p.punkt, 20)
+          AND abs(cos(p.winkel - ST_Azimuth(ST_LineInterpolatePoint(e.geom, greatest(0, l.t - l.m)),
+                                            ST_LineInterpolatePoint(e.geom, least(1, l.t + l.m))))) > cos(radians(30))
+        ORDER BY abstand, e.id LIMIT 1) s
+) q
+GROUP BY input_id, tempo ORDER BY input_id, stellen DESC, abstand_m, tempo;
+CREATE VIEW $SCHEMA.input_edges AS
+SELECT i.id, i.source, i.target, i.cost, i.reverse_cost, i.trace_group, i.match_key, i.input_ref, i.geom,
+       CASE WHEN t.tempo IS NULL THEN i.attrs
+            ELSE i.attrs || jsonb_build_object('tilda_maxspeed', t.tempo, 'tilda_maxspeed_source', 'rvn_parallel_road') END AS attrs
+FROM bikegraph.input_edges i LEFT JOIN $SCHEMA.tempo t ON t.input_id = i.id;
+EOF
+sql -At -c "SELECT '   '||count(*)||' Wege mit Tempo der Straße am RVN' FROM $SCHEMA.tempo"
+
 echo "== 2. assemble (main)"
-(cd "$PROC" && "$MATCHER" --pg assemble --set paths.root="\"$PROC\"" --set postgres.input_edges=bikegraph.input_edges \
+(cd "$PROC" && "$MATCHER" --pg assemble --set paths.root="\"$PROC\"" --set postgres.input_edges="$SCHEMA.input_edges" \
     --set postgres.reference_edges="$REFERENZ" --set postgres.intervals="$SCHEMA.intervalle" \
     --set paths.output_dir="\"$OUT\"" > "$OUT/logs/assemble.log" 2>&1)
 B="$OUT/network_enriched_hmm.fgb"

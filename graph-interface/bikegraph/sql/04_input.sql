@@ -272,6 +272,35 @@ fertig AS (
                 ELSE 'keine' END AS nutz_beschr
     FROM regeln r
 ),
+-- add_maxspeed_attributes: Tempo der Fahrbahn und seine Quelle. Straßen: eigene Werte; Radwege: parent_maxspeed, sonst
+-- adjoining_maxspeed; Wege: adjoining_maxspeed. Das zweite Tempo (nachts, je Richtung) haben Straßen selbst und Radwege mit
+-- parent_maxspeed von ihrer Straße (vorne in der id), die Richtung umgedreht, wenn der Radweg gegen deren Linie läuft
+tempo AS (
+    SELECT f.*, m.tempo, m.tempo_quelle, z.tempo2, z.tempo2_art, z.tempo2_richtung
+    FROM fertig f
+    CROSS JOIN LATERAL (
+        SELECT CASE WHEN f.gruppe = 'streets' THEN nullif(f.t -> 'maxspeed', 'null')
+                    WHEN f.gruppe = 'bikelanes' THEN coalesce(nullif(f.t -> 'parent_maxspeed', 'null'), nullif(f.t -> 'adjoining_maxspeed', 'null'))
+                    ELSE nullif(f.t -> 'adjoining_maxspeed', 'null') END AS tempo,
+               CASE WHEN f.gruppe = 'streets' THEN f.t ->> 'maxspeed_source'
+                    WHEN f.gruppe = 'bikelanes' AND f.t ->> 'parent_maxspeed' IS NOT NULL THEN 'parent_maxspeed'
+                    WHEN f.t ->> 'adjoining_maxspeed' IS NOT NULL THEN 'adjoining_maxspeed' END AS tempo_quelle
+    ) m
+    LEFT JOIN public.roads s ON f.gruppe = 'bikelanes' AND m.tempo_quelle = 'parent_maxspeed'
+         AND s.id = substring(f.id from '^way/[0-9]+') AND s.tags ->> 'maxspeed_conditional_category' IS NOT NULL
+    LEFT JOIN LATERAL (
+        SELECT ST_LineLocatePoint(l.sg, ST_LineInterpolatePoint(f.g, 0.75)) - ST_LineLocatePoint(l.sg, ST_LineInterpolatePoint(f.g, 0.25)) AS vor
+        FROM (SELECT ST_Transform(s.geom, 25833) AS sg) l
+        WHERE s.tags ->> 'maxspeed_conditional_direction' IN ('forward', 'backward')
+    ) l ON true
+    LEFT JOIN LATERAL (
+        SELECT q.t2 -> 'maxspeed_conditional' AS tempo2, q.t2 ->> 'maxspeed_conditional_category' AS tempo2_art,
+               CASE WHEN l.vor < 0 THEN CASE q.t2 ->> 'maxspeed_conditional_direction' WHEN 'forward' THEN 'backward' ELSE 'forward' END
+                    ELSE q.t2 ->> 'maxspeed_conditional_direction' END AS tempo2_richtung
+        FROM (SELECT CASE WHEN f.gruppe = 'streets' THEN f.t ELSE s.tags END AS t2) q
+        WHERE l.vor IS DISTINCT FROM 0  -- Richtung nicht bestimmbar: kein zweites Tempo
+    ) z ON true
+),
 ausgabe AS (
 SELECT x.reihe, x.id, x.gruppe,
        encode(ST_AsBinary(x.g), 'hex') AS geom_hex,
@@ -289,16 +318,22 @@ SELECT x.reihe, x.id, x.gruppe,
                  WHERE jsonb_typeof(j.value) <> 'null'
                    AND replace(j.key, ':', '_') NOT IN (
                        'id', 'osm_id', 'osm_type', 'oneway',
-                       'lit', 'description', 'maxspeed_name_ref', 'maxspeed_confidence', 'maxspeed_conditional', 'maxspeed_source',
+                       'lit', 'description', 'maxspeed_name_ref', 'maxspeed_confidence', 'maxspeed_details',
+                       -- eigens gebildet (tempo): maxspeed, maxspeed_source und das zweite Tempo
+                       'maxspeed', 'maxspeed_source', 'parent_maxspeed', 'adjoining_maxspeed', 'maxspeed_conditional',
+                       'maxspeed_conditional_category', 'maxspeed_conditional_direction',
                        'mapillary_coverage', 'bridge', 'tunnel', 'todos', 'updated_age', 'updated_at', 'surface_confidence',
-                       'surface_source', 'smoothness_confidence', 'smoothness_source', 'length', 'offset', '_parent_highway',
+                       'surface_source', 'smoothness_confidence', 'length', 'offset', '_parent_highway',
                        'pflicht', 'breite', 'ofm', 'farbe', 'protek', 'trennstreifen', 'nutz_beschr', 'fuehr', 'verkehrsri',
                        'Länge', 'Kommentar')), '{}'::jsonb)
        -- id, osm_id, osm_type aus den Spalten; oneway nach der Ergänzung (Straßen und Wege ohne Wert: "no")
        || jsonb_strip_nulls(jsonb_build_object('tilda_id', x.id, 'tilda_osm_id', x.osm_id, 'tilda_osm_type', x.osm_type,
               'tilda_oneway', CASE WHEN x.gruppe <> 'bikelanes' AND coalesce(x.t ->> 'oneway', '') = '' THEN to_jsonb('no'::text)
                                    WHEN jsonb_typeof(x.t -> 'oneway') = 'null' THEN NULL
-                                   ELSE bikegraph.tr_ausgabe(x.t -> 'oneway') END))
+                                   ELSE bikegraph.tr_ausgabe(x.t -> 'oneway') END,
+              'tilda_maxspeed', bikegraph.tr_ausgabe(x.tempo), 'tilda_maxspeed_source', x.tempo_quelle,
+              'tilda_maxspeed_conditional', bikegraph.tr_ausgabe(x.tempo2),
+              'tilda_maxspeed_conditional_category', x.tempo2_art, 'tilda_maxspeed_conditional_direction', x.tempo2_richtung))
        || jsonb_strip_nulls(jsonb_build_object(
               'verkehrsri', x.verkehrsri, 'fuehr', x.fuehr, 'pflicht', CASE WHEN x.pflicht THEN 'True' ELSE 'False' END,
               'fuehr_forward', CASE WHEN x.fuehr_verschieden THEN x.fuehr_vor END, 'fuehr_backward', CASE WHEN x.fuehr_verschieden THEN x.fuehr_rueck END,
@@ -322,7 +357,7 @@ SELECT x.reihe, x.id, x.gruppe,
                       CASE WHEN bikegraph.tr_fehlt(x.fuehr) THEN 'Fuehr' END,
                       CASE WHEN bikegraph.tr_fehlt(x.verkehrsri) THEN 'Verkehrsri' END], ' Attribut fehlt aufgrund von ' || x.kommentar_art || '; ')
                       || ' Attribut fehlt aufgrund von ' || x.kommentar_art, ' Attribut fehlt aufgrund von ' || x.kommentar_art), '') END)) AS attrs
-FROM fertig x
+FROM tempo x
 )
 SELECT reihe, id, gruppe, geom_hex, attrs FROM ausgabe;
 \endif
