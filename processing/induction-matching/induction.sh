@@ -35,10 +35,11 @@
 #              matched_tilda_ways.fgb (A = datensatz_a), snapping_converted_bikelanes.fgb (B), aggregated_rvn_final.gpkg (C),
 #              je dazu .geojson.gz (scripts/convert_to_geojson.py von main); nach Schritt 7 von alles; am Ende notes
 #   notes <schema>
-#              Hinweise zum Lauf -> <schema>.notes (sql/64) und processing/output/induction-matching/<schema>/notes.fgb
-#              (EPSG:25833) und notes.geojson (EPSG:4326), Ebene notes, Spalte type: support (Lückenstücke der Wege auf dem
-#              Stützleiter), footway (Wegstücke auf Fußwegen ohne Radzugang), construction (Baustellen), stairs (Treppen),
-#              oneway (gegen eine OSM-Einbahn; nur diese Wegstücke fehlen in datensatz_a)
+#              Hinweise zum Lauf -> <schema>.notes (sql/64, sql/65) und processing/output/induction-matching/<schema>/notes.fgb
+#              (EPSG:25833) und notes.geojson (EPSG:4326), Ebene notes, Spalte type: support (Lücken als gerade Linie von Weg
+#              zu Weg), footway (Wegstücke auf Fußwegen ohne Radzugang), construction (Baustellen), stairs (Treppen),
+#              oneway (gegen eine OSM-Einbahn; nur diese Wegstücke fehlen in datensatz_a), missing_link (Radweg endet ohne
+#              Anschluss; nur nach lauf mit --ind_rechnung true)
 #   luecken [<schema>] [name=wert ...]
 #              Lückensuche je Abschnitt (Zusammenhang des Leiternetzes im Band; sql/70)
 #              -> abgleich_rvn_luecken (Standard); name=wert setzt psql-Variablen, z. B. radius_m=2500 lon=13.3501
@@ -99,6 +100,14 @@ hat() {  # hat <schema> <tabelle> ...: alle Tabellen da?
     for t in "$@"; do
         [ "$("${PSQL[@]}" -At -c "SELECT to_regclass('$s.$t') IS NOT NULL")" = t ] || return 1
     done
+}
+hinweise() {  # hinweise <schema>: Tabelle notes; missing_link nur mit der Rechnung je Weg
+    sql "$SQL/64_notes.sql" -v lauf="$1"
+    if hat "$1" rechnung; then
+        sql "$SQL/65_fehlende_anschluesse.sql" -v lauf="$1"
+    else
+        echo "   ohne missing_link: $1.rechnung fehlt (lauf mit --ind_rechnung true)" >&2
+    fi
 }
 schema_ok() {
     case "$1" in abgleich_*) ;; *) echo "Schema muss mit abgleich_ beginnen: $1" >&2; exit 1 ;; esac
@@ -243,7 +252,7 @@ datensatz_a)
     fi
     hat abgleich_rvn_flaechen kanten || { echo "abgleich_rvn_flaechen fehlt: erst induction.sh flaechen" >&2; exit 1; }
     # Wegstücke der Hinweise fehlen in A, daher notes vorher neu
-    sql "$SQL/64_notes.sql" -v lauf="$1"
+    hinweise "$1"
     hat abgleich_graph_rvn2026 hinweis_leiter || sql "$SQL/21_hinweis_leiter.sql"
     echo "== Alternativen ohne Wegarten der Hinweise -> $1.alternative_rein"
     sql "$SQL/62_alternativen.sql" -v lauf="$1"
@@ -290,18 +299,18 @@ export)
 notes)
     [ $# -eq 1 ] || { echo "notes <schema>" >&2; exit 1; }
     schema_ok "$1"
-    hat "$1" pfad richtung || { echo "$1: Lauf fehlt (pfad, richtung)" >&2; exit 1; }
+    hat "$1" pfad richtung sprung || { echo "$1: Lauf fehlt (pfad, richtung, sprung)" >&2; exit 1; }
     hat abgleich_rvn_flaechen kanten || { echo "abgleich_rvn_flaechen fehlt: erst induction.sh flaechen" >&2; exit 1; }
     OUT="$REPO/processing/output/induction-matching/$1"
     mkdir -p "$OUT"
     echo "== Hinweise -> $1.notes, $OUT/notes.fgb, notes.geojson"
-    sql "$SQL/64_notes.sql" -v lauf="$1"
+    hinweise "$1"
     NT="$(mktemp -d)"
     # über CSV mit festen Typen wie Datensatz A (geht auch nur mit ABGLEICH_PSQL)
-    "${PSQL[@]}" -c "COPY (SELECT type, rvn_id, ri, element_nr, strassenname, m, nur_luecke::int, osm_id, highway, pfad_form,
+    "${PSQL[@]}" -c "COPY (SELECT type, rvn_id, ri, rvn, element_nr, strassenname, m, nur_luecke::int, osm_id, highway, pfad_form, osm_node, ersparnis,
                                   ST_AsText(geom) AS wkt FROM $1.notes ORDER BY id) TO STDOUT (FORMAT csv, HEADER)" \
         > "$NT/notes.csv"
-    echo '"String","Integer64","Integer","String","String","Real","Integer(Boolean)","Integer64","String","String","WKT"' \
+    echo '"String","Integer64","Integer","String","String","String","Real","Integer(Boolean)","Integer64","String","String","Integer64","Real","WKT"' \
         > "$NT/notes.csvt"
     ogr2ogr -f FlatGeobuf "$NT/notes.fgb" "$NT/notes.csv" -oo EMPTY_STRING_AS_NULL=YES -oo KEEP_GEOM_COLUMNS=NO \
         -a_srs EPSG:25833 -nlt LINESTRING -nln notes
