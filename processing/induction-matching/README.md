@@ -60,8 +60,6 @@ Alle mit Vorgabe; ohne Angabe gilt die Vorgabe. Gebiet und Schemas: `--schema` (
 | `--ind_geo_sigma` | 15 | σ des Abstands zur RVN-Linie (m) |
 | `--ind_ablesen` | 30 | Station des Wegs = nächste Stelle der RVN-Linie bis so viel m um die Station nach θ, längs des Wegs nie zurück; setzt auch die Grenze am RVN-Knoten. 0 = nach θ |
 | `--ind_trimm` | 0,5 | ineffiziente Wegränder an der Stütze samt Stich werden Lücke, wenn sie unter q θ-Metern je realem Meter bleiben; 0 = aus |
-| `--ind_trimm_stich` | true | der Stich davor zählt beim Trimmen mit; false = ein Stück wird nur Lücke, wenn es selbst kaum vorankommt |
-| `--ind_stuetze_laenge` | true | Stufe der Stütze zählt auf ihre tatsächliche Länge, mindestens auf den Fortschritt: Quersprünge kosten je Meter so viel wie eine Lücke |
 | `--ind_bonus` | 1 | Bonus je Meter für den besten Typ an jeder Stelle θ, samt Vorrangregeln von main; gerechnet als Aufpreis für alle anderen (0 = aus) |
 | `--ind_bonus_bis` | 30 | dabei verglichen mit Wegen bis so viele Meter vom RVN |
 | `--ind_plausibel` | 0,5 | Plausibilität der Projektion: Stücke am Ende einer RVN-Kante, die sich auf weniger als diesen Anteil ihrer Länge projizieren, bekommen dort keine Meter; main füllt mit dem Nachbarn (höchstens 8 m). Der Weg bleibt gleich (`lesart.rs`; 0 = aus) |
@@ -108,7 +106,8 @@ Einmal einrichten: in der `.env` im Projekt-Root (Vorlage `.env.example`, nicht 
 ./processing/induction-matching/induction.sh alles abgleich_rvn_<name> --ab 6   # eigenes Schema
 ```
 
-Voraussetzungen (das Skript prüft sie vor dem Start): Datenbank mit den tilda-geo-Tabellen, das vorbereitete REN+
+Voraussetzungen (das Skript prüft sie vor dem Start): Datenbank mit den tilda-geo-Tabellen und pgRouting
+(Installation: `graph-interface/README.md`), das vorbereitete REN+
 (`processing/process_radnetz.sh`, Schritt 3 von `2_process_tilda.sh`), die Knotenpunkte (`knotenpunkte/merge_bewertungen.py`,
 Schritt 4, oder `KNOTENPUNKTE=<gpkg>`) und die Python-Umgebung im Projekt-Root.
 
@@ -122,7 +121,7 @@ Ergebnis in `processing/output/induction-matching/<schema>/`, Namen wie beim RVN
 | `notes.fgb`, `notes.geojson` | Hinweise (`induction.sh notes <schema>`, am Ende von `export`; EPSG:25833 bzw. 4326, Ebene `notes`): je Stelle eine Linie, `type` = `support` (Lückenstücke der Wege auf dem Stützleiter, je Richtung zu Läufen zusammengefasst, Geometrie längs der RVN-Linie; `nur_luecke`), `footway` (Wegstücke auf Fußwegen außerhalb von TILDA routing; `osm_id`, `highway`, `pfad_form`), `construction` (Baustellen laut `lifecycle` in TILDA routing), `blocked` (gesperrt), `stairs` (Treppen, Aufzüge), `oneway` (Wegstücke gegen eine OSM-Einbahn; `pfad_form` = Form in der erlaubten Richtung); dazu `rvn_id`, `ri`, `element_nr`, `strassenname`, `m` |
 
 Nur Radvorrangnetz, auf den Linien des vorbereiteten REN+; Rückmatching auf `ren_netz.gpkg`, `in_gruenanlage` und Validierung
-von main laufen nicht. Tabellen dazu: `<schema>.datensatz_a`, `a_main`, `b_main`, `c_main`.
+von main laufen nicht. Tabellen dazu: `<schema>.datensatz_a`, `b_main`, `c_main`.
 
 Die Schritte einzeln:
 
@@ -164,7 +163,6 @@ Südostallee 13.48296 / 52.46053.
 | `abgleich_matching_rvn2026_korr.reference_edges` | `korrektur`, `sql/30`, `sql/31` | RVN mit Korrekturen: Einbahn-Kanten am Rand beidrichtungs Flächen → beidrichtungs (`korrektur`), Einbahn-Kreise geschlossen (`korrektur_einbahn`); Protokolle `korrektur_protokoll`, `korrektur_einbahn_protokoll` |
 | `abgleich_graph_rvn2026.g` | `graph`, `sql/20_graph.sql` | Leiternetz: Kanten des Radnetz-Graphen (`bikegraph.*`) bis 200 m um das RVN, offen oder gesperrt und Führungsform je Richtung aus den TILDA-Tabellen (Seitenobjekte aus `routing.side`, nichts gefaltet). Jeder Weg in TILDA routing ist offen, auch Baustellen, `access_bicycle` = `no` oder `use_sidepath`, Treppen und Inseln; `lifecycle` und `zugang` nennen sie. Form, Richtung, `lifecycle`, `zugang` und Wegart (`highway` = `routing.road`) der Wege in routing kommen aus routing; der OSM-Auszug liefert die Knoten und die Verbindungswege ohne routing-Zeile (`highway` = OSM `highway`), ohne Führungsform. Zusatzkanten außerhalb: Treppen, Erschließung |
 | `abgleich_hmm.richtung` | `hmm`, `sql/50_hmm.sql` | HMM/Viterbi von main je `element_nr` und `ri` (Datensatz B, tilda-static-data `7cc4a4e`): Form mit den meisten Metern, Kreuzungswege nur ohne andere Form; umgewandelte Schutzstreifen (`Radfahrstreifen (OSM:…)`) zählen als Schutzstreifen, wie im Weg |
-| `abgleich_hmm.richtung_c` | ebenso | dieselbe Tabelle mit umgewandelten Schutzstreifen als Radfahrstreifen, zum Vergleich mit Datensatz C |
 
 ## Ausgang (Schema des Laufs)
 
@@ -207,6 +205,6 @@ Einbahn); `weich_gesperrt` (nur über gesperrte Kanten oder Zusatzkanten außerh
 | `luecke_rvn` | dieselben Stücke je RVN-Kante (`rvn_id`, `ri_kante`, `von_m`/`bis_m` in Digitalisierungsrichtung der Kante) |
 | `parameter` | Parameter des Laufs |
 
-## Stand (2026-12-29, ganz Berlin, Netz und TILDA-Daten vom 2026-12-29)
+## Stand (2026-12-30, ganz Berlin, Netz und TILDA-Daten vom 2026-12-29)
 
-Datensatz C hat in 10 385 von 10 566 Richtungen (98,3 %) dieselbe Führungsform wie das HMM auf denselben Daten.
+Datensatz C hat in 10 386 von 10 566 Richtungen (98,3 %) dieselbe Führungsform wie das HMM auf denselben Daten.

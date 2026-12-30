@@ -122,8 +122,9 @@ CREATE INDEX ON haupt (node);
 \echo 'Inseln entfernt (ganzes Netz, davon im Umkreis um das RVN)'
 WITH weg AS (DELETE FROM abgleich_graph_rvn2026.g g WHERE g.zusatz IS NULL AND g.routing_id IS NULL AND NOT EXISTS (SELECT 1 FROM haupt h WHERE h.node = g.source) RETURNING g.id, g.len)
 SELECT count(*) AS kanten, round(sum(len)::numeric / 1000, 1) AS km,
-       count(*) FILTER (WHERE id IN (SELECT id FROM nah)) AS kanten_umkreis,
-       round(coalesce(sum(len) FILTER (WHERE id IN (SELECT id FROM nah)), 0)::numeric / 1000, 1) AS km_umkreis FROM weg;
+       count(n.id) AS kanten_umkreis,
+       round(coalesce(sum(len) FILTER (WHERE n.id IS NOT NULL), 0)::numeric / 1000, 1) AS km_umkreis
+FROM weg LEFT JOIN nah n USING (id);
 -- erst jetzt auf den Umkreis um das RVN beschränken
 DELETE FROM abgleich_graph_rvn2026.g g WHERE NOT EXISTS (SELECT 1 FROM nah n WHERE n.id = g.id);
 CREATE INDEX ON abgleich_graph_rvn2026.g USING gist (geom);

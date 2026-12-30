@@ -8,7 +8,7 @@
 #              1 bikegraph (graph-interface/bikegraph/graph.sh: TILDA-Eingang und Topologie in bikegraph.*),
 #              2 rvn, 3 graph, 4 korrektur, 5 flaechen, 6 lauf <schema>, 7 Datensätze A/B/C
 #              (datensaetze_abc.sh mit assemble, Konvertierung und Aggregation von main aus diesem Repo, Tabellen
-#              a_main/b_main/c_main; dann datensatz_a und export). Standard-Schema
+#              b_main/c_main; dann datensatz_a und export). Standard-Schema
 #              abgleich_rvn_induktion. Ergebnis: Dateien wie von main, siehe export. --ab 6 = nur neu rechnen (Eingänge
 #              vom letzten Mal, solange TILDA-Stand und RVN gleich sind).
 #              Voraussetzungen: Datenbank mit den tilda-geo-Tabellen (public.routing, roads, bikelanes, roadsPathClasses),
@@ -23,8 +23,8 @@
 #              und dem RVN (Umkreis)
 #   korrektur  korrigiertes RVN abgleich_matching_rvn2026_korr (sql/30 Einbahn -> beidrichtungs, sql/31 Einbahn-Kreise)
 #   flaechen   Flächen des korrigierten RVN, fehlende Kanten -> abgleich_rvn_flaechen (sql/40)
-#   hmm        HMM/Viterbi von main zum Vergleich: Datensätze B und C (tilda-static-data STAND) -> abgleich_hmm
-#              (richtung für --hmm_tab, datensatz_c, b_osm_schnitte; sql/50)
+#   hmm        HMM/Viterbi von main zum Vergleich: Datensatz B (tilda-static-data STAND) -> abgleich_hmm.richtung
+#              (für --hmm_tab; sql/50)
 #   lauf <schema> [--radius_m R --lon X --lat Y]
 #              Matcher bauen (cargo build --release) und rechnen -> <schema> (muss mit abgleich_ beginnen);
 #              ohne --radius_m ganz Berlin
@@ -144,18 +144,13 @@ hmm)
     STAND="${STAND:-7cc4a4e}"
     TMP="$(mktemp -d)"
     trap 'rm -rf "$TMP"' EXIT
-    lade() {  # lade <b|c> <tabelle> <fid-spalte> <geometrietyp>
-        local f
-        f="$(git -C "$STATIC" ls-tree -r --name-only "$STAND" | grep "infravelo-ren-datensatz-$1-fortlaufend/.*\.geojson\.gz$")"
-        git -C "$STATIC" show "$STAND:$f" | gunzip > "$TMP/$1.geojson"
-        ogr2ogr -f PostgreSQL "PG:$MATCHING_PG" "$TMP/$1.geojson" -overwrite -lco SCHEMA=abgleich_hmm -lco OVERWRITE=YES \
-            -lco GEOMETRY_NAME=geom -lco FID="$3" -nln "$2" -nlt "$4" -t_srs EPSG:25833
-        echo "   abgleich_hmm.$2 aus $STAND:$f"
-    }
     echo "== HMM/Viterbi von main ($STAND)"
     "${PSQL[@]}" -c "CREATE SCHEMA IF NOT EXISTS abgleich_hmm"
-    lade b datensatz_b ogc_fid MULTILINESTRING
-    lade c datensatz_c id LINESTRING
+    f="$(git -C "$STATIC" ls-tree -r --name-only "$STAND" | grep "infravelo-ren-datensatz-b-fortlaufend/.*\.geojson\.gz$")"
+    git -C "$STATIC" show "$STAND:$f" | gunzip > "$TMP/b.geojson"
+    ogr2ogr -f PostgreSQL "PG:$MATCHING_PG" "$TMP/b.geojson" -overwrite -lco SCHEMA=abgleich_hmm -lco OVERWRITE=YES \
+        -lco GEOMETRY_NAME=geom -lco FID=ogc_fid -nln datensatz_b -nlt MULTILINESTRING -t_srs EPSG:25833
+    echo "   abgleich_hmm.datensatz_b aus $STAND:$f"
     sql "$SQL/50_hmm.sql"
     ;;
 lauf)
@@ -197,6 +192,9 @@ alles)
     fi
     if [ "$ab" -le 1 ] && [ "$("${PSQL[@]}" -At -c "SELECT to_regclass('public.routing') IS NOT NULL")" != t ]; then
         fehlt="$fehlt\n  public.routing (tilda-geo) fehlt in der Datenbank"
+    fi
+    if [ "$("${PSQL[@]}" -At -c "SELECT count(*) FROM pg_available_extensions WHERE name = 'pgrouting'")" != 1 ]; then
+        fehlt="$fehlt\n  pgRouting fehlt in der Datenbank: nachinstallieren, siehe graph-interface/README.md"
     fi
     if [ "$ab" -le 1 ] && [ "${SKIP_OSM:-false}" != true ]; then
         if [ -z "${OSM_PBF:-}" ]; then

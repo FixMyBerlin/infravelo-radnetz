@@ -54,7 +54,7 @@ WHERE (a.rvn_id, a.ri, a.rang) IN (SELECT x.rvn_id, x.ri, x.rang FROM :"lauf".al
 DELETE FROM :"lauf".alternative_rein WHERE kante IN (SELECT kante FROM lose);
 -- Prüfung, unabhängig neu gerechnet
 CREATE TEMP TABLE pruef ON COMMIT DROP AS
-WITH e AS (SELECT * FROM kk WHERE weg OR id IN (SELECT kante FROM :"lauf".alternative_rein)),
+WITH e AS (SELECT kk.* FROM kk LEFT JOIN (SELECT DISTINCT kante FROM :"lauf".alternative_rein) a ON a.kante = kk.id WHERE kk.weg OR a.kante IS NOT NULL),
      n AS (SELECT node, component FROM pgr_connectedComponents('SELECT id, source, target, 1::float8 AS cost, 1::float8 AS reverse_cost FROM kk WHERE weg OR id NOT IN (SELECT kante FROM lose)'))
 SELECT n.component, bool_or(e.weg) AS weg, count(*) AS kanten FROM e JOIN n ON n.node = e.source GROUP BY 1;
 DO $$ BEGIN IF EXISTS (SELECT 1 FROM pruef WHERE NOT weg) THEN RAISE EXCEPTION 'Alternativen ohne Verbindung zu einem Weg'; END IF; END $$;

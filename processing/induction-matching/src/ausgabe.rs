@@ -32,12 +32,12 @@ pub(crate) fn schreiben(schema: &str, a: &Ausgabe) {
         format!("CREATE TABLE {}.pfad (rvn_id bigint, ri int, regel text, kante bigint, fuehr text, m numeric, gegen boolean, geom geometry(LineString, 25833))", sch),
         format!("CREATE TABLE {}.sprung (id int, rvn text, m_rvn numeric, m numeric, geom geometry(LineString, 25833))", sch),
         format!(
-            "CREATE TABLE {}.flaeche (id int, orig int, flaeche numeric, n_halbkanten int, n_rvn int, umfang numeric, n_knoten int, n_leiter int,
-             zeit_s numeric, flag text, geom geometry(LineString, 25833))",
+            "CREATE TABLE {}.flaeche (id int, flaeche numeric, n_halbkanten int, n_rvn int, umfang numeric, n_knoten int, n_leiter int,
+             flag text, geom geometry(LineString, 25833))",
             sch
         ),
         format!(
-            "CREATE TABLE {}.richtung (rvn_id bigint, ri int, flaeche int, laeufe int, m numeric, l numeric, bin_anteil numeric, fuehr text, flag text, quelle text, lesart text)",
+            "CREATE TABLE {}.richtung (rvn_id bigint, ri int, flaeche int, m numeric, l numeric, fuehr text, flag text, quelle text, lesart text)",
             sch
         ),
         format!("CREATE TABLE {}.alternative (rvn_id bigint, ri int, rang int, gewicht numeric, anteil numeric, m numeric, hauptform text, geom geometry(MultiLineString, 25833))", sch),

@@ -35,8 +35,8 @@ impl FromIterator<((usize, bool), crate::lesart::Anteil)> for TeilWeg {
     }
 }
 
-/// gewählter Weg je Halbkante und Zahl der Alternativen
-pub(crate) type Wege = HashMap<usize, (TeilWeg, usize)>;
+/// gewählter Weg je Halbkante
+pub(crate) type Wege = HashMap<usize, TeilWeg>;
 /// Alternative: Halbkante, Rang, Gewicht, Anteil, Leiter
 pub(crate) type Alternative = (usize, usize, f64, f64, TeilWeg);
 /// Ergebnis der Ketten: Weg, Lückenstücke und Alternativen je Halbkante, Zahl der Ketten je Status
@@ -80,10 +80,6 @@ pub struct IndPar {
     pub klassen: [f64; 7],
     pub ablesen: f64,
     pub trimm: f64,
-    /// Trimmen rechnet den Stich davor mit an
-    pub trimm_stich: bool,
-    /// Stufe der Stütze auf ihre Länge, mindestens auf den Fortschritt
-    pub stuetze_laenge: bool,
     /// Bonus je Meter Fortschritt für den besten Typ je θ (suche::geschlagen), 0 = aus
     pub bonus: f64,
     /// verglichen mit Wegen bis so viele Meter vom RVN

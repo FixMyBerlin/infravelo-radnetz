@@ -163,8 +163,7 @@ impl Stufen {
 /// Wege an der Stütze (--ind_trimm q): je Glied (Fortschritt in RVN-Metern, Länge, real) in Fahrtrichtung, ob es Lücke wird. Neben jedem
 /// Stützstück der längste Rand realer Glieder, der samt Stich davor unter q Metern Fortschritt je Meter bleibt, höchstens bis zur nächsten
 /// Stütze; der Stich fällt mit weg. Stich = Stützstücke, deren Fortschritt nicht ihrer Länge gleicht.
-/// mit_stich false: der Stich zählt nicht mit, nur Glieder, die selbst unter q bleiben
-pub(crate) fn trimmen(g: &[(f64, f64, bool)], kreis: bool, q: f64, mit_stich: bool) -> Vec<bool> {
+pub(crate) fn trimmen(g: &[(f64, f64, bool)], kreis: bool, q: f64) -> Vec<bool> {
     let n = g.len();
     let mut weg = vec![false; n];
     let schritt = |i: usize, vor: bool| match (i, vor) {
@@ -182,7 +181,7 @@ pub(crate) fn trimmen(g: &[(f64, f64, bool)], kreis: bool, q: f64, mit_stich: bo
         for vor in [true, false] {
             let rand = lauf(i, vor, &|j| g[j].2);
             let davor: Vec<usize> = if stich(i) { [vec![i], lauf(i, !vor, &stich)].concat() } else { vec![] };
-            let (mut m, mut l) = davor.iter().filter(|_| mit_stich).fold((0.0, 0.0), |s, &j| (s.0 + g[j].0, s.1 + g[j].1));
+            let (mut m, mut l) = davor.iter().fold((0.0, 0.0), |s, &j| (s.0 + g[j].0, s.1 + g[j].1));
             let mut bis = 0;
             for (t, &j) in rand.iter().enumerate() {
                 (m, l) = (m + g[j].0, l + g[j].1);
@@ -298,7 +297,7 @@ fn posten(z: &[Zweig], kk: usize, umfang: f64, kreis: bool, p: &IndPar, bonus: f
             [true, false].map(|hin| {
                 let klasse = x.real.map_or(p.klassen[6], |l| preis(l, hin, &p.klassen));
                 let abstand = if x.real.is_some() { x.d2 / (2.0 * p.geo_sigma * p.geo_sigma) } else { 0.0 };
-                let m = if x.real.is_none() && p.stuetze_laenge { x.len.max(meter(x)) } else { meter(x) };
+                let m = if x.real.is_none() { x.len.max(meter(x)) } else { meter(x) };
                 [x.len, m * abstand, m * klasse, m * bonus * s[usize::from(!hin)]]
             })
         })
@@ -377,16 +376,15 @@ mod tests {
         assert!((x[0][0] - 200.0).abs() < 1e-6 && (x[0][1] - 500.0).abs() < 1e-6, "{x:?}");
     }
 
-    /// Stütze 10 m längs, 10 m Quersprung, 10 m über eine Ecke mit 30 m Fortschritt: nach Fortschritt 50, 10, 130, mit --ind_stuetze_laenge
-    /// 50, 50, 130 (die Ecke wird nicht billiger); ein Radweg quer bleibt bei seiner Länge
+    /// Stütze 10 m längs, 10 m Quersprung, 10 m über eine Ecke mit 30 m Fortschritt: nach Fortschritt 50, 10, 130, nach der Länge,
+    /// mindestens dem Fortschritt, 50, 50, 130 (die Ecke wird nicht billiger); ein Radweg quer bleibt bei seiner Länge
     #[test]
     fn sprung_nach_laenge() {
         let rad = leiter("Radweg", true);
-        for (an, soll) in [("false", [50.0, 10.0, 130.0, 10.0]), ("true", [50.0, 50.0, 130.0, 10.0])] {
-            let p = par(&["--ind_bonus", "0", "--ind_stuetze_laenge", an]);
-            let x = kosten(&[z(0.1, 10.0), z(0.0, 10.0), z(0.3, 10.0), Zweig { real: Some(&rad), ..z(0.0, 10.0) }], 20, 100.0, false, &p);
-            assert!((0..4).all(|i| (x[i][0] - soll[i]).abs() < 1e-6), "{x:?}");
-        }
+        let p = par(&["--ind_bonus", "0"]);
+        let x = kosten(&[z(0.1, 10.0), z(0.0, 10.0), z(0.3, 10.0), Zweig { real: Some(&rad), ..z(0.0, 10.0) }], 20, 100.0, false, &p);
+        let soll = [50.0, 50.0, 130.0, 10.0];
+        assert!((0..4).all(|i| (x[i][0] - soll[i]).abs() < 1e-6), "{x:?}");
     }
 
     /// RVN 17: Richtung 1 Stütze, Stich 47 m für 19 m, Parallelstraße 51 m für 53 m: (19 + 53) / (47 + 51) = 0,73, unter 0,75 fällt sie mit
@@ -394,16 +392,13 @@ mod tests {
     #[test]
     fn rand_an_der_stuetze() {
         let g = [(10.0, 10.0, false), (19.0, 47.0, false), (53.0, 51.0, true)];
-        assert_eq!(trimmen(&g, false, 0.75, true), [false, true, true]);
-        assert_eq!(trimmen(&g, false, 0.7, true), [false; 3]);
-        // ohne den Stich bleibt die Parallelstraße, sie kommt selbst voran
-        assert_eq!(trimmen(&g, false, 0.75, false), [false; 3]);
+        assert_eq!(trimmen(&g, false, 0.75), [false, true, true]);
+        assert_eq!(trimmen(&g, false, 0.7), [false; 3]);
         let g = [(100.0, 100.0, true), (5.0, 10.0, true), (9.0, 9.0, false)];
-        assert_eq!(trimmen(&g, false, 0.6, false), [false, true, false]);
-        assert_eq!(trimmen(&g, false, 0.6, true), [false, true, false]);
+        assert_eq!(trimmen(&g, false, 0.6), [false, true, false]);
         // im Kreis grenzt das erste Glied an die Stütze am Ende
         let g = [(5.0, 10.0, true), (100.0, 100.0, true), (9.0, 9.0, false)];
-        assert_eq!((trimmen(&g, true, 0.6, true), trimmen(&g, false, 0.6, true)), (vec![true, false, false], vec![false; 3]));
+        assert_eq!((trimmen(&g, true, 0.6), trimmen(&g, false, 0.6)), (vec![true, false, false], vec![false; 3]));
         // rückwärts laufender Stich: eine Spanne vom Anfang bis zum Ende
         let t = [(0.1, 0.2), (0.2, 0.15), (0.15, 0.4)];
         let s = spannen(&[true; 3], |i| t[i]);

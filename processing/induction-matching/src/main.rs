@@ -61,12 +61,6 @@ struct Args {
     /// Wege an der Stütze: Rand neben einem Stützstück, der samt Stich davor unter q θ-Metern je realem Meter bleibt, wird Lücke (0 = aus)
     #[arg(long, default_value_t = 0.5)]
     ind_trimm: f64,
-    /// beim Trimmen zählt der Stich davor zur Länge des Stücks mit; false = ein Stück wird nur Lücke, wenn es selbst kaum vorankommt
-    #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
-    ind_trimm_stich: bool,
-    /// Stufe der Stütze zählt auf ihre tatsächliche Länge, mindestens auf den Fortschritt: ein Quersprung kostet je Meter so viel wie eine Lücke
-    #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
-    ind_stuetze_laenge: bool,
     /// Bonus je Meter Fortschritt für den besten Typ an jeder Stelle θ: Klasse, in der Radinfrastruktur die Vorrangregeln von main (Geschützter vor
     /// Busspur, Busspur vor Radweg ohne Schild). Gerechnet als Aufpreis für alle, neben denen ein besserer Weg liegt (0 = aus)
     #[arg(long, default_value_t = 1.0)]
@@ -115,8 +109,6 @@ fn ind_par(a: &Args) -> kontext::IndPar {
         klassen: a.ind_klassen[..].try_into().expect("--ind_klassen: sieben Werte"),
         ablesen: a.ind_ablesen,
         trimm: a.ind_trimm,
-        trimm_stich: a.ind_trimm_stich,
-        stuetze_laenge: a.ind_stuetze_laenge,
         bonus: a.ind_bonus,
         bonus_bis: a.ind_bonus_bis,
         alt_umweg: a.ind_alt_umweg,

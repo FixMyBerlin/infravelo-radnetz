@@ -1,5 +1,5 @@
 #!/bin/bash
-# Datensatz A, B und C aus einem Lauf, mit der Auslesung von main:
+# Datensatz B und C aus einem Lauf, mit der Auslesung von main:
 #   1  Intervalle (SQL): je Siegerabschnitt ein Intervall mit dem TILDA-Weg (bikegraph.input_edges über input_ref),
 #      Stationen in Digitalisierungsrichtung wie in main (ri 1 gespiegelt) -> <SCHEMA>.intervalle
 #      mit TEMPO_PARALLEL=an erhalten Wege ohne Tempo aus TILDA das der Straße an derselben Stelle der RVN-Linie
@@ -11,7 +11,7 @@
 #      (MAIN/processing/output/bus_stops_on_ren.fgb, scripts/prepare_bus_stops.py von main mit dem RVN als
 #      ren-network/output/ren_netz.gpkg); mit KONVERTIERUNG=aus übersprungen, B ist dann die Ausgabe von assemble
 #   4  Aggregation von main (aggregate_parallel.py) -> <OUT>/post/aggregated.gpkg (Datensatz C)
-#   5  A (je TILDA-Weg gewonnen_m und Zahl der Abschnitte), B und C in <SCHEMA>: a_main, b_main, c_main
+#   5  B und C in <SCHEMA>: b_main, c_main (Datensatz A: induction.sh datensatz_a)
 # Aufruf: datensaetze_abc.sh <SCHEMA> [<MAIN> [<OUT>]] (induction.sh alles ruft es als Schritt 7 auf)
 #   SCHEMA  Schema des Induktionslaufs (abgleich_*); MAIN: Ordner mit processing/ und graph-interface/ von main und
 #   gebautem Matcher (processing/map-matching/target/release/map-matching), Standard dieses Repo; OUT: Ausgabeordner,
@@ -126,17 +126,9 @@ echo "== 4. Aggregation (main)"
 (cd "$PROC" && "$PY" "$MAIN/graph-interface/bikegraph/aggregate_parallel.py" --input "$B" \
     --output "$OUT/post/aggregated.gpkg" --jobs "$JOBS" > "$OUT/logs/agg.log" 2>&1)
 
-echo "== 5. A, B, C nach $SCHEMA"
+echo "== 5. B, C nach $SCHEMA"
 PG="PG:$MATCHING_PG"
 ogr2ogr -f PostgreSQL "$PG" "$B" -nln "$SCHEMA.b_main" -lco GEOMETRY_NAME=geom -overwrite -nlt PROMOTE_TO_MULTI -t_srs EPSG:25833
 ogr2ogr -f PostgreSQL "$PG" "$OUT/post/aggregated.gpkg" -nln "$SCHEMA.c_main" -lco GEOMETRY_NAME=geom -overwrite -t_srs EPSG:25833
-sql <<EOF
-DROP TABLE IF EXISTS $SCHEMA.a_main;
-CREATE TABLE $SCHEMA.a_main AS
-SELECT i.input_ref AS tilda_id, i.trace_group AS data_source, i.attrs->>'fuehr' AS fuehr, ST_Length(i.geom) AS laenge_m,
-       w.gewonnen_m, w.abschnitte, i.geom
-FROM (SELECT input_id, sum(to_m - from_m) AS gewonnen_m, count(*) AS abschnitte FROM $SCHEMA.intervalle GROUP BY 1) w
-JOIN bikegraph.input_edges i ON i.id = w.input_id;
-EOF
-sql -At -c "SELECT '   A '||(SELECT count(*) FROM $SCHEMA.a_main)||' Wege | B '||(SELECT count(*) FROM $SCHEMA.b_main)||' Abschnitte | C '||(SELECT count(*) FROM $SCHEMA.c_main)||' Richtungskanten'"
+sql -At -c "SELECT '   B '||(SELECT count(*) FROM $SCHEMA.b_main)||' Abschnitte | C '||(SELECT count(*) FROM $SCHEMA.c_main)||' Richtungskanten'"
 echo "   -> $OUT"

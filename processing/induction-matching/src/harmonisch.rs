@@ -4,19 +4,6 @@
 
 use crate::geo::*;
 use crate::netz::Leiter;
-use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
-
-/// Flächen mit harmonischem θ, Flächen ohne Lösung (kein θ), verankerte Knoten (Flächen), Ketten, Ketten mit
-/// Rückfall, Knoten der θ-Ketten (Ketten), Stiche der θ-Ketten
-pub(crate) static HARM_ZAEHLER: [AtomicUsize; 7] = [
-    AtomicUsize::new(0),
-    AtomicUsize::new(0),
-    AtomicUsize::new(0),
-    AtomicUsize::new(0),
-    AtomicUsize::new(0),
-    AtomicUsize::new(0),
-    AtomicUsize::new(0),
-];
 
 /// Abstand, bis zu dem ein Knoten auf der Linie liegt und fest ist (m)
 const HART_D: f64 = 1.0;
@@ -92,17 +79,9 @@ pub(crate) fn flaeche_phi<'c>(
         anker.push((v, w_hart, -s / u + cr as f64 / sp));
     }
     if anker.is_empty() {
-        HARM_ZAEHLER[1].fetch_add(1, Relaxed);
         return None;
     }
-    let phi = crate::dag::theta_anker(n, ia, ib, &g, eps, &anker);
-    if phi.is_some() {
-        HARM_ZAEHLER[0].fetch_add(1, Relaxed);
-        HARM_ZAEHLER[2].fetch_add(anker.len(), Relaxed);
-    } else {
-        HARM_ZAEHLER[1].fetch_add(1, Relaxed);
-    }
-    phi
+    crate::dag::theta_anker(n, ia, ib, &g, eps, &anker)
 }
 
 /// Zuwachs des θ je Leiter in Richtung a -> b samt Naht, φa − φb + ε. Längs eines geschlossenen
@@ -127,13 +106,11 @@ pub(crate) fn fenster_theta(
     band: f64,
 ) -> Option<Vec<f64>> {
     if n < 2 || g12.len() < 2 || xy.len() != n || kreuzung.len() != n {
-        HARM_ZAEHLER[4].fetch_add(1, Relaxed);
         return None;
     }
     let cum = kum(g12);
     let ll = cum.last().copied().unwrap_or(0.0);
     if ll < 1.0 {
-        HARM_ZAEHLER[4].fetch_add(1, Relaxed);
         return None;
     }
     let (mut a_, mut b_, mut g): (Vec<usize>, Vec<usize>, Vec<f64>) = (vec![], vec![], vec![]);
@@ -157,7 +134,6 @@ pub(crate) fn fenster_theta(
         b_.push(n + i);
         g.push(1.0 / (kette[i].1 - kette[i - 1].1).max(0.5));
     }
-    let mut n_stich = 0usize;
     for v in 2..n {
         if !kreuzung[v] {
             continue;
@@ -175,7 +151,6 @@ pub(crate) fn fenster_theta(
             a_.push(v);
             b_.push(n + i);
             g.push(1.0 / d.max(0.5));
-            n_stich += 1;
         }
     }
     let g_max = g.iter().copied().fold(0.0f64, f64::max).max(1e-12);
@@ -192,18 +167,8 @@ pub(crate) fn fenster_theta(
         }
     }
     let eps = vec![0.0; g.len()];
-    match crate::dag::theta_anker(nk, &a_, &b_, &g, &eps, &anker) {
-        Some(x) => {
-            HARM_ZAEHLER[3].fetch_add(1, Relaxed);
-            HARM_ZAEHLER[5].fetch_add(kette.len(), Relaxed);
-            HARM_ZAEHLER[6].fetch_add(n_stich, Relaxed);
-            Some(x[..n].iter().map(|t| t.clamp(0.0, 1.0)).collect())
-        }
-        None => {
-            HARM_ZAEHLER[4].fetch_add(1, Relaxed);
-            None
-        }
-    }
+    let x = crate::dag::theta_anker(nk, &a_, &b_, &g, &eps, &anker)?;
+    Some(x[..n].iter().map(|t| t.clamp(0.0, 1.0)).collect())
 }
 
 /// Profilpunkt einer Fläche: Rasterpunkt (24 × 24) im Umlauf mit dem größten Abstand zum Rand (Abstand, Punkt)

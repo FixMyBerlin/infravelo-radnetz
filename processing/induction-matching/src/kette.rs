@@ -233,7 +233,7 @@ pub(crate) fn loese_ketten(k: &Kontext, ketten: &[Kette]) -> FzErg {
         };
         let weg_g: Vec<(usize, bool, f64)> = weg.iter().map(|&(j, ab)| (j, ab, 1.0)).collect();
         let gl = glieder(&weg_g);
-        let trimm = zu.trimmen(&gl, |i| weg_g[i].0 < m_real, p.trimm, p.trimm_stich);
+        let trimm = zu.trimmen(&gl, |i| weg_g[i].0 < m_real, p.trimm);
         // Glied überwiegend weggelassen
         let fort: Vec<bool> = gl.iter().enumerate().map(|(i, g)| zu.teile(g.0, g.1).iter().any(|x| x.1.b - x.1.a > 0.5 && trimm.weg(i, &x.1))).collect();
         // Lückenstücke: Stützstücke des Wegs (ohne Stiche) in Fahrtrichtung; aufeinanderfolgende Stücke derselben Halbkante und Richtung
@@ -260,7 +260,7 @@ pub(crate) fn loese_ketten(k: &Kontext, ketten: &[Kette]) -> FzErg {
         // reale Leiter des Wegs je Halbkante: (Leiter mit Richtung, Anteil, Gewicht)
         let je = |w: &[(usize, bool, f64)]| -> Vec<(usize, Vec<((usize, bool), Anteil, f64)>)> {
             let gl = glieder(w);
-            let trimm = zu.trimmen(&gl, |i| w[i].0 < m_real, p.trimm, p.trimm_stich);
+            let trimm = zu.trimmen(&gl, |i| w[i].0 < m_real, p.trimm);
             darts
                 .iter()
                 .zip(zu.weg(&gl))
@@ -295,7 +295,7 @@ pub(crate) fn loese_ketten(k: &Kontext, ketten: &[Kette]) -> FzErg {
             aus.wege.entry(d).or_default();
             aus.luecken.entry(d).or_default().push(g);
         }
-        aus.wege.extend(e.weg.into_iter().map(|(d, w)| (d, (w, 0))));
+        aus.wege.extend(e.weg);
         let mut alt: HashMap<usize, Vec<(TeilWeg, f64)>> = HashMap::new();
         for (d, w, g) in e.alt {
             alt.entry(d).or_default().push((w, g));
@@ -303,7 +303,6 @@ pub(crate) fn loese_ketten(k: &Kontext, ketten: &[Kette]) -> FzErg {
         for (d, mut v) in alt {
             v.sort_by(|a, b| b.1.total_cmp(&a.1));
             let summe: f64 = v.iter().map(|x| x.1).sum();
-            aus.wege.get_mut(&d).unwrap().1 = v.len();
             aus.alt.extend(v.into_iter().enumerate().map(|(r, (w, g))| (d, r + 1, g, g / summe.max(1e-12), w)));
         }
     }

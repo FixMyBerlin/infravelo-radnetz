@@ -56,7 +56,7 @@ pub(crate) fn routen(k: &Kontext, wege: &Wege) -> Vec<Zeile> {
     };
     // Netzknoten des Wegs einer Richtung höchstens anschluss_m vom Arm
     let nahe = |d: usize, arm: &[P2]| -> HashSet<usize> {
-        let w = wege.get(&d).map(|w| &w.0.l[..]).unwrap_or_default();
+        let w = wege.get(&d).map(|w| &w.l[..]).unwrap_or_default();
         w.iter().flat_map(|&(l, _)| [leiter[l].a, leiter[l].b]).filter(|&v| dpoly(k.netz.kn_xy[v], arm) <= k.p.anschluss_m).collect()
     };
     let je_knoten: Vec<Vec<(&'static str, Vec<Zeile>)>> = (0..tp.nk)

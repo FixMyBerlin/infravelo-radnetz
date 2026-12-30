@@ -153,9 +153,6 @@ fn steigend(x: &[(f64, f64)]) -> Vec<f64> {
     b.into_iter().flat_map(|(v, _, n)| std::iter::repeat_n(v, n)).collect()
 }
 
-/// Teilstücke unter 1 cm (nur Rundung), Halbkanten mit unterbrochenem Stück (Weg kommt gegen θ über den Knoten zurück)
-pub(crate) static ZAEHLER: [std::sync::atomic::AtomicUsize; 2] = [const { std::sync::atomic::AtomicUsize::new(0) }; 2];
-
 impl Zuordnung {
     /// --ind_ablesen: Glieder (θ am Anfang und Ende, Länge) mit der Station der nächsten Stelle der Linie bis `r` m um die Station nach θ,
     /// längs des Wegs nie zurück. `punkte` = Anfang jedes Glieds und Ende des letzten, None = Pol (bleibt); `linie` von θ = 0 an, u m lang
@@ -209,9 +206,9 @@ impl Zuordnung {
     }
 
     /// Ineffiziente Ränder an der Stütze (suche::trimmen) des Wegs, seine Glieder dafür an den RVN-Knoten geteilt; real je Glied
-    pub fn trimmen(&self, glieder: &[(f64, f64, f64)], real: impl Fn(usize) -> bool, q: f64, mit_stich: bool) -> Trimm {
+    pub fn trimmen(&self, glieder: &[(f64, f64, f64)], real: impl Fn(usize) -> bool, q: f64) -> Trimm {
         let t: Vec<(usize, Anteil, f64)> = if q > 0.0 { glieder.iter().enumerate().flat_map(|(i, g)| self.teile(g.0, g.1).into_iter().map(move |(_, x)| (i, x, g.2))).collect() } else { vec![] };
-        let weg = crate::suche::trimmen(&t.iter().map(|&(i, x, l)| (x.sb - x.sa, (x.b - x.a) * l, real(i))).collect::<Vec<_>>(), self.kreis, q, mit_stich);
+        let weg = crate::suche::trimmen(&t.iter().map(|&(i, x, l)| (x.sb - x.sa, (x.b - x.a) * l, real(i))).collect::<Vec<_>>(), self.kreis, q);
         let theta = |j: usize| {
             let ((ta, tb, _), x) = (glieder[t[j].0], &t[j].1);
             (ta + x.a * (tb - ta), ta + x.b * (tb - ta))
@@ -222,13 +219,11 @@ impl Zuordnung {
 
     /// Weg (θ am Anfang und Ende, Länge je Glied, in Fahrtrichtung) -> je Halbkante ihre Glieder in Fahrtrichtung
     pub fn weg(&self, glieder: &[(f64, f64, f64)]) -> Vec<Vec<(usize, Anteil)>> {
-        use std::sync::atomic::Ordering::Relaxed;
         let mut je: Vec<Vec<(usize, Anteil)>> = vec![vec![]; self.von.len()];
         for (i, &(ta, tb, l)) in glieder.iter().enumerate() {
             for (k, x) in self.teile(ta, tb) {
-                if (x.b - x.a) * l < 0.01 {
-                    ZAEHLER[0].fetch_add(1, Relaxed);
-                } else {
+                // unter 1 cm ist nur Rundung
+                if (x.b - x.a) * l >= 0.01 {
                     je[k].push((i, x));
                 }
             }
@@ -240,9 +235,6 @@ impl Zuordnung {
                 if let Some(i) = v.windows(2).rposition(bruch) {
                     v.rotate_left(i + 1);
                 }
-            }
-            if v.windows(2).any(bruch) {
-                ZAEHLER[1].fetch_add(1, Relaxed);
             }
         }
         je
@@ -319,12 +311,12 @@ mod tests {
     fn trimmen_am_knoten() {
         let z = Zuordnung { von: vec![0.0, 0.5], u: 100.0, kreis: false };
         let gl = [(0.0, 0.2, 20.0), (0.2, 0.6, 60.0), (0.6, 1.0, 40.0)];
-        let t = z.trimmen(&gl, |i| i < 2, 0.7, true);
+        let t = z.trimmen(&gl, |i| i < 2, 0.7);
         let w: Vec<Vec<bool>> = z.weg(&gl).iter().map(|v| v.iter().map(|x| t.weg(x.0, &x.1)).collect()).collect();
         assert_eq!(w, [vec![false, true], vec![true, false]]);
         let l: Vec<(usize, f64, f64)> = t.luecken.iter().map(|x| (x.0, x.1.sa.round(), x.1.sb.round())).collect();
         assert_eq!(l, [(0, 20.0, 50.0), (1, 0.0, 10.0)]);
-        assert!(z.trimmen(&gl, |i| i < 2, 0.0, true).luecken.is_empty());
+        assert!(z.trimmen(&gl, |i| i < 2, 0.0).luecken.is_empty());
     }
 
     /// Drei Halbkanten je 100 m: ein Glied über alle drei; Querstück; Glied gegen θ; im Kreis über den Nullpunkt

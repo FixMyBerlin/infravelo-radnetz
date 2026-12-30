@@ -20,8 +20,6 @@ pub(crate) struct FlErg {
     /// Lückenstücke des Wegs je Halbkante (Geometrie längs der Stütze)
     pub luecken: HashMap<usize, Vec<Vec<P2>>>,
     pub fehler: Option<String>,
-    /// Richtungen mit Stück des Kreises / ohne
-    pub umlauf_n: (usize, usize),
     pub alt: Vec<Alternative>,
 }
 
@@ -68,7 +66,6 @@ pub(crate) fn loese_flaeche(k: &Kontext, fi: usize, teil: &crate::topo::Teil) ->
         zu: HashMap::new(),
         luecken: HashMap::new(),
         fehler: None,
-        umlauf_n: (0, 0),
         alt: vec![],
     };
     // alle erlaubten Halbkanten in Ketten: kein Ring
@@ -281,7 +278,7 @@ pub(crate) fn loese_flaeche(k: &Kontext, fi: usize, teil: &crate::topo::Teil) ->
             let punkte: Vec<Option<P2>> = linien.iter().map(|l| l.first().copied()).chain(linien.last().map(|l| l.last().copied())).collect();
             let gl = zu.projiziert(&gl, &punkte, &poly, p.ablesen);
             // --ind_trimm: ineffiziente Ränder an der Stütze werden Lücken längs der RVN-Linie
-            let trimm = zu.trimmen(&gl, |i| w[i].0 < m0, p.trimm, p.trimm_stich);
+            let trimm = zu.trimmen(&gl, |i| w[i].0 < m0, p.trimm);
             if i == 0 {
                 for (s, x) in &trimm.luecken {
                     if let Some(d) = ring.get(*s).map(|r| r.0).filter(|&d| k.tp.richtung(d).is_some()) {
@@ -323,15 +320,13 @@ pub(crate) fn loese_flaeche(k: &Kontext, fi: usize, teil: &crate::topo::Teil) ->
             v.sort_by(|a, b| b.1.total_cmp(&a.1));
             let summe: f64 = v.iter().map(|x| x.1).sum();
             if let Some(w) = gewaehlt.remove(&s) {
-                e.zu.insert(d, (w, v.len()));
+                e.zu.insert(d, w);
             }
             // Alternative ohne realen Leiter hat keine Geometrie
             for (rang, (liste, g)) in v.into_iter().enumerate().filter(|x| !x.1.0.is_empty()) {
                 e.alt.push((d, rang + 1, g, g / summe.max(1e-12), liste));
             }
         }
-        let n_ri = ring.iter().filter(|r| k.tp.richtung(r.0).is_some()).count();
-        e.umlauf_n = (e.zu.len(), n_ri - e.zu.len());
     }
     e.zeit = tf.elapsed().as_secs_f64();
     e

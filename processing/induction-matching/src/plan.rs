@@ -81,7 +81,7 @@ pub fn lauf(schema: &str, p: &IndPar) {
             let s: HashSet<usize> = enden[i][e]
                 .iter()
                 .filter_map(|d| if in_kette.contains(d) { fz.wege.get(d) } else { erg[teil_of[*d]].zu.get(d) })
-                .flat_map(|w| w.0.iter().flat_map(|&(l, _)| [leiter[l].a, leiter[l].b]))
+                .flat_map(|w| w.iter().flat_map(|&(l, _)| [leiter[l].a, leiter[l].b]))
                 .filter(|&w| hyp(kn_xy[w], q) <= p.anschluss_m)
                 .collect();
             (!s.is_empty()).then_some(s)
@@ -104,8 +104,6 @@ pub fn lauf(schema: &str, p: &IndPar) {
         ketten.len(), in_kette.len(), runden, n_gezwungen, n_an, n_frei, fz.status, t0.elapsed().as_secs_f64()
     );
     let FzErg { wege: fz, luecken: fz_luecken, alt: fz_alt, .. } = fz;
-    let (a_, b_) = erg.iter().fold((0, 0), |s_, e| (s_.0 + e.umlauf_n.0, s_.1 + e.umlauf_n.1));
-    println!("INDUKTION: Lesart: {} Richtungen aus dem Flächenkreis, {} ohne Stück", a_, b_);
 
     // ---- Lesart je RVN-Richtung
     // Alternativen der Ausgabe
@@ -118,14 +116,14 @@ pub fn lauf(schema: &str, p: &IndPar) {
     let mut abschnitt_z: Vec<Zeile> = vec![];
     let mut diag_z: Vec<Zeile> = vec![];
     // Weg einer Richtung: Kette, sonst Fläche
-    let quelle_von = |d: usize| -> Option<&(TeilWeg, usize)> { if in_kette.contains(&d) { fz.get(&d) } else { erg[teil_of[d]].zu.get(&d) } };
+    let quelle_von = |d: usize| -> Option<&TeilWeg> { if in_kette.contains(&d) { fz.get(&d) } else { erg[teil_of[d]].zu.get(&d) } };
     // Lückenstücke (Stütze des Flächenkreises bzw. der Kette) einer Richtung mit Weg
     let luecken_von = |d: usize| -> Vec<Vec<P2>> { if in_kette.contains(&d) { fz_luecken.get(&d) } else { erg[teil_of[d]].luecken.get(&d) }.cloned().unwrap_or_default() };
     // ---- Sprünge (sprung.rs): Lücken von Weg zu Weg
     let wege: Wege = (0..2 * nl).filter(|&d| richtung(d).is_some()).filter_map(|d| quelle_von(d).map(|q| (d, q.clone()))).collect();
     let luecken: HashMap<usize, Vec<Vec<P2>>> = wege.keys().map(|&d| (d, luecken_von(d))).collect();
     for f in faces {
-        let umlauf = f.iter().map(|&d| wege.get(&d).map(|w| crate::sprung::Seite { d, linie: dart_geom(d), weg: w.0.clone(), luecken: luecken[&d].clone() })).collect();
+        let umlauf = f.iter().map(|&d| wege.get(&d).map(|w| crate::sprung::Seite { d, linie: dart_geom(d), weg: w.clone(), luecken: luecken[&d].clone() })).collect();
         let linie = |k: usize, hin: bool| leiter[k].linie(hin);
         for s in crate::sprung::stuecke(umlauf, &|k, hin| { let c = linie(k, hin); (c[0], *c.last().unwrap()) }) {
             for x in crate::sprung::spruenge(&s, &linie) {
@@ -134,8 +132,6 @@ pub fn lauf(schema: &str, p: &IndPar) {
             }
         }
     }
-    let z = |i: usize| crate::lesart::ZAEHLER[i].load(std::sync::atomic::Ordering::Relaxed);
-    println!("INDUKTION: Verteilen nach θ: Teilstücke unter 1 cm {}, Halbkanten mit unterbrochenem Stück {} (Wege und Alternativen)", z(0), z(1));
     for d in 0..2 * nl {
         let (rid, ri) = match richtung(d) {
             Some(x) => x,
@@ -147,8 +143,8 @@ pub fn lauf(schema: &str, p: &IndPar) {
         let cm = kum(&geom);
         let ll = *cm.last().unwrap();
         let quelle = wege.get(&d);
-        let (mut m_pfad, mut m_belegt) = (0.0, 0.0);
-        if let Some((v, _)) = quelle {
+        let mut m_pfad = 0.0;
+        if let Some(v) = quelle {
             // Lückenstücke als eigene Wegzeilen ohne Leiter
             for g in &luecken[&d] {
                 pfad_z.push(vec![
@@ -162,7 +158,6 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     Some(wkt(g)),
                 ]);
             }
-            let mut belegt = vec![];
             for (&(k, hin), x) in v.iter().zip(&v.teil) {
                 let lt = &leiter[k];
                 let c = lt.linie(hin);
@@ -183,14 +178,8 @@ pub fn lauf(schema: &str, p: &IndPar) {
                     Some(gegen.to_string()),
                     Some(wkt(&c)),
                 ]);
-                if f.starts_with('#') {
-                    continue;
-                }
-                belegt.push((*x, lt.len, ()));
             }
-            m_belegt = crate::lesart::abschnitte_weg(&belegt, ll).iter().filter(|x| !x.2.is_empty()).map(|x| x.1 - x.0).sum();
         }
-        let n_laeufe = quelle.map_or(0, |q| q.1);
         // Form je Richtung und je Abschnitt zwischen zwei Wechseln des Wegs aus seinen Metern
         // Stück gegen die Einbahn (wie pfad.gegen) ohne Form und Objekt des Wegs, wie Straßen
         // gegen die Einbahn
@@ -198,7 +187,6 @@ pub fn lauf(schema: &str, p: &IndPar) {
         let gegen_l = |k: usize, hin: bool| leiter[k].gegen(hin);
         let form_l = |k: usize, hin: bool| -> &String { if gegen_l(k, hin) { &keine } else { leiter[k].form(hin) } };
         let teile_w: Vec<(crate::lesart::Anteil, f64, (usize, bool))> = quelle
-            .map(|q| &q.0)
             .into_iter()
             .flat_map(|w| w.iter().zip(&w.teil))
             .filter(|x| !form_l(x.0.0, x.0.1).starts_with('#'))
@@ -279,10 +267,8 @@ pub fn lauf(schema: &str, p: &IndPar) {
             Some(rid.to_string()),
             Some(ri.to_string()),
             Some(teil_of[d].to_string()),
-            Some(n_laeufe.to_string()),
             Some(format!("{:.1}", m_pfad)),
             Some(format!("{:.1}", ll)),
-            Some(format!("{:.3}", m_belegt / ll.max(1e-9))),
             fuehr,
             flag,
             Some(
@@ -315,14 +301,12 @@ pub fn lauf(schema: &str, p: &IndPar) {
         let n_rvn = zyk.iter().filter(|&&d| richtung(d).is_some()).count();
         fl_z.push(vec![
             Some(fe.fi.to_string()),
-            Some(teil.orig.to_string()),
             Some(format!("{:.0}", fe.flaeche)),
             Some(zyk.len().to_string()),
             Some(n_rvn.to_string()),
             Some(format!("{:.0}", fe.umfang)),
             Some(fe.n_knoten.to_string()),
             Some(fe.n_leiter.to_string()),
-            Some(format!("{:.3}", fe.zeit)),
             if flag.is_empty() { None } else { Some(flag) },
             if poly.len() >= 2 { Some(wkt(&poly)) } else { None },
         ]);
@@ -406,14 +390,6 @@ pub fn lauf(schema: &str, p: &IndPar) {
         tmax,
         t_ges.elapsed().as_secs_f64()
     );
-    {
-        use std::sync::atomic::Ordering::Relaxed;
-        let z: Vec<usize> = crate::harmonisch::HARM_ZAEHLER.iter().map(|x| x.load(Relaxed)).collect();
-        println!(
-            "INDUKTION: harmonisch: Flächen {}, ohne Lösung {}, verankerte Knoten {}; Ketten {}, Rückfall {}, Kettenknoten {}, Stiche {}",
-            z[0], z[1], z[2], z[3], z[4], z[5], z[6]
-        );
-    }
     if !p.hmm_tab.is_empty() {
         if crate::db::lesen(&format!("SELECT to_regclass('{}') IS NOT NULL", p.hmm_tab)).first().is_some_and(|r| r[0] == "t") {
             crate::ausgabe::hmm_vergleich(&sch, &p.hmm_tab);
