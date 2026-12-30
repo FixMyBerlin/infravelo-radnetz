@@ -120,8 +120,8 @@ Ergebnis in `processing/output/induction-matching/<schema>/`, Namen wie beim RVN
 | `aggregated_rvn_final.gpkg` | Datensatz C |
 | `notes.fgb`, `notes.geojson` | Hinweise (`induction.sh notes <schema>`, am Ende von `export`; EPSG:25833 bzw. 4326, Ebene `notes`): je Stelle eine Linie, `art` = `luecke` (Lücken als gerade Linie vom Ende des letzten zum Anfang des nächsten Wegs wie Tabelle `sprung`, auch über mehrere RVN-Kanten: `rvn` = alle Richtungen, `rvn_id` und `ri` = die erste; `nur_luecke`), `fussweg` (Wegstücke auf Fußwegen außerhalb von TILDA routing; `osm_id`, `fuehr`), `baustelle` (Baustellen laut `lifecycle` in TILDA routing), `gesperrt` (gesperrt), `treppe` (Treppen, Aufzüge), `gegen_einbahn` (Wegstücke gegen eine OSM-Einbahn; `fuehr` = Form in der erlaubten Richtung), `anschluss_fehlt` (Verdacht auf fehlenden Anschluss in OSM: ein Radweg endet, und mit einem Anschluss dort wäre er günstiger als der gewählte Weg; `osm_node` = Ende, `osm_id` = Weg des Radwegs, `ersparnis` = geschätzter Vorteil in Kostenmetern zum Sortieren, 0 = wohl keiner, Geometrie = Skizze zum gewählten Weg; nur nach einem Lauf mit `--ind_rechnung true`); dazu `rvn_id`, `ri`, `element_nr`, `strassenname`, `laenge_m` und bei Wegen `tilda_road` (`road` aus TILDA routing), außerhalb davon `osm_highway` |
 
-Nur Radvorrangnetz, auf den Linien des vorbereiteten REN+; Rückmatching auf `ren_netz.gpkg`, `in_gruenanlage` und Validierung
-von main laufen nicht. Tabellen dazu: `<schema>.datensatz_a`, `b_main`, `c_main`.
+Nur Radvorrangnetz, auf den Linien des vorbereiteten REN+; Rückmatching auf `ren_netz.gpkg` und Validierung von main
+laufen nicht. `in_gruenanlage` in B und C kommt beim Export dazu (`scripts/flag_gruenanlagen.py` von main, braucht `gruenanlagen/output/gruenanlagen.gpkg`). Tabellen dazu: `<schema>.datensatz_a`, `b_main`, `c_main`.
 
 Die Schritte einzeln:
 

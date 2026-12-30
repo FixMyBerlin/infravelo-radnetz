@@ -33,6 +33,7 @@
 #   export <schema>
 #              Lieferdateien mit den Namen von main -> processing/output/induction-matching/<schema>/:
 #              matched_tilda_ways.fgb (A = datensatz_a), snapping_converted_bikelanes.fgb (B), aggregated_rvn_final.gpkg (C),
+#              B und C mit in_gruenanlage (braucht gruenanlagen/output/gruenanlagen.gpkg wie main),
 #              je dazu .geojson.gz (scripts/convert_to_geojson.py von main); nach Schritt 7 von alles; am Ende notes
 #   notes <schema>
 #              Hinweise zum Lauf -> <schema>.notes (sql/64, sql/65) und processing/output/induction-matching/<schema>/notes.fgb
@@ -271,6 +272,8 @@ export)
     for f in "$B" "$C"; do
         [ -f "$f" ] || { echo "$f fehlt: erst induction.sh alles $1 --ab 7" >&2; exit 1; }
     done
+    GRUEN="$REPO/gruenanlagen/output/gruenanlagen.gpkg"
+    [ -f "$GRUEN" ] || { echo "$GRUEN fehlt (Grünanlagen für in_gruenanlage): im Projekt-Root $PY data/download_inputs.py" >&2; exit 1; }
     hat "$1" datensatz_a || "$0" datensatz_a "$1"
     echo "== Lieferdateien -> $OUT"
     TMP="$(mktemp -d)"
@@ -290,6 +293,11 @@ export)
         ogrinfo -q "$TMP/aggregated_rvn_final.gpkg" -sql "ALTER TABLE aggregated_rvn_final DROP COLUMN $f"
     done
     ogr2ogr -f FlatGeobuf "$TMP/snapping_converted_bikelanes.fgb" "$TMP/b.gpkg" -nln converted
+    # in_gruenanlage in B und C mit der Funktion von main (dort Schritt 5)
+    "$PY" -c 'import sys; sys.path.insert(0, sys.argv[1] + "/scripts"); import flag_gruenanlagen as f
+flaechen = f.gruenanlagen.lies_flaechen(sys.argv[2])
+for pfad in sys.argv[3:]: f.flagge_datei(pfad, flaechen)' \
+        "$REPO/processing" "$GRUEN" "$TMP/snapping_converted_bikelanes.fgb" "$TMP/aggregated_rvn_final.gpkg"
     # GeoJSON (WGS84, .gz) mit dem Skript von main, samt dessen Prüfung der Netzattribute; erst danach alles ersetzen
     for f in matched_tilda_ways.fgb snapping_converted_bikelanes.fgb aggregated_rvn_final.gpkg; do
         (cd "$REPO/processing" && "$PY" scripts/convert_to_geojson.py --input "$TMP/$f" --output "$TMP/${f%.*}.geojson") \
