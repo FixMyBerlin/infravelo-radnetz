@@ -14,7 +14,7 @@ import sys
 import osmium
 
 KEYS = ("highway", "footway", "cycleway", "service", "access", "bicycle", "vehicle", "foot", "oneway", "oneway:bicycle",
-        "junction", "area", "name", "construction", "sidewalk")
+        "junction", "area", "name", "sidewalk")
 
 
 def esc(v):

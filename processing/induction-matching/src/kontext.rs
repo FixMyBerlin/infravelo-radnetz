@@ -1,0 +1,105 @@
+//! Gemeinsamer Kontext eines Laufs: Parameter, Topologie, Leiternetz, Sammler der Ketten.
+
+use crate::geo::P2;
+use crate::netz::Netz;
+use crate::topo::Topologie;
+use std::collections::{HashMap, HashSet};
+use std::sync::Mutex;
+
+/// Weg über reale Leiter: (Leiter, Fahrt a -> b)
+pub(crate) type Weg = Vec<(usize, bool)>;
+/// Weg einer Halbkante: je Leiter das Teilstück, das nach θ zu ihr gehört. Gleich ist er bei gleichen Leitern
+#[derive(Clone, Default)]
+pub(crate) struct TeilWeg {
+    pub l: Weg,
+    pub teil: Vec<crate::lesart::Anteil>,
+}
+
+impl std::ops::Deref for TeilWeg {
+    type Target = Weg;
+    fn deref(&self) -> &Weg {
+        &self.l
+    }
+}
+
+impl PartialEq for TeilWeg {
+    fn eq(&self, o: &Self) -> bool {
+        self.l == o.l
+    }
+}
+
+impl FromIterator<((usize, bool), crate::lesart::Anteil)> for TeilWeg {
+    fn from_iter<I: IntoIterator<Item = ((usize, bool), crate::lesart::Anteil)>>(i: I) -> Self {
+        let (l, teil) = i.into_iter().unzip();
+        TeilWeg { l, teil }
+    }
+}
+
+/// gewählter Weg je Halbkante
+pub(crate) type Wege = HashMap<usize, TeilWeg>;
+/// Alternative: Halbkante, Rang, Gewicht, Anteil, Leiter
+pub(crate) type Alternative = (usize, usize, f64, f64, TeilWeg);
+/// Ergebnis der Ketten: Weg, Lückenstücke und Alternativen je Halbkante, Zahl der Ketten je Status
+#[derive(Default)]
+pub(crate) struct FzErg {
+    pub wege: Wege,
+    pub luecken: HashMap<usize, Vec<Vec<P2>>>,
+    pub alt: Vec<Alternative>,
+    pub status: [usize; 4],
+}
+/// Kette von Halbkanten mit Netzknoten für den Anschluss am Anfang und am Ende (None = freies Ende)
+pub(crate) type Kette = (Vec<usize>, Option<HashSet<usize>>, Option<HashSet<usize>>);
+
+pub(crate) struct Kontext<'a> {
+    pub p: &'a IndPar,
+    pub tp: &'a Topologie,
+    pub netz: &'a Netz,
+    /// Rechnungen je Weg (--ind_rechnung)
+    pub rechnungen: &'a Mutex<Vec<crate::rechnung::Rechnung>>,
+}
+
+/// Verfahrensparameter (main.rs `ind_par`: fest oder aus den Schaltern)
+pub struct IndPar {
+    /// Band (m) um Umlauf bzw. Kettenlinie: Leiter im Netz
+    pub band: f64,
+    /// Wege alle x m geteilt, jeder Teilpunkt mit Stich zur Stütze (0 = nur Kreuzungen)
+    pub stich_m: f64,
+    /// Fangradius (m) für gemeinsame Linienenden der RVN
+    pub schnapp: f64,
+    /// Vergleichsbasis HMM/Viterbi von main (element_nr, ri, fuehr); leer = kein Vergleich
+    pub hmm_tab: String,
+    /// freies Kettenende: Netzknoten bis so viele Meter vom Ende zählen als Anfang bzw. Ende
+    pub frei_m: f64,
+    /// Anschluss an den Weg eines Nachbarn: Netzknoten bis x m um das Kettenende
+    pub anschluss_m: f64,
+    /// Form je Abschnitt: nur Formen mit mindestens diesem Anteil der Meter
+    pub weich_min: f64,
+    /// σ des Abstands (geometrie.rs)
+    pub geo_sigma: f64,
+    /// Preis je Klasse in Metern je Meter Fortschritt (suche::preis)
+    pub klassen: [f64; 7],
+    pub ablesen: f64,
+    pub trimm: f64,
+    /// Bonus je Meter Fortschritt für den besten Typ je θ (suche::geschlagen), 0 = aus
+    pub bonus: f64,
+    /// verglichen mit Wegen bis so viele Meter vom RVN
+    pub bonus_bis: f64,
+    /// Alternativen als Umwege mit höchstens so vielen zusätzlichen Metern (umwege.rs)
+    pub alt_umweg: f64,
+    /// Alternativen als Umwege höchstens so weit vom RVN (Wurzel des mittleren d²), 0 = ohne Grenze
+    pub alt_abstand: f64,
+    /// Alternativen aus derselben Suche mit diesen höheren Boni statt als Umwege (leer = Umwege)
+    pub alt_bonus: Vec<f64>,
+    /// --ind_rechnung: Tabelle rechnung schreiben
+    pub rechnung: bool,
+    /// kleinster Anteil projizierter Meter je Meter Weg (lesart::plausibel), 0 = aus
+    pub plausibel: f64,
+    /// Meter längs, ab denen ein Teil der Netzkante sie hält (lesart::laengs_meter), 0 = aus
+    pub plausibel_teil: f64,
+    /// --ind_knoten_*: Knotenrouten
+    pub knoten_delta: f64,
+    /// Gebiet: Radius (m) um lon/lat (0 = ganzes RVN)
+    pub radius_m: f64,
+    pub lon: f64,
+    pub lat: f64,
+}

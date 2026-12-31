@@ -9,6 +9,8 @@
 -- Netz (Spalte netz) und Herkunft: R routing-Fahrbahnen und D übrige Fahrwege -> fahrbahn; S routing bikelanes/
 -- roadsPathClasses -> separat; C übrige -> verbindung (nur Topologie). routing_id = TILDA-id des Wegs (R, S), sonst leer.
 --                           way_fwd/way_bwd (Rad darf die Fahrbahn so befahren), kfz_fwd/kfz_bwd (Kfz-Richtungen)
+-- Baustellen: nur aus routing.lifecycle (Spalte lifecycle: construction, construction_no_access, blocked, temporary). Ein Weg im Bau
+-- (OSM highway=construction) mit routing-Zeile hat die Klasse aus routing.road; ohne routing-Zeile bleibt highway = construction.
 BEGIN;
 DROP TABLE IF EXISTS bikegraph.edges, bikegraph.side_objects, bikegraph.real_nodes;
 
@@ -54,7 +56,8 @@ CREATE TEMP TABLE tilda ON COMMIT DROP AS
 SELECT r.tags->>'source_id' AS id, r.osm_id, r.tags->>'source_table' AS src, coalesce(r.tags->>'side', 'self') AS side,
        coalesce(q.tags, '{}'::jsonb) || jsonb_strip_nulls(jsonb_build_object(
            'category', r.tags->>'category', 'road', r.tags->>'road',
-           'routing_oneway', r.tags->>'oneway', 'oneway_motor', r.tags->>'oneway_motor')) AS tags,
+           'routing_oneway', r.tags->>'oneway', 'oneway_motor', r.tags->>'oneway_motor',
+           'lifecycle', r.tags->>'lifecycle')) AS tags,
        ST_Transform(r.geom, 25833) AS g,
        r.tags->>'oneway' = 'yes' AS oneway,
        r.tags->>'oneway' = 'yes' OR r.tags->>'oneway_motor' = 'yes' AS kfz_oneway,
@@ -92,25 +95,29 @@ CREATE INDEX ON tilda_dir (id, side);
 --   D  übrige Fahrwege ohne routing-Zeile (Zufahrten, Service, Autobahn, bicycle=no)               -> herkunft fahrbahn
 --   C  alles übrige (Gehwege, Querungen ohne Radfreigabe, ...)                                     -> herkunft verbindung
 -- Radverkehr auf der Fahrbahn selbst: nicht bei bicycle=no oder use_sidepath (Radweg benutzungspflichtig). Die Kante
--- bleibt Faltziel und kommt in den Radnetz-Graphen, wo etwas auf sie gefaltet ist (sql/40_network.sql).
+-- bleibt im Graphen (Seitenobjekte liegen auf ihr).
 -- way_fwd/way_bwd: Richtungen, in denen ein Rad die Fahrbahn befahren darf, unabhängig vom Radzugang (routing oneway);
 -- kfz_fwd/kfz_bwd: Kfz-Richtungen (zusätzlich oneway_motor).
 CREATE TEMP TABLE way_class ON COMMIT DROP AS
-SELECT w.way_id, w.tags->>'highway' AS highway, t.id AS routing_id, t.src AS source_table,
+SELECT w.way_id, w.highway, t.tags->>'lifecycle' AS lifecycle, t.id AS routing_id, t.src AS source_table,
        COALESCE(t.oneway, false) AS oneway, COALESCE(t.kfz_oneway, false) AS kfz_oneway, COALESCE(td.rev, false) AS rev,
        t.id IS NOT NULL AND NOT (c.car_road AND coalesce(w.tags->>'bicycle', '') IN ('no', 'use_sidepath')) AS bike,
        CASE WHEN t.src = 'roads' OR (t.src = 'bikelanes' AND c.car_road) THEN 'R'
             WHEN t.src IS NOT NULL THEN 'S' WHEN c.car_road THEN 'D' ELSE 'C' END AS netz
-FROM bikegraph.osm_ways w
-LEFT JOIN LATERAL (SELECT * FROM tilda x WHERE x.osm_id = w.way_id AND x.side = 'self' ORDER BY x.prio, x.id LIMIT 1) t ON true
+FROM bikegraph.osm_ways o
+LEFT JOIN LATERAL (SELECT * FROM tilda x WHERE x.osm_id = o.way_id AND x.side = 'self' ORDER BY x.prio, x.id LIMIT 1) t ON true
+CROSS JOIN LATERAL (SELECT o.way_id, o.tags, CASE
+    WHEN o.tags->>'highway' <> 'construction' OR t.id IS NULL THEN o.tags->>'highway'
+    WHEN t.tags->>'road' = 'footway_steps' THEN 'steps'
+    WHEN t.tags->>'road' LIKE 'footway%' THEN 'footway'
+    WHEN t.tags->>'road' LIKE 'service%' THEN 'service'
+    WHEN t.tags->>'road' IN ('residential_priority_road', 'bicycle_road') THEN 'residential'
+    ELSE t.tags->>'road' END AS highway) w
 LEFT JOIN tilda_dir td ON td.id = t.id AND td.side = 'self'
 CROSS JOIN LATERAL (SELECT
-    w.tags->>'highway' IN ('motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link', 'secondary', 'secondary_link',
+    w.highway IN ('motorway', 'motorway_link', 'trunk', 'trunk_link', 'primary', 'primary_link', 'secondary', 'secondary_link',
                            'tertiary', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'pedestrian', 'road',
                            'service', 'track', 'bus_guideway')
-    OR (w.tags->>'highway' = 'construction' AND w.tags->>'construction' IN ('motorway_link', 'primary', 'primary_link', 'secondary',
-        'secondary_link', 'tertiary', 'tertiary_link', 'residential', 'unclassified', 'living_street', 'pedestrian', 'road',
-        'service', 'track', 'bus_guideway'))
     OR (w.tags ? 'motor_vehicle' AND w.tags->>'motor_vehicle' <> 'no')
     OR (w.tags ? 'vehicle' AND w.tags->>'vehicle' <> 'no' AND coalesce(w.tags->>'motor_vehicle', '') <> 'no')
     OR (w.tags ? 'emergency' AND w.tags->>'emergency' <> 'no') AS car_road) c;
@@ -118,7 +125,7 @@ CROSS JOIN LATERAL (SELECT
 CREATE TABLE bikegraph.edges AS
 SELECT row_number() OVER (ORDER BY s.way_id, s.seg) AS id, s.way_id, s.seg::int AS seg, s.source, s.target,
        CASE c.netz WHEN 'R' THEN 'fahrbahn' WHEN 'D' THEN 'fahrbahn' WHEN 'S' THEN 'separat' ELSE 'verbindung' END AS herkunft,
-       c.netz, c.highway, c.routing_id,
+       c.netz, c.highway, c.lifecycle, c.routing_id,
        -- Radverkehr: nur TILDA-Wege; oneway gilt in Richtung der TILDA-Geometrie (rev: gegen die Knotenreihenfolge)
        c.routing_id IS NOT NULL AND c.bike AND (NOT c.oneway OR NOT c.rev) AS fwd,
        c.routing_id IS NOT NULL AND c.bike AND (NOT c.oneway OR c.rev) AS bwd,

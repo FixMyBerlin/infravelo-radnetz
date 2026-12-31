@@ -1,0 +1,20 @@
+[package]
+name = "induction-matching"
+version = "0.1.0"
+edition = "2021"
+description = "Induktion + Stummelauflösung: RVN-Richtungen per Flächeninduktion auf den TILDA-Routinggraphen"
+
+[[bin]]
+name = "induction-matching"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+csv = "1"
+faer = "0.24"
+rayon = "1.12"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
